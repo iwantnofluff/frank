@@ -11,7 +11,9 @@ import { useCreatives } from "@/hooks/use-creatives";
 import {
   useAddConceptsToPlanner,
   useConceptRequests,
+  useDeleteConceptSet,
   useGenerateConcepts,
+  useHideConceptSet,
   useMoreIdeas,
   useRegenerateConcept,
   useWriteUpIdeas,
@@ -19,6 +21,9 @@ import {
 } from "@/hooks/use-concepts";
 import { ConceptCard } from "@/components/concepts/ConceptCard";
 import { IdeaCard } from "@/components/concepts/IdeaCard";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useMyMembership } from "@/hooks/use-my-membership";
+import { seesAllClients } from "@/lib/roles";
 import { conceptsAllowed } from "@/lib/plans";
 import { conceptGateMissing } from "@/lib/concept-gate";
 import { KNOWLEDGE_SECTIONS } from "@/lib/knowledge-sections";
@@ -61,6 +66,12 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   const [platforms, setPlatforms] = useState<string[]>(["instagram"]);
   const [idea, setIdea] = useState("");
   const { data: plannerPosts } = useCreatives(projectId);
+  // Delete is Owners' and Admins' (phase181); hidden sets show on asking.
+  const { data: me } = useMyMembership(agency?.agencyId);
+  const canDelete = !!me && !me.client_id && seesAllClients(me.role);
+  const [showHidden, setShowHidden] = useState(false);
+  const hiddenCount = (requests.data ?? []).filter((r) => r.hidden_at).length;
+  const shownRequests = (requests.data ?? []).filter((r) => showHidden || !r.hidden_at);
 
   if (staffPending || !agency || !project) return <div className="pad" />;
   if (!isStaff) {
@@ -221,8 +232,23 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
       </form>
 
       {requests.isError && <p className="autherr">{errorMessage(requests.error, "Couldn't load the concepts")}</p>}
-      {(requests.data ?? []).map((r, i) => (
-        <RequestBlock key={r.id} request={r} open={i === 0} projectId={projectId} teamUserIds={project.default_team_user_ids ?? []} />
+      {/* Hidden sets (phase181) only on asking. */}
+      {hiddenCount > 0 && (
+        <p className="concept-hidden-toggle">
+          <button type="button" className="badd" onClick={() => setShowHidden((v) => !v)}>
+            {showHidden ? "Hide hidden sets" : `Show hidden sets (${hiddenCount})`}
+          </button>
+        </p>
+      )}
+      {shownRequests.map((r, i) => (
+        <RequestBlock
+          key={r.id}
+          request={r}
+          open={i === 0 && !r.hidden_at}
+          projectId={projectId}
+          teamUserIds={project.default_team_user_ids ?? []}
+          canDelete={canDelete}
+        />
       ))}
     </div>
   );
@@ -233,13 +259,18 @@ function RequestBlock({
   open,
   projectId,
   teamUserIds,
+  canDelete,
 }: {
   request: ConceptRequestRow;
   open: boolean;
   projectId: string;
   teamUserIds: string[];
+  canDelete: boolean;
 }) {
   const [shown, setShown] = useState(open);
+  const hide = useHideConceptSet(projectId);
+  const remove = useDeleteConceptSet(projectId);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const add = useAddConceptsToPlanner(projectId, teamUserIds);
   const regenerate = useRegenerateConcept(projectId);
@@ -261,17 +292,49 @@ function RequestBlock({
   const inPlanner = written.filter((c) => c.creative_id).length;
   return (
     <section className="concept-req">
-      <button type="button" className="concept-req-h" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
-        <b>
-          {ideas.length + written.length} idea{ideas.length + written.length === 1 ? "" : "s"} for {when}
-        </b>
-        <span>
-          {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-          {request.created_by_name ? ` by ${request.created_by_name}` : ""}
-          {written.length ? ` · ${written.length} written up` : ""}
-          {inPlanner ? ` · ${inPlanner} in the planner` : ""}
+      <div className="concept-req-top">
+        <button type="button" className="concept-req-h" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
+          <b>
+            {ideas.length + written.length} idea{ideas.length + written.length === 1 ? "" : "s"} for {when}
+          </b>
+          <span>
+            {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+            {request.created_by_name ? ` by ${request.created_by_name}` : ""}
+            {written.length ? ` · ${written.length} written up` : ""}
+            {inPlanner ? ` · ${inPlanner} in the planner` : ""}
+          </span>
+        </button>
+        <span className="concept-req-acts">
+          {request.hidden_at && <span className="tag amber">Hidden</span>}
+          <button
+            type="button"
+            className="btn sm"
+            disabled={hide.isPending}
+            onClick={() => hide.mutate({ requestId: request.id, hidden: !request.hidden_at })}
+          >
+            {request.hidden_at ? "Show" : "Hide"}
+          </button>
+          {canDelete && (
+            <button type="button" className="btn sm" onClick={() => setConfirmDelete(true)}>
+              Delete
+            </button>
+          )}
         </span>
-      </button>
+      </div>
+      {hide.error && <p className="autherr">{errorMessage(hide.error, "Couldn't change that")}</p>}
+      {confirmDelete && (
+        <ConfirmDialog
+          title="Delete These Ideas?"
+          message={`This deletes the ${request.concepts.length} idea${request.concepts.length === 1 ? "" : "s"} and concepts in this set for everyone, for good. Posts already added to the planner stay. Their ratings and notes stop teaching Frank; to keep those, Hide the set instead.`}
+          confirmLabel="Delete"
+          pendingLabel="Deleting…"
+          isPending={remove.isPending}
+          error={remove.error}
+          errorFallback="Couldn't delete them"
+          onConfirm={() => remove.mutate(request.id, { onSuccess: () => setConfirmDelete(false) })}
+          onClose={() => setConfirmDelete(false)}
+        />
+      )}
       {shown && (
         <>
           {request.idea && <p className="concept-idea">Rough idea: {request.idea}</p>}

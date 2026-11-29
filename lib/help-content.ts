@@ -622,7 +622,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Tick the ones you want and Add Selected to Planner. Each becomes a post at Concept on its day and time, with its format, the picked Text on Image, and the visual, the picked caption and the approach in its Concept, ready for your client to approve.",
         ],
       },
-      { kind: "note", text: "Every step is one or more AI requests, counted towards your workspace's monthly limit: Suggest and More Ideas one each, Write Up two for every four ideas. Nothing reaches the planner unless you add it, and every idea is kept on the page, chosen or not. They're the planner's, shared by everyone on your team who can see the client: each set says who asked, and each idea or concept who last decided on it, edited it or added it. Clients never see concepts until they're posts." },
+      { kind: "note", text: "Every step is one or more AI requests, counted towards your workspace's monthly limit: Suggest and More Ideas one each, Write Up two for every four ideas. Nothing reaches the planner unless you add it, and every idea is kept on the page, chosen or not. They're the planner's, shared by everyone on your team who can see the client: each set says who asked, and each idea or concept who last decided on it, edited it or added it. For another brief, just Suggest again: it makes a new set, and the older ones fold away below. Hide puts a set out of sight (Show hidden sets brings it back), and its ratings and notes still teach Frank; Owners and Admins can Delete a set for good, though posts already added to the planner stay. Clients never see concepts until they're posts." },
     ],
   },
   {

@@ -77,6 +77,8 @@ export interface ConceptRequestRow {
   created_by: string | null;
   created_by_name: string | null;
   created_at: string;
+  // Hidden (phase181): folded out of sight, kept.
+  hidden_at: string | null;
   concepts: ConceptRow[];
 }
 
@@ -91,7 +93,7 @@ export function useConceptRequests(projectId: string | null | undefined) {
       const supabase = createClient();
       const { data: requests, error } = await supabase
         .from("concept_requests")
-        .select("id, project_id, month, on_date, quantity, platforms, idea, dates, created_by, created_at")
+        .select("id, project_id, month, on_date, quantity, platforms, idea, dates, created_by, created_at, hidden_at")
         .eq("project_id", projectId!)
         .order("created_at", { ascending: false })
         .limit(20);
@@ -292,5 +294,40 @@ export function useMoreIdeas(projectId: string | null | undefined) {
   return useMutation({
     mutationFn: (requestId: string) => post<{ added: number }>("/api/ai/concepts/more", { requestId }, "Couldn't suggest more ideas"),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+  });
+}
+
+// Hide or show a set of ideas (phase181): anyone on the team. Kept, and
+// still teaching Frank.
+export function useHideConceptSet(projectId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { requestId: string; hidden: boolean }) => {
+      const supabase = createClient();
+      const { data: auth } = await signedInUser(supabase);
+      const { data, error } = await supabase
+        .from("concept_requests")
+        .update(input.hidden ? { hidden_at: new Date().toISOString(), hidden_by: auth.user?.id ?? null } : { hidden_at: null, hidden_by: null })
+        .eq("id", input.requestId)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Couldn't change that");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId] }),
+  });
+}
+
+// Delete a set for good (phase181): Owners and Admins. Its ideas and
+// concepts go with it; posts already in the planner stay. A refused delete
+// (anyone else) says so rather than looking done.
+export function useDeleteConceptSet(projectId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (requestId: string) => {
+      const { data, error } = await createClient().from("concept_requests").delete().eq("id", requestId).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Only Owners and Admins can delete a set of ideas.");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId] }),
   });
 }

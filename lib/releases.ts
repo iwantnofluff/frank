@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.124.3",
+    date: "2026-11-29",
+    title: "Hide or delete a set of ideas",
+    changes: [
+      "Hide a set of ideas to put it out of sight; Show hidden sets brings it back, and it still teaches Frank.",
+      "Owners and Admins can Delete a set for good; posts already in the planner stay.",
+    ],
+  },
+  {
     version: "1.124.2",
     date: "2026-11-29",
     title: "Who did what on concepts",

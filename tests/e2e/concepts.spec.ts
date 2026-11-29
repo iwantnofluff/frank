@@ -267,3 +267,58 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   expect((await call("more", { requestId: req!.id })).status()).toBe(409);
   expect((await call("regenerate", { conceptId: id("Ground Poll") })).status()).toBe(409);
 });
+
+// Hide and Delete a set (phase181, decided directly: both). Hide is anyone
+// on the team's, kept and undoable; Delete is Owners' and Admins', for
+// good, posts already in the planner staying.
+test("a set is hidden and shown again, or deleted by an Admin; a User can't delete", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
+  await fillGate(frank);
+  const s = anon();
+  await s.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const set = async (month: string, title: string) => {
+    const { data: req } = await s
+      .from("concept_requests")
+      .insert({ client_id: frank.clientId, project_id: frank.projectId, month, quantity: 1, platforms: ["instagram"] })
+      .select("id")
+      .single();
+    await s.from("concepts").insert({ request_id: req!.id, client_id: frank.clientId, title, state: "idea", chain: { angle: `${title}.` } });
+    return req!.id;
+  };
+  const dec = await set("2026-12-01", "December Idea");
+  const jan = await set("2027-01-01", "January Idea");
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  const block = (t: string) => page.locator(".concept-req", { hasText: t });
+  await expect(block("Jan 2027")).toBeVisible({ timeout: 20_000 });
+
+  // Hide: gone from view, kept, and back on asking.
+  await block("Dec 2026").getByRole("button", { name: "Hide" }).click();
+  await expect(block("Dec 2026")).toHaveCount(0);
+  expect((await admin.from("concept_requests").select("hidden_at").eq("id", dec).single()).data!.hidden_at).not.toBeNull();
+  await page.getByRole("button", { name: "Show hidden sets (1)" }).click();
+  await expect(block("Dec 2026").locator(".tag", { hasText: "Hidden" })).toBeVisible();
+  await block("Dec 2026").getByRole("button", { name: "Show", exact: true }).click();
+  await expect.poll(async () => (await admin.from("concept_requests").select("hidden_at").eq("id", dec).single()).data!.hidden_at).toBeNull();
+
+  // Delete, confirmed: the set and its ideas are gone.
+  await block("Jan 2027").getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(block("Jan 2027")).toHaveCount(0);
+  expect((await admin.from("concept_requests").select("id").eq("id", jan)).data).toEqual([]);
+  expect((await admin.from("concepts").select("id").eq("request_id", jan)).data).toEqual([]);
+
+  // A User sees Hide but not Delete, and the database refuses them.
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const { data: m } = await admin.from("memberships").update({ role: "user" }).eq("user_id", staffId).eq("agency_id", frank.agencyId).select("id").single();
+  await admin.from("staff_client_access").insert({ membership_id: m!.id, client_id: frank.clientId });
+  await page.reload();
+  await expect(block("Dec 2026").getByRole("button", { name: "Hide" })).toBeVisible({ timeout: 20_000 });
+  await expect(block("Dec 2026").getByRole("button", { name: "Delete" })).toHaveCount(0);
+  const u = anon();
+  await u.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  expect((await u.from("concept_requests").delete().eq("id", dec).select("id")).data ?? []).toEqual([]);
+  expect((await admin.from("concept_requests").select("id").eq("id", dec)).data).toHaveLength(1);
+});

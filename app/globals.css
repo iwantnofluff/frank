@@ -6178,12 +6178,30 @@ textarea.cxin {
 .concept-req {
   margin-bottom: 22px;
 }
+/* A set's heading row (phase181): the fold, then Hide or Show and Delete. */
+.concept-req-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 10px;
+}
+.concept-req-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.concept-hidden-toggle {
+  margin: 0 0 14px;
+  font-size: 13.2px;
+}
 .concept-req-h {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  padding: 0 0 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
   border: 0;
   background: none;
   text-align: left;
