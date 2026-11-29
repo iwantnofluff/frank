@@ -5185,6 +5185,15 @@ Direct instruction: the review link had no brief; add an icon before Content, so
 
 **Verified**: In the real app (dev server, staging), as a visitor with no session, at 1440 × 900 and 390 × 844, with a concept, a reference and a team member seeded: Brief showed them, Notes for Designer didn't, and the brief fitted the phone's screen (it first ran off the right edge, fixed with `width: auto`). Screenshots checked after the highlight's fade; one taken straight after the click showed Content still lit, which the logged `aria-pressed`/`aria-current` showed was the fade, not the state. shared-review-brief.spec.ts is new (desktop menu order and the brief; phone icon order, pressed state, fit). shared-review-phone.png and shared-review-desktop.png differed only by the new icon and menu item and were regenerated after looking at each diff. shared-review-public, shared-review-account, designer-note-versions and new-brief run with it against staging: 20 passed, 10 failed while the machine was loaded. Rerun, all 10 passed except the two baselines above, which then passed once regenerated. Unit tests: 311 passed.
 
+## Concept Generator button; Active and Archived after Columns (1.124.1, 2026-11-29)
+
+Direct instruction: the planner header's Concepts button is now Concept Generator, with a lightbulb; and a project's Active and Archived move after the table's Columns pill, a separator between.
+
+- **The lightbulb** is drawn for this, in the app's line style (16px, 1.8 stroke): the prototype has no lightbulb or brain icon to copy, the usual rule, and no icon package is used.
+- **Active and Archived** now sit in the table's toolbar after Columns (both the Content Planner's and Other Content's tables, passed in as `archiveSwitch`), for the team as before. Where Other Content has nothing to show and so no table, they stay in the header, so an empty Archived view can always switch back.
+
+**Verified**: in the real app, Concept Generator with its lightbulb in the header and Active and Archived after Columns with the separator (screenshot looked at). project-calendar.png differed only by the switch moving (diff looked at, baseline refreshed). concepts, project-calendar, continuous-calendar, manage-clients-projects, delete-permanently and post-neighbours specs pass (three after a rerun one at a time under load). tsc and eslint clean.
+
 ## Ideas before concepts (1.124.0, 2026-11-29)
 
 Suggested directly: before the detailed concepts, Frank offers a smaller idea of each, to OK, Hold or Dismiss; OK fleshes it out. Decided directly: OK'd ideas are written up together (Write Up OK'd), not one by one; a dismissed idea is replaced only on More Ideas.

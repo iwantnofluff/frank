@@ -241,6 +241,7 @@ export function ProjectCalendarTable({
   projectName,
   creatives,
   archiveMode,
+  archiveSwitch,
   customColumns,
   defaultHidden = [],
   defaultOrder = null,
@@ -260,6 +261,8 @@ export function ProjectCalendarTable({
   // the archive mutation writes (delete vs. restore), same rows either
   // way.
   archiveMode: "active" | "archived";
+  // The page's Active and Archived, after Columns (direct instruction).
+  archiveSwitch?: React.ReactNode;
   customColumns: CustomColumnRow[];
   // The Main Table\'s hidden columns (projects.default_hidden_columns).
   defaultHidden?: string[];
@@ -971,6 +974,12 @@ export function ProjectCalendarTable({
           >
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
+        )}
+        {archiveSwitch && (
+          <>
+            <span className="toolsep" />
+            {archiveSwitch}
+          </>
         )}
         {viewMode !== "calendar" && isStaff && isDirty && (
           <span className="split">

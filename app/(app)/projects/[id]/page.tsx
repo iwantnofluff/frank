@@ -222,6 +222,21 @@ export default function ProjectPage({
     );
   }
 
+  // Active and Archived (direct instruction: after the table's Columns pill,
+  // a separator between), for the team.
+  const archiveSwitch = (
+    <div className="filters">
+      <button className="chip" type="button" aria-pressed={archiveFilter === "active"} onClick={() => setArchiveFilter("active")}>
+        Active
+      </button>
+      <button className="chip" type="button" aria-pressed={archiveFilter === "archived"} onClick={() => setArchiveFilter("archived")}>
+        Archived
+      </button>
+    </div>
+  );
+  const tableShown =
+    !isError && !!creatives && (project?.delivery === "scheduled" || (project?.delivery === "continuous" && (visibleCreatives.length > 0 || draftRowOpen)));
+
   return (
     // projpage: the table scrolls in place under its own sticky headers,
     // the page above it staying put (direct instruction).
@@ -263,26 +278,9 @@ export default function ProjectPage({
               return post ? `${p.name}, ${p.editing ? "editing" : "on"} ${post}` : `${p.name}, on this table`;
             }}
           />
-          {confirmedStaff && (
-            <div className="filters">
-              <button
-                className="chip"
-                type="button"
-                aria-pressed={archiveFilter === "active"}
-                onClick={() => setArchiveFilter("active")}
-              >
-                Active
-              </button>
-              <button
-                className="chip"
-                type="button"
-                aria-pressed={archiveFilter === "archived"}
-                onClick={() => setArchiveFilter("archived")}
-              >
-                Archived
-              </button>
-            </div>
-          )}
+          {/* Where there's no table to hold it (Other Content with nothing
+              to show), Active and Archived stay here. */}
+          {confirmedStaff && !tableShown && archiveSwitch}
           {/* The project's own icons in a space of their own, separators
               either side (direct instruction, in place of the "…" menu):
               Discussion (the chat icon, "chatting" from the Noun Project),
@@ -335,8 +333,14 @@ export default function ProjectPage({
           {confirmedStaff && project?.delivery === "scheduled" && conceptsAllowed(myAgency?.plan) && (
             <>
               <span className="toolsep" />
-              <Link className="btn" href={`/projects/${id}/concepts`}>
-                Concepts
+              <Link className="btn concept-gen-btn" href={`/projects/${id}/concepts`}>
+                {/* A lightbulb, drawn for this (the prototype has none). */}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 18h6" />
+                  <path d="M10 21h4" />
+                  <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+                </svg>
+                Concept Generator
               </Link>
             </>
           )}
@@ -411,6 +415,7 @@ export default function ProjectPage({
           projectName={project.name}
           creatives={visibleCreatives}
           archiveMode={archiveFilter}
+          archiveSwitch={confirmedStaff ? archiveSwitch : undefined}
           customColumns={columns}
           defaultHidden={project.default_hidden_columns ?? []}
           defaultOrder={project.default_column_order}
@@ -431,6 +436,7 @@ export default function ProjectPage({
           projectName={project.name}
           creatives={visibleCreatives}
           archiveMode={archiveFilter}
+          archiveSwitch={confirmedStaff ? archiveSwitch : undefined}
           customColumns={columns}
           defaultHidden={project.default_hidden_columns ?? []}
           defaultOrder={project.default_column_order}

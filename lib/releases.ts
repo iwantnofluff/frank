@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.124.1",
+    date: "2026-11-29",
+    title: "Concept Generator button",
+    changes: [
+      "The planner's Concepts button is now Concept Generator, with a lightbulb.",
+      "A project's Active and Archived sit after the table's Columns pill.",
+    ],
+  },
+  {
     version: "1.124.0",
     date: "2026-11-29",
     title: "Ideas before concepts",

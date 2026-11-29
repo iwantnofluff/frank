@@ -611,7 +611,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     audience: "team",
     summary: "Ask Frank for post concepts for a Content Planner, review them, and add the ones you want.",
     blocks: [
-      { kind: "p", text: "On the Agency and Enterprise plans, a Content Planner has Concepts in its header. Frank plans, writes and checks post concepts for it from the client's Discovery, its strategy for the month, your House Style and Levers, and what your team has liked before. It needs About, Vision and Mission, Prioritised Features, Target Audience, Tone of Voice, Competitors and Online Presence written in the client's Discovery first, and says which are missing." },
+      { kind: "p", text: "On the Agency and Enterprise plans, a Content Planner has Concept Generator (with a lightbulb) in its header. Frank plans, writes and checks post concepts for it from the client's Discovery, its strategy for the month, your House Style and Levers, and what your team has liked before. It needs About, Vision and Mission, Prioritised Features, Target Audience, Tone of Voice, Competitors and Online Presence written in the client's Discovery first, and says which are missing." },
       {
         kind: "steps",
         items: [

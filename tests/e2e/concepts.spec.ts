@@ -35,14 +35,14 @@ test("the gate and the plan keep the generator closed until it can run", async (
   await admin.from("agencies").update({ plan: "starter" }).eq("id", frank.agencyId);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(page.getByRole("button", { name: "Share Table" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("link", { name: "Concepts", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Concept Generator", exact: true })).toHaveCount(0);
   await page.goto(url);
   await expect(page.getByText("The concept generator is on the Agency and Enterprise plans.")).toBeVisible({ timeout: 20_000 });
 
   // On Agency, with Discovery empty: what's missing, and no generating.
   await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
-  await page.getByRole("link", { name: "Concepts", exact: true }).click();
+  await page.getByRole("link", { name: "Concept Generator", exact: true }).click();
   await page.waitForURL(url);
   await expect(page.locator(".kb-gate")).toContainText("Before Frank can suggest concepts", { timeout: 20_000 });
   await expect(page.getByRole("button", { name: /^Suggest 8 Ideas/ })).toBeDisabled();
