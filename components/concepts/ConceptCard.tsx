@@ -177,7 +177,7 @@ export function ConceptCard({
             className="bin concept-note"
             rows={1}
             maxLength={2000}
-            placeholder="A note, such as too salesy, focus on the coaches"
+            placeholder="A note, such as too salesy, or lead with the product"
             aria-label="Note"
             value={note ?? c.note ?? ""}
             onChange={(e) => setNote(e.target.value)}

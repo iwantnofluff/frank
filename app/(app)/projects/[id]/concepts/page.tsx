@@ -204,7 +204,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
           <label htmlFor="cIdea">
             A Rough Idea <span className="hint">(optional: Frank builds every concept around it)</span>
           </label>
-          <textarea id="cIdea" className="bin" rows={2} maxLength={2000} value={idea} onChange={(e) => setIdea(e.target.value)} placeholder="Something about our coaches for Diwali" />
+          <textarea id="cIdea" className="bin" rows={2} maxLength={2000} value={idea} onChange={(e) => setIdea(e.target.value)} placeholder="A theme, product or moment to build on, such as a new launch or a festive offer" />
         </div>
         {generate.error && <p className="autherr">{errorMessage(generate.error, "Couldn't suggest concepts")}</p>}
         <div className="concept-acts">

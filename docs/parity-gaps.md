@@ -5185,6 +5185,12 @@ Direct instruction: the review link had no brief; add an icon before Content, so
 
 **Verified**: In the real app (dev server, staging), as a visitor with no session, at 1440 × 900 and 390 × 844, with a concept, a reference and a team member seeded: Brief showed them, Notes for Designer didn't, and the brief fitted the phone's screen (it first ran off the right edge, fixed with `width: auto`). Screenshots checked after the highlight's fade; one taken straight after the click showed Content still lit, which the logged `aria-pressed`/`aria-current` showed was the fade, not the state. shared-review-brief.spec.ts is new (desktop menu order and the brief; phone icon order, pressed state, fit). shared-review-phone.png and shared-review-desktop.png differed only by the new icon and menu item and were regenerated after looking at each diff. shared-review-public, shared-review-account, designer-note-versions and new-brief run with it against staging: 20 passed, 10 failed while the machine was loaded. Rerun, all 10 passed except the two baselines above, which then passed once regenerated. Unit tests: 311 passed.
 
+## Generic placeholders on Concepts (1.123.1, 2026-11-29)
+
+Reported directly: the Rough Idea box's placeholder was about one client ("Something about our coaches for Diwali"), though it shows for every client. Now "A theme, product or moment to build on, such as a new launch or a festive offer". The note box on each card had the same problem ("focus on the coaches"); now "A note, such as too salesy, or lead with the product".
+
+**Verified**: concepts.spec.ts passes (3); no "coaches" left in the Concepts page or card. eslint clean.
+
 ## Concept generator, Phase 1c, second half: reviewing and adding concepts (1.123.0, 2026-11-29)
 
 The rest of Phase 1c of the concept generator brief.
