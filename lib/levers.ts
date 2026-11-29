@@ -1,5 +1,5 @@
-// The concept generator's psychology levers (phase175): platform wide,
-// each from one framework. A concept is built on one primary lever and at
+// The concept generator's psychology levers (phase175; each workspace's own
+// since phase177), each from one framework. A concept is built on one primary lever and at
 // most one supporting one (its build brief).
 export type LeverFramework = "cialdini" | "biases" | "cashvertising";
 

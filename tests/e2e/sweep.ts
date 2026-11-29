@@ -149,6 +149,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // phase176: concepts, before their requests; both before clients.
     ["concepts", () => admin.from("concepts").delete().eq("agency_id", agencyId)],
     ["concept_requests", () => admin.from("concept_requests").delete().eq("agency_id", agencyId)],
+    // phase177: the workspace's own levers.
+    ["framework_levers", () => admin.from("framework_levers").delete().eq("agency_id", agencyId)],
     ["client_monthly_strategies", () => admin.from("client_monthly_strategies").delete().eq("agency_id", agencyId)],
     ["client_strategy_overviews", () => admin.from("client_strategy_overviews").delete().eq("agency_id", agencyId)],
     // Both cascade from memberships anyway; swept explicitly so a failure

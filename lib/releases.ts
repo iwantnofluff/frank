@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.122.1",
+    date: "2026-11-29",
+    title: "Concepts in the planner; your own levers",
+    changes: [
+      "Concepts now sit in each Content Planner: a Concepts button in the planner's header opens its own concepts.",
+      "Levers are your workspace's own, in Workspace Settings → Knowledge → Levers: Owners and Admins add, edit or switch them off.",
+    ],
+  },
+  {
     version: "1.122.0",
     date: "2026-11-29",
     title: "Concepts",

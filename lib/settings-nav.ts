@@ -62,6 +62,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       { href: "/settings/knowledge/reference-material", label: "Reference Material" },
       // Under each brand's voice, for the concept generator (phase175).
       { href: "/settings/knowledge/house-style", label: "House Style" },
+      // The psychology levers concepts are built on (phase177).
+      { href: "/settings/knowledge/levers", label: "Levers" },
     ],
   },
   {

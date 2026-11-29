@@ -68,7 +68,7 @@ function ClientCrumb({
   );
 }
 
-function ProjectCrumb({ projectId }: { projectId: string }) {
+function ProjectCrumb({ projectId, concepts = false }: { projectId: string; concepts?: boolean }) {
   const router = useRouter();
   const { data: project } = useProject(projectId);
 
@@ -87,7 +87,18 @@ function ProjectCrumb({ projectId }: { projectId: string }) {
         <b>—</b>
       )}
       <span className="sep">/</span>
-      <b>{project?.name ?? "—"}</b>
+      {/* A planner's Concepts (phase176): the planner, then Concepts. */}
+      {concepts ? (
+        <>
+          <button type="button" onClick={() => router.push(`/projects/${projectId}`)}>
+            {project?.name ?? "—"}
+          </button>
+          <span className="sep">/</span>
+          <b>Concepts</b>
+        </>
+      ) : (
+        <b>{project?.name ?? "—"}</b>
+      )}
     </>
   );
 }
@@ -168,9 +179,9 @@ function Crumb({ pathname }: { pathname: string }) {
     );
   }
 
-  const projectMatch = pathname.match(/^\/projects\/([^/]+)\/?$/);
+  const projectMatch = pathname.match(/^\/projects\/([^/]+)(\/concepts)?\/?$/);
   if (projectMatch) {
-    return <ProjectCrumb projectId={projectMatch[1]} />;
+    return <ProjectCrumb projectId={projectMatch[1]} concepts={!!projectMatch[2]} />;
   }
 
   const creativeMatch = pathname.match(/^\/creatives\/([^/]+)\/?$/);

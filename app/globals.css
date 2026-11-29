@@ -6076,7 +6076,7 @@ textarea.cxin {
   white-space: pre-wrap;
   margin: 4px 0 5px;
 }
-/* Frank Admin's Lever Library (phase175): a panel per framework, a row a
+/* Settings → Knowledge → Levers (phase177): a panel per framework, a row a
    lever with Edit and its switch; one switched off is greyed. */
 .lever-panel {
   margin-bottom: 16px;
@@ -6112,6 +6112,12 @@ textarea.cxin {
 }
 /* The concept generator (phase176): the request form, then each request's
    concept cards with their chain and the critic's verdict. */
+.concept-back {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 13.2px;
+  color: var(--action);
+}
 .concepts .kb-gate {
   margin: 0 0 16px;
 }
@@ -6121,7 +6127,7 @@ textarea.cxin {
 }
 .concept-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 @media (max-width: 900px) {

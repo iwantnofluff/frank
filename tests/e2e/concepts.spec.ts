@@ -29,24 +29,25 @@ async function fillGate(frank: { agencyId: string; clientId: string; staffEmail:
 test("the gate and the plan keep the generator closed until it can run", async ({ page, frank }) => {
   test.setTimeout(120_000);
   await frank.loginAsStaff(page);
-  const url = `${APP_URL}/clients/${frank.clientId}/concepts`;
-  // Below Agency: no button on the client page, and the page says so.
+  // A Content Planner's (decided directly: the project's, not the client's).
+  const url = `${APP_URL}/projects/${frank.projectId}/concepts`;
+  // Below Agency: no button on the planner, and the page says so.
   await admin.from("agencies").update({ plan: "starter" }).eq("id", frank.agencyId);
-  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
-  await expect(page.getByRole("button", { name: "New Project" })).toBeVisible({ timeout: 20_000 });
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await expect(page.getByRole("button", { name: "Share Table" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("link", { name: "Concepts", exact: true })).toHaveCount(0);
   await page.goto(url);
   await expect(page.getByText("The concept generator is on the Agency and Enterprise plans.")).toBeVisible({ timeout: 20_000 });
 
   // On Agency, with Discovery empty: what's missing, and no generating.
   await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
-  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await page.getByRole("link", { name: "Concepts", exact: true }).click();
   await page.waitForURL(url);
   await expect(page.locator(".kb-gate")).toContainText("Before Frank can suggest concepts", { timeout: 20_000 });
   await expect(page.getByRole("button", { name: /^Suggest 8 Concepts/ })).toBeDisabled();
   const refused = await page.request.post(`${APP_URL}/api/ai/concepts`, {
-    data: { clientId: frank.clientId, month: "2026-11-01", quantity: 2, platforms: ["instagram"] },
+    data: { projectId: frank.projectId, month: "2026-11-01", quantity: 2, platforms: ["instagram"] },
   });
   expect(refused.status()).toBe(409);
   expect((await refused.json()).missing).toEqual(["about", "vision_mission", "features", "audience", "tone", "competitors", "online_presence"]);
@@ -87,7 +88,7 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
     await r.fulfill({ json: { requestId: req!.id, count: 1 } });
   });
   await frank.loginAsStaff(page);
-  await page.goto(`${APP_URL}/clients/${frank.clientId}/concepts`);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
   const card = page.locator(".concept-card", { hasText: "Happy Diwali from the coaches" });
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(card.locator(".concept-top .tag")).toHaveText("6/10 · Rework");
@@ -103,7 +104,7 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
   await page.getByLabel(/A Rough Idea/).fill("Coaches for Diwali");
   await page.getByRole("button", { name: /^Suggest 3 Concepts/ }).click();
   await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toMatchObject({ clientId: frank.clientId, projectId: frank.projectId, quantity: 3, platforms: ["instagram", "facebook"], idea: "Coaches for Diwali", date: null });
+  expect(sent[0]).toMatchObject({ projectId: frank.projectId, quantity: 3, platforms: ["instagram", "facebook"], idea: "Coaches for Diwali", date: null });
 
   // A client can't read them.
   const c = anon();

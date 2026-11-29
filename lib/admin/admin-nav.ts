@@ -12,12 +12,6 @@ export const ADMIN_SECTIONS: SettingsSection[] = [
     ],
   },
   {
-    // The concept generator's platform-wide parts (phase175).
-    key: "concepts",
-    label: "Concepts",
-    pages: [{ href: "/admin/concepts/levers", label: "Lever Library" }],
-  },
-  {
     // Notes on running Frank (direct instruction, 2 Nov 2026).
     key: "guide",
     label: "Guide",

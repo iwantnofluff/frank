@@ -3,9 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
-// The concept generator (phase176): a client's requests, newest first, each
-// with its concepts; and asking for more (app/api/ai/concepts). The team's
-// only (RLS).
+// The concept generator (phase176): a Content Planner's requests, newest
+// first, each with its concepts; and asking for more (app/api/ai/concepts).
+// The team's only (RLS).
 export interface ConceptRow {
   id: string;
   request_id: string;
@@ -54,16 +54,16 @@ export interface ConceptRequestRow {
 const CONCEPT_COLUMNS =
   "id, request_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, approach_notes, chain, critic, rating, tags, note, creative_id, created_at";
 
-export function useConceptRequests(clientId: string | null | undefined) {
+export function useConceptRequests(projectId: string | null | undefined) {
   return useQuery({
-    queryKey: ["concept-requests", clientId],
-    enabled: !!clientId,
+    queryKey: ["concept-requests", projectId],
+    enabled: !!projectId,
     queryFn: async (): Promise<ConceptRequestRow[]> => {
       const supabase = createClient();
       const { data: requests, error } = await supabase
         .from("concept_requests")
         .select("id, project_id, month, on_date, quantity, platforms, idea, dates, created_by, created_at")
-        .eq("client_id", clientId!)
+        .eq("project_id", projectId!)
         .order("created_at", { ascending: false })
         .limit(20);
       if (error) throw error;
@@ -81,8 +81,7 @@ export function useConceptRequests(clientId: string | null | undefined) {
 }
 
 export interface GenerateInput {
-  clientId: string;
-  projectId: string | null;
+  projectId: string;
   month: string | null;
   date: string | null;
   quantity: number;
@@ -90,7 +89,7 @@ export interface GenerateInput {
   idea: string;
 }
 
-export function useGenerateConcepts(clientId: string | null | undefined) {
+export function useGenerateConcepts(projectId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: GenerateInput) => {
@@ -104,7 +103,7 @@ export function useGenerateConcepts(clientId: string | null | undefined) {
       return data as { requestId: string; count: number };
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["concept-requests", clientId], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" });
     },
   });
 }

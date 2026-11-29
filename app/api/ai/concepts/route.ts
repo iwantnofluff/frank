@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-  let body: { clientId?: string; projectId?: string | null; month?: string; date?: string; quantity?: number; platforms?: string[]; idea?: string };
+  let body: { projectId?: string; month?: string; date?: string; quantity?: number; platforms?: string[]; idea?: string };
   try {
     body = await request.json();
   } catch {
@@ -57,14 +57,23 @@ export async function POST(request: Request) {
   const quantity = Math.floor(Number(body.quantity));
   const platforms = CONCEPT_PLATFORMS.filter((p) => body.platforms?.includes(p.key));
   const idea = body.idea?.trim().slice(0, 2000) || null;
-  if (!body.clientId) return NextResponse.json({ error: "Pick a client" }, { status: 400 });
+  if (!body.projectId) return NextResponse.json({ error: "Open a Content Planner first" }, { status: 400 });
   if (!month === !date) return NextResponse.json({ error: "Pick a month or a date" }, { status: 400 });
   if (!(quantity >= 1 && quantity <= MAX_CONCEPTS)) return NextResponse.json({ error: `Ask for 1 to ${MAX_CONCEPTS} concepts` }, { status: 400 });
   if (!platforms.length) return NextResponse.json({ error: "Pick at least one platform" }, { status: 400 });
   if (date && quantity > 3) return NextResponse.json({ error: "For one date, ask for 1 to 3 concepts" }, { status: 400 });
 
-  const { data: client } = await supabase.from("clients").select("id, name, agency_id").eq("id", body.clientId).maybeSingle();
-  if (!client) return NextResponse.json({ error: "This client isn't available" }, { status: 404 });
+  // A Content Planner's concepts (decided directly); its client's brand.
+  const { data: project } = await supabase
+    .from("projects")
+    .select("id, delivery, archived_at, clients(id, name, agency_id)")
+    .eq("id", body.projectId)
+    .maybeSingle();
+  const client = project?.clients as { id: string; name: string; agency_id: string } | null | undefined;
+  if (!project || !client) return NextResponse.json({ error: "This planner isn't available" }, { status: 404 });
+  if (project.delivery !== "scheduled" || project.archived_at) {
+    return NextResponse.json({ error: "Concepts are for a Content Planner that isn't archived" }, { status: 400 });
+  }
   const [{ data: membership }, { data: agency }] = await Promise.all([
     supabase.from("memberships").select("client_id").eq("agency_id", client.agency_id).eq("user_id", user.id).is("removed_at", null).maybeSingle(),
     supabase.from("agencies").select("plan").eq("id", client.agency_id).maybeSingle(),
@@ -80,7 +89,8 @@ export async function POST(request: Request) {
     supabase.from("knowledge_entries").select("section, kind, title, body").eq("client_id", client.id).order("created_at"),
     supabase.from("agency_settings").select("house_style").eq("agency_id", client.agency_id).maybeSingle(),
     supabase.from("proofread_rules").select("id, kind, rule_key, body, from_word, to_word, enabled, options, created_at").eq("agency_id", client.agency_id),
-    supabase.from("framework_levers").select("id, name, framework, definition").eq("active", true).order("framework").order("position"),
+    // The workspace's own (phase177); a person can be on more than one.
+    supabase.from("framework_levers").select("id, name, framework, definition").eq("agency_id", client.agency_id).eq("active", true).order("framework").order("position"),
     supabase
       .from("client_monthly_strategies")
       .select("objective, key_messages, themes, offers, key_dates, notes")
@@ -175,7 +185,7 @@ export async function POST(request: Request) {
     .from("concept_requests")
     .insert({
       client_id: client.id,
-      project_id: body.projectId || null,
+      project_id: project.id,
       month,
       on_date: date,
       quantity,

@@ -4,53 +4,55 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { LEVER_COLUMNS, type Lever } from "@/lib/levers";
 
-// The concept generator's levers (phase175). The team reads the switched-on
-// ones; platform admins manage them all through Frank Admin's routes.
-export function useLevers() {
+// The workspace's levers (phase177), switched off ones too, for Settings →
+// Knowledge → Levers. The team reads them; Owners and Admins change them
+// (framework_levers RLS).
+export function useLevers(agencyId: string | undefined) {
   return useQuery({
-    queryKey: ["levers"],
+    queryKey: ["levers", agencyId],
+    enabled: !!agencyId,
     queryFn: async (): Promise<Lever[]> => {
       const { data, error } = await createClient()
         .from("framework_levers")
         .select(LEVER_COLUMNS)
-        .eq("active", true)
+        .eq("agency_id", agencyId!)
         .order("framework")
-        .order("position");
+        .order("position")
+        .order("name");
       if (error) throw error;
       return (data ?? []) as Lever[];
     },
   });
 }
 
-async function call<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "Something went wrong");
-  return data as T;
-}
-
-export function useAdminLevers() {
-  return useQuery({
-    queryKey: ["admin-levers"],
-    queryFn: async () => (await call<{ levers: Lever[] }>("/api/admin/levers", "GET")).levers,
-  });
-}
-
 export type LeverDraft = Pick<Lever, "framework" | "name" | "definition" | "applications" | "examples">;
 
-export function useSaveLever() {
+// Adding or changing a lever, or switching it on or off. A refused write
+// (not an Owner or Admin) says so rather than looking saved.
+export function useSaveLever(agencyId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { id?: string; lever?: LeverDraft; active?: boolean }) =>
-      input.id
-        ? call<{ lever: Lever }>(`/api/admin/levers/${input.id}`, "PATCH", input.lever ?? { active: input.active })
-        : call<{ lever: Lever }>("/api/admin/levers", "POST", input.lever),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["admin-levers"] });
+    mutationFn: async (input: { id?: string; lever?: LeverDraft; active?: boolean; position?: number }) => {
+      const supabase = createClient();
+      const change = input.lever ?? { active: input.active };
+      const { data, error } = input.id
+        ? await supabase
+            .from("framework_levers")
+            .update({ ...change, updated_at: new Date().toISOString() })
+            .eq("id", input.id)
+            .select("id")
+            .maybeSingle()
+        : await supabase
+            .from("framework_levers")
+            .insert({ ...input.lever, agency_id: agencyId, position: input.position ?? 0 })
+            .select("id")
+            .maybeSingle();
+      if (error) {
+        if (error.code === "23505") throw new Error("That framework already has a lever of that name");
+        throw error;
+      }
+      if (!data) throw new Error("Only Owners and Admins can change levers.");
     },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["levers", agencyId] }),
   });
 }

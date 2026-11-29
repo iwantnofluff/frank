@@ -1,37 +1,51 @@
 "use client";
 
 import { useState } from "react";
+import { useMyAgency } from "@/hooks/use-my-agency";
+import { useMyMembership } from "@/hooks/use-my-membership";
+import { useLevers, useSaveLever, type LeverDraft } from "@/hooks/use-levers";
+import { seesAllClients } from "@/lib/roles";
+import { conceptsAllowed } from "@/lib/plans";
+import { LEVER_FRAMEWORKS, leverInput, type Lever, type LeverFramework } from "@/lib/levers";
 import { SettingsHead } from "@/components/settings/SettingsHead";
-import { useAdminLevers, useSaveLever, type LeverDraft } from "@/hooks/use-levers";
-import { LEVER_FRAMEWORKS, type Lever, type LeverFramework } from "@/lib/levers";
 import { errorMessage } from "@/lib/errors";
 
-// Frank Admin → Concepts → Lever Library (phase175): the psychology levers
-// the concept generator builds on, for every workspace, by framework. Add,
-// edit, or switch one off (never deleted, so concepts tagged with it keep
-// their tag). Started with Cialdini's six; No Fluff's guides add the rest.
-export default function LeverLibraryPage() {
-  const { data: levers, isLoading, error } = useAdminLevers();
+// Settings → Knowledge → Levers (phase177, decided directly: the agency's to
+// control, not Frank Admin's): the psychology levers the concept generator
+// builds each concept on, one primary and at most one supporting, by
+// framework. Starts with Cialdini's six; Owners and Admins add, edit or
+// switch one off (never delete, so a concept keeps its tag); a User reads.
+export default function LeversPage() {
+  const { data: agency } = useMyAgency();
+  const { data: me } = useMyMembership(agency?.agencyId);
+  const canEdit = !!me && !me.client_id && seesAllClients(me.role);
+  const { data: levers, isLoading, error } = useLevers(agency?.agencyId);
+  const save = useSaveLever(agency?.agencyId);
   const [editing, setEditing] = useState<string | "new" | null>(null);
-  const save = useSaveLever();
 
   return (
-    <div style={{ maxWidth: 860 }}>
+    <div className="pad narrow">
       <SettingsHead
-        title="Lever Library"
-        description="The psychology levers every workspace's concept generator builds on. A lever switched off isn't offered for new concepts."
+        title="Levers"
+        description="The psychology levers Frank builds each concept on, such as Social Proof or Authority: one primary, at most one supporting, shown on the concept. A lever switched off isn't used for new concepts."
       />
+      {agency && !conceptsAllowed(agency.plan) && <p className="msection-d">The concept generator that uses them is on the Agency and Enterprise plans.</p>}
       {error && <p className="autherr">{errorMessage(error, "Couldn't load the levers")}</p>}
       {save.error && editing === null && <p className="autherr">{errorMessage(save.error, "Couldn't save that")}</p>}
-      <div style={{ marginBottom: 16 }}>
-        <button type="button" className="btn primary sm" disabled={editing === "new"} onClick={() => setEditing("new")}>
-          Add Lever
-        </button>
-      </div>
+      {canEdit && (
+        <div style={{ marginBottom: 16 }}>
+          <button type="button" className="btn primary sm" disabled={editing === "new"} onClick={() => setEditing("new")}>
+            Add Lever
+          </button>
+        </div>
+      )}
       {editing === "new" && (
         <LeverForm
           onCancel={() => setEditing(null)}
-          onSave={(lever) => save.mutateAsync({ lever }).then(() => setEditing(null))}
+          onSave={(lever) => {
+            const last = Math.max(0, ...(levers ?? []).filter((l) => l.framework === lever.framework).map((l) => l.position));
+            return save.mutateAsync({ lever, position: last + 1 }).then(() => setEditing(null));
+          }}
         />
       )}
       {!isLoading &&
@@ -60,21 +74,23 @@ export default function LeverLibraryPage() {
                       <b>{l.name}</b>
                       <span>{l.definition}</span>
                     </span>
-                    <span className="lever-acts">
-                      <button type="button" className="btn sm" onClick={() => setEditing(l.id)}>
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="tog"
-                        aria-pressed={l.active}
-                        aria-label={`${l.name} on`}
-                        disabled={save.isPending}
-                        onClick={() => save.mutate({ id: l.id, active: !l.active })}
-                      >
-                        <i />
-                      </button>
-                    </span>
+                    {canEdit && (
+                      <span className="lever-acts">
+                        <button type="button" className="btn sm" onClick={() => setEditing(l.id)}>
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="tog"
+                          aria-pressed={l.active}
+                          aria-label={`${l.name} on`}
+                          disabled={save.isPending}
+                          onClick={() => save.mutate({ id: l.id, active: !l.active })}
+                        >
+                          <i />
+                        </button>
+                      </span>
+                    )}
                   </div>
                 ),
               )}
@@ -98,10 +114,15 @@ function LeverForm({ lever, onSave, onCancel }: { lever?: Lever; onSave: (l: Lev
       className="panel lever-form"
       onSubmit={async (e) => {
         e.preventDefault();
+        const checked = leverInput({ framework, name, definition, applications, examples });
+        if ("error" in checked) {
+          setProblem(checked.error);
+          return;
+        }
         setSaving(true);
         setProblem(null);
         try {
-          await onSave({ framework, name, definition, applications: applications || null, examples: examples || null });
+          await onSave(checked.value);
         } catch (err) {
           setProblem(errorMessage(err, "Couldn't save the lever"));
         } finally {

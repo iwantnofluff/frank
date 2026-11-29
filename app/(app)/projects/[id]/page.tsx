@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
 import { SampleBanner } from "@/components/clients/SampleBanner";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,6 +13,7 @@ import { useHiddenStatusIds } from "@/hooks/use-stage-statuses";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { useMyAgency } from "@/hooks/use-my-agency";
+import { conceptsAllowed } from "@/lib/plans";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { seesAllClients } from "@/lib/roles";
 import { SplitButton } from "@/components/ui/SplitButton";
@@ -326,6 +328,16 @@ export default function ProjectPage({
                   <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-3-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H2.5a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V2.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 3 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
                 </svg>
               </button>
+            </>
+          )}
+          {/* The planner's concepts (phase176; the project's, decided
+              directly), on Agency and Enterprise. */}
+          {confirmedStaff && project?.delivery === "scheduled" && conceptsAllowed(myAgency?.plan) && (
+            <>
+              <span className="toolsep" />
+              <Link className="btn" href={`/projects/${id}/concepts`}>
+                Concepts
+              </Link>
             </>
           )}
           {/* Share the Table with clients who sign in (direct

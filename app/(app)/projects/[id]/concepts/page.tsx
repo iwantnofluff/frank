@@ -2,8 +2,7 @@
 
 import { use, useMemo, useState } from "react";
 import Link from "next/link";
-import { useClientDetail } from "@/hooks/use-client";
-import { useProjects } from "@/hooks/use-projects";
+import { useProject } from "@/hooks/use-project";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useKnowledgeEntries } from "@/hooks/use-knowledge-entries";
@@ -19,12 +18,13 @@ import { monthLabel } from "@/lib/monthly-strategy";
 import { DateField } from "@/components/ui/DateField";
 import { errorMessage } from "@/lib/errors";
 
-// The concept generator (phase176, its build brief): ask for a number of
-// concepts for a month or a date, on chosen platforms, for one of the
-// client's Content Planners; Frank plans, writes and checks them, and they
-// show as cards with the chain each was built through and the critic's
-// verdict. The team's only, on Agency and Enterprise, once Discovery has
-// what it needs. Nothing is added to Frank by itself.
+// The concept generator (phase176, its build brief): a Content Planner's
+// concepts (decided directly: they're the project's, not the client's).
+// Ask for a number of concepts for a month or a date, on chosen platforms;
+// Frank plans, writes and checks them from the client's brand brain, and
+// they show as cards with the chain each was built through and the critic's
+// verdict. The team's only, on Agency and Enterprise, once the client's
+// Discovery has what it needs. Nothing is added to the planner by itself.
 const monthOptions = () => {
   const now = new Date();
   return Array.from({ length: 6 }, (_, i) => {
@@ -34,35 +34,40 @@ const monthOptions = () => {
 };
 
 export default function ConceptsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const { data: client } = useClientDetail(id);
+  const { id: projectId } = use(params);
+  const { data: project } = useProject(projectId);
+  const clientId = project?.client_id ?? "";
   const { data: agency } = useMyAgency();
   const { isStaff, isPending: staffPending } = useIsStaff();
-  const { data: entries, isPending: entriesPending } = useKnowledgeEntries(id);
-  const { data: projects } = useProjects(id);
-  const { data: prefs } = useClientPreferences(id);
-  const requests = useConceptRequests(isStaff ? id : null);
-  const generate = useGenerateConcepts(id);
+  const { data: entries, isPending: entriesPending } = useKnowledgeEntries(clientId);
+  const { data: prefs } = useClientPreferences(clientId || null);
+  const requests = useConceptRequests(isStaff ? projectId : null);
+  const generate = useGenerateConcepts(projectId);
 
-  const planners = useMemo(() => (projects ?? []).filter((p) => p.delivery === "scheduled" && !p.archived_at), [projects]);
   const months = useMemo(() => monthOptions(), []);
   const [timing, setTiming] = useState<"month" | "date">("month");
   const [month, setMonth] = useState(months[0]);
   const [date, setDate] = useState("");
   const [quantity, setQuantity] = useState(8);
   const [platforms, setPlatforms] = useState<string[]>(["instagram"]);
-  const [projectId, setProjectId] = useState<string>("");
   const [idea, setIdea] = useState("");
-  const planner = projectId || planners[0]?.id || "";
-  const { data: plannerPosts } = useCreatives(planner);
+  const { data: plannerPosts } = useCreatives(projectId);
 
-  if (staffPending || !agency) return <div className="pad" />;
+  if (staffPending || !agency || !project) return <div className="pad" />;
   if (!isStaff) {
     return (
       <div className="pad">
         <div className="empty">
           <b>Concepts are your agency&rsquo;s</b>
         </div>
+      </div>
+    );
+  }
+  if (project.delivery !== "scheduled") {
+    return (
+      <div className="pad narrow">
+        <h1 className="h1">Concepts</h1>
+        <p className="sub">Concepts are for Content Planners.</p>
       </div>
     );
   }
@@ -78,7 +83,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   const label = (key: string) => KNOWLEDGE_SECTIONS.find((s) => s.key === key)?.label ?? key;
 
   // A hint for a month, never a choice (the brief): the contract's posts a
-  // month, less those already planned in the chosen planner that month.
+  // month, less those already planned in this planner that month.
   const planned = timing === "month" ? (plannerPosts ?? []).filter((c) => !c.archived_at && c.scheduled_at?.slice(0, 7) === month.slice(0, 7)).length : 0;
   const contracted = prefs?.contracted_posts_per_month ?? null;
   const suggested = contracted ? Math.max(0, contracted - planned) : null;
@@ -88,10 +93,13 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   return (
     <div className="pad concepts">
       <div className="pageh">
+        <Link className="concept-back" href={`/projects/${projectId}`}>
+          {project.name}
+        </Link>
         <h1 className="h1">Concepts</h1>
         <p className="sub">
-          {client?.name ?? "This client"}: Frank plans, writes and checks post concepts from the brand&rsquo;s Discovery, strategy and
-          house style. Nothing is added to a planner until you choose to.
+          Frank plans, writes and checks post concepts for this planner from {project.clients?.name ?? "the client"}&rsquo;s Discovery,
+          strategy and your house style. Nothing is added to the planner until you choose to.
         </p>
       </div>
 
@@ -103,7 +111,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
             {missing.map((key, i) => (
               <span key={key}>
                 {i > 0 && (i === missing.length - 1 ? " and " : ", ")}
-                <Link href={`/clients/${id}/settings/knowledge#kb-${key}`}>{label(key)}</Link>
+                <Link href={`/clients/${clientId}/settings/knowledge#kb-${key}`}>{label(key)}</Link>
               </span>
             ))}{" "}
             in Discovery.
@@ -117,8 +125,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
           e.preventDefault();
           if (!canGenerate) return;
           generate.mutate({
-            clientId: id,
-            projectId: planner || null,
+            projectId,
             month: timing === "month" ? month : null,
             date: timing === "date" ? date : null,
             quantity,
@@ -170,17 +177,6 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
               </span>
             )}
           </div>
-          <div className="field">
-            <label htmlFor="cPlanner">For</label>
-            <select id="cPlanner" className="bin one" value={planner} onChange={(e) => setProjectId(e.target.value)}>
-              {planners.length === 0 && <option value="">No Content Planner yet</option>}
-              {planners.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
         <div className="field">
           <label>Platforms</label>
@@ -217,17 +213,16 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
 
       {requests.isError && <p className="autherr">{errorMessage(requests.error, "Couldn't load the concepts")}</p>}
       {(requests.data ?? []).map((r, i) => (
-        <RequestBlock key={r.id} request={r} open={i === 0} planners={planners} />
+        <RequestBlock key={r.id} request={r} open={i === 0} />
       ))}
     </div>
   );
 }
 
-function RequestBlock({ request, open, planners }: { request: ConceptRequestRow; open: boolean; planners: { id: string; name: string }[] }) {
+function RequestBlock({ request, open }: { request: ConceptRequestRow; open: boolean }) {
   const [shown, setShown] = useState(open);
   const when = request.month ? monthLabel(request.month) : request.on_date ? new Date(`${request.on_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const platforms = request.platforms.map((k) => CONCEPT_PLATFORMS.find((p) => p.key === k)?.label ?? k).join(", ");
-  const planner = planners.find((p) => p.id === request.project_id)?.name;
   return (
     <section className="concept-req">
       <button type="button" className="concept-req-h" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
@@ -235,8 +230,7 @@ function RequestBlock({ request, open, planners }: { request: ConceptRequestRow;
           {request.concepts.length} concept{request.concepts.length === 1 ? "" : "s"} for {when}
         </b>
         <span>
-          {platforms}
-          {planner ? ` · for ${planner}` : ""} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+          {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
         </span>
       </button>
       {shown && (
