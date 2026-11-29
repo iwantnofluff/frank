@@ -62,6 +62,8 @@ export const DOWN_TAGS = [
 export const UP_TAGS = ["Great hook", "Right tone", "Strong idea", "Good use of date"] as const;
 
 export interface PlanSlot {
+  // A short name for the idea (phase179: shown before it's written up).
+  title?: string;
   date: string;
   time: string;
   platform: string;
@@ -150,7 +152,13 @@ const platformsBlock = (c: ConceptContext) =>
   c.platforms.map((p) => `- ${p.key} (${p.label}): formats ${p.formats.map((f) => `${f.id} (${f.label})`).join(", ")}`).join("\n");
 
 // Step 1: the slots, one a concept, chosen through the chain.
-export function planPrompt(c: ConceptContext, quantity: number): string {
+export function planPrompt(
+  c: ConceptContext,
+  quantity: number,
+  // More Ideas (phase179): ideas already in this set, and those dismissed
+  // with their reasons; new ones must differ from both.
+  avoid?: { kept: string[]; dismissed: string[] },
+): string {
   return [
     "You are a senior social strategist at an agency, planning post concepts for a client brand, aimed at visibility and awareness.",
     `Plan exactly ${quantity} concept slot${quantity === 1 ? "" : "s"} for ${c.when}.`,
@@ -160,6 +168,17 @@ export function planPrompt(c: ConceptContext, quantity: number): string {
     "Spread the month: across features, buckets, funnel stages and formats, so no one message dominates. Put a date-led slot on its date, or a few days before it for an offer; fill the rest with evergreen slots. Don't use a day already planned unless there's no other.",
     "Consider the dates and seasonal moments in this period that could matter to this brand (from its industry dates, its strategy's key dates, and widely known festivals, national and awareness days in its markets). Say why each might fit, and whether to use it. Not every festival fits every brand: skip any that don't. For religious or solemn days, plan a respectful post, never a hard sell.",
     "Suggest a posting time per slot (HH:MM, 24-hour), a sensible default for the platform.",
+    "Give each slot a short title (three to six words) and its idea in one or two plain sentences: what the post is and why it works for the reader. The account manager decides from these which to write up, so make each idea clear on its own.",
+    ...(avoid
+      ? [
+          "",
+          "These ideas are already in this set; don't repeat them:",
+          ...avoid.kept.map((k) => `- ${k}`),
+          ...(avoid.dismissed.length
+            ? ["The account manager dismissed these; avoid what made them wrong:", ...avoid.dismissed.map((d) => `- ${d}`)]
+            : []),
+        ]
+      : []),
     "",
     "## Platforms and formats",
     platformsBlock(c),
@@ -173,7 +192,7 @@ export function planPrompt(c: ConceptContext, quantity: number): string {
     brandBlock(c),
     "",
     "Reply with one JSON object and nothing else:",
-    '{"dates":[{"name":"","date":"YYYY-MM-DD","why":"","use":true}],"slots":[{"date":"YYYY-MM-DD","time":"HH:MM","platform":"instagram","format":"ig_reel","feature":"","wiifm":"","bucket":"","levers":["primary","supporting"],"funnel":"awareness","dateHook":null,"angle":"one line on the idea"}]}',
+    '{"dates":[{"name":"","date":"YYYY-MM-DD","why":"","use":true}],"slots":[{"title":"","date":"YYYY-MM-DD","time":"HH:MM","platform":"instagram","format":"ig_reel","feature":"","wiifm":"","bucket":"","levers":["primary","supporting"],"funnel":"awareness","dateHook":null,"angle":"the idea in one or two sentences"}]}',
   ]
     .filter((l) => l !== "")
     .join("\n");
@@ -259,6 +278,7 @@ export function parsePlan(text: string, c: ConceptContext): { slots: PlanSlot[];
     const time = /^\d{2}:\d{2}$/.test(str(s.time)) ? str(s.time) : "10:00";
     const funnel = (FUNNEL_STAGES as readonly string[]).includes(str(s.funnel)) ? str(s.funnel) : "awareness";
     return {
+      title: str(s.title) || str(s.angle).split(/[.:]/)[0].slice(0, 60) || "Untitled idea",
       date,
       time,
       platform: formats.get(format)!,

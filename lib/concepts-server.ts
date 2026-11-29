@@ -7,7 +7,20 @@ import { houseStyle } from "@/lib/house-style";
 import { resolveRules, writingRules, type ProofreadRuleRow } from "@/lib/proofread-rules";
 import { filledFields } from "@/lib/monthly-strategy";
 import { formatById } from "@/lib/formats";
-import { CONCEPT_PLATFORMS, type ConceptContext } from "@/lib/concepts";
+import { runAiTask } from "@/lib/ai/run-ai-task";
+import {
+  CONCEPT_PLATFORMS,
+  WRITE_BATCH,
+  criticPrompt,
+  parseCritic,
+  parseWritten,
+  untraceable,
+  writePrompt,
+  type ConceptContext,
+  type CriticResult,
+  type PlanSlot,
+  type WrittenConcept,
+} from "@/lib/concepts";
 
 const SECTION_LABELS: Record<string, string> = Object.fromEntries(KNOWLEDGE_SECTIONS.map((s) => [s.key, s.label]));
 const NIL = "00000000-0000-0000-0000-000000000000";
@@ -60,7 +73,7 @@ export async function conceptSetup(
     // The team's recent verdicts on this client's concepts (phase178).
     supabase
       .from("concepts")
-      .select("title, rating, tags, note, creative_id, chain")
+      .select("title, rating, tags, note, creative_id, chain, state")
       .eq("client_id", client.id)
       .or("rating.not.is.null,note.not.is.null,creative_id.not.is.null")
       .order("updated_at", { ascending: false })
@@ -113,7 +126,15 @@ export async function conceptSetup(
     idea: input.idea,
     teamFeedback: (rated.data ?? []).map((r) => ({
       title: r.title as string,
-      verdict: r.creative_id ? "added to the planner" : r.rating === 1 ? "liked" : r.rating === -1 ? "disliked" : "noted",
+      verdict: r.creative_id
+        ? "added to the planner"
+        : r.state === "dismissed"
+          ? "idea dismissed"
+          : r.rating === 1
+            ? "liked"
+            : r.rating === -1
+              ? "disliked"
+              : "noted",
       tags: (r.tags as string[] | null) ?? [],
       note: (r.note as string | null) ?? null,
       levers: ((r.chain as { levers?: string[] } | null)?.levers ?? []).join(" + "),
@@ -126,4 +147,93 @@ function monthDaysOf(month: string): string[] {
   const [y, m] = month.split("-").map(Number);
   const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return Array.from({ length: n }, (_, i) => `${month.slice(0, 8)}${String(i + 1).padStart(2, "0")}`);
+}
+
+// Writing up slots (phase179: the OK'd ideas, or a regenerate): in batches
+// side by side, then the critic by the same batches, every call counted. A
+// critic that fails leaves a concept unscored rather than lost. Claims are
+// checked against the Proof Bank again here.
+export async function writeSlots(
+  supabase: SupabaseClient,
+  userId: string,
+  agencyId: string,
+  ctx: ConceptContext,
+  proof: ConceptContext["proof"],
+  slots: PlanSlot[],
+  rework?: { previous: string; feedback: string },
+): Promise<{ error: string; status: number } | { written: { slot: PlanSlot; fields: Record<string, unknown> }[] }> {
+  const batches: PlanSlot[][] = [];
+  for (let i = 0; i < slots.length; i += WRITE_BATCH) batches.push(slots.slice(i, i + WRITE_BATCH));
+  const writes = await Promise.all(
+    batches.map(async (batch) => {
+      const r = await runAiTask(supabase, agencyId, userId, "concept_write", writePrompt(ctx, batch, rework));
+      if (!r.ok) return { error: r.error, status: r.status };
+      const concepts = parseWritten(r.text ?? "", batch.length);
+      return concepts ? { concepts } : { error: "Frank's concepts didn't come back in a form it could use. Try again.", status: 502 };
+    }),
+  );
+  const failed = writes.find((w) => "error" in w) as { error: string; status: number } | undefined;
+  if (failed) return failed;
+  const pairs = batches.map((batch, b) => batch.map((slot, i) => ({ slot, concept: (writes[b] as { concepts: WrittenConcept[] }).concepts[i] })));
+  const critics = await Promise.all(
+    pairs.map(async (batch) => {
+      const r = await runAiTask(supabase, agencyId, userId, "concept_critic", criticPrompt(ctx, batch));
+      return r.ok ? parseCritic(r.text ?? "", batch.length) : null;
+    }),
+  );
+  const proofIds = proof.map((p) => p.id);
+  return {
+    written: pairs.flatMap((batch, b) =>
+      batch.map(({ slot, concept }, i) => {
+        const critic: CriticResult | null = critics[b]?.[i] ?? null;
+        const invented = untraceable(concept.claims, proofIds);
+        return {
+          slot,
+          fields: {
+            title: concept.title,
+            visual_concept: concept.visualConcept,
+            text_on_image: concept.textOnImage,
+            copy_options: concept.copy,
+            approach_notes: concept.approachNotes,
+            claims: concept.claims.map((cl) => ({ claim: cl.claim, source: cl.source, proof: proof.find((p) => p.id === cl.source.trim().toUpperCase()) ?? null })),
+            critic: critic
+              ? { ...critic, flags: [...critic.flags, ...invented.map((c) => `Not in the Proof Bank: ${c}`)], verdict: invented.length ? "rework" : critic.verdict }
+              : { score: null, verdict: invented.length ? "rework" : null, reasoning: "The critic didn't answer this time.", notes: {}, flags: invented.map((c) => `Not in the Proof Bank: ${c}`) },
+          },
+        };
+      }),
+    ),
+  };
+}
+
+// A stored concept's slot, from its row and chain.
+export function slotOf(row: Record<string, unknown>, ctx: ConceptContext): PlanSlot {
+  const chain = (row.chain ?? {}) as Record<string, unknown>;
+  return {
+    title: (row.title as string) ?? undefined,
+    date: (row.slot_date as string) ?? ctx.days[0],
+    time: (row.slot_time as string) ?? "10:00",
+    platform: (row.platform as string) ?? ctx.platforms[0]?.key ?? "instagram",
+    format: (row.format as string) ?? ctx.platforms[0]?.formats[0]?.id ?? "ig_feed",
+    feature: String(chain.feature ?? ""),
+    wiifm: String(chain.wiifm ?? ""),
+    bucket: String(chain.bucket ?? ""),
+    levers: Array.isArray(chain.levers) ? (chain.levers as string[]) : [],
+    funnel: String(chain.funnel ?? "awareness"),
+    dateHook: (chain.dateHook as string | null) ?? null,
+    angle: String(chain.angle ?? ""),
+  };
+}
+
+// A planned slot's chain, as stored on its concept.
+export function chainOf(slot: PlanSlot) {
+  return {
+    feature: slot.feature,
+    wiifm: slot.wiifm,
+    bucket: slot.bucket,
+    levers: slot.levers,
+    funnel: slot.funnel,
+    dateHook: slot.dateHook,
+    angle: slot.angle,
+  };
 }

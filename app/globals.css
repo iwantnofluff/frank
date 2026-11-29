@@ -6404,6 +6404,59 @@ textarea.cxin {
 .concept-edit input {
   width: 100%;
 }
+/* Ideas before concepts (phase179): OK'd ringed green, Held faded amber;
+   dismissed ones collapse to a line with their reasons and Undo. */
+.idea-card.ok {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+.idea-card.held {
+  opacity: 0.75;
+}
+.idea-angle {
+  margin: 0;
+  font-size: 13.7px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.idea-acts {
+  display: flex;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.idea-acts .btn[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action-soft);
+  color: var(--action);
+}
+.idea-dismissed-list {
+  margin: 12px 0 0;
+}
+.idea-dismissed-list summary {
+  cursor: pointer;
+  font-size: 13.2px;
+  color: var(--muted);
+}
+.idea-dismissed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.idea-dismissed .btn {
+  align-self: flex-start;
+}
+.idea-dismissed-t b {
+  font-weight: 600;
+  font-size: 13.7px;
+}
+.concept-sub {
+  margin: 22px 0 10px;
+  font-size: 14.2px;
+  font-weight: 600;
+}
 .concept-critic {
   padding: 9px 11px;
   border-radius: 7px;

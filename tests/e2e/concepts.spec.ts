@@ -45,7 +45,7 @@ test("the gate and the plan keep the generator closed until it can run", async (
   await page.getByRole("link", { name: "Concepts", exact: true }).click();
   await page.waitForURL(url);
   await expect(page.locator(".kb-gate")).toContainText("Before Frank can suggest concepts", { timeout: 20_000 });
-  await expect(page.getByRole("button", { name: /^Suggest 8 Concepts/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Suggest 8 Ideas/ })).toBeDisabled();
   const refused = await page.request.post(`${APP_URL}/api/ai/concepts`, {
     data: { projectId: frank.projectId, month: "2026-11-01", quantity: 2, platforms: ["instagram"] },
   });
@@ -104,7 +104,7 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
   await page.getByRole("button", { name: "Facebook" }).click();
   await page.getByLabel("How Many").fill("3");
   await page.getByLabel(/A Rough Idea/).fill("Coaches for Diwali");
-  await page.getByRole("button", { name: /^Suggest 3 Concepts/ }).click();
+  await page.getByRole("button", { name: /^Suggest 3 Ideas/ }).click();
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0]).toMatchObject({ projectId: frank.projectId, quantity: 3, platforms: ["instagram", "facebook"], idea: "Coaches for Diwali", date: null });
 
@@ -187,4 +187,71 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   const refused = await page.request.post(`${APP_URL}/api/ai/concepts/regenerate`, { data: { conceptId: concept!.id } });
   expect(refused.status()).toBe(409);
   expect((await refused.json()).error).toBe("This concept is already in the planner");
+});
+
+// Ideas before concepts (phase179, decided directly): OK, Hold or Dismiss
+// each; Write Up OK'd sends only the OK'd; More Ideas replaces dismissed
+// ones; the routes refuse what they can't use before any AI call.
+test("ideas are OK'd, held or dismissed, and only the OK'd are written up", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
+  await fillGate(frank);
+  const s = anon();
+  await s.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: req } = await s
+    .from("concept_requests")
+    .insert({ client_id: frank.clientId, project_id: frank.projectId, month: "2026-12-01", quantity: 3, platforms: ["instagram"] })
+    .select("id")
+    .single();
+  const idea = (position: number, title: string) => ({
+    request_id: req!.id,
+    client_id: frank.clientId,
+    position,
+    slot_date: `2026-12-0${position + 1}`,
+    slot_time: "10:00",
+    platform: "instagram",
+    format: "ig_feed",
+    title,
+    chain: { feature: "Coaches", wiifm: "Better coaching", levers: ["Authority"], funnel: "awareness", angle: `${title}, in a line.` },
+    state: "idea",
+  });
+  const { data: ideas } = await s.from("concepts").insert([idea(0, "Coach Drills"), idea(1, "Parent Questions"), idea(2, "Ground Poll")]).select("id, title");
+  const id = (t: string) => ideas!.find((i) => i.title === t)!.id;
+  const states = async () =>
+    Object.fromEntries(((await admin.from("concepts").select("title, state, tags").eq("request_id", req!.id)).data ?? []).map((r) => [r.title, [r.state, r.tags]]));
+
+  const sent: unknown[] = [];
+  await page.route("**/api/ai/concepts/write", async (r) => {
+    sent.push(r.request().postDataJSON());
+    await r.fulfill({ json: { written: 1 } });
+  });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  const card = (t: string) => page.locator(".idea-card", { hasText: t });
+  await expect(card("Coach Drills")).toContainText("Coach Drills, in a line.", { timeout: 20_000 });
+  await expect(page.getByRole("button", { name: /^Write Up OK.d$/ })).toBeDisabled();
+  await card("Coach Drills").getByRole("button", { name: "OK", exact: true }).click();
+  await card("Parent Questions").getByRole("button", { name: "Hold" }).click();
+  await card("Ground Poll").getByRole("button", { name: "Dismiss" }).click();
+  await expect(card("Coach Drills").locator(".tag")).toHaveText("OK’d");
+  await expect(card("Parent Questions").locator(".tag")).toHaveText("Held");
+  await page.locator(".idea-dismissed-list summary").click();
+  await page.locator(".idea-dismissed").getByRole("button", { name: "Doesn't fit the date" }).click();
+  await expect.poll(states).toEqual({ "Coach Drills": ["ok", []], "Parent Questions": ["held", []], "Ground Poll": ["dismissed", ["Doesn't fit the date"]] });
+  await expect(page.getByRole("button", { name: /^More Ideas \(1\)/ })).toBeEnabled();
+
+  await page.getByRole("button", { name: /^Write Up OK.d \(1\)/ }).click();
+  await expect.poll(() => sent).toEqual([{ conceptIds: [id("Coach Drills")] }]);
+
+  // Undo brings a dismissed idea back.
+  await page.locator(".idea-dismissed").getByRole("button", { name: "Undo" }).click();
+  await expect(card("Ground Poll")).toBeVisible();
+  await expect.poll(async () => (await states())["Ground Poll"]).toEqual(["idea", []]);
+
+  // Refused before any AI call: a held idea isn't written up; More Ideas
+  // with nothing dismissed; Regenerate on an idea.
+  const call = (path: string, data: unknown) => page.request.post(`${APP_URL}/api/ai/concepts/${path}`, { data });
+  expect((await call("write", { conceptIds: [id("Parent Questions")] })).status()).toBe(409);
+  expect((await call("more", { requestId: req!.id })).status()).toBe(409);
+  expect((await call("regenerate", { conceptId: id("Ground Poll") })).status()).toBe(409);
 });

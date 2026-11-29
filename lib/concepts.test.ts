@@ -75,3 +75,12 @@ test("a regenerate carries the previous concept and the feedback; the team's ver
   assert.match(p, /Their feedback: Thumbs down\. Note: too salesy/);
   assert.match(planPrompt(c, 1), /- "Sale post" \(Scarcity\): disliked, Off-brand tone\. Note: Never mention discounts/);
 });
+
+test("ideas carry a short title; More Ideas names what to avoid", () => {
+  const plan = parsePlan('{"slots":[{"title":"Coach Drills","date":"2026-11-03","angle":"Five drills."},{"date":"2026-11-04","angle":"A poll on grounds: which is nearest"}]}', ctx())!;
+  assert.deepEqual(plan.slots.map((s) => s.title), ["Coach Drills", "A poll on grounds"]);
+  const p = planPrompt(ctx(), 1, { kept: ["Coach Drills: Five drills."], dismissed: ["Ground Poll: a poll (Doesn't fit the date)"] });
+  assert.match(p, /already in this set; don't repeat them:\n- Coach Drills: Five drills\./);
+  assert.match(p, /dismissed these; avoid what made them wrong:\n- Ground Poll: a poll \(Doesn't fit the date\)/);
+  assert.match(planPrompt(ctx(), 1), /Give each slot a short title/);
+});

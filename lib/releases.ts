@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.124.0",
+    date: "2026-11-29",
+    title: "Ideas before concepts",
+    changes: [
+      "Suggest now gives short ideas first, in about half a minute: OK, Hold or Dismiss each.",
+      "Write Up OK'd turns the OK'd ideas into full concepts; More Ideas replaces the ones you dismissed.",
+    ],
+  },
+  {
     version: "1.123.1",
     date: "2026-11-29",
     title: "Clearer prompts on Concepts",

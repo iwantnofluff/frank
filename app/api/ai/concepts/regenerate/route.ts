@@ -27,12 +27,14 @@ export async function POST(request: Request) {
 
   const { data: old } = await supabase
     .from("concepts")
-    .select("id, request_id, client_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, chain, rating, tags, note, replaced_at, creative_id")
+    .select("id, request_id, client_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, chain, rating, tags, note, replaced_at, creative_id, state")
     .eq("id", body.conceptId)
     .maybeSingle();
   if (!old) return NextResponse.json({ error: "This concept isn't available" }, { status: 404 });
   if (old.replaced_at) return NextResponse.json({ error: "This concept has already been replaced" }, { status: 409 });
   if (old.creative_id) return NextResponse.json({ error: "This concept is already in the planner" }, { status: 409 });
+  // An idea is OK'd and written up, or dismissed (phase179), not regenerated.
+  if (old.state !== "written") return NextResponse.json({ error: "Write this idea up first" }, { status: 409 });
   const { data: req } = await supabase.from("concept_requests").select("project_id, month, on_date, platforms, idea").eq("id", old.request_id).maybeSingle();
   if (!req?.project_id) return NextResponse.json({ error: "This concept's planner isn't available" }, { status: 404 });
 

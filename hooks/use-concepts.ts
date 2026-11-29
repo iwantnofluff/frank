@@ -45,6 +45,8 @@ export interface ConceptRow {
   edited_at: string | null;
   regenerated_from: string | null;
   added_at: string | null;
+  // phase179: an idea, OK'd, held, dismissed, or written in full.
+  state: "idea" | "ok" | "held" | "dismissed" | "written";
 }
 
 // What can be edited on a card.
@@ -71,7 +73,7 @@ export interface ConceptRequestRow {
 }
 
 const CONCEPT_COLUMNS =
-  "id, request_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, approach_notes, chain, critic, rating, tags, note, creative_id, created_at, picked_toi, picked_copy, original, edited_at, regenerated_from, added_at";
+  "id, request_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, approach_notes, chain, critic, rating, tags, note, creative_id, created_at, picked_toi, picked_copy, original, edited_at, regenerated_from, added_at, state";
 
 export function useConceptRequests(projectId: string | null | undefined) {
   return useQuery({
@@ -136,7 +138,7 @@ export function useUpdateConcept(projectId: string | null | undefined) {
   return useMutation({
     mutationFn: async (input: {
       concept: ConceptRow;
-      change: Partial<Pick<ConceptRow, "rating" | "tags" | "note" | "picked_toi" | "picked_copy">> & { fields?: ConceptFields };
+      change: Partial<Pick<ConceptRow, "rating" | "tags" | "note" | "picked_toi" | "picked_copy" | "state">> & { fields?: ConceptFields };
     }) => {
       const { concept, change } = input;
       const { fields, ...rest } = change;
@@ -236,6 +238,31 @@ export function useAddConceptsToPlanner(projectId: string, teamUserIds: string[]
       }
       return added;
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+  });
+}
+
+async function post<T>(path: string, body: unknown, fallback: string): Promise<T> {
+  const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? fallback);
+  return data as T;
+}
+
+// Write Up OK'd (phase179): the OK'd ideas written in full, with the critic.
+export function useWriteUpIdeas(projectId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (conceptIds: string[]) => post<{ written: number }>("/api/ai/concepts/write", { conceptIds }, "Couldn't write them up"),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+  });
+}
+
+// More Ideas (phase179): one new idea for each dismissed one.
+export function useMoreIdeas(projectId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (requestId: string) => post<{ added: number }>("/api/ai/concepts/more", { requestId }, "Couldn't suggest more ideas"),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
   });
 }

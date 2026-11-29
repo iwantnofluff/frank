@@ -12,10 +12,13 @@ import {
   useAddConceptsToPlanner,
   useConceptRequests,
   useGenerateConcepts,
+  useMoreIdeas,
   useRegenerateConcept,
+  useWriteUpIdeas,
   type ConceptRequestRow,
 } from "@/hooks/use-concepts";
 import { ConceptCard } from "@/components/concepts/ConceptCard";
+import { IdeaCard } from "@/components/concepts/IdeaCard";
 import { conceptsAllowed } from "@/lib/plans";
 import { conceptGateMissing } from "@/lib/concept-gate";
 import { KNOWLEDGE_SECTIONS } from "@/lib/knowledge-sections";
@@ -209,10 +212,10 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
         {generate.error && <p className="autherr">{errorMessage(generate.error, "Couldn't suggest concepts")}</p>}
         <div className="concept-acts">
           <button type="submit" className="btn primary" disabled={!canGenerate}>
-            {generate.isPending ? "Frank is working…" : `Suggest ${quantity} Concept${quantity === 1 ? "" : "s"}`}
+            {generate.isPending ? "Frank is working…" : `Suggest ${quantity} Idea${quantity === 1 ? "" : "s"}`}
           </button>
           {generate.isPending && (
-            <span className="concept-hint ai-working">Planning, writing and checking them. This can take a minute or two.</span>
+            <span className="concept-hint ai-working">Planning them. This can take half a minute.</span>
           )}
         </div>
       </form>
@@ -240,21 +243,31 @@ function RequestBlock({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const add = useAddConceptsToPlanner(projectId, teamUserIds);
   const regenerate = useRegenerateConcept(projectId);
+  const writeUp = useWriteUpIdeas(projectId);
+  const more = useMoreIdeas(projectId);
   const [redoing, setRedoing] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // The written-up concepts' own line, apart from the ideas'.
+  const [writtenNote, setWrittenNote] = useState<string | null>(null);
   const when = request.month ? monthLabel(request.month) : request.on_date ? new Date(`${request.on_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const platforms = request.platforms.map((k) => CONCEPT_PLATFORMS.find((p) => p.key === k)?.label ?? k).join(", ");
-  const picked = request.concepts.filter((c) => selected.has(c.id) && !c.creative_id);
-  const disliked = request.concepts.filter((c) => c.rating === -1 && !c.creative_id);
-  const inPlanner = request.concepts.filter((c) => c.creative_id).length;
+  // Ideas first (phase179), then the concepts written from them.
+  const ideas = request.concepts.filter((c) => c.state === "idea" || c.state === "ok" || c.state === "held");
+  const okd = ideas.filter((c) => c.state === "ok");
+  const dismissed = request.concepts.filter((c) => c.state === "dismissed");
+  const written = request.concepts.filter((c) => c.state === "written");
+  const picked = written.filter((c) => selected.has(c.id) && !c.creative_id);
+  const disliked = written.filter((c) => c.rating === -1 && !c.creative_id);
+  const inPlanner = written.filter((c) => c.creative_id).length;
   return (
     <section className="concept-req">
       <button type="button" className="concept-req-h" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
         <b>
-          {request.concepts.length} concept{request.concepts.length === 1 ? "" : "s"} for {when}
+          {ideas.length + written.length} idea{ideas.length + written.length === 1 ? "" : "s"} for {when}
         </b>
         <span>
           {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+          {written.length ? ` · ${written.length} written up` : ""}
           {inPlanner ? ` · ${inPlanner} in the planner` : ""}
         </span>
       </button>
@@ -273,6 +286,52 @@ function RequestBlock({
               </ul>
             </details>
           )}
+          {(ideas.length > 0 || dismissed.length > 0) && (
+            <>
+              <div className="concept-bar">
+                <button
+                  type="button"
+                  className="btn primary sm"
+                  disabled={!okd.length || writeUp.isPending}
+                  onClick={() =>
+                    writeUp.mutate(
+                      okd.map((c) => c.id),
+                      { onSuccess: (r) => setNote(`${r.written} written up below.`) },
+                    )
+                  }
+                >
+                  {writeUp.isPending ? "Writing them up…" : `Write Up OK’d${okd.length ? ` (${okd.length})` : ""}`}
+                </button>
+                <button
+                  type="button"
+                  className="btn sm"
+                  disabled={!dismissed.length || more.isPending}
+                  onClick={() => more.mutate(request.id, { onSuccess: (r) => setNote(`${r.added} new idea${r.added === 1 ? "" : "s"}.`) })}
+                >
+                  {more.isPending ? "Thinking…" : `More Ideas${dismissed.length ? ` (${dismissed.length})` : ""}`}
+                </button>
+                {writeUp.isPending && <span className="concept-hint ai-working">Writing and checking them. This can take a minute.</span>}
+                {!writeUp.isPending && note && <span className="concept-hint">{note}</span>}
+              </div>
+              {(writeUp.error || more.error) && <p className="autherr">{errorMessage(writeUp.error ?? more.error, "Couldn't do that")}</p>}
+              <div className="concept-grid">
+                {ideas.map((c) => (
+                  <IdeaCard key={c.id} idea={c} projectId={projectId} />
+                ))}
+              </div>
+              {dismissed.length > 0 && (
+                <details className="idea-dismissed-list">
+                  <summary>Dismissed ({dismissed.length})</summary>
+                  {dismissed.map((c) => (
+                    <IdeaCard key={c.id} idea={c} projectId={projectId} />
+                  ))}
+                </details>
+              )}
+            </>
+          )}
+          {written.length > 0 && (
+          <>
+          <h4 className="concept-sub">Written Up</h4>
           <div className="concept-bar">
             <button
               type="button"
@@ -282,7 +341,7 @@ function RequestBlock({
                 add.mutate(picked, {
                   onSuccess: (n) => {
                     setSelected(new Set());
-                    setNote(`${n} added to the planner at Concept.`);
+                    setWrittenNote(`${n} added to the planner at Concept.`);
                   },
                 })
               }
@@ -295,7 +354,7 @@ function RequestBlock({
               disabled={!disliked.length || redoing}
               onClick={async () => {
                 setRedoing(true);
-                setNote(null);
+                setWrittenNote(null);
                 let done = 0;
                 // Two at a time, so a batch doesn't crowd the AI provider.
                 for (let i = 0; i < disliked.length; i += 2) {
@@ -303,16 +362,16 @@ function RequestBlock({
                   done += results.filter((r) => r.status === "fulfilled").length;
                 }
                 setRedoing(false);
-                setNote(`${done} of ${disliked.length} regenerated.`);
+                setWrittenNote(`${done} of ${disliked.length} regenerated.`);
               }}
             >
               {redoing ? "Regenerating…" : `Regenerate All Thumbs-Down${disliked.length ? ` (${disliked.length})` : ""}`}
             </button>
-            {note && <span className="concept-hint">{note}</span>}
+            {writtenNote && <span className="concept-hint">{writtenNote}</span>}
           </div>
           {add.error && <p className="autherr">{errorMessage(add.error, "Couldn't add them")}</p>}
           <div className="concept-grid">
-            {request.concepts.map((c) => (
+            {written.map((c) => (
               <ConceptCard
                 key={c.id}
                 concept={c}
@@ -329,6 +388,8 @@ function RequestBlock({
               />
             ))}
           </div>
+          </>
+          )}
         </>
       )}
     </section>

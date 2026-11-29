@@ -615,13 +615,14 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "steps",
         items: [
-          "Choose a month or one date, how many concepts (for a month, it suggests a number from the client's contract, less what's already planned), the platforms, and if you like a rough idea to build them around. Then Suggest.",
-          "Frank plans each concept through its chain (feature, WIIFM, bucket, lever, funnel stage, date, format), writes three Text on Image and three caption options, and a critic scores it. Any claim not in the Proof Bank is flagged. Dates Frank considered shows which festivals and days it used or skipped, and why: check them.",
+          "Choose a month or one date, how many ideas (for a month, it suggests a number from the client's contract, less what's already planned), the platforms, and if you like a rough idea to build them around. Then Suggest.",
+          "Frank plans each idea through its chain (feature, WIIFM, bucket, lever, funnel stage, date, format) and shows it short: its day and format, a title and the idea in a line or two. Dates Frank considered shows which festivals and days it used or skipped, and why: check them.",
+          "On each idea: OK it, Hold it for later, or Dismiss it (with a reason if you like). More Ideas suggests one new idea for each dismissed one, unlike what you dismissed. Write Up OK'd writes the OK'd ideas in full: three Text on Image and three caption options each, the visual and the approach, and a critic scores them, flagging any claim not in the Proof Bank.",
           "On each card: thumbs up or down, with a reason or two and a note if you like; pick the Text on Image and caption you want; Edit it in place (Frank's version is kept); or Regenerate a new one for the same slot, written with your feedback. Regenerate All Thumbs-Down does every one you disliked.",
           "Tick the ones you want and Add Selected to Planner. Each becomes a post at Concept on its day and time, with its format, the picked Text on Image, and the visual, the picked caption and the approach in its Concept, ready for your client to approve.",
         ],
       },
-      { kind: "note", text: "Every step is one or more AI requests, counted towards your workspace's monthly limit: a month of 31 concepts takes about 17. Nothing reaches the planner unless you add it, and every request is kept on the page, chosen or not. Clients never see concepts until they're posts." },
+      { kind: "note", text: "Every step is one or more AI requests, counted towards your workspace's monthly limit: Suggest and More Ideas one each, Write Up two for every four ideas. Nothing reaches the planner unless you add it, and every idea is kept on the page, chosen or not. Clients never see concepts until they're posts." },
     ],
   },
   {
