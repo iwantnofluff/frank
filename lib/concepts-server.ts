@@ -1,0 +1,129 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { clientContext } from "@/lib/ai/client-context";
+import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
+import { conceptGateMissing } from "@/lib/concept-gate";
+import { conceptsAllowed } from "@/lib/plans";
+import { houseStyle } from "@/lib/house-style";
+import { resolveRules, writingRules, type ProofreadRuleRow } from "@/lib/proofread-rules";
+import { filledFields } from "@/lib/monthly-strategy";
+import { formatById } from "@/lib/formats";
+import { CONCEPT_PLATFORMS, type ConceptContext } from "@/lib/concepts";
+
+const SECTION_LABELS: Record<string, string> = Object.fromEntries(KNOWLEDGE_SECTIONS.map((s) => [s.key, s.label]));
+const NIL = "00000000-0000-0000-0000-000000000000";
+
+export type ConceptSetup =
+  | { error: string; status: number; missing?: string[] }
+  | { ctx: ConceptContext; client: { id: string; name: string; agency_id: string }; projectId: string; proofIds: string[]; proof: ConceptContext["proof"] };
+
+// Everything a concept is written from (phase176), read as the caller: the
+// planner and its client, who may (the team, on Agency and Enterprise), the
+// gate, and the brand brain. Shared by generating and regenerating, so both
+// read the brand the same way.
+export async function conceptSetup(
+  supabase: SupabaseClient,
+  userId: string,
+  input: { projectId: string; month: string | null; date: string | null; platforms: string[]; idea: string | null },
+): Promise<ConceptSetup> {
+  // A Content Planner's concepts (decided directly); its client's brand.
+  const { data: project } = await supabase
+    .from("projects")
+    .select("id, delivery, archived_at, clients(id, name, agency_id)")
+    .eq("id", input.projectId)
+    .maybeSingle();
+  const client = project?.clients as { id: string; name: string; agency_id: string } | null | undefined;
+  if (!project || !client) return { error: "This planner isn't available", status: 404 };
+  if (project.delivery !== "scheduled" || project.archived_at) return { error: "Concepts are for a Content Planner that isn't archived", status: 400 };
+  const [{ data: membership }, { data: agency }] = await Promise.all([
+    supabase.from("memberships").select("client_id").eq("agency_id", client.agency_id).eq("user_id", userId).is("removed_at", null).maybeSingle(),
+    supabase.from("agencies").select("plan").eq("id", client.agency_id).maybeSingle(),
+  ]);
+  if (!membership || membership.client_id !== null) return { error: "Staff access required", status: 403 };
+  if (!conceptsAllowed(agency?.plan as string | undefined)) return { error: "The concept generator is on the Agency and Enterprise plans", status: 403 };
+
+  const { month, date } = input;
+  const days = month ? monthDaysOf(month) : [date!];
+  const strategyMonth = month ?? `${date!.slice(0, 8)}01`;
+  const [knowledge, settings, ruleRows, levers, strategy, projects, rated] = await Promise.all([
+    supabase.from("knowledge_entries").select("section, kind, title, body").eq("client_id", client.id).order("created_at"),
+    supabase.from("agency_settings").select("house_style").eq("agency_id", client.agency_id).maybeSingle(),
+    supabase.from("proofread_rules").select("id, kind, rule_key, body, from_word, to_word, enabled, options, created_at").eq("agency_id", client.agency_id),
+    // The workspace's own (phase177); a person can be on more than one.
+    supabase.from("framework_levers").select("id, name, framework, definition").eq("agency_id", client.agency_id).eq("active", true).order("framework").order("position"),
+    supabase
+      .from("client_monthly_strategies")
+      .select("objective, key_messages, themes, offers, key_dates, notes")
+      .eq("client_id", client.id)
+      .eq("month", strategyMonth)
+      .maybeSingle(),
+    supabase.from("projects").select("id").eq("client_id", client.id).is("archived_at", null),
+    // The team's recent verdicts on this client's concepts (phase178).
+    supabase
+      .from("concepts")
+      .select("title, rating, tags, note, creative_id, chain")
+      .eq("client_id", client.id)
+      .or("rating.not.is.null,note.not.is.null,creative_id.not.is.null")
+      .order("updated_at", { ascending: false })
+      .limit(20),
+  ]);
+  if (knowledge.error) return { error: "Couldn't load this client's Knowledge", status: 500 };
+  const entries = knowledge.data ?? [];
+  const missing = conceptGateMissing(entries);
+  if (missing.length) {
+    return { error: `Write in ${missing.map((k) => SECTION_LABELS[k] ?? k).join(", ")} in Discovery first`, status: 409, missing };
+  }
+
+  // What's already planned on these days, in the client's projects.
+  const projectIds = (projects.data ?? []).map((p) => p.id as string);
+  const { data: plannedRows } = projectIds.length
+    ? await supabase
+        .from("creatives")
+        .select("name, scheduled_at")
+        .in("project_id", projectIds)
+        .is("archived_at", null)
+        .gte("scheduled_at", `${days[0]}T00:00:00Z`)
+        .lte("scheduled_at", `${days[days.length - 1]}T23:59:59Z`)
+    : { data: [] as { name: string; scheduled_at: string }[] };
+  const { otherPosts, clientFeedback } = await clientContext(supabase, client.id, NIL);
+
+  const written = entries.filter((e) => e.kind === "text" && e.body?.trim() && !isPendingNote(e));
+  const proof = written
+    .filter((e) => e.section === "proof_bank")
+    .map((e, i) => ({ id: `P${i + 1}`, claim: (e.title as string) ?? "", source: e.body as string }));
+  const platforms = CONCEPT_PLATFORMS.filter((p) => input.platforms.includes(p.key));
+  const ctx: ConceptContext = {
+    clientName: client.name,
+    when: month
+      ? new Date(`${month}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+      : new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+    days,
+    platforms: platforms.map((p) => ({ key: p.key, label: p.label, formats: p.formats.map((id) => ({ id, label: formatById(id)?.label ?? id })) })),
+    knowledge: written
+      .filter((e) => e.section !== "proof_bank" && e.section !== "protected_terms")
+      .map((e) => ({ section: SECTION_LABELS[e.section as string] ?? (e.section as string), title: (e.title as string) ?? "", body: e.body as string })),
+    proof,
+    rules: written.filter((e) => e.section === "protected_terms").map((e) => `${e.title}: ${e.body}`),
+    houseStyle: houseStyle(settings.data?.house_style as string | null | undefined),
+    writingRules: writingRules(resolveRules((ruleRows.data ?? []) as ProofreadRuleRow[])),
+    levers: (levers.data ?? []).map((l) => ({ id: l.id as string, name: l.name as string, framework: l.framework as string, definition: l.definition as string })),
+    strategy: filledFields(strategy.data).map((f) => `${f.label}: ${f.value}`).join("\n") || null,
+    planned: (plannedRows ?? []).map((p) => ({ date: (p.scheduled_at as string).slice(0, 10), name: p.name as string })),
+    approvedPosts: otherPosts.map((p) => ({ name: p.name, text: p.copy.map((c) => `${c.label}: ${c.text}`).join(" | ") })),
+    clientFeedback: clientFeedback.map((f) => ({ post: f.post, body: f.body })),
+    idea: input.idea,
+    teamFeedback: (rated.data ?? []).map((r) => ({
+      title: r.title as string,
+      verdict: r.creative_id ? "added to the planner" : r.rating === 1 ? "liked" : r.rating === -1 ? "disliked" : "noted",
+      tags: (r.tags as string[] | null) ?? [],
+      note: (r.note as string | null) ?? null,
+      levers: ((r.chain as { levers?: string[] } | null)?.levers ?? []).join(" + "),
+    })),
+  };
+  return { ctx, client, projectId: project.id as string, proofIds: proof.map((p) => p.id), proof };
+}
+
+function monthDaysOf(month: string): string[] {
+  const [y, m] = month.split("-").map(Number);
+  const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return Array.from({ length: n }, (_, i) => `${month.slice(0, 8)}${String(i + 1).padStart(2, "0")}`);
+}

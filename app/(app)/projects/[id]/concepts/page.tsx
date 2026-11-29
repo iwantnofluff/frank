@@ -8,12 +8,18 @@ import { useMyAgency } from "@/hooks/use-my-agency";
 import { useKnowledgeEntries } from "@/hooks/use-knowledge-entries";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useCreatives } from "@/hooks/use-creatives";
-import { useConceptRequests, useGenerateConcepts, type ConceptRequestRow, type ConceptRow } from "@/hooks/use-concepts";
+import {
+  useAddConceptsToPlanner,
+  useConceptRequests,
+  useGenerateConcepts,
+  useRegenerateConcept,
+  type ConceptRequestRow,
+} from "@/hooks/use-concepts";
+import { ConceptCard } from "@/components/concepts/ConceptCard";
 import { conceptsAllowed } from "@/lib/plans";
 import { conceptGateMissing } from "@/lib/concept-gate";
 import { KNOWLEDGE_SECTIONS } from "@/lib/knowledge-sections";
 import { CONCEPT_PLATFORMS, MAX_CONCEPTS } from "@/lib/concepts";
-import { formatById } from "@/lib/formats";
 import { monthLabel } from "@/lib/monthly-strategy";
 import { DateField } from "@/components/ui/DateField";
 import { errorMessage } from "@/lib/errors";
@@ -213,16 +219,34 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
 
       {requests.isError && <p className="autherr">{errorMessage(requests.error, "Couldn't load the concepts")}</p>}
       {(requests.data ?? []).map((r, i) => (
-        <RequestBlock key={r.id} request={r} open={i === 0} />
+        <RequestBlock key={r.id} request={r} open={i === 0} projectId={projectId} teamUserIds={project.default_team_user_ids ?? []} />
       ))}
     </div>
   );
 }
 
-function RequestBlock({ request, open }: { request: ConceptRequestRow; open: boolean }) {
+function RequestBlock({
+  request,
+  open,
+  projectId,
+  teamUserIds,
+}: {
+  request: ConceptRequestRow;
+  open: boolean;
+  projectId: string;
+  teamUserIds: string[];
+}) {
   const [shown, setShown] = useState(open);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const add = useAddConceptsToPlanner(projectId, teamUserIds);
+  const regenerate = useRegenerateConcept(projectId);
+  const [redoing, setRedoing] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const when = request.month ? monthLabel(request.month) : request.on_date ? new Date(`${request.on_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const platforms = request.platforms.map((k) => CONCEPT_PLATFORMS.find((p) => p.key === k)?.label ?? k).join(", ");
+  const picked = request.concepts.filter((c) => selected.has(c.id) && !c.creative_id);
+  const disliked = request.concepts.filter((c) => c.rating === -1 && !c.creative_id);
+  const inPlanner = request.concepts.filter((c) => c.creative_id).length;
   return (
     <section className="concept-req">
       <button type="button" className="concept-req-h" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
@@ -231,6 +255,7 @@ function RequestBlock({ request, open }: { request: ConceptRequestRow; open: boo
         </b>
         <span>
           {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+          {inPlanner ? ` · ${inPlanner} in the planner` : ""}
         </span>
       </button>
       {shown && (
@@ -248,101 +273,64 @@ function RequestBlock({ request, open }: { request: ConceptRequestRow; open: boo
               </ul>
             </details>
           )}
+          <div className="concept-bar">
+            <button
+              type="button"
+              className="btn primary sm"
+              disabled={!picked.length || add.isPending}
+              onClick={() =>
+                add.mutate(picked, {
+                  onSuccess: (n) => {
+                    setSelected(new Set());
+                    setNote(`${n} added to the planner at Concept.`);
+                  },
+                })
+              }
+            >
+              {add.isPending ? "Adding…" : `Add Selected to Planner${picked.length ? ` (${picked.length})` : ""}`}
+            </button>
+            <button
+              type="button"
+              className="btn sm"
+              disabled={!disliked.length || redoing}
+              onClick={async () => {
+                setRedoing(true);
+                setNote(null);
+                let done = 0;
+                // Two at a time, so a batch doesn't crowd the AI provider.
+                for (let i = 0; i < disliked.length; i += 2) {
+                  const results = await Promise.allSettled(disliked.slice(i, i + 2).map((c) => regenerate.mutateAsync({ conceptId: c.id })));
+                  done += results.filter((r) => r.status === "fulfilled").length;
+                }
+                setRedoing(false);
+                setNote(`${done} of ${disliked.length} regenerated.`);
+              }}
+            >
+              {redoing ? "Regenerating…" : `Regenerate All Thumbs-Down${disliked.length ? ` (${disliked.length})` : ""}`}
+            </button>
+            {note && <span className="concept-hint">{note}</span>}
+          </div>
+          {add.error && <p className="autherr">{errorMessage(add.error, "Couldn't add them")}</p>}
           <div className="concept-grid">
             {request.concepts.map((c) => (
-              <ConceptCard key={c.id} concept={c} />
+              <ConceptCard
+                key={c.id}
+                concept={c}
+                projectId={projectId}
+                selected={selected.has(c.id)}
+                onSelect={(on) =>
+                  setSelected((set) => {
+                    const next = new Set(set);
+                    if (on) next.add(c.id);
+                    else next.delete(c.id);
+                    return next;
+                  })
+                }
+              />
             ))}
           </div>
         </>
       )}
     </section>
-  );
-}
-
-function ConceptCard({ concept: c }: { concept: ConceptRow }) {
-  const day = c.slot_date ? new Date(`${c.slot_date}T00:00:00Z`) : null;
-  const score = c.critic.score ?? null;
-  const chain: [string, string | undefined | null][] = [
-    ["Feature", c.chain.feature],
-    ["WIIFM", c.chain.wiifm],
-    ["Bucket", c.chain.bucket],
-    ["Lever", c.chain.levers?.join(" + ")],
-    ["Funnel", c.chain.funnel],
-    ["Date", c.chain.dateHook],
-  ];
-  return (
-    <article className="concept-card" aria-label={c.title}>
-      <div className="concept-top">
-        <span className="concept-when">
-          {day ? day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "No date"}
-          {c.slot_time ? ` · ${c.slot_time}` : ""} · {formatById(c.format ?? "")?.label ?? c.format}
-        </span>
-        {score !== null && (
-          <span className={`tag ${c.critic.verdict === "rework" ? "amber" : "green"}`} title="The critic's score">
-            {score}/10{c.critic.verdict === "rework" ? " · Rework" : ""}
-          </span>
-        )}
-      </div>
-      <h3>{c.title}</h3>
-      {c.visual_concept && (
-        <div className="concept-part">
-          <span className="concept-k">Visual Concept</span>
-          <p>{c.visual_concept}</p>
-        </div>
-      )}
-      <Options label="Text on Image" items={c.text_on_image} />
-      <Options label="Caption" items={c.copy_options} />
-      {c.approach_notes && (
-        <div className="concept-part">
-          <span className="concept-k">Approach</span>
-          <p>{c.approach_notes}</p>
-        </div>
-      )}
-      <div className="concept-chain">
-        {chain
-          .filter(([, v]) => v)
-          .map(([k, v]) => (
-            <span key={k}>
-              <b>{k}</b> {v}
-            </span>
-          ))}
-      </div>
-      {(c.chain.claims?.length ?? 0) > 0 && (
-        <div className="concept-part">
-          <span className="concept-k">Claims</span>
-          <ul className="concept-claims">
-            {c.chain.claims!.map((cl, i) => (
-              <li key={i}>
-                {cl.claim} <span className="concept-src">{cl.proof ? `Proof Bank: ${cl.proof.source}` : "Not in the Proof Bank"}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {(c.critic.reasoning || (c.critic.flags?.length ?? 0) > 0) && (
-        <div className="concept-critic">
-          {c.critic.reasoning && <p>{c.critic.reasoning}</p>}
-          {c.critic.flags?.map((f, i) => (
-            <p className="concept-flag" key={i}>
-              {f}
-            </p>
-          ))}
-        </div>
-      )}
-    </article>
-  );
-}
-
-function Options({ label, items }: { label: string; items: string[] }) {
-  if (!items.length) return null;
-  return (
-    <div className="concept-part">
-      <span className="concept-k">{label}</span>
-      <ol className="concept-opts">
-        {items.map((t, i) => (
-          <li key={i}>{t}</li>
-        ))}
-      </ol>
-    </div>
   );
 }

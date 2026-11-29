@@ -6228,20 +6228,64 @@ textarea.cxin {
   font-weight: 600;
 }
 .concept-part p,
-.concept-opts,
 .concept-claims {
   margin: 2px 0 0;
   font-size: 13.2px;
   line-height: 1.5;
   color: var(--ink);
 }
-.concept-opts,
 .concept-claims {
   padding-left: 18px;
 }
-.concept-opts li + li,
 .concept-claims li + li {
   margin-top: 4px;
+}
+/* The options, one picked (phase178): a row each, the picked one ringed. */
+.concept-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+}
+.concept-opt {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  text-align: left;
+  font: inherit;
+  font-size: 13.2px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+.concept-opt[aria-checked="true"] {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+.concept-opt:disabled {
+  cursor: default;
+}
+.concept-opt-n {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--canvas);
+  font-size: 11.2px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.concept-opt[aria-checked="true"] .concept-opt-n {
+  background: var(--action);
+  color: #fff;
 }
 .concept-k {
   font-size: 11.7px;
@@ -6269,6 +6313,96 @@ textarea.cxin {
 .concept-src {
   font-size: 12.2px;
   color: var(--muted);
+}
+.concept-card.selected {
+  border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action);
+}
+.concept-card.added {
+  opacity: 0.85;
+}
+.concept-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.concept-badges {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.concept-review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.concept-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.concept-thumbs svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  vertical-align: -2px;
+}
+.concept-thumbs .btn[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action-soft);
+  color: var(--action);
+}
+.concept-down {
+  display: inline-block;
+  transform: scaleY(-1);
+}
+.concept-spacer {
+  flex: 1;
+}
+.concept-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.concept-note {
+  width: 100%;
+  font-size: 13.2px;
+}
+.concept-added {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13.2px;
+  color: var(--ink);
+}
+.concept-added a {
+  color: var(--action);
+}
+.concept-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.concept-bar .concept-hint {
+  margin: 0;
+}
+.concept-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.concept-edit textarea,
+.concept-edit input {
+  width: 100%;
 }
 .concept-critic {
   padding: 9px 11px;

@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { monthDays, parseCritic, parsePlan, parseWritten, planPrompt, untraceable, type ConceptContext } from "./concepts.ts";
+import { monthDays, parseCritic, parsePlan, parseWritten, planPrompt, untraceable, writePrompt, type ConceptContext } from "./concepts.ts";
 
 const ctx = (over: Partial<ConceptContext> = {}): ConceptContext => ({
   clientName: "Kickstart FC",
@@ -64,4 +64,14 @@ test("the plan prompt names the period, the planned days, the levers and the pro
   assert.match(p, /- Authority \(cialdini\): Experts\./);
   assert.match(p, /- P1: UEFA C coaches \(source: Certificates\.\)/);
   assert.match(p, /never mention price/);
+});
+
+test("a regenerate carries the previous concept and the feedback; the team's verdicts reach every prompt", () => {
+  const c = ctx({ teamFeedback: [{ title: "Sale post", verdict: "disliked", tags: ["Off-brand tone"], note: "Never mention discounts", levers: "Scarcity" }] });
+  const slot = { date: "2026-11-08", time: "18:00", platform: "instagram", format: "ig_reel", feature: "Coaches", wiifm: "Better", bucket: "Festive", levers: ["Liking"], funnel: "retention", dateHook: null, angle: "Greeting" };
+  const p = writePrompt(c, [slot], { previous: "BUY NOW", feedback: "Thumbs down. Note: too salesy" });
+  assert.match(p, /This is a replacement/);
+  assert.match(p, /Previous concept: BUY NOW/);
+  assert.match(p, /Their feedback: Thumbs down\. Note: too salesy/);
+  assert.match(planPrompt(c, 1), /- "Sale post" \(Scarcity\): disliked, Off-brand tone\. Note: Never mention discounts/);
 });

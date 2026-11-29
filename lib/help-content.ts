@@ -605,6 +605,26 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    id: "concepts",
+    title: "Suggest Concepts with Frank",
+    category: "claude",
+    audience: "team",
+    summary: "Ask Frank for post concepts for a Content Planner, review them, and add the ones you want.",
+    blocks: [
+      { kind: "p", text: "On the Agency and Enterprise plans, a Content Planner has Concepts in its header. Frank plans, writes and checks post concepts for it from the client's Discovery, its strategy for the month, your House Style and Levers, and what your team has liked before. It needs About, Vision and Mission, Prioritised Features, Target Audience, Tone of Voice, Competitors and Online Presence written in the client's Discovery first, and says which are missing." },
+      {
+        kind: "steps",
+        items: [
+          "Choose a month or one date, how many concepts (for a month, it suggests a number from the client's contract, less what's already planned), the platforms, and if you like a rough idea to build them around. Then Suggest.",
+          "Frank plans each concept through its chain (feature, WIIFM, bucket, lever, funnel stage, date, format), writes three Text on Image and three caption options, and a critic scores it. Any claim not in the Proof Bank is flagged. Dates Frank considered shows which festivals and days it used or skipped, and why: check them.",
+          "On each card: thumbs up or down, with a reason or two and a note if you like; pick the Text on Image and caption you want; Edit it in place (Frank's version is kept); or Regenerate a new one for the same slot, written with your feedback. Regenerate All Thumbs-Down does every one you disliked.",
+          "Tick the ones you want and Add Selected to Planner. Each becomes a post at Concept on its day and time, with its format, the picked Text on Image, and the visual, the picked caption and the approach in its Concept, ready for your client to approve.",
+        ],
+      },
+      { kind: "note", text: "Every step is one or more AI requests, counted towards your workspace's monthly limit: a month of 31 concepts takes about 17. Nothing reaches the planner unless you add it, and every request is kept on the page, chosen or not. Clients never see concepts until they're posts." },
+    ],
+  },
+  {
     id: "design-with-frank",
     title: "Design with Frank",
     category: "claude",

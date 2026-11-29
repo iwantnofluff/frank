@@ -41,7 +41,25 @@ export interface ConceptContext {
   approvedPosts: { name: string; text: string }[];
   clientFeedback: { post: string; body: string }[];
   idea: string | null;
+  // The team's recent verdicts on this client's concepts (phase178): lean
+  // towards what was liked or added, away from what was disliked.
+  teamFeedback?: { title: string; verdict: string; tags: string[]; note: string | null; levers: string }[];
 }
+
+// The reason tags offered on a concept card (the brief): after a thumbs
+// down, and after a thumbs up.
+export const DOWN_TAGS = [
+  "Off-brand tone",
+  "Wrong product or feature",
+  "Weak hook",
+  "Wrong format",
+  "Doesn't fit the date",
+  "Claim issue",
+  "Too similar to past posts",
+  "Too similar to a reference",
+  "Other",
+] as const;
+export const UP_TAGS = ["Great hook", "Right tone", "Strong idea", "Good use of date"] as const;
 
 export interface PlanSlot {
   date: string;
@@ -115,6 +133,16 @@ export function brandBlock(c: ConceptContext): string {
     ...(c.clientFeedback.length
       ? ["", "## What the client has asked for in comments", ...c.clientFeedback.map((f) => `- On "${f.post}": ${cut(f.body, 300)}`)]
       : []),
+    ...(c.teamFeedback?.length
+      ? [
+          "",
+          "## The agency team's verdicts on earlier concepts for this brand (lean towards what they liked or added, away from what they disliked)",
+          ...c.teamFeedback.map(
+            (f) =>
+              `- "${cut(f.title, 120)}"${f.levers ? ` (${f.levers})` : ""}: ${f.verdict}${f.tags.length ? `, ${f.tags.join(", ")}` : ""}${f.note ? `. Note: ${cut(f.note, 300)}` : ""}`,
+          ),
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -152,9 +180,16 @@ export function planPrompt(c: ConceptContext, quantity: number): string {
 }
 
 // Step 2: the concepts, written for their slots.
-export function writePrompt(c: ConceptContext, slots: PlanSlot[]): string {
+export function writePrompt(c: ConceptContext, slots: PlanSlot[], rework?: { previous: string; feedback: string }): string {
   return [
     "You are a senior copywriter at an agency, writing post concepts for a client brand from a strategist's plan.",
+    ...(rework
+      ? [
+          "This is a replacement for a concept the account manager wasn't happy with. Write a fresh concept for the same slot that answers their feedback; don't repeat the previous concept's idea or lines.",
+          `Previous concept: ${cut(rework.previous, 1500)}`,
+          `Their feedback: ${cut(rework.feedback, 1000)}`,
+        ]
+      : []),
     "For each slot write: a short title; the visual concept (a clear description a designer can work from); three Text on Image options and three caption options, each leading with the WIIFM (the benefit to the customer, early); and approach notes explaining the WIIFM approach in two or three sentences.",
     "Never invent a claim. Any statistic, superlative or result must come from the Proof Bank, with its id as the source; list each one under claims. If there's no proof for it, don't say it.",
     "Follow the Client Rules and the brand's voice; then the house style. Never copy another brand's copy, visuals or characters.",

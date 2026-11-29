@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.123.0",
+    date: "2026-11-29",
+    title: "Review and add concepts",
+    changes: [
+      "On each concept: thumbs up or down with reasons and a note, pick the Text on Image and caption, edit it, or Regenerate a new one with your feedback.",
+      "Tick concepts and Add Selected to Planner: each becomes a post at Concept, ready for the client to approve.",
+      "Frank learns from what your team liked and disliked for each client.",
+    ],
+  },
+  {
     version: "1.122.1",
     date: "2026-11-29",
     title: "Concepts in the planner; your own levers",

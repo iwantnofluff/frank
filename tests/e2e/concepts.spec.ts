@@ -93,7 +93,9 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(card.locator(".concept-top .tag")).toHaveText("6/10 · Rework");
   await expect(card).toContainText("Sun 8 Nov · 18:00 · Instagram Reel");
-  await expect(card.locator(".concept-opts").first().locator("li")).toHaveText(["Happy Diwali", "Bright Diwali", "From our family"]);
+  const toi = card.getByRole("radiogroup", { name: "Text on Image" }).getByRole("radio");
+  await expect(toi.locator("span:nth-child(2)")).toHaveText(["Happy Diwali", "Bright Diwali", "From our family"]);
+  await expect(toi.first()).toHaveAttribute("aria-checked", "true");
   await expect(card.locator(".concept-chain")).toContainText("Lever Liking");
   await expect(card).toContainText("Proof Bank: Certificates");
   await expect(card.locator(".concept-flag")).toHaveText("Not in the Proof Bank: small squads");
@@ -111,4 +113,78 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
   await c.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
   expect((await c.from("concepts").select("id").eq("client_id", frank.clientId)).data).toEqual([]);
   expect((await c.from("concept_requests").select("id").eq("client_id", frank.clientId)).data).toEqual([]);
+});
+
+// Reviewing (phase178, the brief): thumbs, tags, a note and the picked
+// options are kept; an edit keeps Frank's version; selected concepts go into
+// the planner as posts at Concept, with the brief; Regenerate is refused for
+// one already added (before any AI call).
+test("rating, picking, editing and adding concepts to the planner", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
+  await fillGate(frank);
+  const s = anon();
+  await s.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: req } = await s
+    .from("concept_requests")
+    .insert({ client_id: frank.clientId, project_id: frank.projectId, month: "2026-12-01", quantity: 1, platforms: ["instagram"] })
+    .select("id")
+    .single();
+  const { data: concept } = await s
+    .from("concepts")
+    .insert({
+      request_id: req!.id,
+      client_id: frank.clientId,
+      slot_date: "2026-12-05",
+      slot_time: "18:00",
+      platform: "instagram",
+      format: "ig_reel",
+      title: "Rain can't stop us",
+      visual_concept: "Kids on indoor turf in the rain.",
+      text_on_image: ["Rain outside. Training inside.", "Monsoon? We play on.", "Never miss a session"],
+      copy_options: ["Caption one.", "Caption two.", "Caption three."],
+      approach_notes: "Uninterrupted training.",
+      chain: { feature: "Indoor turf", levers: ["Authority"], funnel: "awareness" },
+      critic: { score: 7, verdict: "keep", reasoning: "Clear." },
+    })
+    .select("id")
+    .single();
+  const row = async () =>
+    (await admin.from("concepts").select("rating, tags, note, picked_toi, picked_copy, title, original, creative_id, added_at").eq("id", concept!.id).single()).data!;
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  const card = page.locator(".concept-card").first();
+  await expect(card).toContainText("Rain can't stop us", { timeout: 20_000 });
+  await card.getByRole("button", { name: "Thumbs down" }).click();
+  await card.getByRole("button", { name: "Weak hook" }).click();
+  await card.getByLabel("Note").fill("Lean on the coaches");
+  await page.locator("h1").click();
+  await card.getByRole("radiogroup", { name: "Text on Image" }).getByRole("radio").nth(2).click();
+  await card.getByRole("radiogroup", { name: "Caption" }).getByRole("radio").nth(1).click();
+  await expect.poll(row).toMatchObject({ rating: -1, tags: ["Weak hook"], note: "Lean on the coaches", picked_toi: 2, picked_copy: 1 });
+  // A thumbs up offers its own tags, and clears the others.
+  await card.getByRole("button", { name: "Thumbs up" }).click();
+  await expect(card.getByRole("button", { name: "Great hook" })).toBeVisible();
+  await expect.poll(row).toMatchObject({ rating: 1, tags: [] });
+
+  await card.getByRole("button", { name: "Edit" }).click();
+  const editing = page.locator(".concept-card", { has: page.locator(".concept-edit") });
+  await editing.getByLabel("Title").fill("Rain can't stop our coaches");
+  await editing.getByRole("button", { name: "Save" }).click();
+  await expect(card.locator(".tag", { hasText: "Edited" })).toBeVisible();
+  await expect.poll(async () => (await row()).original?.title).toBe("Rain can't stop us");
+
+  await card.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Add Selected to Planner (1)" }).click();
+  await expect(card).toContainText("In the planner.", { timeout: 20_000 });
+  const { data: post } = await admin.from("creatives").select("id, stage, format, concept, slide_text, scheduled_at").eq("id", (await row()).creative_id!).single();
+  expect(post).toMatchObject({ stage: 1, format: "ig_reel", slide_text: ["Never miss a session"] });
+  expect(post!.concept).toBe("Kids on indoor turf in the rain.\n\nCaption: Caption two.\n\nApproach: Uninterrupted training.");
+  expect((await admin.from("copy_versions").select("id").eq("creative_id", post!.id)).data).toEqual([]);
+
+  // Already added: no Regenerate, and the route refuses before calling a model.
+  const refused = await page.request.post(`${APP_URL}/api/ai/concepts/regenerate`, { data: { conceptId: concept!.id } });
+  expect(refused.status()).toBe(409);
+  expect((await refused.json()).error).toBe("This concept is already in the planner");
 });
