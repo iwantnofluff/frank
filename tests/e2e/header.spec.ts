@@ -16,7 +16,8 @@ test("search lists matching clients and projects, marked as such, and opens one"
   await box.fill("e2e test");
   const results = page.getByRole("listbox", { name: "Search results" });
   const client = results.getByRole("option", { name: /E2E Test Client\s*Client$/ });
-  const project = results.getByRole("option", { name: /E2E Test Project/ });
+  // The project itself, not a post in it (whose line names the project too).
+  const project = results.getByRole("option", { name: /E2E Test Project/ }).filter({ has: page.locator(".gsearch-kind", { hasText: /^Project$/ }) });
   await expect(client).toBeVisible();
   await expect(project).toContainText("Project");
   // A project shows its client.
