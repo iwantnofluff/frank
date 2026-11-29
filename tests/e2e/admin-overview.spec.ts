@@ -83,7 +83,9 @@ test("the overview reports plan changes, a trial ending, a failed payment and a 
     expect(aiError).toBeNull();
 
     await page.reload();
-    await expect(group(page, "Upgrades").locator(".srow", { hasText: "E2E Test Agency" })).toContainText("Free → Growth");
+    // Its own row: every test workspace shares the name, and others
+    // running alongside change plan too (to Starter or Agency, not Growth).
+    await expect(group(page, "Upgrades").locator(".srow", { hasText: "E2E Test Agency" }).filter({ hasText: "Free → Growth" }).first()).toBeVisible();
     await expect(group(page, "Failed payments").locator(".srow", { hasText: "E2E Test Agency" })).toBeVisible();
     await expect(group(page, "Revenue by plan").locator(".srow", { hasText: "Growth" })).toContainText("a month");
     await expect(group(page, "Near a limit").locator(".srow", { hasText: "E2E Test Agency" })).toContainText("AI requests 320 of 400");

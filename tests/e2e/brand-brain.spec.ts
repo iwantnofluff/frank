@@ -14,8 +14,8 @@ test("Discovery says what the concept generator still needs, on Agency and above
   await frank.loginAsStaff(page);
   const url = `${APP_URL}/clients/${frank.clientId}/settings/knowledge`;
 
-  // Below Agency: no panel.
-  await admin.from("agencies").update({ plan: "growth" }).eq("id", frank.agencyId);
+  // Below Agency (Starter): no panel.
+  await admin.from("agencies").update({ plan: "starter" }).eq("id", frank.agencyId);
   await page.goto(url);
   await expect(page.locator("#kb-proof_bank .panel-h b")).toHaveText("Proof Bank", { timeout: 20_000 });
   await expect(page.locator(".kb-gate")).toHaveCount(0);
