@@ -267,6 +267,7 @@ function RequestBlock({
         </b>
         <span>
           {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+          {request.created_by_name ? ` by ${request.created_by_name}` : ""}
           {written.length ? ` · ${written.length} written up` : ""}
           {inPlanner ? ` · ${inPlanner} in the planner` : ""}
         </span>

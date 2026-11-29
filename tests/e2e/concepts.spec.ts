@@ -167,17 +167,20 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   await card.getByRole("button", { name: "Thumbs up" }).click();
   await expect(card.getByRole("button", { name: "Great hook" })).toBeVisible();
   await expect.poll(row).toMatchObject({ rating: 1, tags: [] });
+  // Who did what (phase180).
+  await expect(card.locator(".concept-by")).toHaveText("Thumbs up from E2E Staff");
 
   await card.getByRole("button", { name: "Edit" }).click();
   const editing = page.locator(".concept-card", { has: page.locator(".concept-edit") });
   await editing.getByLabel("Title").fill("Rain can't stop our coaches");
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(card.locator(".tag", { hasText: "Edited" })).toBeVisible();
+  await expect(card.locator(".concept-by")).toHaveText("Thumbs up from E2E Staff · Edited by E2E Staff");
   await expect.poll(async () => (await row()).original?.title).toBe("Rain can't stop us");
 
   await card.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Add Selected to Planner (1)" }).click();
-  await expect(card).toContainText("In the planner.", { timeout: 20_000 });
+  await expect(card).toContainText("In the planner, added by E2E Staff.", { timeout: 20_000 });
   const { data: post } = await admin.from("creatives").select("id, stage, format, concept, slide_text, scheduled_at").eq("id", (await row()).creative_id!).single();
   expect(post).toMatchObject({ stage: 1, format: "ig_reel", slide_text: ["Never miss a session"] });
   expect(post!.concept).toBe("Kids on indoor turf in the rain.\n\nCaption: Caption two.\n\nApproach: Uninterrupted training.");
@@ -200,7 +203,14 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   await s.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
   const { data: req } = await s
     .from("concept_requests")
-    .insert({ client_id: frank.clientId, project_id: frank.projectId, month: "2026-12-01", quantity: 3, platforms: ["instagram"] })
+    .insert({
+      client_id: frank.clientId,
+      project_id: frank.projectId,
+      month: "2026-12-01",
+      quantity: 3,
+      platforms: ["instagram"],
+      created_by: (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id,
+    })
     .select("id")
     .single();
   const idea = (position: number, title: string) => ({
@@ -230,10 +240,12 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   const card = (t: string) => page.locator(".idea-card", { hasText: t });
   await expect(card("Coach Drills")).toContainText("Coach Drills, in a line.", { timeout: 20_000 });
   await expect(page.getByRole("button", { name: /^Write Up OK.d$/ })).toBeDisabled();
+  await expect(page.locator(".concept-req-h")).toContainText("by E2E Staff");
   await card("Coach Drills").getByRole("button", { name: "OK", exact: true }).click();
   await card("Parent Questions").getByRole("button", { name: "Hold" }).click();
   await card("Ground Poll").getByRole("button", { name: "Dismiss" }).click();
   await expect(card("Coach Drills").locator(".tag")).toHaveText("OK’d");
+  await expect(card("Coach Drills").locator(".concept-by")).toHaveText("OK’d by E2E Staff");
   await expect(card("Parent Questions").locator(".tag")).toHaveText("Held");
   await page.locator(".idea-dismissed-list summary").click();
   await page.locator(".idea-dismissed").getByRole("button", { name: "Doesn't fit the date" }).click();

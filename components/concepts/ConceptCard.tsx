@@ -40,6 +40,12 @@ export function ConceptCard({
     ["Date", c.chain.dateHook],
   ];
   const set = (change: Parameters<typeof update.mutate>[0]["change"]) => update.mutate({ concept: c, change });
+  // Who did what (phase180).
+  const name = (id: string | null) => (id ? (c.names[id] ?? null) : null);
+  const people = [
+    c.rating && name(c.decided_by) ? `${c.rating === 1 ? "Thumbs up" : "Thumbs down"} from ${name(c.decided_by)}` : null,
+    c.edited_at && name(c.edited_by) ? `Edited by ${name(c.edited_by)}` : null,
+  ].filter(Boolean);
 
   return (
     <article className={`concept-card${selected ? " selected" : ""}${added ? " added" : ""}`} aria-label={c.title}>
@@ -50,7 +56,8 @@ export function ConceptCard({
           )}
           <span className="concept-when">
             {day ? day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "No date"}
-            {c.slot_time ? ` · ${c.slot_time}` : ""} · {formatById(c.format ?? "")?.label ?? c.format}
+            {c.slot_time ? ` · ${c.slot_time}` : ""}
+            {c.format ? ` · ${formatById(c.format)?.label ?? c.format}` : ""}
           </span>
         </label>
         <span className="concept-badges">
@@ -125,7 +132,7 @@ export function ConceptCard({
 
       {added ? (
         <p className="concept-added">
-          In the planner. <Link href={`/creatives/${c.creative_id}`}>Open the post</Link>
+          In the planner{name(c.added_by) ? `, added by ${name(c.added_by)}` : ""}. <Link href={`/creatives/${c.creative_id}`}>Open the post</Link>
         </p>
       ) : (
         <div className="concept-review">
@@ -185,6 +192,7 @@ export function ConceptCard({
               if (note !== null && note.trim() !== (c.note ?? "")) set({ note: note.trim() || null });
             }}
           />
+          {people.length > 0 && <p className="concept-by">{people.join(" · ")}</p>}
           {(update.error || regenerate.error) && (
             <p className="autherr">{errorMessage(update.error ?? regenerate.error, "Couldn't save that")}</p>
           )}

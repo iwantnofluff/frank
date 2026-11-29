@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { signedInUser } from "@/lib/supabase/signed-in-user";
 import { useCreateCreative } from "@/hooks/use-create-creative";
 import { COPY_FIELD_LABELS, copyFieldsFor } from "@/lib/formats";
 
@@ -47,6 +48,12 @@ export interface ConceptRow {
   added_at: string | null;
   // phase179: an idea, OK'd, held, dismissed, or written in full.
   state: "idea" | "ok" | "held" | "dismissed" | "written";
+  // phase180: who last decided on it, who edited it, who added it; and
+  // their names, read alongside.
+  decided_by: string | null;
+  edited_by: string | null;
+  added_by: string | null;
+  names: Record<string, string>;
 }
 
 // What can be edited on a card.
@@ -68,12 +75,13 @@ export interface ConceptRequestRow {
   idea: string | null;
   dates: { name: string; date: string; why: string; use: boolean }[];
   created_by: string | null;
+  created_by_name: string | null;
   created_at: string;
   concepts: ConceptRow[];
 }
 
 const CONCEPT_COLUMNS =
-  "id, request_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, approach_notes, chain, critic, rating, tags, note, creative_id, created_at, picked_toi, picked_copy, original, edited_at, regenerated_from, added_at, state";
+  "id, request_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, approach_notes, chain, critic, rating, tags, note, creative_id, created_at, picked_toi, picked_copy, original, edited_at, regenerated_from, added_at, state, decided_by, edited_by, added_by";
 
 export function useConceptRequests(projectId: string | null | undefined) {
   return useQuery({
@@ -94,9 +102,21 @@ export function useConceptRequests(projectId: string | null | undefined) {
           await supabase.from("concepts").select(CONCEPT_COLUMNS).in("request_id", ids).is("replaced_at", null).order("position").order("created_at")
         : { data: [] as ConceptRow[], error: null };
       if (cError) throw cError;
+      // Everyone named on them (phase180), in one read.
+      const people = [
+        ...new Set(
+          [
+            ...(requests ?? []).map((r) => r.created_by as string | null),
+            ...((concepts ?? []) as ConceptRow[]).flatMap((c) => [c.decided_by, c.edited_by, c.added_by]),
+          ].filter((x): x is string => !!x),
+        ),
+      ];
+      const { data: users } = people.length ? await supabase.from("users").select("id, name").in("id", people) : { data: [] };
+      const names: Record<string, string> = Object.fromEntries((users ?? []).map((u) => [u.id as string, (u.name as string) || "Someone"]));
       return (requests ?? []).map((r) => ({
-        ...(r as Omit<ConceptRequestRow, "concepts">),
-        concepts: ((concepts ?? []) as ConceptRow[]).filter((c) => c.request_id === r.id),
+        ...(r as Omit<ConceptRequestRow, "concepts" | "created_by_name">),
+        created_by_name: r.created_by ? (names[r.created_by as string] ?? null) : null,
+        concepts: ((concepts ?? []) as Omit<ConceptRow, "names">[]).filter((c) => c.request_id === r.id).map((c) => ({ ...c, names })),
       }));
     },
   });
@@ -142,9 +162,15 @@ export function useUpdateConcept(projectId: string | null | undefined) {
     }) => {
       const { concept, change } = input;
       const { fields, ...rest } = change;
+      const supabase = createClient();
+      const { data: auth } = await signedInUser(supabase);
+      const me = auth.user?.id ?? null;
       const update: Record<string, unknown> = { ...rest, updated_at: new Date().toISOString() };
+      // Who decided (phase180): an OK, Hold or Dismiss, a rating, tags or
+      // note. Picking an option isn't a decision on the concept.
+      if ("state" in rest || "rating" in rest || "tags" in rest || "note" in rest) update.decided_by = me;
       if (fields) {
-        Object.assign(update, fields, { edited_at: new Date().toISOString() });
+        Object.assign(update, fields, { edited_at: new Date().toISOString(), edited_by: me });
         if (!concept.original) {
           update.original = {
             title: concept.title,
@@ -155,7 +181,7 @@ export function useUpdateConcept(projectId: string | null | undefined) {
           } satisfies ConceptFields;
         }
       }
-      const { data, error } = await createClient().from("concepts").update(update).eq("id", concept.id).select("id");
+      const { data, error } = await supabase.from("concepts").update(update).eq("id", concept.id).select("id");
       if (error) throw error;
       if (!data?.length) throw new Error("Couldn't save that");
     },
@@ -184,9 +210,11 @@ export function useRegenerateConcept(projectId: string | null | undefined) {
 
 // Marks a concept as in the planner, once its post is made.
 async function markConceptAdded(conceptId: string, creativeId: string) {
-  const { data, error } = await createClient()
+  const supabase = createClient();
+  const { data: auth } = await signedInUser(supabase);
+  const { data, error } = await supabase
     .from("concepts")
-    .update({ creative_id: creativeId, added_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .update({ creative_id: creativeId, added_at: new Date().toISOString(), added_by: auth.user?.id ?? null, updated_at: new Date().toISOString() })
     .eq("id", conceptId)
     .select("id");
   if (error) throw error;

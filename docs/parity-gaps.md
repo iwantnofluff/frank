@@ -5185,6 +5185,18 @@ Direct instruction: the review link had no brief; add an icon before Content, so
 
 **Verified**: In the real app (dev server, staging), as a visitor with no session, at 1440 × 900 and 390 × 844, with a concept, a reference and a team member seeded: Brief showed them, Notes for Designer didn't, and the brief fitted the phone's screen (it first ran off the right edge, fixed with `width: auto`). Screenshots checked after the highlight's fade; one taken straight after the click showed Content still lit, which the logged `aria-pressed`/`aria-current` showed was the fade, not the state. shared-review-brief.spec.ts is new (desktop menu order and the brief; phone icon order, pressed state, fit). shared-review-phone.png and shared-review-desktop.png differed only by the new icon and menu item and were regenerated after looking at each diff. shared-review-public, shared-review-account, designer-note-versions and new-brief run with it against staging: 20 passed, 10 failed while the machine was loaded. Rerun, all 10 passed except the two baselines above, which then passed once regenerated. Unit tests: 311 passed.
 
+## Who did what on concepts (1.124.2, 2026-11-29)
+
+Asked directly whether concepts are per user or per account: they're the planner's, shared by the team who can see the client, with one set of decisions each. Decided directly: keep them shared, and say who did what. phase180 adds `decided_by` (an OK, Hold, Dismiss, rating, tags or note; picking an option isn't a decision), `edited_by` and `added_by` to concepts; the request already kept who asked. Each set says "asked 29 Nov by Raj Rana"; an idea "OK'd by" or "Held by", a dismissed one "dismissed by"; a concept "Thumbs up from … · Edited by …", and once added "In the planner, added by …". Help's Concepts article says they're shared. Not done: ratings per person (the second option offered, not chosen).
+
+**Verified**: phase180 rehearsed with a rollback, then applied on staging, and on live right before the push. concepts.spec.ts checks each name as the team's own session sets it: a set's "by E2E Staff", "OK'd by E2E Staff", "Thumbs up from E2E Staff · Edited by E2E Staff" and "In the planner, added by E2E Staff"; all four pass. tsc and eslint clean.
+
+## Plus and minus on what folds in Concepts (1.124.2, 2026-11-29)
+
+Direct instruction: a set of ideas ("8 ideas for Dec 2026") folds open and shut with nothing to say so; it now has a plus while closed and a minus while open, as do Dates Frank considered (moved in 5px) and Dismissed, in place of the browser's triangle. Also: an idea or concept with no format showed "null" after its day; the format is now left out when there's none.
+
+**Verified**: in the real app, a closed set shows a plus, an open set and open dates show minus (screenshots looked at). concepts.spec.ts passes (4). tsc and eslint clean.
+
 ## Concept Generator button; Active and Archived after Columns (1.124.1, 2026-11-29)
 
 Direct instruction: the planner header's Concepts button is now Concept Generator, with a lightbulb; and a project's Active and Archived move after the table's Columns pill, a separator between.

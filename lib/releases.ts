@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.124.2",
+    date: "2026-11-29",
+    title: "Who did what on concepts",
+    changes: [
+      "Each set of ideas says who asked for it, and each idea or concept who last decided on it, edited it or added it to the planner.",
+      "What folds on the Concept Generator page shows a plus or a minus.",
+    ],
+  },
+  {
     version: "1.124.1",
     date: "2026-11-29",
     title: "Concept Generator button",

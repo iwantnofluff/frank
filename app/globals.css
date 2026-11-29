@@ -6127,6 +6127,12 @@ textarea.cxin {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Who did what on a concept (phase180). */
+.concept-by {
+  margin: 0;
+  font-size: 12.2px;
+  color: var(--muted);
+}
 .concept-back {
   display: inline-block;
   margin-bottom: 6px;
@@ -6174,7 +6180,7 @@ textarea.cxin {
 }
 .concept-req-h {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   width: 100%;
   padding: 0 0 10px;
@@ -6198,12 +6204,51 @@ textarea.cxin {
   margin: 0 0 10px;
 }
 .concept-dates {
-  margin: 0 0 12px;
+  margin: 0 0 12px 5px;
   font-size: 13.2px;
 }
 .concept-dates summary {
   cursor: pointer;
   color: var(--action);
+}
+/* What folds on the Concepts page (direct instruction): a plus while closed,
+   a minus while open, in place of the browser's own triangle. */
+.concept-dates summary,
+.idea-dismissed-list summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+}
+.concept-dates summary::-webkit-details-marker,
+.idea-dismissed-list summary::-webkit-details-marker {
+  display: none;
+}
+.concept-req-h::before,
+.concept-dates summary::before,
+.idea-dismissed-list summary::before {
+  content: "+";
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.concept-req-h::before {
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.concept-req-h[aria-expanded="true"]::before,
+.concept-dates[open] summary::before,
+.idea-dismissed-list[open] summary::before {
+  content: "−";
 }
 .concept-dates ul {
   margin: 8px 0 0;
