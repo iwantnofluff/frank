@@ -6076,6 +6076,67 @@ textarea.cxin {
   white-space: pre-wrap;
   margin: 4px 0 5px;
 }
+/* Frank Admin's Lever Library (phase175): a panel per framework, a row a
+   lever with Edit and its switch; one switched off is greyed. */
+.lever-panel {
+  margin-bottom: 16px;
+}
+.lever-row .sl span {
+  white-space: normal;
+}
+.lever-row.off .sl {
+  opacity: 0.5;
+}
+.lever-acts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.lever-form {
+  padding: 15px;
+  margin-bottom: 16px;
+}
+/* Settings → Knowledge → House Style (phase175). */
+.housestyle-b {
+  padding: 15px;
+}
+.housestyle-b textarea {
+  width: 100%;
+}
+.housestyle-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* What the concept generator still needs (its brief), above Discovery's
+   areas: amber until each required area has something written. */
+.kb-gate {
+  margin-top: 20px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--amber-bg);
+}
+.kb-gate.ready {
+  background: var(--green-bg);
+}
+.kb-gate b {
+  display: block;
+  font-size: 13.7px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.kb-gate p {
+  margin: 0;
+  font-size: 13.2px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.kb-gate a {
+  color: var(--action);
+}
 /* A default note still to write (phase172): Pending in Concept's red, as
    the table's empty cells (.tpending). */
 .kb-b .body.kb-pending {

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.121.0",
+    date: "2026-11-29",
+    title: "Concept generator foundations",
+    changes: [
+      "Discovery has six new areas: Vision and Mission, Markets, Competitors, Weaknesses, Online Presence and Proof Bank (one claim a note, with its source).",
+      "On the Agency and Enterprise plans, Discovery says what the coming concept generator still needs written.",
+      "Workspace Settings → Knowledge → House Style: how your workspace writes, under each client's own voice, starting from Frank's default.",
+    ],
+  },
+  {
     version: "1.120.1",
     date: "2026-11-28",
     title: "Industry dates in Discovery",

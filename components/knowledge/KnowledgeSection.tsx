@@ -41,12 +41,17 @@ function EntryEditor({
   onSave,
   onCancel,
   saving,
+  titleHint,
+  bodyHint,
 }: {
   initialTitle: string;
   initialBody: string;
   onSave: (title: string, body: string) => void;
   onCancel: () => void;
   saving: boolean;
+  // An area's own placeholders (Proof Bank's claim and source).
+  titleHint?: string;
+  bodyHint?: string;
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [body, setBody] = useState(initialBody);
@@ -57,11 +62,11 @@ function EntryEditor({
         Aa
       </span>
       <span className="kb-b" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <input className="bin one" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="bin one" placeholder={titleHint ?? "Title"} value={title} onChange={(e) => setTitle(e.target.value)} />
         <textarea
           className="bin"
           rows={3}
-          placeholder="Write it out — examples work better than adjectives."
+          placeholder={bodyHint ?? "Write it out — examples work better than adjectives."}
           value={body}
           onChange={(e) => setBody(e.target.value)}
         />
@@ -96,6 +101,8 @@ export function KnowledgeSection({
   label,
   entries,
   isStaff,
+  titleHint,
+  bodyHint,
 }: {
   clientId: string;
   agencyId: string | undefined;
@@ -103,6 +110,8 @@ export function KnowledgeSection({
   label: string;
   entries: KnowledgeEntryRow[];
   isStaff: boolean;
+  titleHint?: string;
+  bodyHint?: string;
 }) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -141,6 +150,8 @@ export function KnowledgeSection({
           return (
             <EntryEditor
               key={entry.id}
+              titleHint={titleHint}
+              bodyHint={bodyHint}
               initialTitle={entry.title}
               initialBody={entry.body ?? ""}
               saving={updateEntry.isPending}
@@ -216,6 +227,8 @@ export function KnowledgeSection({
 
       {isStaff && adding && (
         <EntryEditor
+          titleHint={titleHint}
+          bodyHint={bodyHint}
           initialTitle=""
           initialBody=""
           saving={createEntry.isPending}

@@ -16,6 +16,8 @@ export interface AgencySettingsRow {
   // How far back a review link lists Approved posts (phase92); null is
   // Always.
   review_approved_days: 7 | 14 | 21 | 28 | null;
+  // The house style (phase175); null is the platform's default.
+  house_style: string | null;
 }
 
 export function useAgencySettings(agencyId: string | undefined) {
@@ -25,7 +27,7 @@ export function useAgencySettings(agencyId: string | undefined) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("agency_settings")
-        .select("agency_id, theme, logo_asset_id, custom_presets, notification_keep_days, review_approved_days")
+        .select("agency_id, theme, logo_asset_id, custom_presets, notification_keep_days, review_approved_days, house_style")
         .eq("agency_id", agencyId!)
         .maybeSingle();
 
@@ -66,6 +68,25 @@ export function useSaveReviewApprovedDays(agencyId: string | undefined) {
       const { data, error } = await supabase
         .from("agency_settings")
         .upsert({ agency_id: agencyId!, review_approved_days: days }, { onConflict: "agency_id" })
+        .select("agency_id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Only Owners and Admins can change this.");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["agency-settings", agencyId] }),
+  });
+}
+
+// Knowledge → House Style (phase175): the workspace's own, or null for the
+// platform's default. Owners and Admins only (agency_settings RLS).
+export function useSaveHouseStyle(agencyId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (text: string | null) => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("agency_settings")
+        .upsert({ agency_id: agencyId!, house_style: text?.trim() ? text.trim() : null }, { onConflict: "agency_id" })
         .select("agency_id")
         .maybeSingle();
       if (error) throw error;

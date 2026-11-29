@@ -7,6 +7,8 @@ import { useIsStaff } from "@/hooks/use-is-staff";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { KnowledgeSection } from "@/components/knowledge/KnowledgeSection";
 import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
+import { conceptGateMissing } from "@/lib/concept-gate";
+import { conceptsAllowed } from "@/lib/plans";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 
 export default function ClientSettingsKnowledgePage({
@@ -56,6 +58,33 @@ export default function ClientSettingsKnowledgePage({
         </div>
       )}
 
+      {/* The concept generator's brand brain (its brief): which of the
+          areas it needs still have nothing written, for the team on a plan
+          that has it. */}
+      {!isError && !isLoading && confirmedStaff && conceptsAllowed(agency?.plan) && (() => {
+        const missing = conceptGateMissing(entries ?? []);
+        const label = (key: string) => KNOWLEDGE_SECTIONS.find((s) => s.key === key)?.label ?? key;
+        return (
+          <div className={`kb-gate${missing.length ? "" : " ready"}`} role="status">
+            <b>{missing.length ? "Before Frank can suggest concepts" : "Ready for concepts"}</b>
+            {missing.length ? (
+              <p>
+                Write in{" "}
+                {missing.map((key, i) => (
+                  <span key={key}>
+                    {i > 0 && (i === missing.length - 1 ? " and " : ", ")}
+                    <a href={`#kb-${key}`}>{label(key)}</a>
+                  </span>
+                ))}
+                . The concept generator reads them on every request.
+              </p>
+            ) : (
+              <p>Every area the concept generator needs has something written.</p>
+            )}
+          </div>
+        );
+      })()}
+
       {!isError && !isLoading && (
         <div style={{ marginTop: 24 }}>
           {KNOWLEDGE_SECTIONS.map((section) => (
@@ -65,6 +94,8 @@ export default function ClientSettingsKnowledgePage({
               agencyId={agency?.agencyId}
               sectionKey={section.key}
               label={section.label}
+              titleHint={section.titleHint}
+              bodyHint={section.bodyHint}
               entries={entries?.filter((e) => e.section === section.key) ?? []}
               isStaff={confirmedStaff}
             />

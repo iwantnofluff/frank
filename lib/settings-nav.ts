@@ -60,6 +60,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       { href: "/settings/knowledge/proofreading", label: "Proofreading" },
       { href: "/settings/knowledge/format-directions", label: "Format Directions" },
       { href: "/settings/knowledge/reference-material", label: "Reference Material" },
+      // Under each brand's voice, for the concept generator (phase175).
+      { href: "/settings/knowledge/house-style", label: "House Style" },
     ],
   },
   {

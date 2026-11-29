@@ -107,6 +107,9 @@ const rank = (plan: string | null | undefined) => PLAN_ORDER.indexOf((plan ?? "f
 // a custom address from Agency.
 export const brandingAllowed = (plan: string | null | undefined) => rank(plan) >= rank("growth");
 export const customAddressAllowed = (plan: string | null | undefined) => rank(plan) >= rank("agency");
+// The concept generator (direct instruction, 29 Nov 2026): Agency and
+// Enterprise, so No Fluff's own workspace has it; one line to open it wider.
+export const conceptsAllowed = (plan: string | null | undefined) => rank(plan) >= rank("agency");
 
 // Free is a 30-day trial; after it, read-only until a paid plan (phase41,
 // agency_read_only() in the database is what actually enforces it).
