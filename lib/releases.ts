@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.122.0",
+    date: "2026-11-29",
+    title: "Concepts",
+    changes: [
+      "On the Agency and Enterprise plans, a client's Concepts page asks Frank for post concepts: how many, for a month or a date, on which platforms, with an optional rough idea.",
+      "Frank plans each concept through the brand's features, WIIFM, levers and dates, writes three Text on Image and three caption options, and a critic scores it, flagging any claim not in the Proof Bank.",
+      "Concepts are kept for the client, chosen or not. Rating them and adding them to a planner come next.",
+    ],
+  },
+  {
     version: "1.121.0",
     date: "2026-11-29",
     title: "Concept generator foundations",

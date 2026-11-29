@@ -1,0 +1,67 @@
+// Run with: node --experimental-strip-types --test lib/concepts.test.ts
+// (or `npm run test:unit`).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { monthDays, parseCritic, parsePlan, parseWritten, planPrompt, untraceable, type ConceptContext } from "./concepts.ts";
+
+const ctx = (over: Partial<ConceptContext> = {}): ConceptContext => ({
+  clientName: "Kickstart FC",
+  when: "November 2026",
+  days: monthDays("2026-11-01"),
+  platforms: [{ key: "instagram", label: "Instagram", formats: [{ id: "ig_feed", label: "Instagram Post" }, { id: "ig_reel", label: "Instagram Reel" }] }],
+  knowledge: [{ section: "Tone of Voice", title: "Voice", body: "Warm." }],
+  proof: [{ id: "P1", claim: "UEFA C coaches", source: "Certificates." }],
+  rules: ["Copy Don'ts: never mention price"],
+  houseStyle: "Plain.",
+  writingRules: [],
+  levers: [{ id: "l1", name: "Authority", framework: "cialdini", definition: "Experts." }],
+  strategy: null,
+  planned: [{ date: "2026-11-05", name: "Existing" }],
+  approvedPosts: [],
+  clientFeedback: [],
+  idea: null,
+  ...over,
+});
+
+test("monthDays lists a month's days", () => {
+  assert.equal(monthDays("2026-11-01").length, 30);
+  assert.equal(monthDays("2028-02-01").at(-1), "2028-02-29");
+});
+
+test("the plan keeps slots inside the period, on the platforms asked for, with sane defaults", () => {
+  const plan = parsePlan(
+    'Here:\n{"dates":[{"name":"Diwali","date":"2026-11-08","why":"Big","use":true},{"name":"","date":""}],"slots":[{"date":"2026-11-08","time":"18:00","platform":"instagram","format":"ig_reel","feature":"Coaches","wiifm":"Better coaching","bucket":"Festive","levers":["Liking","Authority","Extra"],"funnel":"retention","dateHook":"Diwali","angle":"Greeting"},{"date":"2026-12-02","time":"late","format":"tiktok","funnel":"viral"}]}',
+    ctx(),
+  )!;
+  assert.equal(plan.slots.length, 2);
+  assert.deepEqual(plan.slots[0].levers, ["Liking", "Authority"]);
+  assert.equal(plan.slots[0].dateHook, "Diwali");
+  // Out of the month, an unknown format and funnel, a bad time: corrected.
+  assert.deepEqual([plan.slots[1].date, plan.slots[1].format, plan.slots[1].platform, plan.slots[1].time, plan.slots[1].funnel], ["2026-11-30", "ig_feed", "instagram", "10:00", "awareness"]);
+  assert.deepEqual(plan.dates.map((d) => d.name), ["Diwali"]);
+  assert.equal(parsePlan("no json", ctx()), null);
+});
+
+test("written concepts must all come back; the critic's verdict follows its score", () => {
+  const one = '{"concepts":[{"title":"A","visualConcept":"V","textOnImage":["1","2","3","4"],"copy":["c"],"approachNotes":"n","claims":[{"claim":"UEFA C coaches","source":"P1"},{"claim":"","source":"P2"}]}]}';
+  const w = parseWritten(one, 1)!;
+  assert.deepEqual(w[0].textOnImage, ["1", "2", "3"]);
+  assert.equal(w[0].claims.length, 1);
+  assert.equal(parseWritten(one, 2), null);
+  const c = parseCritic('{"results":[{"score":4,"verdict":"keep","reasoning":"Weak hook."},{"score":"9","verdict":"keep","flags":["x"]}]}', 2)!;
+  assert.deepEqual(c.map((r) => [r.score, r.verdict]), [[4, "rework"], [9, "keep"]]);
+});
+
+test("a claim not sourced to the Proof Bank is caught", () => {
+  assert.deepEqual(untraceable([{ claim: "UEFA C coaches", source: "p1" }, { claim: "Best in Mumbai", source: "P9" }, { claim: "Award", source: "" }], ["P1"]), ["Best in Mumbai", "Award"]);
+});
+
+test("the plan prompt names the period, the planned days, the levers and the proof", () => {
+  const p = planPrompt(ctx({ idea: "Coaches for Diwali" }), 3);
+  assert.match(p, /Plan exactly 3 concept slots for November 2026/);
+  assert.match(p, /rough idea, to build every slot around: Coaches for Diwali/);
+  assert.match(p, /Already planned: 2026-11-05 "Existing"/);
+  assert.match(p, /- Authority \(cialdini\): Experts\./);
+  assert.match(p, /- P1: UEFA C coaches \(source: Certificates\.\)/);
+  assert.match(p, /never mention price/);
+});

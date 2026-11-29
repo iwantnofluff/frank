@@ -7,6 +7,8 @@ import { useClientDetail } from "@/hooks/use-client";
 import { useProjects, type ProjectListRow } from "@/hooks/use-projects";
 import { useProjectCreativeStats } from "@/hooks/use-project-creative-stats";
 import { useIsStaff } from "@/hooks/use-is-staff";
+import { useMyAgency } from "@/hooks/use-my-agency";
+import { conceptsAllowed } from "@/lib/plans";
 import { useProjectFolders, type ProjectFolderRow } from "@/hooks/use-project-folders";
 import { useDeleteProjectFolder } from "@/hooks/use-delete-project-folder";
 import { KBadge } from "@/components/project/KBadge";
@@ -73,6 +75,7 @@ export default function ClientWorkspacePage({
   const { data: projectStats, isPending: statsPending } =
     useProjectCreativeStats(id);
   const { isStaff, isPending: isStaffPending } = useIsStaff();
+  const { data: agency } = useMyAgency();
   // A client's own people get the client wording (it used to follow the
   // "Preview as" switch, now gone).
   const asClient = !isStaff && !isStaffPending;
@@ -262,6 +265,12 @@ export default function ClientWorkspacePage({
             ))}
           </select>
           {confirmedStaff && <span className="toolsep" />}
+          {/* The concept generator (phase176), on Agency and Enterprise. */}
+          {confirmedStaff && conceptsAllowed(agency?.plan) && (
+            <Link className="btn sm" href={`/clients/${id}/concepts`}>
+              Concepts
+            </Link>
+          )}
           {confirmedStaff && (
             <button
               className="btn sm"

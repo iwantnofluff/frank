@@ -40,6 +40,10 @@ export type AiTask =
   | "check_vo"
   // Check the Month (phase173).
   | "month_review"
+  // The concept generator (phase176): plan, write, critic.
+  | "concept_plan"
+  | "concept_write"
+  | "concept_critic"
   // Ask Frank (phase147): logged, never counted towards the limit.
   | "ask_frank";
 

@@ -30,6 +30,9 @@ export const TASK_LABELS: Record<AiTask, string> = {
   classify_comment: "Sorting client comments",
   check_vo: "Check VO and Text on Image",
   month_review: "Check the Month",
+  concept_plan: "Concepts: planning",
+  concept_write: "Concepts: writing",
+  concept_critic: "Concepts: critic",
   ask_frank: "Ask Frank (not counted)",
 };
 

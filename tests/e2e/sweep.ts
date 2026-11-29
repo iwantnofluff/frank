@@ -146,6 +146,9 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // References clients — must run before the clients delete below, the
     // same reason format_directions/custom_columns run before agencies.
     ["knowledge_entries", () => admin.from("knowledge_entries").delete().eq("agency_id", agencyId)],
+    // phase176: concepts, before their requests; both before clients.
+    ["concepts", () => admin.from("concepts").delete().eq("agency_id", agencyId)],
+    ["concept_requests", () => admin.from("concept_requests").delete().eq("agency_id", agencyId)],
     ["client_monthly_strategies", () => admin.from("client_monthly_strategies").delete().eq("agency_id", agencyId)],
     ["client_strategy_overviews", () => admin.from("client_strategy_overviews").delete().eq("agency_id", agencyId)],
     // Both cascade from memberships anyway; swept explicitly so a failure
