@@ -88,7 +88,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   if (project.delivery !== "scheduled") {
     return (
       <div className="pad narrow">
-        <h1 className="h1">Concepts</h1>
+        <h1 className="h1">Concept Generator</h1>
         <p className="sub">Concepts are for Content Planners.</p>
       </div>
     );
@@ -96,7 +96,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   if (!conceptsAllowed(agency.plan)) {
     return (
       <div className="pad narrow">
-        <h1 className="h1">Concepts</h1>
+        <h1 className="h1">Concept Generator</h1>
         <p className="sub">The concept generator is on the Agency and Enterprise plans. See Workspace Settings → Billing → Plans.</p>
       </div>
     );
@@ -118,10 +118,16 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
         <Link className="concept-back" href={`/projects/${projectId}`}>
           {project.name}
         </Link>
-        <h1 className="h1">Concepts</h1>
+        <div className="concept-title">
+          <h1 className="h1">Concept Generator</h1>
+          {/* Straight to what it's written from (direct instruction). */}
+          <Link className="btn sm" href={`/clients/${clientId}/settings/knowledge`}>
+            Knowledge
+          </Link>
+        </div>
         <p className="sub">
-          Frank plans, writes and checks post concepts for this planner from {project.clients?.name ?? "the client"}&rsquo;s Discovery,
-          strategy and your house style. Nothing is added to the planner until you choose to.
+          Frank suggests post ideas for this planner from {project.clients?.name ?? "the client"}&rsquo;s Discovery,
+          strategy and your house style. They&rsquo;re ideas until you add them to the Table.
         </p>
       </div>
 

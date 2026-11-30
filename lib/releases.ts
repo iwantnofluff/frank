@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.1",
+    date: "2026-11-30",
+    title: "Knowledge from the Concept Generator",
+    changes: ["The Concept Generator page is titled as such, with a Knowledge link straight to the client's Discovery."],
+  },
+  {
     version: "1.125.0",
     date: "2026-11-30",
     title: "Saved Ideas",

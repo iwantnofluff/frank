@@ -6133,6 +6133,12 @@ textarea.cxin {
   font-size: 12.2px;
   color: var(--muted);
 }
+/* The page's title, with its Knowledge link beside. */
+.concept-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .concept-back {
   display: inline-block;
   margin-bottom: 6px;

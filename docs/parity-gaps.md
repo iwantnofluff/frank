@@ -5185,6 +5185,12 @@ Direct instruction: the review link had no brief; add an icon before Content, so
 
 **Verified**: In the real app (dev server, staging), as a visitor with no session, at 1440 × 900 and 390 × 844, with a concept, a reference and a team member seeded: Brief showed them, Notes for Designer didn't, and the brief fitted the phone's screen (it first ran off the right edge, fixed with `width: auto`). Screenshots checked after the highlight's fade; one taken straight after the click showed Content still lit, which the logged `aria-pressed`/`aria-current` showed was the fade, not the state. shared-review-brief.spec.ts is new (desktop menu order and the brief; phone icon order, pressed state, fit). shared-review-phone.png and shared-review-desktop.png differed only by the new icon and menu item and were regenerated after looking at each diff. shared-review-public, shared-review-account, designer-note-versions and new-brief run with it against staging: 20 passed, 10 failed while the machine was loaded. Rerun, all 10 passed except the two baselines above, which then passed once regenerated. Unit tests: 311 passed.
 
+## Concept Generator page title, and a Knowledge link (1.125.1, 2026-11-30)
+
+Direct instruction: the page titled Concept Generator (it said Concepts; the breadcrumb too), with a link straight to the knowledge it's written from. A Knowledge button beside the title opens the client's Knowledge → Discovery. The line under the title now says it suggests post ideas, and that they're ideas until they're added to the Table.
+
+**Verified**: in the real app, the title, the breadcrumb (All Clients / client / planner / Concept Generator) and Knowledge landing on the client's Discovery (screenshot looked at). concepts.spec.ts checks the heading and the link's address; all six pass. tsc and eslint clean.
+
 ## Saved Ideas: Save for Later, a folder each (1.125.0, 2026-11-30)
 
 Direct instruction: a Save for Later on the Concept Generator, not added to the Table, each person on the project with their own folder of saved ideas that everyone can see; and they're ideas until they become concepts in the Table. Decided directly: Save for Later replaces Hold; saved ideas outlive their set being hidden or deleted; only the folder's owner, or an Owner or Admin, unsaves; the page says ideas until they're in the Table.

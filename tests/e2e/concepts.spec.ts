@@ -100,6 +100,9 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
   await expect(card).toContainText("Proof Bank: Certificates");
   await expect(card.locator(".concept-flag")).toHaveText("Not in the Proof Bank: small squads");
   await expect(page.locator(".concept-dates summary")).toHaveText("Dates Frank considered (1 used)");
+  // Its title, and a link straight to the client's Knowledge (direct instruction).
+  await expect(page.getByRole("heading", { name: "Concept Generator", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Knowledge", exact: true })).toHaveAttribute("href", `/clients/${frank.clientId}/settings/knowledge`);
 
   await page.getByRole("button", { name: "Facebook" }).click();
   await page.getByLabel("How Many").fill("3");

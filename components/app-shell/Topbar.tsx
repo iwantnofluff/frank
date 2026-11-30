@@ -87,14 +87,14 @@ function ProjectCrumb({ projectId, concepts = false }: { projectId: string; conc
         <b>—</b>
       )}
       <span className="sep">/</span>
-      {/* A planner's Concepts (phase176): the planner, then Concepts. */}
+      {/* A planner's Concept Generator (phase176): the planner, then it. */}
       {concepts ? (
         <>
           <button type="button" onClick={() => router.push(`/projects/${projectId}`)}>
             {project?.name ?? "—"}
           </button>
           <span className="sep">/</span>
-          <b>Concepts</b>
+          <b>Concept Generator</b>
         </>
       ) : (
         <b>{project?.name ?? "—"}</b>
