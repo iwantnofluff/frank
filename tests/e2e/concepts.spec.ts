@@ -399,3 +399,33 @@ test("folders: saved ideas outlive their set; only the owner or an Admin unsaves
   await saved.locator(".idea-card", { hasText: "Mine To Keep" }).getByRole("button", { name: "Unsave" }).click();
   await expect.poll(async () => (await admin.from("concepts").select("saved_at").eq("id", id("Mine To Keep")).single()).data!.saved_at).toBeNull();
 });
+
+// The newest set opens on arriving only while something in it needs
+// deciding (direct instruction): once its ideas are all saved, it stays
+// folded and says so.
+test("a set with nothing left to decide stays folded", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
+  await fillGate(frank);
+  const s = anon();
+  await s.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: req } = await s
+    .from("concept_requests")
+    .insert({ client_id: frank.clientId, project_id: frank.projectId, month: "2026-12-01", quantity: 1, platforms: ["instagram"], idea: "Christmas" })
+    .select("id")
+    .single();
+  await s.from("concepts").insert({ request_id: req!.id, client_id: frank.clientId, title: "Only Idea", state: "idea", chain: { angle: "Only Idea." } });
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  const head = page.locator(".concept-req-h");
+  await expect(head).toHaveAttribute("aria-expanded", "true", { timeout: 20_000 });
+  await page.locator(".concept-req .idea-card", { hasText: "Only Idea" }).getByRole("button", { name: "Save for Later" }).click();
+  await expect(head).toContainText("No ideas left for Dec 2026");
+  await expect(head).toContainText("1 saved for later");
+  await page.reload();
+  await expect(head).toHaveAttribute("aria-expanded", "false", { timeout: 20_000 });
+  await expect(page.locator(".concept-idea")).toHaveCount(0);
+  await head.click();
+  await expect(page.locator(".concept-idea")).toHaveText("Rough idea: Christmas");
+});

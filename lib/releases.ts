@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.4",
+    date: "2026-11-30",
+    title: "Finished sets stay folded",
+    changes: ["On the Concept Generator, a set of ideas with nothing left to decide stays folded when you come back, and says \"No ideas left\"."],
+  },
+  {
     version: "1.125.3",
     date: "2026-11-30",
     title: "What each Discovery area is for",

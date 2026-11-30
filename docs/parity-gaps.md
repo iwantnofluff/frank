@@ -7017,3 +7017,9 @@ The full suite on the local database had 6 failures:
 - admin-overview passed on rerun.
 
 Those files then passed (9).
+
+## A finished set of ideas stays folded (1.125.4, 2026-11-30)
+
+Asked directly whether a set's details need to show every time someone comes back to the Concept Generator. They didn't: the newest set always opened, even once every idea in it had been saved for later, dismissed or added to the Table, so a set with nothing in it took the space under Saved Ideas. Now the newest set opens on arriving only while something in it still needs deciding (an idea, or a written-up concept not yet in the Table). One with nothing left stays folded, and its heading says "No ideas left for Dec 2026" rather than "0 ideas". Saving the last idea while the set is open doesn't fold it under you; it's folded next time. A fresh set still opens, since it's newest and full.
+
+**Verified**: new test in `tests/e2e/concepts.spec.ts` (a set with one idea opens, the idea is saved, the heading reads "No ideas left for Dec 2026 … 1 saved for later", and after a reload it's folded with its rough idea hidden until opened); the whole concepts spec passes (7). Screenshot of the folded set looked at. tsc and eslint clean.

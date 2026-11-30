@@ -277,7 +277,6 @@ function RequestBlock({
   teamUserIds: string[];
   canDelete: boolean;
 }) {
-  const [shown, setShown] = useState(open);
   const hide = useHideConceptSet(projectId);
   const remove = useDeleteConceptSet(projectId);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -303,12 +302,16 @@ function RequestBlock({
   const picked = written.filter((c) => selected.has(c.id) && !c.creative_id);
   const disliked = written.filter((c) => c.rating === -1 && !c.creative_id);
   const inPlanner = written.filter((c) => c.creative_id).length;
+  // The newest set opens only while something in it still needs deciding;
+  // one whose ideas are all saved, dismissed or in the Table stays folded.
+  const [shown, setShown] = useState(open && (ideas.length > 0 || written.some((c) => !c.creative_id)));
+  const total = ideas.length + written.length;
   return (
     <section className="concept-req">
       <div className="concept-req-top">
         <button type="button" className="concept-req-h" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
           <b>
-            {ideas.length + written.length} idea{ideas.length + written.length === 1 ? "" : "s"} for {when}
+            {total ? `${total} idea${total === 1 ? "" : "s"}` : "No ideas left"} for {when}
           </b>
           <span>
             {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
