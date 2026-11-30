@@ -6498,8 +6498,17 @@ textarea.cxin {
 .saved-ideas {
   margin: 0 0 26px;
 }
-.saved-folders {
+/* The heading and every folder's name on one row; a folder's ideas below
+   only once it's picked. */
+.saved-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
   margin: 0 0 12px;
+}
+.saved-head .concept-sub {
+  margin: 0;
 }
 .idea-angle {
   margin: 0;

@@ -5185,6 +5185,12 @@ Direct instruction: the review link had no brief; add an icon before Content, so
 
 **Verified**: In the real app (dev server, staging), as a visitor with no session, at 1440 × 900 and 390 × 844, with a concept, a reference and a team member seeded: Brief showed them, Notes for Designer didn't, and the brief fitted the phone's screen (it first ran off the right edge, fixed with `width: auto`). Screenshots checked after the highlight's fade; one taken straight after the click showed Content still lit, which the logged `aria-pressed`/`aria-current` showed was the fade, not the state. shared-review-brief.spec.ts is new (desktop menu order and the brief; phone icon order, pressed state, fit). shared-review-phone.png and shared-review-desktop.png differed only by the new icon and menu item and were regenerated after looking at each diff. shared-review-public, shared-review-account, designer-note-versions and new-brief run with it against staging: 20 passed, 10 failed while the machine was loaded. Rerun, all 10 passed except the two baselines above, which then passed once regenerated. Unit tests: 311 passed.
 
+## Saved Ideas: names in the heading, closed until picked (1.125.2, 2026-11-30)
+
+Direct instruction: the folders' names belong in the heading, the ideas shown only once a folder is picked, so the area isn't clogged; and full names rather than "Mine". Saved Ideas and every folder ("Raj Rana · 3", your own first) now share one row; nothing opens until a name is clicked, and clicking it again closes it.
+
+**Verified**: in the real app, two folders named in full on the heading row, closed, then one open with its ideas (screenshots looked at). concepts.spec.ts updated for full names and closed folders; all six pass. tsc and eslint clean.
+
 ## Concept Generator page title, and a Knowledge link (1.125.1, 2026-11-30)
 
 Direct instruction: the page titled Concept Generator (it said Concepts; the breadcrumb too), with a link straight to the knowledge it's written from. A Knowledge button beside the title opens the client's Knowledge → Discovery. The line under the title now says it suggests post ideas, and that they're ideas until they're added to the Table.

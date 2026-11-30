@@ -490,31 +490,36 @@ function SavedIdeas({ projectId, teamUserIds, isAdmin }: { projectId: string; te
   const folders = [...new Set(rows.map((c) => c.saved_by ?? ""))]
     .map((id) => ({ id, name: rows[0].names[id] ?? "Someone", count: rows.filter((c) => (c.saved_by ?? "") === id).length }))
     .sort((a, b) => (a.id === me?.id ? -1 : b.id === me?.id ? 1 : a.name.localeCompare(b.name)));
-  const open = folders.find((f) => f.id === folder) ?? folders[0];
-  const items = rows.filter((c) => (c.saved_by ?? "") === open.id);
-  const canUnsave = isAdmin || open.id === me?.id;
+  // Closed until a folder is picked (direct instruction: the names in the
+  // heading, the ideas only when one is chosen).
+  const open = folders.find((f) => f.id === folder) ?? null;
+  const items = open ? rows.filter((c) => (c.saved_by ?? "") === open.id) : [];
+  const canUnsave = !!open && (isAdmin || open.id === me?.id);
   const short = items.filter((c) => c.state !== "written");
   const written = items.filter((c) => c.state === "written");
   const picked = written.filter((c) => selected.has(c.id));
   return (
     <section className="saved-ideas" aria-label="Saved Ideas">
-      <h2 className="concept-sub">Saved Ideas</h2>
-      <div className="chips saved-folders" role="group" aria-label="Folders">
-        {folders.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className="chip"
-            aria-pressed={f.id === open.id}
-            onClick={() => {
-              setFolder(f.id);
-              setSelected(new Set());
-              setNote(null);
-            }}
-          >
-            {f.id === me?.id ? "Mine" : f.name} · {f.count}
-          </button>
-        ))}
+      <div className="saved-head">
+        <h2 className="concept-sub">Saved Ideas</h2>
+        <div className="chips saved-folders" role="group" aria-label="Folders">
+          {folders.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className="chip"
+              aria-pressed={f.id === open?.id}
+              aria-expanded={f.id === open?.id}
+              onClick={() => {
+                setFolder((cur) => (cur === f.id ? null : f.id));
+                setSelected(new Set());
+                setNote(null);
+              }}
+            >
+              {f.name} · {f.count}
+            </button>
+          ))}
+        </div>
       </div>
       {written.length > 0 && (
         <div className="concept-bar">

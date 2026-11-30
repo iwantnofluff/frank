@@ -251,7 +251,10 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   await expect(card("Coach Drills").locator(".tag")).toHaveText("OK’d");
   await expect(card("Coach Drills").locator(".concept-by")).toHaveText("OK’d by E2E Staff");
   const folder = page.locator(".saved-ideas");
-  await expect(folder.getByRole("button", { name: "Mine · 1" })).toHaveAttribute("aria-pressed", "true");
+  // Named in full in the heading, closed until picked (direct instruction).
+  await expect(folder.getByRole("button", { name: "E2E Staff · 1" })).toHaveAttribute("aria-pressed", "false");
+  await expect(folder.locator(".idea-card")).toHaveCount(0);
+  await folder.getByRole("button", { name: "E2E Staff · 1" }).click();
   await expect(folder.locator(".idea-card", { hasText: "Parent Questions" })).toBeVisible();
   await expect(page.locator(".concept-req .idea-card", { hasText: "Parent Questions" })).toHaveCount(0);
   await expect(page.locator(".concept-req-h")).toContainText("1 saved for later");
@@ -372,7 +375,8 @@ test("folders: saved ideas outlive their set; only the owner or an Admin unsaves
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
   const saved = page.locator(".saved-ideas");
-  await expect(saved.getByRole("button", { name: "Mine · 1" })).toBeVisible({ timeout: 20_000 });
+  await expect(saved.getByRole("button", { name: "E2E Staff · 1" })).toBeVisible({ timeout: 20_000 });
+  await saved.getByRole("button", { name: "E2E Staff · 1" }).click();
   await expect(saved.locator(".idea-card", { hasText: "Mine To Keep" }).getByRole("button", { name: "Write Up" })).toBeVisible();
   await expect(saved.locator(".idea-card", { hasText: "Mine To Keep" }).getByRole("button", { name: "Unsave" })).toBeVisible();
   // Another's folder is open to see; an Admin may unsave from it.
@@ -391,7 +395,7 @@ test("folders: saved ideas outlive their set; only the owner or an Admin unsaves
   const out = await u.from("concepts").update({ saved_by: null, saved_at: null }).eq("id", id("Someone Else's")).select("id");
   expect(out.error?.message).toContain("Only its owner, or an Owner or Admin");
   // Their own, they can.
-  await saved.getByRole("button", { name: "Mine · 1" }).click();
+  await saved.getByRole("button", { name: "E2E Staff · 1" }).click();
   await saved.locator(".idea-card", { hasText: "Mine To Keep" }).getByRole("button", { name: "Unsave" }).click();
   await expect.poll(async () => (await admin.from("concepts").select("saved_at").eq("id", id("Mine To Keep")).single()).data!.saved_at).toBeNull();
 });

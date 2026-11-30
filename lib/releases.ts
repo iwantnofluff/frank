@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.2",
+    date: "2026-11-30",
+    title: "Tidier Saved Ideas",
+    changes: ["Saved Ideas lists each person's folder by name beside its heading; a folder's ideas show only once you pick it."],
+  },
+  {
     version: "1.125.1",
     date: "2026-11-30",
     title: "Knowledge from the Concept Generator",
