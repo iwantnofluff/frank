@@ -5185,6 +5185,12 @@ Direct instruction: the review link had no brief; add an icon before Content, so
 
 **Verified**: In the real app (dev server, staging), as a visitor with no session, at 1440 × 900 and 390 × 844, with a concept, a reference and a team member seeded: Brief showed them, Notes for Designer didn't, and the brief fitted the phone's screen (it first ran off the right edge, fixed with `width: auto`). Screenshots checked after the highlight's fade; one taken straight after the click showed Content still lit, which the logged `aria-pressed`/`aria-current` showed was the fade, not the state. shared-review-brief.spec.ts is new (desktop menu order and the brief; phone icon order, pressed state, fit). shared-review-phone.png and shared-review-desktop.png differed only by the new icon and menu item and were regenerated after looking at each diff. shared-review-public, shared-review-account, designer-note-versions and new-brief run with it against staging: 20 passed, 10 failed while the machine was loaded. Rerun, all 10 passed except the two baselines above, which then passed once regenerated. Unit tests: 311 passed.
 
+## A line under each Discovery area (1.125.3, 2026-11-30)
+
+Direct instruction: each Discovery area's title needs a line saying what goes in it and what it's for. All sixteen now have one (`blurb` in lib/knowledge-sections.ts), shown under the title, to the team and a client alike, the purpose given in terms of what Frank does with it (for example Proof Bank: "The only place a claim in Frank's copy may come from"; Markets: "Decides which festivals and dates Frank considers").
+
+**Verified**: in the real app, all sixteen areas show their line (screenshot looked at). brand-brain, user-rights, client-workspace and new-client specs pass. tsc and eslint clean.
+
 ## Saved Ideas: names in the heading, closed until picked (1.125.2, 2026-11-30)
 
 Direct instruction: the folders' names belong in the heading, the ideas shown only once a folder is picked, so the area isn't clogged; and full names rather than "Mine". Saved Ideas and every folder ("Raj Rana · 3", your own first) now share one row; nothing opens until a name is clicked, and clicking it again closes it.

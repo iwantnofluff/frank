@@ -94,6 +94,7 @@ export default function ClientSettingsKnowledgePage({
               agencyId={agency?.agencyId}
               sectionKey={section.key}
               label={section.label}
+              blurb={section.blurb}
               titleHint={section.titleHint}
               bodyHint={section.bodyHint}
               entries={entries?.filter((e) => e.section === section.key) ?? []}

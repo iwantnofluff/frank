@@ -103,6 +103,7 @@ export function KnowledgeSection({
   isStaff,
   titleHint,
   bodyHint,
+  blurb,
 }: {
   clientId: string;
   agencyId: string | undefined;
@@ -112,6 +113,8 @@ export function KnowledgeSection({
   isStaff: boolean;
   titleHint?: string;
   bodyHint?: string;
+  // What goes in it and what it's for, under the title.
+  blurb?: string;
 }) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -144,6 +147,7 @@ export function KnowledgeSection({
           {entries.length} {entries.length === 1 ? "item" : "items"}
         </span>
       </div>
+      {blurb && <p className="kb-blurb">{blurb}</p>}
 
       {entries.map((entry) => {
         if (editingId === entry.id) {

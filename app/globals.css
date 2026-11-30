@@ -6569,6 +6569,14 @@ textarea.cxin {
   margin-top: 4px;
   color: var(--stage-concept-ink);
 }
+/* Under each Discovery area's title: what goes in it, and what it's for. */
+.kb-blurb {
+  margin: 0;
+  padding: 10px 15px 0;
+  font-size: 12.7px;
+  line-height: 1.5;
+  color: var(--muted);
+}
 /* What the concept generator still needs (its brief), above Discovery's
    areas: amber until each required area has something written. */
 .kb-gate {

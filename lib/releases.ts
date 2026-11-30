@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.3",
+    date: "2026-11-30",
+    title: "What each Discovery area is for",
+    changes: ["Every Discovery area has a line under its title saying what goes in it and what Frank uses it for."],
+  },
+  {
     version: "1.125.2",
     date: "2026-11-30",
     title: "Tidier Saved Ideas",
