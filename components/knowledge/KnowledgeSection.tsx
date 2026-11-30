@@ -142,12 +142,14 @@ export function KnowledgeSection({
     // An anchor for See All on the client's page (BrandReminder).
     <div className="panel kb-section" id={`kb-${sectionKey}`}>
       <div className="panel-h">
-        <b>{label}</b>
+        <div className="kb-head">
+          <b>{label}</b>
+          {blurb && <p className="kb-blurb">{blurb}</p>}
+        </div>
         <span className="sync">
           {entries.length} {entries.length === 1 ? "item" : "items"}
         </span>
       </div>
-      {blurb && <p className="kb-blurb">{blurb}</p>}
 
       {entries.map((entry) => {
         if (editingId === entry.id) {

@@ -6146,7 +6146,7 @@ textarea.cxin {
   color: var(--action);
 }
 .concepts .kb-gate {
-  margin: 0 0 16px;
+  margin: 18px 0 0;
 }
 .concept-form {
   padding: 16px;
@@ -6570,9 +6570,15 @@ textarea.cxin {
   color: var(--stage-concept-ink);
 }
 /* Under each Discovery area's title: what goes in it, and what it's for. */
+/* A Discovery area's line on what it holds, under its title in the header. */
+.kb-head {
+  min-width: 0;
+}
+.kb-section .panel-h .sync {
+  white-space: nowrap;
+}
 .kb-blurb {
-  margin: 0;
-  padding: 10px 15px 0;
+  margin: 2px 0 0;
   font-size: 12.7px;
   line-height: 1.5;
   color: var(--muted);

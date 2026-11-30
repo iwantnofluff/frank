@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.5",
+    date: "2026-11-30",
+    title: "Tidier Discovery headers",
+    changes: [
+      "Each Discovery area's line on what it holds now sits under its title, in the header.",
+      "More room above the Concept Generator's \"Before Frank can suggest concepts\" box.",
+    ],
+  },
+  {
     version: "1.125.4",
     date: "2026-11-30",
     title: "Finished sets stay folded",

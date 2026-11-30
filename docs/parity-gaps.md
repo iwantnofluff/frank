@@ -7023,3 +7023,15 @@ Those files then passed (9).
 Asked directly whether a set's details need to show every time someone comes back to the Concept Generator. They didn't: the newest set always opened, even once every idea in it had been saved for later, dismissed or added to the Table, so a set with nothing in it took the space under Saved Ideas. Now the newest set opens on arriving only while something in it still needs deciding (an idea, or a written-up concept not yet in the Table). One with nothing left stays folded, and its heading says "No ideas left for Dec 2026" rather than "0 ideas". Saving the last idea while the set is open doesn't fold it under you; it's folded next time. A fresh set still opens, since it's newest and full.
 
 **Verified**: new test in `tests/e2e/concepts.spec.ts` (a set with one idea opens, the idea is saved, the heading reads "No ideas left for Dec 2026 … 1 saved for later", and after a reload it's folded with its rough idea hidden until opened); the whole concepts spec passes (7). Screenshot of the folded set looked at. tsc and eslint clean.
+
+## Room above the Concept Generator's "Before Frank can suggest concepts" box (1.125.5, 2026-11-30)
+
+The box sat almost against the line introducing the page (direct instruction: too tight). It now has 18px above it, the same as the gap between it and the form below, which is unchanged.
+
+**Verified**: screenshot of the Concept Generator with the box showing (a throwaway spec from the gate test): even space above and below it.
+
+## Each Discovery area's line in its header, under the title (1.125.5, 2026-11-30)
+
+The line on what an area holds (1.125.3) sat in the body below the header; now it sits in the header itself, under the title, with the item count still on the right (direct instruction). The count no longer wraps when a line runs to two.
+
+**Verified**: screenshots of Discovery (About, Vision and Mission, Tone of Voice, and Target Audience, whose line wraps), plus the brand-brain, new-client, user-rights and client-workspace specs, which select `.panel-h b` for the titles.
