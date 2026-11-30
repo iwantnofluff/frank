@@ -609,7 +609,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     title: "Suggest Concepts with Frank",
     category: "claude",
     audience: "team",
-    summary: "Ask Frank for post concepts for a Content Planner, review them, and add the ones you want.",
+    summary: "Ask Frank for post ideas for a Content Planner, save or write them up, and add the ones you want to the Table.",
     blocks: [
       { kind: "p", text: "On the Agency and Enterprise plans, a Content Planner has Concept Generator (with a lightbulb) in its header. Frank plans, writes and checks post concepts for it from the client's Discovery, its strategy for the month, your House Style and Levers, and what your team has liked before. It needs About, Vision and Mission, Prioritised Features, Target Audience, Tone of Voice, Competitors and Online Presence written in the client's Discovery first, and says which are missing." },
       {
@@ -617,11 +617,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
         items: [
           "Choose a month or one date, how many ideas (for a month, it suggests a number from the client's contract, less what's already planned), the platforms, and if you like a rough idea to build them around. Then Suggest.",
           "Frank plans each idea through its chain (feature, WIIFM, bucket, lever, funnel stage, date, format) and shows it short: its day and format, a title and the idea in a line or two. Dates Frank considered shows which festivals and days it used or skipped, and why: check them.",
-          "On each idea: OK it, Hold it for later, or Dismiss it (with a reason if you like). More Ideas suggests one new idea for each dismissed one, unlike what you dismissed. Write Up OK'd writes the OK'd ideas in full: three Text on Image and three caption options each, the visual and the approach, and a critic scores them, flagging any claim not in the Proof Bank.",
+          "On each idea: OK it, Save for Later, or Dismiss it (with a reason if you like). More Ideas suggests one new idea for each dismissed one, unlike what you dismissed. Write Up OK'd writes the OK'd ideas in full: three Text on Image and three caption options each, the visual and the approach, and a critic scores them, flagging any claim not in the Proof Bank. They're still ideas until they're in the Table.",
           "On each card: thumbs up or down, with a reason or two and a note if you like; pick the Text on Image and caption you want; Edit it in place (Frank's version is kept); or Regenerate a new one for the same slot, written with your feedback. Regenerate All Thumbs-Down does every one you disliked.",
-          "Tick the ones you want and Add Selected to Planner. Each becomes a post at Concept on its day and time, with its format, the picked Text on Image, and the visual, the picked caption and the approach in its Concept, ready for your client to approve.",
+          "Tick the ones you want and Add Selected to Table. Each becomes a concept, a post at Concept on its day and time, with its format, the picked Text on Image, and the visual, the picked caption and the approach in its Concept, ready for your client to approve.",
         ],
       },
+      { kind: "p", text: "Save for Later puts any idea, short or written up, into your own folder under Saved Ideas, out of its set and not in the Table. Everyone on the project has a folder and can open everyone's: write an idea up from there, or add a written one to the Table, when its time comes. Saved ideas stay even if their set is hidden or deleted. Only you, or an Owner or Admin, can Unsave from your folder; an idea leaves it on its own once it's added to the Table." },
       { kind: "note", text: "Every step is one or more AI requests, counted towards your workspace's monthly limit: Suggest and More Ideas one each, Write Up two for every four ideas. Nothing reaches the planner unless you add it, and every idea is kept on the page, chosen or not. They're the planner's, shared by everyone on your team who can see the client: each set says who asked, and each idea or concept who last decided on it, edited it or added it. For another brief, just Suggest again: it makes a new set, and the older ones fold away below. Hide puts a set out of sight (Show hidden sets brings it back), and its ratings and notes still teach Frank; Owners and Admins can Delete a set for good, though posts already added to the planner stay. Clients never see concepts until they're posts." },
     ],
   },

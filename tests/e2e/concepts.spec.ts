@@ -173,14 +173,14 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   await card.getByRole("button", { name: "Edit" }).click();
   const editing = page.locator(".concept-card", { has: page.locator(".concept-edit") });
   await editing.getByLabel("Title").fill("Rain can't stop our coaches");
-  await editing.getByRole("button", { name: "Save" }).click();
+  await editing.getByRole("button", { name: "Save", exact: true }).click();
   await expect(card.locator(".tag", { hasText: "Edited" })).toBeVisible();
   await expect(card.locator(".concept-by")).toHaveText("Thumbs up from E2E Staff · Edited by E2E Staff");
   await expect.poll(async () => (await row()).original?.title).toBe("Rain can't stop us");
 
   await card.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Add Selected to Planner (1)" }).click();
-  await expect(card).toContainText("In the planner, added by E2E Staff.", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Add Selected to Table (1)" }).click();
+  await expect(card).toContainText("In the Table, added by E2E Staff.", { timeout: 20_000 });
   const { data: post } = await admin.from("creatives").select("id, stage, format, concept, slide_text, scheduled_at").eq("id", (await row()).creative_id!).single();
   expect(post).toMatchObject({ stage: 1, format: "ig_reel", slide_text: ["Never miss a session"] });
   expect(post!.concept).toBe("Kids on indoor turf in the rain.\n\nCaption: Caption two.\n\nApproach: Uninterrupted training.");
@@ -242,14 +242,21 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   await expect(page.getByRole("button", { name: /^Write Up OK.d$/ })).toBeDisabled();
   await expect(page.locator(".concept-req-h")).toContainText("by E2E Staff");
   await card("Coach Drills").getByRole("button", { name: "OK", exact: true }).click();
-  await card("Parent Questions").getByRole("button", { name: "Hold" }).click();
+  // Save for Later (phase182, in place of Hold): into my folder, out of the set.
+  await card("Parent Questions").getByRole("button", { name: "Save for Later" }).click();
   await card("Ground Poll").getByRole("button", { name: "Dismiss" }).click();
   await expect(card("Coach Drills").locator(".tag")).toHaveText("OK’d");
   await expect(card("Coach Drills").locator(".concept-by")).toHaveText("OK’d by E2E Staff");
-  await expect(card("Parent Questions").locator(".tag")).toHaveText("Held");
+  const folder = page.locator(".saved-ideas");
+  await expect(folder.getByRole("button", { name: "Mine · 1" })).toHaveAttribute("aria-pressed", "true");
+  await expect(folder.locator(".idea-card", { hasText: "Parent Questions" })).toBeVisible();
+  await expect(page.locator(".concept-req .idea-card", { hasText: "Parent Questions" })).toHaveCount(0);
+  await expect(page.locator(".concept-req-h")).toContainText("1 saved for later");
   await page.locator(".idea-dismissed-list summary").click();
   await page.locator(".idea-dismissed").getByRole("button", { name: "Doesn't fit the date" }).click();
-  await expect.poll(states).toEqual({ "Coach Drills": ["ok", []], "Parent Questions": ["held", []], "Ground Poll": ["dismissed", ["Doesn't fit the date"]] });
+  await expect.poll(states).toEqual({ "Coach Drills": ["ok", []], "Parent Questions": ["idea", []], "Ground Poll": ["dismissed", ["Doesn't fit the date"]] });
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  expect((await admin.from("concepts").select("saved_by").eq("id", id("Parent Questions")).single()).data!.saved_by).toBe(staffId);
   await expect(page.getByRole("button", { name: /^More Ideas \(1\)/ })).toBeEnabled();
 
   await page.getByRole("button", { name: /^Write Up OK.d \(1\)/ }).click();
@@ -260,10 +267,10 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   await expect(card("Ground Poll")).toBeVisible();
   await expect.poll(async () => (await states())["Ground Poll"]).toEqual(["idea", []]);
 
-  // Refused before any AI call: a held idea isn't written up; More Ideas
-  // with nothing dismissed; Regenerate on an idea.
+  // Refused before any AI call: an idea neither OK'd nor saved isn't written
+  // up; More Ideas with nothing dismissed; Regenerate on an idea.
   const call = (path: string, data: unknown) => page.request.post(`${APP_URL}/api/ai/concepts/${path}`, { data });
-  expect((await call("write", { conceptIds: [id("Parent Questions")] })).status()).toBe(409);
+  expect((await call("write", { conceptIds: [id("Ground Poll")] })).status()).toBe(409);
   expect((await call("more", { requestId: req!.id })).status()).toBe(409);
   expect((await call("regenerate", { conceptId: id("Ground Poll") })).status()).toBe(409);
 });
@@ -321,4 +328,67 @@ test("a set is hidden and shown again, or deleted by an Admin; a User can't dele
   await u.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
   expect((await u.from("concept_requests").delete().eq("id", dec).select("id")).data ?? []).toEqual([]);
   expect((await admin.from("concept_requests").select("id").eq("id", dec)).data).toHaveLength(1);
+});
+
+// Saved Ideas (phase182, decided directly): a folder each, open to all;
+// saving is into your own; unsaving is the owner's or an Owner's or Admin's;
+// a deleted set leaves its saved ideas in their folders.
+test("folders: saved ideas outlive their set; only the owner or an Admin unsaves", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
+  await fillGate(frank);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const clientId = (await admin.from("users").select("id").eq("email", frank.clientEmail).single()).data!.id;
+  const s = anon();
+  await s.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: req } = await s
+    .from("concept_requests")
+    .insert({ client_id: frank.clientId, project_id: frank.projectId, month: "2026-12-01", quantity: 2, platforms: ["instagram"] })
+    .select("id")
+    .single();
+  const { data: rows } = await s
+    .from("concepts")
+    .insert([
+      { request_id: req!.id, client_id: frank.clientId, title: "Mine To Keep", state: "idea", chain: { angle: "Mine." } },
+      { request_id: req!.id, client_id: frank.clientId, title: "Someone Else's", state: "idea", chain: { angle: "Theirs." } },
+    ])
+    .select("id, title");
+  const id = (t: string) => rows!.find((r) => r.title === t)!.id;
+  // My own folder: yes. Someone else's: refused by the database.
+  expect((await s.from("concepts").update({ saved_by: staffId, saved_at: new Date().toISOString() }).eq("id", id("Mine To Keep")).select("id")).error).toBeNull();
+  const into = await s.from("concepts").update({ saved_by: clientId, saved_at: new Date().toISOString() }).eq("id", id("Someone Else's")).select("id");
+  expect(into.error?.message).toContain("You can only save ideas into your own folder");
+  // Put in another person's folder (as they would have).
+  await admin.from("concepts").update({ saved_by: clientId, saved_at: new Date().toISOString() }).eq("id", id("Someone Else's"));
+  expect((await s.from("concepts").select("project_id").eq("id", id("Mine To Keep")).single()).data!.project_id).toBe(frank.projectId);
+
+  // Deleting the set (an Admin) leaves both in their folders.
+  expect((await s.from("concept_requests").delete().eq("id", req!.id).select("id")).data).toHaveLength(1);
+  expect((await admin.from("concepts").select("request_id").in("id", [id("Mine To Keep"), id("Someone Else's")])).data).toEqual([{ request_id: null }, { request_id: null }]);
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  const saved = page.locator(".saved-ideas");
+  await expect(saved.getByRole("button", { name: "Mine · 1" })).toBeVisible({ timeout: 20_000 });
+  await expect(saved.locator(".idea-card", { hasText: "Mine To Keep" }).getByRole("button", { name: "Write Up" })).toBeVisible();
+  await expect(saved.locator(".idea-card", { hasText: "Mine To Keep" }).getByRole("button", { name: "Unsave" })).toBeVisible();
+  // Another's folder is open to see; an Admin may unsave from it.
+  await saved.getByRole("button", { name: /· 1$/ }).nth(1).click();
+  await expect(saved.locator(".idea-card", { hasText: "Someone Else's" }).getByRole("button", { name: "Unsave" })).toBeVisible();
+
+  // A User sees it but can't unsave it, here or in the database.
+  const { data: m } = await admin.from("memberships").update({ role: "user" }).eq("user_id", staffId).eq("agency_id", frank.agencyId).select("id").single();
+  await admin.from("staff_client_access").insert({ membership_id: m!.id, client_id: frank.clientId });
+  await page.reload();
+  await saved.getByRole("button", { name: /· 1$/ }).nth(1).click({ timeout: 20_000 });
+  await expect(saved.locator(".idea-card", { hasText: "Someone Else's" })).toBeVisible();
+  await expect(saved.locator(".idea-card", { hasText: "Someone Else's" }).getByRole("button", { name: "Unsave" })).toHaveCount(0);
+  const u = anon();
+  await u.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const out = await u.from("concepts").update({ saved_by: null, saved_at: null }).eq("id", id("Someone Else's")).select("id");
+  expect(out.error?.message).toContain("Only its owner, or an Owner or Admin");
+  // Their own, they can.
+  await saved.getByRole("button", { name: "Mine · 1" }).click();
+  await saved.locator(".idea-card", { hasText: "Mine To Keep" }).getByRole("button", { name: "Unsave" }).click();
+  await expect.poll(async () => (await admin.from("concepts").select("saved_at").eq("id", id("Mine To Keep")).single()).data!.saved_at).toBeNull();
 });

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.0",
+    date: "2026-11-30",
+    title: "Saved Ideas",
+    changes: [
+      "Save for Later puts any idea in your own folder under Saved Ideas, out of its set and not in the Table. Everyone on the project can open everyone's folder.",
+      "Write ideas up, or add them to the Table, from a folder when their time comes; they stay even if their set is deleted.",
+      "Ideas are now ideas until they're in the Table: Add Selected to Table.",
+    ],
+  },
+  {
     version: "1.124.3",
     date: "2026-11-29",
     title: "Hide or delete a set of ideas",

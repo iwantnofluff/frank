@@ -7,7 +7,8 @@ import { DOWN_TAGS, UP_TAGS } from "@/lib/concepts";
 import { formatById } from "@/lib/formats";
 import { errorMessage } from "@/lib/errors";
 
-// A concept (phase176), and reviewing it (phase178, the brief): thumbs up or
+// A written-up idea (phase176; an idea until it's in the Table, phase182),
+// and reviewing it (phase178, the brief): thumbs up or
 // down with one-tap reason tags and a note, none required; pick one Text on
 // Image and one caption; edit it in place (Frank's version is kept);
 // Regenerate a replacement with that feedback; select it to add to the
@@ -17,11 +18,17 @@ export function ConceptCard({
   projectId,
   selected,
   onSelect,
+  inFolder = false,
+  canUnsave = false,
 }: {
   concept: ConceptRow;
   projectId: string;
   selected: boolean;
   onSelect: (on: boolean) => void;
+  // In a Saved Ideas folder (phase182): Unsave, for its owner or an Owner
+  // or Admin, in place of Save for Later.
+  inFolder?: boolean;
+  canUnsave?: boolean;
 }) {
   const update = useUpdateConcept(projectId);
   const regenerate = useRegenerateConcept(projectId);
@@ -132,7 +139,7 @@ export function ConceptCard({
 
       {added ? (
         <p className="concept-added">
-          In the planner{name(c.added_by) ? `, added by ${name(c.added_by)}` : ""}. <Link href={`/creatives/${c.creative_id}`}>Open the post</Link>
+          In the Table{name(c.added_by) ? `, added by ${name(c.added_by)}` : ""}. <Link href={`/creatives/${c.creative_id}`}>Open the post</Link>
         </p>
       ) : (
         <div className="concept-review">
@@ -164,6 +171,17 @@ export function ConceptCard({
             <button type="button" className="btn sm" disabled={regenerate.isPending} onClick={() => regenerate.mutate({ conceptId: c.id })}>
               {regenerate.isPending ? "Regenerating…" : "Regenerate"}
             </button>
+            {inFolder ? (
+              canUnsave && (
+                <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: false })}>
+                  Unsave
+                </button>
+              )
+            ) : (
+              <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: true })}>
+                Save for Later
+              </button>
+            )}
           </div>
           {tags.length > 0 && (
             <div className="concept-tags" role="group" aria-label={c.rating === -1 ? "Why not" : "What works"}>

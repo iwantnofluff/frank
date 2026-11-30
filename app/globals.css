@@ -6488,8 +6488,12 @@ textarea.cxin {
   border-color: var(--green);
   box-shadow: 0 0 0 1px var(--green);
 }
-.idea-card.held {
-  opacity: 0.75;
+/* Saved Ideas (phase182): a folder a person, above the sets. */
+.saved-ideas {
+  margin: 0 0 26px;
+}
+.saved-folders {
+  margin: 0 0 12px;
 }
 .idea-angle {
   margin: 0;

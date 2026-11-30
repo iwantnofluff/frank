@@ -16,6 +16,7 @@ import {
   useHideConceptSet,
   useMoreIdeas,
   useRegenerateConcept,
+  useSavedIdeas,
   useWriteUpIdeas,
   type ConceptRequestRow,
 } from "@/hooks/use-concepts";
@@ -24,6 +25,7 @@ import { IdeaCard } from "@/components/concepts/IdeaCard";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { seesAllClients } from "@/lib/roles";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { conceptsAllowed } from "@/lib/plans";
 import { conceptGateMissing } from "@/lib/concept-gate";
 import { KNOWLEDGE_SECTIONS } from "@/lib/knowledge-sections";
@@ -232,6 +234,8 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
       </form>
 
       {requests.isError && <p className="autherr">{errorMessage(requests.error, "Couldn't load the concepts")}</p>}
+      <SavedIdeas projectId={projectId} teamUserIds={project.default_team_user_ids ?? []} isAdmin={canDelete} />
+
       {/* Hidden sets (phase181) only on asking. */}
       {hiddenCount > 0 && (
         <p className="concept-hidden-toggle">
@@ -282,11 +286,14 @@ function RequestBlock({
   const [writtenNote, setWrittenNote] = useState<string | null>(null);
   const when = request.month ? monthLabel(request.month) : request.on_date ? new Date(`${request.on_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const platforms = request.platforms.map((k) => CONCEPT_PLATFORMS.find((p) => p.key === k)?.label ?? k).join(", ");
-  // Ideas first (phase179), then the concepts written from them.
-  const ideas = request.concepts.filter((c) => c.state === "idea" || c.state === "ok" || c.state === "held");
+  // Ideas first (phase179), then those written up. Saved ones are in their
+  // folders above, not here (phase182).
+  const here = request.concepts.filter((c) => !c.saved_at || c.creative_id);
+  const savedCount = request.concepts.length - here.length;
+  const ideas = here.filter((c) => c.state === "idea" || c.state === "ok");
   const okd = ideas.filter((c) => c.state === "ok");
-  const dismissed = request.concepts.filter((c) => c.state === "dismissed");
-  const written = request.concepts.filter((c) => c.state === "written");
+  const dismissed = here.filter((c) => c.state === "dismissed");
+  const written = here.filter((c) => c.state === "written");
   const picked = written.filter((c) => selected.has(c.id) && !c.creative_id);
   const disliked = written.filter((c) => c.rating === -1 && !c.creative_id);
   const inPlanner = written.filter((c) => c.creative_id).length;
@@ -301,7 +308,8 @@ function RequestBlock({
             {platforms} · asked {new Date(request.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
             {request.created_by_name ? ` by ${request.created_by_name}` : ""}
             {written.length ? ` · ${written.length} written up` : ""}
-            {inPlanner ? ` · ${inPlanner} in the planner` : ""}
+            {savedCount ? ` · ${savedCount} saved for later` : ""}
+            {inPlanner ? ` · ${inPlanner} in the Table` : ""}
           </span>
         </button>
         <span className="concept-req-acts">
@@ -325,7 +333,7 @@ function RequestBlock({
       {confirmDelete && (
         <ConfirmDialog
           title="Delete These Ideas?"
-          message={`This deletes the ${request.concepts.length} idea${request.concepts.length === 1 ? "" : "s"} and concepts in this set for everyone, for good. Posts already added to the planner stay. Their ratings and notes stop teaching Frank; to keep those, Hide the set instead.`}
+          message={`This deletes the ${here.length} idea${here.length === 1 ? "" : "s"} in this set for everyone, for good.${savedCount ? ` The ${savedCount} saved for later stay in their folders.` : ""} Posts already in the Table stay. Their ratings and notes stop teaching Frank; to keep those, Hide the set instead.`}
           confirmLabel="Delete"
           pendingLabel="Deleting…"
           isPending={remove.isPending}
@@ -405,12 +413,12 @@ function RequestBlock({
                 add.mutate(picked, {
                   onSuccess: (n) => {
                     setSelected(new Set());
-                    setWrittenNote(`${n} added to the planner at Concept.`);
+                    setWrittenNote(`${n} added to the Table at Concept.`);
                   },
                 })
               }
             >
-              {add.isPending ? "Adding…" : `Add Selected to Planner${picked.length ? ` (${picked.length})` : ""}`}
+              {add.isPending ? "Adding…" : `Add Selected to Table${picked.length ? ` (${picked.length})` : ""}`}
             </button>
             <button
               type="button"
@@ -456,6 +464,96 @@ function RequestBlock({
           )}
         </>
       )}
+    </section>
+  );
+}
+
+// Saved Ideas (phase182, decided directly): a folder for each person on the
+// project, everyone's open to all. Short ideas are written up from here;
+// written ones rated, edited, regenerated and added to the Table. Unsave is
+// the folder's owner's, or an Owner's or Admin's.
+function SavedIdeas({ projectId, teamUserIds, isAdmin }: { projectId: string; teamUserIds: string[]; isAdmin: boolean }) {
+  const saved = useSavedIdeas(projectId);
+  const { data: me } = useCurrentUser();
+  const add = useAddConceptsToPlanner(projectId, teamUserIds);
+  const [folder, setFolder] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState<string | null>(null);
+  const rows = saved.data ?? [];
+  if (!rows.length) return null;
+  const folders = [...new Set(rows.map((c) => c.saved_by ?? ""))]
+    .map((id) => ({ id, name: rows[0].names[id] ?? "Someone", count: rows.filter((c) => (c.saved_by ?? "") === id).length }))
+    .sort((a, b) => (a.id === me?.id ? -1 : b.id === me?.id ? 1 : a.name.localeCompare(b.name)));
+  const open = folders.find((f) => f.id === folder) ?? folders[0];
+  const items = rows.filter((c) => (c.saved_by ?? "") === open.id);
+  const canUnsave = isAdmin || open.id === me?.id;
+  const short = items.filter((c) => c.state !== "written");
+  const written = items.filter((c) => c.state === "written");
+  const picked = written.filter((c) => selected.has(c.id));
+  return (
+    <section className="saved-ideas" aria-label="Saved Ideas">
+      <h2 className="concept-sub">Saved Ideas</h2>
+      <div className="chips saved-folders" role="group" aria-label="Folders">
+        {folders.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className="chip"
+            aria-pressed={f.id === open.id}
+            onClick={() => {
+              setFolder(f.id);
+              setSelected(new Set());
+              setNote(null);
+            }}
+          >
+            {f.id === me?.id ? "Mine" : f.name} · {f.count}
+          </button>
+        ))}
+      </div>
+      {written.length > 0 && (
+        <div className="concept-bar">
+          <button
+            type="button"
+            className="btn primary sm"
+            disabled={!picked.length || add.isPending}
+            onClick={() =>
+              add.mutate(picked, {
+                onSuccess: (n) => {
+                  setSelected(new Set());
+                  setNote(`${n} added to the Table at Concept.`);
+                },
+              })
+            }
+          >
+            {add.isPending ? "Adding…" : `Add Selected to Table${picked.length ? ` (${picked.length})` : ""}`}
+          </button>
+          {note && <span className="concept-hint">{note}</span>}
+        </div>
+      )}
+      {add.error && <p className="autherr">{errorMessage(add.error, "Couldn't add them")}</p>}
+      <div className="concept-grid">
+        {short.map((c) => (
+          <IdeaCard key={c.id} idea={c} projectId={projectId} inFolder canUnsave={canUnsave} />
+        ))}
+        {written.map((c) => (
+          <ConceptCard
+            key={c.id}
+            concept={c}
+            projectId={projectId}
+            inFolder
+            canUnsave={canUnsave}
+            selected={selected.has(c.id)}
+            onSelect={(on) =>
+              setSelected((set) => {
+                const next = new Set(set);
+                if (on) next.add(c.id);
+                else next.delete(c.id);
+                return next;
+              })
+            }
+          />
+        ))}
+      </div>
     </section>
   );
 }

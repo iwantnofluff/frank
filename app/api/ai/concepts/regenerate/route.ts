@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
   const { data: old } = await supabase
     .from("concepts")
-    .select("id, request_id, client_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, chain, rating, tags, note, replaced_at, creative_id, state")
+    .select("id, request_id, client_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, chain, rating, tags, note, replaced_at, creative_id, state, project_id, saved_by, saved_at")
     .eq("id", body.conceptId)
     .maybeSingle();
   if (!old) return NextResponse.json({ error: "This concept isn't available" }, { status: 404 });
@@ -35,15 +35,19 @@ export async function POST(request: Request) {
   if (old.creative_id) return NextResponse.json({ error: "This concept is already in the planner" }, { status: 409 });
   // An idea is OK'd and written up, or dismissed (phase179), not regenerated.
   if (old.state !== "written") return NextResponse.json({ error: "Write this idea up first" }, { status: 409 });
-  const { data: req } = await supabase.from("concept_requests").select("project_id, month, on_date, platforms, idea").eq("id", old.request_id).maybeSingle();
-  if (!req?.project_id) return NextResponse.json({ error: "This concept's planner isn't available" }, { status: 404 });
-
+  const { data: req } = old.request_id
+    ? await supabase.from("concept_requests").select("project_id, month, on_date, platforms, idea").eq("id", old.request_id).maybeSingle()
+    : { data: null };
+  // A saved idea whose set was deleted (phase182) is read from itself.
+  const projectId = (req?.project_id as string | undefined) ?? (old.project_id as string | null);
+  if (!projectId) return NextResponse.json({ error: "This idea's planner isn't available" }, { status: 404 });
+  const day = (old.slot_date as string | null) ?? null;
   const setup = await conceptSetup(supabase, user.id, {
-    projectId: req.project_id as string,
-    month: (req.month as string | null) ?? null,
-    date: (req.on_date as string | null) ?? null,
-    platforms: (req.platforms as string[]) ?? [],
-    idea: (req.idea as string | null) ?? null,
+    projectId,
+    month: req ? ((req.month as string | null) ?? null) : day ? `${day.slice(0, 8)}01` : `${new Date().toISOString().slice(0, 8)}01`,
+    date: req ? ((req.on_date as string | null) ?? null) : null,
+    platforms: req ? ((req.platforms as string[]) ?? []) : [(old.platform as string) ?? "instagram"],
+    idea: req ? ((req.idea as string | null) ?? null) : null,
   });
   if ("error" in setup) return NextResponse.json({ error: setup.error }, { status: setup.status });
   const { ctx, client, proof, proofIds } = setup;
@@ -100,6 +104,10 @@ export async function POST(request: Request) {
         ? { ...critic, flags: [...critic.flags, ...invented.map((x) => `Not in the Proof Bank: ${x}`)], verdict: invented.length ? "rework" : critic.verdict }
         : { score: null, verdict: invented.length ? "rework" : null, reasoning: "The critic didn't answer this time.", notes: {}, flags: invented.map((x) => `Not in the Proof Bank: ${x}`) },
       regenerated_from: old.id,
+      project_id: projectId,
+      // Still in the folder it was saved to.
+      saved_by: old.saved_by,
+      saved_at: old.saved_at,
     })
     .select("id")
     .single();

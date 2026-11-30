@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import type { QueryClient } from "@tanstack/react-query";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 import { useCreateCreative } from "@/hooks/use-create-creative";
 import { COPY_FIELD_LABELS, copyFieldsFor } from "@/lib/formats";
@@ -46,8 +47,13 @@ export interface ConceptRow {
   edited_at: string | null;
   regenerated_from: string | null;
   added_at: string | null;
-  // phase179: an idea, OK'd, held, dismissed, or written in full.
-  state: "idea" | "ok" | "held" | "dismissed" | "written";
+  // phase179: an idea, OK'd, dismissed, or written in full (Hold became
+  // Save for Later, phase182).
+  state: "idea" | "ok" | "dismissed" | "written";
+  // phase182: its planner, and whose folder it's saved in.
+  project_id: string | null;
+  saved_by: string | null;
+  saved_at: string | null;
   // phase180: who last decided on it, who edited it, who added it; and
   // their names, read alongside.
   decided_by: string | null;
@@ -83,7 +89,7 @@ export interface ConceptRequestRow {
 }
 
 const CONCEPT_COLUMNS =
-  "id, request_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, approach_notes, chain, critic, rating, tags, note, creative_id, created_at, picked_toi, picked_copy, original, edited_at, regenerated_from, added_at, state, decided_by, edited_by, added_by";
+  "id, request_id, position, slot_date, slot_time, platform, format, title, visual_concept, text_on_image, copy_options, approach_notes, chain, critic, rating, tags, note, creative_id, created_at, picked_toi, picked_copy, original, edited_at, regenerated_from, added_at, state, decided_by, edited_by, added_by, project_id, saved_by, saved_at";
 
 export function useConceptRequests(projectId: string | null | undefined) {
   return useQuery({
@@ -109,7 +115,7 @@ export function useConceptRequests(projectId: string | null | undefined) {
         ...new Set(
           [
             ...(requests ?? []).map((r) => r.created_by as string | null),
-            ...((concepts ?? []) as ConceptRow[]).flatMap((c) => [c.decided_by, c.edited_by, c.added_by]),
+            ...((concepts ?? []) as ConceptRow[]).flatMap((c) => [c.decided_by, c.edited_by, c.added_by, c.saved_by]),
           ].filter((x): x is string => !!x),
         ),
       ];
@@ -147,7 +153,7 @@ export function useGenerateConcepts(projectId: string | null | undefined) {
       return data as { requestId: string; count: number };
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" });
+      await refreshIdeas(queryClient, projectId);
     },
   });
 }
@@ -160,10 +166,14 @@ export function useUpdateConcept(projectId: string | null | undefined) {
   return useMutation({
     mutationFn: async (input: {
       concept: ConceptRow;
-      change: Partial<Pick<ConceptRow, "rating" | "tags" | "note" | "picked_toi" | "picked_copy" | "state">> & { fields?: ConceptFields };
+      change: Partial<Pick<ConceptRow, "rating" | "tags" | "note" | "picked_toi" | "picked_copy" | "state">> & {
+        fields?: ConceptFields;
+        // Save for Later into my folder, or take it out (phase182).
+        save?: boolean;
+      };
     }) => {
       const { concept, change } = input;
-      const { fields, ...rest } = change;
+      const { fields, save, ...rest } = change;
       const supabase = createClient();
       const { data: auth } = await signedInUser(supabase);
       const me = auth.user?.id ?? null;
@@ -171,6 +181,7 @@ export function useUpdateConcept(projectId: string | null | undefined) {
       // Who decided (phase180): an OK, Hold or Dismiss, a rating, tags or
       // note. Picking an option isn't a decision on the concept.
       if ("state" in rest || "rating" in rest || "tags" in rest || "note" in rest) update.decided_by = me;
+      if (save !== undefined) Object.assign(update, save ? { saved_by: me, saved_at: new Date().toISOString() } : { saved_by: null, saved_at: null });
       if (fields) {
         Object.assign(update, fields, { edited_at: new Date().toISOString(), edited_by: me });
         if (!concept.original) {
@@ -187,7 +198,7 @@ export function useUpdateConcept(projectId: string | null | undefined) {
       if (error) throw error;
       if (!data?.length) throw new Error("Couldn't save that");
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId] }),
+    onSuccess: () => refreshIdeas(queryClient, projectId),
   });
 }
 
@@ -206,7 +217,7 @@ export function useRegenerateConcept(projectId: string | null | undefined) {
       if (!res.ok) throw new Error(data.error ?? "Couldn't regenerate it");
       return data as { id: string };
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+    onSettled: () => refreshIdeas(queryClient, projectId),
   });
 }
 
@@ -216,7 +227,15 @@ async function markConceptAdded(conceptId: string, creativeId: string) {
   const { data: auth } = await signedInUser(supabase);
   const { data, error } = await supabase
     .from("concepts")
-    .update({ creative_id: creativeId, added_at: new Date().toISOString(), added_by: auth.user?.id ?? null, updated_at: new Date().toISOString() })
+    // Out of any folder: it's a concept in the Table now (phase182).
+    .update({
+      creative_id: creativeId,
+      added_at: new Date().toISOString(),
+      added_by: auth.user?.id ?? null,
+      saved_by: null,
+      saved_at: null,
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", conceptId)
     .select("id");
   if (error) throw error;
@@ -268,7 +287,7 @@ export function useAddConceptsToPlanner(projectId: string, teamUserIds: string[]
       }
       return added;
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+    onSettled: () => refreshIdeas(queryClient, projectId),
   });
 }
 
@@ -284,7 +303,7 @@ export function useWriteUpIdeas(projectId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (conceptIds: string[]) => post<{ written: number }>("/api/ai/concepts/write", { conceptIds }, "Couldn't write them up"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+    onSettled: () => refreshIdeas(queryClient, projectId),
   });
 }
 
@@ -293,7 +312,7 @@ export function useMoreIdeas(projectId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (requestId: string) => post<{ added: number }>("/api/ai/concepts/more", { requestId }, "Couldn't suggest more ideas"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+    onSettled: () => refreshIdeas(queryClient, projectId),
   });
 }
 
@@ -313,7 +332,7 @@ export function useHideConceptSet(projectId: string | null | undefined) {
       if (error) throw error;
       if (!data?.length) throw new Error("Couldn't change that");
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId] }),
+    onSuccess: () => refreshIdeas(queryClient, projectId),
   });
 }
 
@@ -328,6 +347,40 @@ export function useDeleteConceptSet(projectId: string | null | undefined) {
       if (error) throw error;
       if (!data?.length) throw new Error("Only Owners and Admins can delete a set of ideas.");
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId] }),
+    onSuccess: () => refreshIdeas(queryClient, projectId),
+  });
+}
+
+// The sets and the folders both show ideas, so both refresh together.
+function refreshIdeas(queryClient: QueryClient, projectId: string | null | undefined) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["concept-requests", projectId], refetchType: "all" }),
+    queryClient.invalidateQueries({ queryKey: ["saved-ideas", projectId], refetchType: "all" }),
+  ]);
+}
+
+// A planner's saved ideas (phase182): every folder, everyone's, not yet in
+// the Table, whatever became of their sets.
+export function useSavedIdeas(projectId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["saved-ideas", projectId],
+    enabled: !!projectId,
+    queryFn: async (): Promise<ConceptRow[]> => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("concepts")
+        .select(CONCEPT_COLUMNS)
+        .eq("project_id", projectId!)
+        .not("saved_at", "is", null)
+        .is("replaced_at", null)
+        .is("creative_id", null)
+        .order("saved_at", { ascending: false });
+      if (error) throw error;
+      const rows = (data ?? []) as Omit<ConceptRow, "names">[];
+      const people = [...new Set(rows.flatMap((c) => [c.saved_by, c.decided_by, c.edited_by]).filter((x): x is string => !!x))];
+      const { data: users } = people.length ? await supabase.from("users").select("id, name").in("id", people) : { data: [] };
+      const names: Record<string, string> = Object.fromEntries((users ?? []).map((u) => [u.id as string, (u.name as string) || "Someone"]));
+      return rows.map((c) => ({ ...c, names }));
+    },
   });
 }
