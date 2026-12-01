@@ -6,6 +6,7 @@ import { notifyClientActivity } from "@/lib/notify-client-activity";
 import { classifyComment } from "@/lib/ai/classify-comment-client";
 import { useGuestEditKeysStore } from "@/store/guest-edit-keys-store";
 import type { SharedReviewResult as SharedReviewData } from "./use-shared-review";
+import type { PinAnchor, RegionAnchor } from "@/lib/annotations";
 
 interface ActionResult {
   status: string;
@@ -28,8 +29,11 @@ export function useSubmitSharedComment(token: string, passcode: string | null) {
       guestEmail: string;
       // A moment in the video, in seconds (phase34).
       atSeconds?: number | null;
-      // Which carousel slide, when the video is one of several (phase35).
+      // Which carousel slide, when the video is one of several (phase35),
+      // or the pin or area is on one of several (phase184).
       slide?: number | null;
+      // A pin or area on the artwork (phase184); the database numbers it.
+      mark?: PinAnchor | RegionAnchor | null;
     }): Promise<ActionResult & { editKey?: string }> => {
       const supabase = createClient();
       // The comment's edit key (phase75), kept in this browser once saved.
@@ -44,7 +48,15 @@ export function useSubmitSharedComment(token: string, passcode: string | null) {
         // Only sent when there is one, so a comment without a moment is the
         // same call as before.
         ...(input.atSeconds != null ? { p_at_seconds: Math.round(input.atSeconds * 100) / 100 } : {}),
-        ...(input.atSeconds != null && input.slide != null ? { p_slide: input.slide } : {}),
+        ...((input.atSeconds != null || input.mark) && input.slide != null ? { p_slide: input.slide } : {}),
+        ...(input.mark
+          ? {
+              p_mark:
+                input.mark.type === "pin"
+                  ? { type: "pin", x: input.mark.x, y: input.mark.y }
+                  : { type: "region", x: input.mark.x, y: input.mark.y, w: input.mark.w, h: input.mark.h },
+            }
+          : {}),
         p_edit_key: editKey,
       });
       if (error) throw error;
@@ -72,8 +84,12 @@ export function useSubmitSharedComment(token: string, passcode: string | null) {
                       from_client: true,
                       body: input.body,
                       created_at: new Date().toISOString(),
-                      anchor:
-                        input.atSeconds != null
+                      // Drawn where it was placed until the reload brings
+                      // the saved one, numbered by the database.
+                      on_shown_version: !!input.mark,
+                      anchor: input.mark
+                        ? { ...input.mark, ...(input.slide != null ? { slide: input.slide } : {}) }
+                        : input.atSeconds != null
                           ? { type: "time", t: input.atSeconds, ...(input.slide != null ? { slide: input.slide } : {}) }
                           : null,
                     },

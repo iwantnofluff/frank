@@ -65,8 +65,12 @@ export interface SharedCreative {
     from_client?: boolean;
     body: string;
     created_at: string;
-    // A moment in the video, when made at one (phase34).
-    anchor?: { type: string; t?: number } | null;
+    // A moment in the video, when made at one (phase34), or a pin or area
+    // on the artwork (phase184).
+    anchor?: { type: string; t?: number; x?: number; y?: number; w?: number; h?: number; n?: number; slide?: number } | null;
+    // Made on the artwork version the link shows, so its pin or area is
+    // drawn there (phase184).
+    on_shown_version?: boolean;
     // When its author last changed it (phase75).
     edited_at?: string | null;
   }[];

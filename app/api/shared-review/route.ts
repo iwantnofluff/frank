@@ -155,7 +155,7 @@ export async function POST(request: Request) {
         // so a comment made at a moment in a video can show, and jump to,
         // it; and whether it was edited (phase75).
         commentIds.length
-          ? serviceRole.from("comments").select("id, anchor, author_id, edited_at, for_client, client_source").in("id", commentIds).then((r) => r.data ?? [])
+          ? serviceRole.from("comments").select("id, anchor, author_id, edited_at, for_client, client_source, creative_version_id").in("id", commentIds).then((r) => r.data ?? [])
           : [],
         // Each creative's latest version, for its carousel slides (phase31).
         ids.length
@@ -246,6 +246,9 @@ export async function POST(request: Request) {
   const anchorById = new Map<string, unknown>();
   for (const r of anchorRows) if (r.anchor) anchorById.set(r.id, r.anchor);
   const editedById = new Map(anchorRows.map((r) => [r.id, r.edited_at as string | null]));
+  // The artwork version each comment was made on, so a pin or area shows
+  // only on the version it was placed on (phase184).
+  const versionOfComment = new Map(anchorRows.map((r) => [r.id, r.creative_version_id as string | null]));
 
   // Which comments are the client's (direct instruction: the list puts what
   // the client has already commented on after what's still to review). A
@@ -421,6 +424,7 @@ export async function POST(request: Request) {
         ...m,
         ...(viaById.has(m.id) ? { author_name: clientName, via: viaText(m.author_name, viaById.get(m.id)) } : {}),
         anchor: anchorById.get(m.id) ?? null,
+        on_shown_version: !!versionOfComment.get(m.id) && versionOfComment.get(m.id) === latest.get(raw.id),
         from_client: fromClientById.get(m.id) ?? false,
         edited_at: editedById.get(m.id) ?? null,
       })),

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import type { SharedCreative } from "@/hooks/use-shared-review";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { VideoPlayer, type TimelineMarker } from "@/components/creative-review/VideoPlayer";
-import { commentTime } from "@/lib/annotations";
+import { commentTime, isPinAnchor, isRegionAnchor, type PinAnchor, type RegionAnchor } from "@/lib/annotations";
+import { AnnotationLayer } from "@/components/creative-review/AnnotationLayer";
 import { formatRatio, aspectRatioCss, isReelFormat, isStoryFormat } from "@/lib/formats";
 import { NoArtwork } from "@/components/creative-review/NoArtwork";
 import { dayMonth } from "@/lib/artwork-removal";
@@ -13,16 +14,38 @@ import { slideFrames } from "@/lib/slide-frames";
 
 // The image area of a post on the review link (phone and desktop): the
 // artwork, a carousel's slides with arrows, or "No artwork yet".
+// Pins and areas on the artwork (phase184): placing one when Pin or Area is
+// picked in the comment box, on a computer only, as on the post's page.
+export interface ReviewMark {
+  commentId: string;
+  anchor: PinAnchor | RegionAnchor;
+}
+
+// Whether a post has a picture to place a pin or area on (a video takes a
+// moment instead).
+export function hasPictures(active: SharedCreative | null | undefined) {
+  return active?.slides?.length
+    ? active.slides.some((s) => s.mime_type.startsWith("image/"))
+    : !!active?.asset?.mime_type.startsWith("image/");
+}
+
 export function ReviewMedia({
   active,
   controller,
   shown,
+  canPlace = false,
+  marks,
 }: {
   active: SharedCreative;
   controller: ReviewController;
   // Whether this layout is the one on screen — only it reports the paused
   // moment and slide (both layouts are drawn).
   shown: boolean;
+  // Whether a pin or area can be placed here (the desktop layout).
+  canPlace?: boolean;
+  // The pins and areas on the version shown: the team's own list, Private
+  // ones included, when they're signed in; else the link's.
+  marks?: ReviewMark[];
 }) {
   // As the format it's shown as (FormatSwitch).
   const format = controller.shownFormat;
@@ -67,6 +90,18 @@ export function ReviewMedia({
   useEffect(() => {
     for (const u of joined.split("\n")) if (u) new Image().src = u;
   }, [joined]);
+
+  // The pins and areas on this slide of the version shown.
+  const allMarks: ReviewMark[] =
+    marks ??
+    active.comments.flatMap((c) =>
+      c.on_shown_version && (isPinAnchor(c.anchor) || isRegionAnchor(c.anchor))
+        ? [{ commentId: c.id, anchor: c.anchor as PinAnchor | RegionAnchor }]
+        : [],
+    );
+  const position = slide?.position ?? at + 1;
+  const here = allMarks.filter((m) => (m.anchor.slide ?? 1) === position);
+  const draft = controller.mark && (controller.mark.slide ?? 1) === position ? controller.mark : null;
 
   if (!frames.length) {
     return active.artwork_removed_at ? (
@@ -122,15 +157,32 @@ export function ReviewMedia({
           }
         />
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed storage URL
-        <img
-          key={slide.position}
-          className={dir ? `car-in-${dir}` : undefined}
-          src={slide.signed_url}
-          alt={active.name}
-          // The format's shape until the image's own is known.
-          style={{ width: "100%", aspectRatio: `auto ${aspectRatioCss(format, active.sizes)}` }}
-        />
+        // The image and its pins share one box the image's size, as on
+        // the post's page.
+        <div className="ig-frame">
+          {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed storage URL */}
+          <img
+            key={slide.position}
+            className={dir ? `car-in-${dir}` : undefined}
+            src={slide.signed_url}
+            alt={active.name}
+            // The format's shape until the image's own is known.
+            style={{ width: "100%", aspectRatio: `auto ${aspectRatioCss(format, active.sizes)}` }}
+          />
+          <AnnotationLayer
+            mode={shown && canPlace ? controller.toolMode : null}
+            pins={here.flatMap((m) => (m.anchor.type === "pin" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
+            regions={here.flatMap((m) => (m.anchor.type === "region" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
+            // Shown on the one placed until it's posted; the saved one is
+            // numbered by the database, after every pin and area on the
+            // version.
+            nextNumber={allMarks.length + 1}
+            highlightedCommentId={controller.highlightedCommentId}
+            draft={draft}
+            onSelect={controller.setHighlightedCommentId}
+            onPlace={(anchor) => controller.setMark(frames.length > 1 ? { ...anchor, slide: slide.position } : anchor)}
+          />
+        </div>
       )}
       <CarouselNav
         index={at}

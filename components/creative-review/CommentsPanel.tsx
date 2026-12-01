@@ -56,7 +56,7 @@ function TimeBadge({ anchor }: { anchor: CommentRow["anchor"] }) {
   );
 }
 
-function AnchorBadge({ anchor }: { anchor: CommentRow["anchor"] }) {
+export function AnchorBadge({ anchor }: { anchor: CommentRow["anchor"] }) {
   if (isTimeAnchor(anchor)) return <TimeBadge anchor={anchor} />;
   if (isPinAnchor(anchor)) {
     return (

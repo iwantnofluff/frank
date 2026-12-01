@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { formatVideoTime } from "@/lib/annotations";
+import { AnchorBadge } from "@/components/creative-review/CommentsPanel";
+import { hasPictures } from "./ReviewMedia";
 import { STAGE } from "@/lib/stage-labels";
 import { useRequestSharedAccount, type AccountRequestStatus } from "@/hooks/use-shared-actions";
 import { useReviewViewer } from "@/hooks/use-review-viewer";
@@ -219,15 +221,28 @@ export function GuestComposer({
       {/* Nobody on the list: nothing to write a comment as, so no box. */}
       {!noOne && (
         <>
+          {/* Pin and Area (phase184), on a computer as on the post's page:
+              placed on the artwork, then said here. */}
+          {variant === "desktop" && <MarkTools controller={controller} />}
+          {controller.mark && (
+            <div className="cdraft">
+              <AnchorBadge anchor={controller.mark} />
+              <button type="button" className="cdraft-x" aria-label="Remove it" title="Remove it" onClick={() => controller.setMark(null)}>
+                <svg viewBox="0 0 24 24">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+          )}
           <textarea
             className={inputClass}
-            placeholder="Add a comment…"
+            placeholder={controller.mark ? "Say what this is about…" : "Add a comment…"}
             rows={2}
             value={commentDraft}
             onChange={(e) => setCommentDraft(e.target.value)}
           />
           {/* A video paused at a moment: the comment is attached to it (phase34). */}
-          {controller.videoMoment !== null && (
+          {controller.videoMoment !== null && !controller.mark && (
             <button
               type="button"
               className="atchip"
@@ -283,6 +298,42 @@ export function GuestComposer({
   );
 }
 
+// Pin and Area, as in the comment box on the post's page (phase184). Off
+// while the post has no picture to place them on (a video takes a moment).
+function MarkTools({ controller }: { controller: ReviewController }) {
+  const pictures = hasPictures(controller.active);
+  const mode = controller.toolMode;
+  return (
+    <div className="cmt-tools">
+      <button
+        type="button"
+        className="tool"
+        aria-pressed={mode === "pin"}
+        disabled={!pictures}
+        title="Pin comment"
+        onClick={() => controller.setToolMode(mode === "pin" ? null : "pin")}
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z" />
+          <circle cx="12" cy="10" r="2.4" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="tool"
+        aria-pressed={mode === "region"}
+        disabled={!pictures}
+        title="Region comment"
+        onClick={() => controller.setToolMode(mode === "region" ? null : "region")}
+      >
+        <svg viewBox="0 0 24 24">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 function describeStatus(status: string) {
   switch (status) {
     case "name_required":
@@ -297,6 +348,10 @@ function describeStatus(status: string) {
       return "This post isn't in review any more, so it can't take comments.";
     case "not_on_client":
       return "Only the client's own people can comment here. Choose your name from the list.";
+    case "bad_mark":
+      return "That pin or area couldn't be placed. Place it again.";
+    case "no_artwork":
+      return "There's no artwork to pin yet. Post it as a comment instead.";
     default:
       return "That didn't go through.";
   }

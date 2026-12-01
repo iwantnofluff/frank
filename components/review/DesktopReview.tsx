@@ -6,7 +6,7 @@ import type { ReviewController } from "@/hooks/use-review-controller";
 import { SharedFeedGrid } from "./SharedFeedGrid";
 import { CommentCount } from "./CommentCount";
 import { LinkCommentHead } from "./LinkCommentHead";
-import { TeamComments, useTeamOnPost } from "./TeamComments";
+import { TeamComments, useTeamMarks, useTeamOnPost } from "./TeamComments";
 import { ReviewBrandHeader } from "./ReviewBrandHeader";
 import { CommentJump } from "./mobile-gestures";
 import { reviewGroup } from "./review-group";
@@ -16,7 +16,7 @@ import { copySummaryParts, formatsLabel, postFormats, postSize } from "@/lib/for
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
-import { ReviewMedia } from "./ReviewMedia";
+import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
@@ -55,6 +55,8 @@ export function DesktopReview({
   const { creatives, active, activeIndex, goTo } = controller;
   // Signed in and on the team, able to see this post: its own comments.
   const team = useTeamOnPost(active?.id);
+  // The team's own pins and areas, Private ones included (phase184).
+  const { marks: teamMarks } = useTeamMarks(active?.id, team);
   // Signed in, and on the workspace's team: the post's name links into Frank.
   // The project's kind, for each post's date after its name.
   const projectDelivery = controller.data?.status === "ok" ? controller.data.project.delivery : null;
@@ -195,7 +197,7 @@ export function DesktopReview({
                     frame="phone"
                     accountName={clientName}
                     avatarUrl={clientLogoUrl}
-                    media={<ReviewMedia active={active} controller={controller} shown={shown} />}
+                    media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} />}
                     fields={active.copy?.fields}
                     commentButton={<CommentJump variant="desktop" />}
                     fallback={
@@ -216,7 +218,7 @@ export function DesktopReview({
         <div className="dk-side">
           {/* The team, signed in: the post's own comments (phase150). */}
           {active && team ? (
-            <TeamComments creativeId={active.id} />
+            <TeamComments creativeId={active.id} controller={controller} canAnnotate={hasPictures(active)} />
           ) : (
             <>
               <div className="dk-sh">

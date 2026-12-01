@@ -4,7 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { creativeQuery } from "@/hooks/use-creative";
 import { useReviewViewer } from "@/hooks/use-review-viewer";
 import { CommentsPanel } from "@/components/creative-review/CommentsPanel";
-import { useLiveComments } from "@/hooks/use-comments";
+import { useComments, useLiveComments } from "@/hooks/use-comments";
+import { useCreativeVersions } from "@/hooks/use-creative-versions";
+import { isPinAnchor, isRegionAnchor, type PinAnchor, type RegionAnchor } from "@/lib/annotations";
+import type { ReviewController } from "@/hooks/use-review-controller";
+import type { ReviewMark } from "./ReviewMedia";
 
 // The workspace's team, signed in, on a review link (phase150, direct
 // instruction: the team comments from the link without opening Frank). The
@@ -18,13 +22,49 @@ export function useTeamOnPost(creativeId: string | undefined): boolean {
   return !!viewer?.isTeam && !!creativeId && data?.id === creativeId;
 }
 
-export function TeamComments({ creativeId }: { creativeId: string }) {
+// The pins and areas on the version the link shows, from the team's own
+// list, Private ones included (phase184), and that version.
+export function useTeamMarks(creativeId: string | undefined, enabled: boolean) {
+  const { data: comments } = useComments(enabled && creativeId ? creativeId : "");
+  const { data: versions } = useCreativeVersions(enabled && creativeId ? creativeId : "");
+  const latestVersionId = versions?.[0]?.id ?? null;
+  const marks: ReviewMark[] | undefined = enabled
+    ? (comments ?? []).flatMap((c) =>
+        latestVersionId && c.creative_version_id === latestVersionId && (isPinAnchor(c.anchor) || isRegionAnchor(c.anchor))
+          ? [{ commentId: c.id, anchor: c.anchor as PinAnchor | RegionAnchor }]
+          : [],
+      )
+    : undefined;
+  return { marks, latestVersionId };
+}
+
+export function TeamComments({
+  creativeId,
+  controller,
+  canAnnotate = false,
+}: {
+  creativeId: string;
+  controller: ReviewController;
+  // Pin and Area, on a computer with a picture to place them on (phase184).
+  canAnnotate?: boolean;
+}) {
   // Kept live, as on the post's page (direct instruction: a resolve showed
   // here only after a long wait).
   useLiveComments(creativeId);
+  const { latestVersionId } = useTeamMarks(creativeId, true);
   return (
     <div className="rv-team">
-      <CommentsPanel creativeId={creativeId} toolMode={null} onToolModeChange={() => {}} canAnnotate={false} />
+      <CommentsPanel
+        creativeId={creativeId}
+        toolMode={controller.toolMode}
+        onToolModeChange={controller.setToolMode}
+        canAnnotate={canAnnotate}
+        highlightedCommentId={controller.highlightedCommentId}
+        onHighlight={controller.setHighlightedCommentId}
+        creativeVersionId={latestVersionId}
+        draft={controller.mark ? { anchor: controller.mark, creativeVersionId: latestVersionId } : null}
+        onClearDraft={() => controller.setMark(null)}
+      />
     </div>
   );
 }

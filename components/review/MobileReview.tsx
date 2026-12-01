@@ -7,7 +7,7 @@ import { ICONS } from "@/components/creative-review/ReviewNav";
 import { ReviewBrandHeader } from "./ReviewBrandHeader";
 import { useReviewViewer } from "@/hooks/use-review-viewer";
 import { LinkCommentHead } from "./LinkCommentHead";
-import { TeamComments, useTeamOnPost } from "./TeamComments";
+import { TeamComments, useTeamMarks, useTeamOnPost } from "./TeamComments";
 import { CommentCountJump, CommentJump, useSwipe } from "./mobile-gestures";
 import { copySummaryParts, postFormats } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
@@ -38,6 +38,8 @@ export function MobileReview({
   // Signed in, and on the workspace's team: the post's name links into Frank.
   const { data: viewer } = useReviewViewer();
   const team = useTeamOnPost(active?.id);
+  // The team's own pins and areas, Private ones included (phase184).
+  const { marks: teamMarks } = useTeamMarks(active?.id, team);
   const clientLogoUrl = controller.data?.status === "ok" ? controller.data.client_logo_url : null;
   // Swiping sideways moves between posts (direct instruction), as on
   // Instagram; not when it starts on a carousel's slides or a video, where a
@@ -204,7 +206,7 @@ export function MobileReview({
                   frame="card"
                   accountName={clientName}
                   avatarUrl={clientLogoUrl}
-                  media={<ReviewMedia active={active} controller={controller} shown={shown} />}
+                  media={<ReviewMedia active={active} controller={controller} shown={shown} marks={teamMarks} />}
                   fields={active.copy?.fields}
                   commentButton={<CommentJump variant="mobile" />}
                   fallback={
@@ -220,7 +222,7 @@ export function MobileReview({
             )}
 
             {/* The team, signed in: the post's own comments (phase150). */}
-            {active && team && <TeamComments creativeId={active.id} />}
+            {active && team && <TeamComments creativeId={active.id} controller={controller} />}
             {!team && active?.comments.map((c) => (
               <div
                 className={`m-cmt${controller.highlightedCommentId === c.id ? " act" : ""}${c.id.startsWith("pending-") ? " pending" : ""}`}

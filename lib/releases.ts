@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.0",
+    date: "2026-12-01",
+    title: "Pins and areas on review links",
+    changes: [
+      "On a review link, the client's people and your team can place a pin or draw an area on the artwork, then comment on it, as on the post's page.",
+      "Pins and areas show numbered on the link's artwork; a comment's \"Pin 2\" picks its own out. Your team's Private ones are never shown to the client.",
+    ],
+  },
+  {
     version: "1.125.7",
     date: "2026-12-01",
     title: "Inviting with the sample client ticked",

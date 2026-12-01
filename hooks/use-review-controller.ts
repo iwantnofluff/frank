@@ -16,6 +16,8 @@ import {
 } from "./use-shared-actions";
 import { useGuestIdentityStore } from "@/store/guest-identity-store";
 import { postFormats } from "@/lib/formats";
+import type { PinAnchor, RegionAnchor } from "@/lib/annotations";
+import type { ToolMode } from "@/components/creative-review/AnnotationLayer";
 import { DEFAULT_APPROVED_DAYS, reviewGroup, reviewSections } from "@/components/review/review-group";
 
 // One data assembly, one set of handlers — the mobile and desktop layouts
@@ -32,6 +34,15 @@ export function useReviewController(token: string) {
   const [videoSlide, setVideoSlide] = useState<number | null>(null);
   const [attachMoment, setAttachMoment] = useState(true);
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
+  // Pin or Area picked, and the pin or area placed on the artwork, waiting
+  // in the comment box for its words (phase184), for the client's people
+  // and the team alike.
+  const [toolMode, setToolMode] = useState<ToolMode>(null);
+  const [mark, setMarkState] = useState<(PinAnchor | RegionAnchor) | null>(null);
+  const setMark = (m: (PinAnchor | RegionAnchor) | null) => {
+    setMarkState(m);
+    setToolMode(null);
+  };
   const [videoSeek, setVideoSeek] = useState<{ t: number; nonce: number; slide?: number } | null>(null);
   // Another of the post's formats picked to show it as (FormatSwitch).
   const [viewFormat, setViewFormat] = useState<string | null>(null);
@@ -133,6 +144,7 @@ export function useReviewController(token: string) {
     setVideoMoment(null);
     setHighlightedCommentId(null);
     setVideoSeek(null);
+    setMark(null);
   }
 
   async function postComment(name: string, email: string) {
@@ -143,17 +155,25 @@ export function useReviewController(token: string) {
       body: commentDraft.trim(),
       guestName: name,
       guestEmail: email,
-      atSeconds: videoMoment !== null && attachMoment ? videoMoment : null,
-      slide: videoMoment !== null && attachMoment ? videoSlide : null,
+      ...(mark
+        ? { mark, slide: mark.slide ?? null }
+        : {
+            atSeconds: videoMoment !== null && attachMoment ? videoMoment : null,
+            slide: videoMoment !== null && attachMoment ? videoSlide : null,
+          }),
     });
-    if (result.status === "ok") setCommentDraft("");
+    if (result.status === "ok") {
+      setCommentDraft("");
+      setMark(null);
+    }
     return result;
   }
 
   // A comment picked in the list goes to its moment in the video.
   function selectComment(id: string, t: number | null, slide?: number) {
     setHighlightedCommentId(id);
-    if (t !== null) setVideoSeek({ t, nonce: Date.now(), slide });
+    // A pin or area on another slide goes to it too (phase184).
+    if (t !== null || slide != null) setVideoSeek({ t: t ?? 0, nonce: Date.now(), slide });
   }
 
   async function approve(name: string, email: string) {
@@ -222,6 +242,10 @@ export function useReviewController(token: string) {
     setAttachMoment,
     highlightedCommentId,
     setHighlightedCommentId,
+    toolMode,
+    setToolMode,
+    mark,
+    setMark,
     videoSeek,
     selectComment,
     // The format the post is shown as: its main one unless another of its

@@ -5804,14 +5804,16 @@ select.sort:hover {
 }
 /* A pin, area or words placed on the post, above the comment box (direct
    instruction: no small box of its own), with × to take it off. */
-.composer .cdraft {
+.composer .cdraft,
+.dk-foot .cdraft {
   display: flex;
   align-items: center;
   gap: 4px;
   margin-bottom: 7px;
   min-width: 0;
 }
-.composer .cdraft .anchor {
+.composer .cdraft .anchor,
+.dk-foot .cdraft .anchor {
   margin: 0;
   min-width: 0;
   overflow: hidden;
@@ -15972,8 +15974,16 @@ a.asset-saved {
 .m-body .rv-team .cmts-b {
   overflow: visible;
 }
+/* The client's Pin and Area on the link (phase184), in line with its
+   comment box. */
+.dk-foot .cmt-tools {
+  padding: 0 0 8px;
+  border-top: 0;
+}
+/* Pin and Area are a computer's: on a computer the link has them too
+   (phase184). */
 .mpost .cmt-tools,
-.rv-team .cmt-tools {
+.m-body .rv-team .cmt-tools {
   display: none;
 }
 .mpost .composer,
