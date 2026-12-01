@@ -211,7 +211,12 @@ export async function POST(request: Request) {
     if (!isClient && clientIds.length > 0) {
       const { error: accessError } = await supabase
         .from("staff_client_access")
-        .insert(clientIds.map((client_id) => ({ membership_id: membershipId, client_id })));
+        // The sample client is already theirs (grant_sample_to_users, on
+        // the membership insert), so a ticked sample isn't added twice.
+        .upsert(
+          clientIds.map((client_id) => ({ membership_id: membershipId, client_id })),
+          { onConflict: "membership_id,client_id", ignoreDuplicates: true },
+        );
       if (accessError) {
         await admin.from("memberships").delete().eq("id", membershipId);
         await undoCreatedUser();

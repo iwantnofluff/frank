@@ -171,7 +171,12 @@ export function useUpdateMember(agencyId: string) {
       if (toAdd.length > 0) {
         const { error } = await supabase
           .from("staff_client_access")
-          .insert(toAdd.map((client_id) => ({ membership_id: membershipId, client_id })));
+          // Becoming a User already gave them the sample client
+          // (grant_sample_to_users, on the role change), so it isn't added twice.
+          .upsert(
+            toAdd.map((client_id) => ({ membership_id: membershipId, client_id })),
+            { onConflict: "membership_id,client_id", ignoreDuplicates: true },
+          );
         if (error) throw error;
       }
     },

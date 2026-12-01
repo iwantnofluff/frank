@@ -27,7 +27,11 @@ test("the sample client doesn't take a place under the client limit", async ({ p
   // Made over a full limit too: it never counts.
   await admin.from("clients").insert({ agency_id: frank.agencyId, name: "E2E Third Client" });
   await seed(frank.agencyId, frank.staffEmail);
-  await admin.from("clients").delete().eq("agency_id", frank.agencyId).eq("name", "E2E Third Client");
+  // Its default Discovery notes (phase172) go first, or the delete is refused.
+  const third = (await admin.from("clients").select("id").eq("agency_id", frank.agencyId).eq("name", "E2E Third Client").single()).data!.id;
+  await admin.from("knowledge_entries").delete().eq("client_id", third);
+  const { error: deleteError } = await admin.from("clients").delete().eq("id", third);
+  expect(deleteError).toBeNull();
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/dashboard`);
@@ -174,4 +178,29 @@ test("Reset puts the sample back as it was, and getting the tour ready resets it
   // Shown again, kept.
   await page.getByRole("button", { name: "Show It" }).click();
   await expect(page.getByLabel("Sample client", { exact: true })).toHaveValue("keep");
+});
+
+// Reported directly (1 Dec 2026): an Admin inviting a User with the sample
+// ticked among their clients got a duplicate-key error, since the sample is
+// already theirs the moment they're on the team (grant_sample_to_users).
+test("inviting a User with the sample ticked gives them it once, with the rest", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const clientId = await seed(frank.agencyId, frank.staffEmail);
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/settings/team`);
+  const email = `e2e-sample-invitee-${Date.now()}@example.invalid`;
+  await page.getByRole("button", { name: "Invite Member" }).click();
+  const modal = page.getByRole("dialog", { name: "Invite Team Member" });
+  await modal.getByLabel("First Name").fill("Sample");
+  await modal.getByLabel("Last Name").fill("Invitee");
+  await modal.getByLabel("Email Address").fill(email);
+  await modal.getByLabel("Role").selectOption("user");
+  await modal.getByRole("checkbox", { name: "E2E Test Client" }).click();
+  await modal.getByRole("checkbox", { name: "Lumen Skin" }).click();
+  await modal.getByRole("button", { name: "Send Invite" }).click();
+  await expect(page.getByRole("dialog", { name: "Invite Sent" })).toBeVisible({ timeout: 20_000 });
+  const userId = (await admin.from("users").select("id").eq("email", email).single()).data!.id;
+  const m = (await admin.from("memberships").select("id").eq("user_id", userId).eq("agency_id", frank.agencyId).single()).data!;
+  const grants = (await admin.from("staff_client_access").select("client_id").eq("membership_id", m.id)).data!.map((g) => g.client_id).sort();
+  expect(grants).toEqual([frank.clientId, clientId].sort());
 });

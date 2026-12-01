@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.7",
+    date: "2026-12-01",
+    title: "Inviting with the sample client ticked",
+    changes: ["Inviting a User with the sample client ticked among their clients no longer fails; they're given it once, with the rest."],
+  },
+  {
     version: "1.125.6",
     date: "2026-12-01",
     title: "Faster planners and posts",
