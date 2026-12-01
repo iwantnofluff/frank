@@ -22,8 +22,11 @@ test("review link — Brief sits before Content and shows the post's brief", asy
   await seedBrief(frank);
   const token = await frank.createSharedLink();
   await page.goto(`/review/${token}`);
-  await expect(page.locator(".dk-nav button:has(.rn-ic)")).toHaveText(["Brief", "Content", "Feed"]);
-  await page.locator(".dk-nav").getByRole("button", { name: "Brief" }).click();
+  // Icons in the bar above the phone, as on the post's page (direct
+  // instruction), named for screen readers and on hover.
+  await expect(page.locator(".dk-bar .secrail-item")).toHaveCount(3);
+  expect(await page.locator(".dk-bar .secrail-item").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")))).toEqual(["Brief", "Content", "Feed"]);
+  await page.locator(".dk-bar").getByRole("button", { name: "Brief" }).click();
   const brief = page.locator(".dk-brief");
   await expect(brief).toContainText("A warm smile, morning light.");
   await expect(brief.getByRole("link", { name: "https://example.com/ref" })).toBeVisible();

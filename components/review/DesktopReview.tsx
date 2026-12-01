@@ -1,7 +1,7 @@
 "use client";
 
 import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPreview";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { SharedFeedGrid } from "./SharedFeedGrid";
 import { CommentCount } from "./CommentCount";
@@ -11,7 +11,8 @@ import { ReviewBrandHeader } from "./ReviewBrandHeader";
 import { CommentJump } from "./mobile-gestures";
 import { reviewGroup } from "./review-group";
 import { STAGE } from "@/lib/stage-labels";
-import { ReviewNav, type ReviewSection } from "@/components/creative-review/ReviewNav";
+import { type ReviewSection } from "@/components/creative-review/ReviewNav";
+import { SectionRail } from "@/components/creative-review/SectionRail";
 import { copySummaryParts, formatsLabel, postFormats, postSize } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
@@ -25,11 +26,12 @@ import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { publishDate } from "@/lib/publish-date";
 
-// Kept free beside the phone: the scroll note below it and a format switch
-// above it, on Content and Feed alike, so the phone is one size and in one
-// place whichever is shown (reported directly: it moved when switching).
-// No title above it (direct instruction: the list names the post).
-const RESERVE = 76;
+// Kept free above the phone for a format switch, on Content and Feed alike,
+// so the phone is one size and in one place whichever is shown (reported
+// directly: it moved when switching). The scroll note follows the pointer
+// now (ScrollHint), so needs no room. No title above it (direct
+// instruction: the list names the post).
+const RESERVE = 40;
 
 const SECTIONS: { id: ReviewSection; label: string }[] = [
   { id: "brief", label: "Brief" },
@@ -60,9 +62,6 @@ export function DesktopReview({
   // Signed in, and on the workspace's team: the post's name links into Frank.
   // The project's kind, for each post's date after its name.
   const projectDelivery = controller.data?.status === "ok" ? controller.data.project.delivery : null;
-  // The Review page's section menu, with only Brief, Content and Feed
-  // (direct instruction); Content is the post, Feed the grid.
-  const [navCollapsed, setNavCollapsed] = useState(false);
   // Other Content's formats sit in an iPad (decided directly).
   const tablet = postTemplate(controller.shownFormat).device === "tablet";
   // Which way the iPad's held: an email upright, a board as its artwork
@@ -141,16 +140,17 @@ export function DesktopReview({
           </div>
         </div>
 
-        <div className="dk-nav">
-          <ReviewNav
+        {/* As the post's page (direct instruction): Brief, Content and Feed
+            as icons in a bar above the phone, each named on hover; no
+            versions or sharing here. */}
+        <div className="dk-center">
+        <div className="dk-bar">
+          <SectionRail
             sections={SECTIONS}
             active={controller.view === "post" ? "content" : controller.view}
             onSelect={(section) => controller.setView(section === "feed" || section === "brief" ? section : "post")}
-            collapsed={navCollapsed}
-            onToggleCollapsed={() => setNavCollapsed((c) => !c)}
           />
         </div>
-
         <div className="dk-main">
           {controller.view === "feed" ? (
             <div className="dk-card">
@@ -214,6 +214,7 @@ export function DesktopReview({
               </ScrollHint>
             </div>
           )}
+        </div>
         </div>
 
         <div className="dk-side">

@@ -7838,24 +7838,10 @@ a.inlink {
   flex: 1;
   min-height: 0;
   display: grid;
-  /* The post list wider (direct instruction: long names), then the
-     Content / Feed menu, as wide as it needs. */
-  grid-template-columns: 340px max-content minmax(0, 1fr) 340px;
+  /* The post list wider (direct instruction: long names), then the post
+     and its comments laid out as the post's page (direct instruction). */
+  grid-template-columns: 340px minmax(0, 1fr) 384px;
   background: var(--canvas);
-}
-/* A review link's section menu (the Review page's ReviewNav). */
-.dk-nav {
-  padding: 16px 12px;
-  border-right: 1px solid var(--line-2);
-  min-height: 0;
-}
-/* Spaced as the post page's section icons (.secrail): 42px each, 6px
-   apart (direct instruction). */
-.dk-nav .reviewnav-list {
-  gap: 6px;
-}
-.dk-nav .reviewnav-item {
-  height: 42px;
 }
 .dk-list {
   border-right: 1px solid var(--line);
@@ -8040,7 +8026,25 @@ a.inlink {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The middle as the post page's centre (direct instruction): a bar of
+   section icons with its rule, as .review .stage-h, the phone under it. */
+.dk-center {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 20px 0;
+}
+.dk-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: 54.8px;
+  padding: 1.6px 0 17.6px;
+  border-bottom: 1px solid var(--line-2);
+}
 .dk-main {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 20px;
   display: flex;
@@ -8084,17 +8088,22 @@ a.inlink {
   color: var(--muted);
   margin-bottom: 10px;
 }
+/* The comments as the post's page has them (direct instruction): on the
+   page's grey, after a rule, their header level with the bar opposite,
+   cards 22px under its line, the comment box below its own rule. */
 .dk-side {
-  border-left: 1px solid var(--line);
-  background: var(--surface);
+  border-left: 1px solid var(--line-2);
   display: flex;
   flex-direction: column;
   min-height: 0;
+  padding: 16px 16px 16px 20px;
 }
-.dk-sh {
+.dk-sh,
+.dk-side .cmts-h {
   flex-shrink: 0;
-  padding: 13px 14px;
-  border-bottom: 1px solid var(--line);
+  min-height: 54.8px;
+  padding: 1.6px 0 17.6px;
+  border-bottom: 1px solid var(--line-2);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -8102,21 +8111,22 @@ a.inlink {
 .dk-sh b {
   font-size: 13.7px;
   font-weight: 600;
-  flex: 1;
+  color: var(--ink);
 }
 .dk-sh .n {
-  font-size: 12.2px;
+  font-size: 12.7px;
   color: var(--muted);
 }
-.dk-cmts {
+.dk-cmts,
+.dk-side .cmts-b {
   flex: 1;
   overflow-y: auto;
-  padding: 12px;
+  padding: 22px 0 14px;
 }
 .dk-foot {
   flex-shrink: 0;
   border-top: 1px solid var(--line);
-  padding: 12px 14px;
+  padding: 12px 0 0;
 }
 
 .phone {

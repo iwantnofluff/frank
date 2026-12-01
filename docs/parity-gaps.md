@@ -7115,3 +7115,13 @@ Direct instruction: the buttons in a post's header (Share, + New, Edit) and on a
 Reported directly: a column added and then deleted left Save as New View showing, though the table was as it started. The table compared its column order as stored, and adding a column had stored every column's place, so deleting it never made the two match again. Now a view counts as changed only by what's shown: the order its columns come out in, which are hidden (columns no longer there aside), their widths, and any column added since it was loaded or saved that's still there. A column added then deleted leaves nothing to save; adding one still asks, as 1.126.2 made it.
 
 **Verified**: new test in `tests/e2e/table-columns.spec.ts`: no Save as New View at first, shown once Gone Soon is added, gone once it's deleted. The column, table and New Project specs pass with it (41: table-columns, project-calendar, continuous-calendar, new-project), including adding a column still asking to save and hiding, reordering and resizing still counting as changes.
+
+## The review link on a computer laid out as the post's page (1.126.5, 2026-12-01)
+
+Direct instruction: the desktop review link takes the post page's layout, keeping its own links and elements, with no versions, Status or sharing.
+
+- **Sections**: the separate column of Brief, Content and Feed goes. They're icons in a bar above the phone, with the post page's rule under it, each named on hover (the post page's `SectionRail`).
+- **Comments**: a client's comments column takes the post page's panel: on the page's grey after a rule, "Comments" and its count in a header level with the bar opposite, the cards 22px under its line, the comment box below its own rule. The team's (their own comments panel, since phase150) takes the same measurements.
+- **Kept**: the post list on the left (the client and project links, the sections, each post's date, Commented and count), the format switch above the phone, Approve and the comment box with Pin and Area, the account line. No title above the phone, as before (the list names the post). The phone has the room the old line under it took, now the scroll label follows the pointer.
+
+**Verified**: screenshots of a client's and the team's view on the same link, side by side with the post page; the bar's rule and the comments header's rule sit level. Every spec that opens a review link run (106): shared-review-brief and shared-review-public moved from the old menu column to the bar; `shared-review-desktop.png` updated after its diff showed only the new layout. One failure left, the already-broken `video-review.spec.ts` post-page test.

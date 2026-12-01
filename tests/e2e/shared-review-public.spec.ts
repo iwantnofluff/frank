@@ -222,7 +222,7 @@ test("shared review — the feed shows other posts by stage, and opens this link
   await page.goto(`/review/${token}`);
   // The list marks the post's comments.
   await expect(page.locator(".dk-item .cmtcount")).toHaveText("1");
-  await page.locator(".dk-nav").getByRole("button", { name: "Feed" }).click();
+  await page.locator(".dk-bar").getByRole("button", { name: "Feed" }).click();
   const grid = page.locator(".dk-main .feedgrid");
   const stageTiles = grid.locator(".sharedfeed-stage");
   await expect(stageTiles).toHaveCount(2);
@@ -281,7 +281,7 @@ test("shared review — the feed shows Approved and Live posts with their artwor
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/review/${token}`);
-  await page.locator(".dk-nav").getByRole("button", { name: "Feed" }).click();
+  await page.locator(".dk-bar").getByRole("button", { name: "Feed" }).click();
   const tiles = page.locator(".dk-main .feedgrid .sharedfeed-done");
   await expect(tiles).toHaveCount(3);
   await expect(tiles.locator(".pp-art-title")).toHaveText(["Approved Done Post", "Live Done Post", "Removed Done Post"]);

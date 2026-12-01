@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.5",
+    date: "2026-12-01",
+    title: "Review links laid out like a post",
+    changes: [
+      "On a computer, a review link's Brief, Content and Feed are icons in a bar above the phone, as on a post's page (hover for their names).",
+      "Its comments look as they do on a post's page.",
+    ],
+  },
+  {
     version: "1.126.4",
     date: "2026-12-01",
     title: "Save as New View only when something changed",
