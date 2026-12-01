@@ -28,3 +28,20 @@ export function usePostLiveDate(creativeId: string | null | undefined) {
     enabled: !!creativeId,
   });
 }
+
+// How each of these posts went live, for their Feed tiles (phase185):
+// "instagram" (found there) or "manual" (set Live by hand); a post that
+// hasn't is left out. Anyone who can see the posts, client too.
+export function usePostLiveSources(creativeIds: string[]) {
+  const key = [...creativeIds].sort();
+  return useQuery({
+    queryKey: ["post-live-sources", key],
+    queryFn: async (): Promise<Map<string, "instagram" | "manual">> => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("post_live_sources", { p_creative_ids: key });
+      if (error) throw error;
+      return new Map(((data ?? []) as { creative_id: string; source: "instagram" | "manual" }[]).map((r) => [r.creative_id, r.source]));
+    },
+    enabled: key.length > 0,
+  });
+}

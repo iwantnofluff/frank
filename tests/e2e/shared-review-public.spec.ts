@@ -286,7 +286,9 @@ test("shared review — the feed shows Approved and Live posts with their artwor
   await expect(tiles).toHaveCount(3);
   await expect(tiles.locator(".pp-art-title")).toHaveText(["Approved Done Post", "Live Done Post", "Removed Done Post"]);
   await expect(tiles.locator(".pp-art-time")).toHaveText([/Oct 3|3 Oct/, /Oct 2|2 Oct/, /Oct 1|1 Oct/]);
-  await expect(tiles.locator(".stagepill")).toHaveText(["5.Approved", "6.Live", "6.Live"]);
+  // All due (October) with no Instagram connected to look on: Live, by the
+  // Feed's rule (lib/post-live.ts feedTileState, 1 Dec 2026).
+  await expect(tiles.locator(".stagepill")).toHaveText(["Live", "Live", "Live"]);
   const img = tiles.nth(0).locator("img");
   await expect(img).toBeVisible();
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);

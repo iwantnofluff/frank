@@ -322,6 +322,14 @@ export async function POST(request: Request) {
   // Shared, as the function says; before phase166 only shared posts had an id.
   const isShared = (e: FeedRow) => e.shared ?? !!e.id;
   const coverIds = (feed ?? []).filter((e) => e.id && !isShared(e)).map((e) => e.id!);
+  // How each went live (phase185): found on Instagram, or set Live by hand,
+  // for its tile's label and whether the real post stands for it.
+  const feedIds = (feed ?? []).filter((e) => e.id).map((e) => e.id!);
+  const liveSourceById = new Map<string, string>();
+  if (serviceRole && feedIds.length) {
+    const { data: sources } = await serviceRole.from("post_live_dates").select("creative_id, source").in("creative_id", feedIds);
+    for (const r of sources ?? []) liveSourceById.set(r.creative_id as string, r.source as string);
+  }
   const coverById = new Map<string, { storage_key: string; mime_type: string }>();
   if (serviceRole && coverIds.length) {
     const [{ data: kept }, { data: versions }, { data: thumbs }] = await Promise.all([
@@ -486,6 +494,7 @@ export async function POST(request: Request) {
       return {
         ...e,
         id: shared ? e.id : null,
+        live_source: (e.id && liveSourceById.get(e.id)) || null,
         ...(cover ? { cover_url: smallUrl(cover.storage_key), cover_video: cover.mime_type.startsWith("video/") } : {}),
       };
     }) ?? null,

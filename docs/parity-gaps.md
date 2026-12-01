@@ -7125,3 +7125,24 @@ Direct instruction: the desktop review link takes the post page's layout, keepin
 - **Kept**: the post list on the left (the client and project links, the sections, each post's date, Commented and count), the format switch above the phone, Approve and the comment box with Pin and Area, the account line. No title above the phone, as before (the list names the post). The phone has the room the old line under it took, now the scroll label follows the pointer.
 
 **Verified**: screenshots of a client's and the team's view on the same link, side by side with the post page; the bar's rule and the comments header's rule sit level. Every spec that opens a review link run (106): shared-review-brief and shared-review-public moved from the old menu column to the bar; `shared-review-desktop.png` updated after its diff showed only the new layout. One failure left, the already-broken `video-review.spec.ts` post-page test.
+
+## Feed tiles: Scheduled, Live, Not found on Instagram (phase185, 1.126.6, 2026-12-01)
+
+Reported directly: the Feed Preview marked posts "Live" that weren't out yet: posts at 6. Live under the status Scheduled, their dates still ahead. And with the client's Instagram connected, Frank's tile was taken away as soon as its date passed, on the assumption that the real post was among those below, so a post that didn't go out simply vanished. Decided directly (1 and 2 of three suggestions; checking Instagram when the Feed is opened, not only nightly, not taken up for now):
+
+1. **The label** (`feedTileState` in lib/post-live.ts, one rule for the post page's Feed Preview and a review link's Feed): **Scheduled** for a post at Live whose date is still ahead; **Live** once Frank has found it on Instagram, or set Live by hand once due, or, with no Instagram connected to look on, once due; **Not found on Instagram** (red) when it's due, Instagram is connected and Frank hasn't found it; otherwise its stage, as before.
+2. **Giving way to the real post**: with Instagram connected, Frank's tile goes only once Frank has found the post there (the nightly look, `post_live_dates` source "instagram"), not on its date alone. Until then it stays, Scheduled or Not found on Instagram.
+
+Whether a post was found is the team's only in `post_live_dates`, but a client sees the Feed too, so `post_live_sources` (phase185, `SECURITY DEFINER`) tells anyone who can see a post only how it went live ("instagram" or "manual"), nothing else of the row; a review link's Feed gets the same from `/api/shared-review`.
+
+**Not done**: Frank still looks for posts that went live once a night (about 8:30am India time), so a post found on Instagram switches over the next morning, not straight away.
+
+**Verified**: `lib/post-live.test.ts` covers every case of the rule (340 unit tests). `feed-preview-live.spec.ts` rewritten (3): unconnected, a due post reads Live and one at Live with its date ahead reads Scheduled; connected, a found post gives way to the real one, a due one not found stays reading Not found on Instagram, and a post being looked at that's been found goes too; a signed-in client sees Scheduled and Live by the same rule, and a review link's feed carries each post's source and shows the same labels. `shared-review-public.spec.ts`'s Approved and Live tiles now read Live (due, nothing connected). The feed, Instagram and live-date specs pass (32). phase185 rehearsed and applied to staging, then to live before the push. Screenshot of the tiles looked at; Not found on Instagram wraps inside a small tile.
+
+## A revoked Client invite takes its name off the review link (phase186, 1.126.6, 2026-12-01)
+
+Reported directly: a Client invited at a wrong email, the invite revoked from the workspace and the right email invited, showed twice in a review link's "Who are you?". The review link's names are the client's list (`client_contacts`), kept in step with its Clients' places by `sync_client_contact_from_membership`: added as they're invited, put away when they're removed. But revoking an invite nobody has accepted deletes the place outright (`useRevokeInvite`), and the trigger ran only on insert and update, so the name stayed. Now a deleted place puts its name away as a removal does; invited again, it comes back.
+
+The names already left behind this way (on the list with no place at the client at all) were put away by the same migration: one on live, the report's own (Sam Chandnani, saamir.chandnani@yahoo.com, on Mirai); none on staging.
+
+**Verified**: new test in `client-invites.spec.ts`: an Owner invites a Client at a wrong email, revokes it through their own session as the Team page does (one row deleted), invites the right one, and a review link lists the name once; the wrong one is kept, put away. client-invites, team-manage, team-invite, team-or-client and shared-review-public pass (40). phase186 rehearsed and applied to staging, then to live before the push: the one leftover name put away, none left.

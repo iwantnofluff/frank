@@ -218,3 +218,50 @@ test("people invited as Client are who a review link offers, and drop off when r
     await ctx.close();
   }
 });
+
+// Reported directly: a Client invited at a wrong email, the invite revoked
+// and the right one invited, showed twice in a review link's list. Revoking
+// deletes the never-accepted place; its name goes with it (phase186).
+test("a revoked Client invite takes its name off the review link", async ({ page, browser, frank }) => {
+  test.setTimeout(90_000);
+  await setStaffRole(frank, "owner");
+  await frank.loginAsStaff(page);
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const invite = async (email: string) => {
+    const res = await page.request.post(`${APP_URL}/api/team/invite`, {
+      data: { agencyId: frank.agencyId, email, firstName: "sam", lastName: "client", role: "client", clientIds: [frank.clientId] },
+    });
+    expect(res.status()).toBe(201);
+  };
+  const wrong = `e2e-wrong-${stamp}@example.invalid`;
+  const right = `e2e-right-${stamp}@example.invalid`;
+  await invite(wrong);
+
+  // Revoked as the Team page does (useRevokeInvite), through the Owner's own session.
+  const owner = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await owner.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: gone } = await owner
+    .from("memberships")
+    .delete()
+    .eq("agency_id", frank.agencyId)
+    .eq("user_id", await userIdOf(wrong))
+    .is("accepted_at", null)
+    .select("id");
+  expect(gone).toHaveLength(1);
+  await invite(right);
+
+  const token = await frank.createSharedLink();
+  const ctx = await browser.newContext({ viewport: PHONE_VIEWPORT });
+  try {
+    const guest = await ctx.newPage();
+    await guest.goto(`${APP_URL}/review/${token}`);
+    await guest.waitForSelector(".m-top");
+    await expect(guest.locator("select").first().locator("option")).toHaveText(["Who are you?", "Sam Client"]);
+  } finally {
+    await ctx.close();
+  }
+  // The wrong one kept, put away, not deleted: back if invited again.
+  const { data: rows } = await admin.from("client_contacts").select("email, archived_at").eq("client_id", frank.clientId).in("email", [wrong, right]);
+  expect(rows!.find((r) => r.email === wrong)!.archived_at).not.toBeNull();
+  expect(rows!.find((r) => r.email === right)!.archived_at).toBeNull();
+});

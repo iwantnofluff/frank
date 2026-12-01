@@ -9,8 +9,8 @@ import { LivePostView } from "@/components/creative-review/LivePostView";
 import { useSharedInstagramSlides } from "@/hooks/use-shared-review";
 import type { LiveFeed } from "@/lib/instagram/store";
 import { CommentCount } from "./CommentCount";
-import { StagePill } from "@/components/creative-review/StagePill";
-import { isOnInstagramYet } from "@/lib/post-live";
+import { feedTileState } from "@/lib/post-live";
+import { FeedStateLabel } from "@/components/creative-review/StagePill";
 import { STAGE } from "@/lib/stage-labels";
 
 const GRID_SLOTS = 9;
@@ -33,16 +33,17 @@ export function SharedFeedGrid({ controller, brandName }: { controller: ReviewCo
   const [openPost, setOpenPost] = useState<LiveFeed["posts"][number] | null>(null);
   const slides = useSharedInstagramSlides(controller.token, controller.passcode, openPost?.carousel ? openPost.id : null);
   const indexOf = new Map(creatives.map((c, i) => [c.id, i]));
-  // A post that's gone live is among the real posts once the client's
-  // Instagram is connected, so it isn't shown twice, as on the Review
-  // page's Feed Preview (direct instruction); without one it stays.
+  // Once found on the client's connected Instagram, the real post stands
+  // for one, so it isn't shown twice, and each tile says Scheduled, Live
+  // or Not found on Instagram by the post page's own rule (lib/post-live.ts
+  // feedTileState; direct instruction, 1 Dec 2026).
   const [now] = useState(() => Date.now());
-  const liveNow = (e: (typeof feed)[number]) => {
+  const tileState = (e: (typeof feed)[number]) => {
     const c = e.id ? creatives[indexOf.get(e.id) ?? -1] : null;
-    return isOnInstagramYet(c ?? { stage: e.stage, scheduled_at: e.date ?? null }, now);
+    return feedTileState(c ?? { stage: e.stage, scheduled_at: e.date ?? null }, e.live_source ?? null, !!liveFeed, now);
   };
   // Posts, or just the Reels (a Reel-format post, or a real Reel).
-  const planned = feed.filter((e) => (tab === "posts" || e.reel) && !(liveFeed && liveNow(e)));
+  const planned = feed.filter((e) => (tab === "posts" || e.reel) && tileState(e) !== "hide");
   const live = liveFeed ? (tab === "reels" ? liveFeed.posts.filter((p) => p.reel) : liveFeed.posts) : [];
   const empties = tab === "reels" || liveFeed ? 0 : Math.max(0, GRID_SLOTS - planned.length);
   return (
@@ -89,7 +90,7 @@ export function SharedFeedGrid({ controller, brandName }: { controller: ReviewCo
                   {e.name && <div className="pp-art-title">{e.name}</div>}
                   {e.date && <div className="pp-art-time">{tileDate(e.date)}</div>}
                 </div>
-                <StagePill stage={e.stage} />
+                <FeedStateLabel state={tileState(e)} stage={e.stage} />
               </div>
             );
           }
@@ -99,7 +100,7 @@ export function SharedFeedGrid({ controller, brandName }: { controller: ReviewCo
                 {/* Named while in Internal Review (phase68); otherwise its
                     stage alone. */}
                 {e.name && <span className="sharedfeed-name">{e.name}</span>}
-                <StagePill stage={e.stage} />
+                <FeedStateLabel state={tileState(e)} stage={e.stage} />
               </div>
             );
           }
@@ -135,7 +136,7 @@ export function SharedFeedGrid({ controller, brandName }: { controller: ReviewCo
                 <div className="pp-art-title">{c.name}</div>
                 {c.scheduled_at && <div className="pp-art-time">{tileDate(c.scheduled_at)}</div>}
               </div>
-              <StagePill stage={c.stage} />
+              <FeedStateLabel state={tileState(e)} stage={c.stage} />
               <CommentCount n={c.comments.length} />
             </button>
           );

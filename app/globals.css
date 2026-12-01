@@ -2920,6 +2920,21 @@ a.fd-ref:hover {
   background: var(--ink);
   color: #fff;
 }
+/* At Live but not out yet, or due and not found on the client's Instagram
+   (direct instruction, 1 Dec 2026: "Live" misled). */
+.stagepill.sched {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.stagepill.missing {
+  background: var(--rose);
+  color: #fff;
+  /* Kept inside a small tile: onto a second line rather than cut off. */
+  max-width: calc(100% - 12px);
+  white-space: normal;
+  line-height: 1.25;
+}
 /* Deliberately not sharing .feedgrid-tile/.pktile — those classes mean
    "a real, selectable creative tile" to more than just this stylesheet
    (share-eligibility.spec.ts loops every `.pktile` assuming each one is a

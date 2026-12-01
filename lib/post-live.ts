@@ -83,3 +83,32 @@ export function isPastDue(post: { stage: number; due_on?: string | null }, now: 
   if (!post.due_on || post.stage >= STAGE.approved) return false;
   return new Date(`${post.due_on}T23:59:59.999`).getTime() < now;
 }
+
+// How Frank's own tile for a post shows in a Feed (direct instruction,
+// 1 Dec 2026: "Live" misled for posts not out yet). "found": Frank found it
+// on Instagram (post_live_dates, source "instagram"); "manual": set Live by
+// hand. With the client's Instagram connected, a found post's tile goes,
+// the real one standing for it; nothing else is taken away on its date
+// alone.
+export type LiveSource = "instagram" | "manual" | null;
+export type FeedTileState =
+  | "hide" // found, and the real one's in the connected feed
+  | "live" // found (no connection to show it), or set Live by hand once due
+  | "scheduled" // at Live, its date still ahead
+  | "missing" // due, connected, and not found on Instagram
+  | "stage"; // not live: its stage pill, as before
+
+export function feedTileState(
+  post: { stage: number; scheduled_at: string | null; due_on?: string | null; publish_on?: string | null },
+  source: LiveSource,
+  connected: boolean,
+  now: number = Date.now(),
+): FeedTileState {
+  if (source === "instagram") return connected ? "hide" : "live";
+  if (!isLive(post, now)) return "stage";
+  const day = goLiveDay(post);
+  const at = post.scheduled_at ?? (day ? `${day}T00:00:00` : null);
+  if (at && new Date(at).getTime() > now) return "scheduled";
+  if (source === "manual") return "live";
+  return connected ? "missing" : "live";
+}

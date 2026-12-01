@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLive, isOnInstagramYet, isOverdue, liveTiming } from "./post-live.ts";
+import { feedTileState, isLive, isOnInstagramYet, isOverdue, liveTiming } from "./post-live.ts";
 
 const now = Date.parse("2026-10-13T09:00:00Z");
 
@@ -53,4 +53,30 @@ test("isOnInstagramYet — at Live with its date still ahead (Scheduled), not ye
   assert.equal(isOnInstagramYet({ stage: 5, scheduled_at: "2026-10-12T10:00:00Z" }, now), true);
   assert.equal(isOnInstagramYet({ stage: 5, scheduled_at: "2026-10-14T10:00:00Z" }, now), false);
   assert.equal(isOnInstagramYet({ stage: 4, scheduled_at: "2026-10-12T10:00:00Z" }, now), false);
+});
+
+// A Feed tile's label (direct instruction, 1 Dec 2026).
+test("feedTileState: Scheduled until due, Live once found, missing when due and not found", () => {
+  const now = Date.parse("2026-12-01T12:00:00Z");
+  const ahead = { stage: 6, scheduled_at: "2026-12-04T12:30:00Z" };
+  const due = { stage: 6, scheduled_at: "2026-11-30T12:30:00Z" };
+  const approvedAhead = { stage: 5, scheduled_at: "2026-12-04T12:30:00Z" };
+  const approvedDue = { stage: 5, scheduled_at: "2026-11-30T12:30:00Z" };
+  const review = { stage: 4, scheduled_at: "2026-11-30T12:30:00Z" };
+  // At Live, its date ahead: Scheduled, connected or not, found or not yet.
+  assert.equal(feedTileState(ahead, null, true, now), "scheduled");
+  assert.equal(feedTileState(ahead, null, false, now), "scheduled");
+  // Found on Instagram: the real one stands for it when connected.
+  assert.equal(feedTileState(due, "instagram", true, now), "hide");
+  assert.equal(feedTileState(due, "instagram", false, now), "live");
+  assert.equal(feedTileState(ahead, "instagram", true, now), "hide");
+  // Due and not found: missing when connected, Live (as before) when not.
+  assert.equal(feedTileState(due, null, true, now), "missing");
+  assert.equal(feedTileState(due, null, false, now), "live");
+  assert.equal(feedTileState(approvedDue, null, true, now), "missing");
+  // Set Live by hand once due: Live.
+  assert.equal(feedTileState(due, "manual", true, now), "live");
+  // Not live: its stage.
+  assert.equal(feedTileState(approvedAhead, null, true, now), "stage");
+  assert.equal(feedTileState(review, null, true, now), "stage");
 });

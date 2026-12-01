@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.6",
+    date: "2026-12-01",
+    title: "Truer Feed labels, and revoked invites tidied",
+    changes: [
+      "In a Feed, a post at Live whose date is ahead says Scheduled; Live means it's really out; a post that's due but not on the client's connected Instagram says Not found on Instagram and stays in the grid.",
+      "With Instagram connected, Frank's tile gives way to the real post once Frank has found it there, not just because its date passed.",
+      "Revoking a client's invite also takes their name off review links.",
+    ],
+  },
+  {
     version: "1.126.5",
     date: "2026-12-01",
     title: "Review links laid out like a post",

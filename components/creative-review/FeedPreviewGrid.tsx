@@ -1,12 +1,13 @@
 "use client";
 
 import { isIdea } from "@/lib/stage-labels";
-import { goLiveDay, isLive, isOnInstagramYet, isOverdue } from "@/lib/post-live";
+import { feedTileState, goLiveDay, isOverdue } from "@/lib/post-live";
+import { usePostLiveSources } from "@/hooks/use-post-live-date";
 import { useMemo, useRef, useState } from "react";
 import { useCreatives, type CreativeListRow } from "@/hooks/use-creatives";
 import { isHiddenPost, useHiddenStatusIds } from "@/hooks/use-stage-statuses";
 import { FeedTileArt, EmptyTileArt } from "@/components/creative-review/FeedTileArt";
-import { StagePill } from "@/components/creative-review/StagePill";
+import { FeedStateLabel } from "@/components/creative-review/StagePill";
 import { FeedCaptionPopover } from "@/components/creative-review/FeedCaptionPopover";
 import { PhoneFrame } from "./PhoneFrame";
 import { useClientInstagramFeed } from "@/hooks/use-instagram";
@@ -92,16 +93,16 @@ export function FeedPreviewGrid({
     [pages],
   );
   const livePosts = tab === "reels" ? allLive.filter((p) => p.reel) : allLive;
-  // A post that's gone live (lib/post-live.ts: Approved, its date passed)
-  // is already among the real posts once the client's Instagram is
-  // connected, so it isn't shown twice (direct instruction). Without a
-  // connection it stays, marked Live.
+  // Once Frank has found a post on the client's connected Instagram, the
+  // real one stands for it, so it isn't shown twice (direct instruction);
+  // the post being looked at too. Not on its date alone (direct
+  // instruction, 1 Dec 2026): a post due and not found stays, saying so.
+  // Each tile's label from the same rule (lib/post-live.ts feedTileState).
   const connected = !!feed;
   const [now] = useState(() => Date.now());
-  // The post being looked at too: once it's live, the real one stands for
-  // it, as for any other (direct instruction: it showed twice). Not one at
-  // Live whose date is still ahead, which isn't on Instagram yet.
-  const planned = connected ? creatives.filter((c) => !isOnInstagramYet(c, now)) : creatives;
+  const { data: liveSources, isPending: sourcesPending } = usePostLiveSources(creatives.map((c) => c.id));
+  const tileState = (c: CreativeListRow) => feedTileState(c, liveSources?.get(c.id) ?? null, connected, now);
+  const planned = connected ? creatives.filter((c) => tileState(c) !== "hide") : creatives;
   // Both tabs' tiles read their artwork in one batch (FeedTileArt).
   const plannedIds = planned.map((c) => c.id);
   const shown = tab === "reels" ? planned.filter((c) => postFormats(c).includes("ig_reel")) : planned;
@@ -151,7 +152,7 @@ export function FeedPreviewGrid({
       />
       <FeedTabs tab={tab} onTab={setTab} />
 
-      {isLoading || hiddenPending ? (
+      {isLoading || hiddenPending || (creatives.length > 0 && sourcesPending) ? (
         <div className="awaiting">
           <span>Frank is working…</span>
         </div>
@@ -172,7 +173,7 @@ export function FeedPreviewGrid({
               <button
                 key={c.id}
                 type="button"
-                className={`feedgrid-tile${c.published_at || isOnInstagramYet(c, now) ? "" : " not-live"}`}
+                className={`feedgrid-tile${c.published_at || tileState(c) === "live" ? "" : " not-live"}`}
                 aria-current={c.id === activeCreativeId}
                 onClick={() => onSelect(c.id)}
                 onMouseEnter={(e) => handleEnter(c, e.currentTarget)}
@@ -181,8 +182,10 @@ export function FeedPreviewGrid({
               >
                 <FeedTileArt creative={c} gridIds={plannedIds} timeLabel={timeLabel} overdue={isOverdue(c, now)} />
                 {/* Its stage, as a review link's Feed shows it (direct
-                    instruction: in place of "Planned", the two the same). */}
-                {isLive(c, now) ? <span className="stagepill stg live">Live</span> : <StagePill stage={c.stage} />}
+                    instruction: in place of "Planned", the two the same);
+                    Scheduled, Live or Not found on Instagram once it's at
+                    Live (lib/post-live.ts feedTileState). */}
+                <FeedStateLabel state={tileState(c)} stage={c.stage} />
               </button>
             );
           })}
@@ -226,3 +229,4 @@ export function FeedPreviewGrid({
     </>
   );
 }
+

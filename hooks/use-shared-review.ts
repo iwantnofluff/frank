@@ -133,6 +133,8 @@ export interface SharedFeedEntry {
   cover_video?: boolean;
   stage: number;
   reel: boolean;
+  // How it went live (phase185): found on Instagram, or set Live by hand.
+  live_source?: "instagram" | "manual" | null;
 }
 
 // Goes through /api/shared-review rather than calling the RPC directly —
