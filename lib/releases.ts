@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.125.6",
+    date: "2026-12-01",
+    title: "Faster planners and posts",
+    changes: ["Planners and posts load much faster, especially on projects with many posts: production versions, designer notes, proofreads and final links are read in a fraction of the time."],
+  },
+  {
     version: "1.125.5",
     date: "2026-11-30",
     title: "Tidier Discovery headers",
