@@ -22,6 +22,7 @@ import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
 import { GuestComposer } from "./GuestComposer";
+import { LinkHelp } from "./LinkHelp";
 import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { publishDate } from "@/lib/publish-date";
@@ -218,6 +219,8 @@ export function DesktopReview({
         </div>
 
         <div className="dk-side">
+          {/* Help for the link (decided directly), at the top right. */}
+          <LinkHelp />
           {/* The team, signed in: the post's own comments (phase150). */}
           {active && team ? (
             <TeamComments creativeId={active.id} controller={controller} canAnnotate={hasPictures(active)} />

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.7",
+    date: "2026-12-01",
+    title: "Help on review links",
+    changes: ["A review link has its own Help, the \"?\" at the top right: how to review, pin, approve, and see all your posts in one place, written for whoever opens the link."],
+  },
+  {
     version: "1.126.6",
     date: "2026-12-01",
     title: "Truer Feed labels, and revoked invites tidied",

@@ -11844,6 +11844,59 @@ button.feedgrid-live {
     opacity var(--dur-close) var(--ease-close),
     transform var(--dur-close) var(--ease-close);
 }
+/* A review link's Help (LinkHelp): the same panel, from the very top, as
+   the link has no header bar above it. */
+.helppanel.linkhelp {
+  top: 0;
+}
+/* Its "?" (decided directly): at the top right of the comments on a
+   computer, the end of the top bar on a phone; the header icons' look. */
+.rv-help {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.rv-help:hover,
+.rv-help[aria-expanded="true"] {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.rv-help svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dk-side {
+  position: relative;
+}
+.dk-side > .rv-help {
+  position: absolute;
+  top: 20px;
+  right: 16px;
+  z-index: 3;
+}
+.dk-sh,
+.dk-side .cmts-h {
+  padding-right: 40px;
+}
+/* Room for it at the end of the phone's top row: the row's gaps a little
+   closer, the "?" a little smaller (it was cut off at 390px wide). */
+.m-top .rv-brand {
+  gap: 8px;
+}
+.m-top .rv-help {
+  width: 28px;
+  height: 28px;
+}
 .helppanel.is-open {
   opacity: 1;
   transform: none;

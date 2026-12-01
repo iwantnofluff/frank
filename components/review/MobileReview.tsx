@@ -13,6 +13,7 @@ import { copySummaryParts, postFormats } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { ReviewMedia } from "./ReviewMedia";
+import { LinkHelp } from "./LinkHelp";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
@@ -68,6 +69,7 @@ export function MobileReview({
             // with the logos (direct instruction), in place of the switch
             // under it.
             tools={
+              <>
               <div className="m-views" role="group" aria-label="View">
                 <button
                   type="button"
@@ -106,6 +108,9 @@ export function MobileReview({
                   </svg>
                 </button>
               </div>
+              {/* Help for the link (decided directly), at the top right. */}
+              <LinkHelp />
+              </>
             }
             // The client, then the post and its format under it (direct
             // instruction), so the post itself starts higher.
