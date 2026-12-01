@@ -5,7 +5,6 @@ import { itemWord } from "@/lib/item-word";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCreative } from "@/hooks/use-creative";
-import { useAdvanceCreativeStage } from "@/hooks/use-advance-creative-stage";
 import { useCreativeVersions, versionSlides } from "@/hooks/use-creative-versions";
 import { dayMonth, ARTWORK_KEEP_DAYS } from "@/lib/artwork-removal";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
@@ -39,7 +38,7 @@ import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
 import { useSaveThumbnail, useThumbnailVersions } from "@/hooks/use-thumbnails";
 import { FrameDialog } from "@/components/creative-review/FrameDialog";
 import { useProductionVersions } from "@/hooks/use-production-versions";
-import { ScrollHint, hasScrollHint } from "@/components/creative-review/ScrollHint";
+import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { PNAV_CURRENT_H, PostNeighbours } from "@/components/creative-review/PostNeighbours";
 import { useClientInstagramFeed } from "@/hooks/use-instagram";
 import { CommentsPanel } from "@/components/creative-review/CommentsPanel";
@@ -50,13 +49,10 @@ import { VideoPlayer, type FrameApi, type TimelineMarker } from "@/components/cr
 import { CaptionHighlighter } from "@/components/creative-review/CaptionHighlighter";
 import { useProjectPresence } from "@/hooks/use-project-presence";
 import { PresenceAvatars, firstName } from "@/components/app-shell/PresenceAvatars";
-import { SplitButton } from "@/components/ui/SplitButton";
 import { STAGE, exceptionLabel, stageColor, stageLabel } from "@/lib/stage-labels";
-import { errorMessage } from "@/lib/errors";
 import { useProjectStatuses } from "@/hooks/use-stage-statuses";
-import { useStagePick } from "@/components/project/StagePillMenu";
+import { StagePillMenu } from "@/components/project/StagePillMenu";
 import { statusOptions } from "@/lib/project-statuses";
-import { PillMenu } from "@/components/project/PillMenu";
 import { useAssetLink } from "@/hooks/use-asset-links";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { MobilePost } from "@/components/creative-review/MobilePost";
@@ -75,26 +71,14 @@ const CreativeModal = lazyWindow(() => import("@/components/creative-review/Crea
 const ShareModal = lazyWindow(() => import("@/components/creative-review/ShareModal").then((m) => m.ShareModal));
 const WINDOWS = [CreativeModal.preload, ShareModal.preload];
 // A client's sections: no Checks (direct instruction, 26 Nov 2026).
-const CLIENT_SECTIONS = ALL_SECTIONS.filter((s) => s.id !== "checks");
+// No Checks among the sections, for now, for anyone (direct instruction,
+// 1 Dec 2026; a client never had it). The checks stay in the Edit window's
+// Checks tab.
+const SECTIONS = ALL_SECTIONS.filter((s) => s.id !== "checks");
 
 // How close, in seconds, the paused moment has to be to a pin's for it to
 // show on the frame — about a frame or two either side.
 const VIDEO_FRAME_TOLERANCE = 0.25;
-
-// The post page itself; page.tsx reads its post, versions and artwork
-// links on the server first, so the artwork shows with the page.
-// The six stages on the post page's switch: short words so six fit, the
-// full name for its label, its colour class, its picked-status class, and
-// the move a click makes (none for Concept and In Production, which a post
-// reaches by itself, phase102).
-const STAGE_PILLS = [
-  { n: 1, short: "Concept", full: "Concept", cls: "sw-concept", pick: "sw-p-concept", dir: null },
-  { n: 2, short: "Production", full: "In Production", cls: "sw-concept", pick: "sw-production", dir: null },
-  { n: 3, short: "Internal", full: "Internal Review", cls: "", pick: "sw-internal", dir: "to_internal" },
-  { n: 4, short: "Client", full: "Client Review", cls: "sw-client", pick: "sw-p-client", dir: "to_review" },
-  { n: 5, short: "Approved", full: "Approved", cls: "sw-approved", pick: "sw-p-approved", dir: "to_approved" },
-  { n: 6, short: "Live", full: "Live", cls: "sw-live", pick: "sw-p-live", dir: "to_live" },
-] as const;
 
 export function CreativeReviewPage({ id }: { id: string }) {
   useWarmUp(WINDOWS);
@@ -117,7 +101,6 @@ export function CreativeReviewPage({ id }: { id: string }) {
   );
   const { data: teamMembers } = useTeamMembers(creative?.agency_id);
   const isStaff = membership ? membership.client_id === null : false;
-  const advanceStage = useAdvanceCreativeStage(id);
   // Its status within its stage (phase123, every stage since phase151),
   // the team's only.
   const { data: projectStatuses } = useProjectStatuses(creative?.project_id, isStaff);
@@ -151,66 +134,6 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // The active stage's pill is its status's dropdown (3a, 3b…), for the
   // team, where the stage has statuses.
   const pillOptions = isStaff && creative && !creative.exception ? statusOptions(projectStatuses, creative.stage) : [];
-  // Each stage's statuses on pointing at it (direct instruction), the
-  // team's: any status in any stage can be picked, as on the table's
-  // Status pill. A click on another stage still moves the post there.
-  const pickStage = useStagePick(creative);
-  const stagePill = (st: (typeof STAGE_PILLS)[number]) => {
-    if (!creative) return null;
-    const here = creative.stage === st.n;
-    const items = [
-      { key: `${st.n}`, text: `${st.n}. ${st.short}` },
-      ...statusOptions(projectStatuses, st.n).map((o) => ({ key: `${st.n}:${o.id}`, text: o.text, indent: true })),
-    ];
-    const value = here ? (creative.status_id ? `${st.n}:${creative.status_id}` : `${st.n}`) : "";
-    // The current stage, with statuses to pick: solid, naming the one picked.
-    const picked = here && pillOptions.length > 0;
-    const canMove = st.dir && (st.n === STAGE.internal ? creative.stage >= STAGE.review : !here);
-    // No statuses in this stage: no list (direct instruction), just the
-    // stage, which a click moves the post to, as before.
-    if (items.length === 1)
-      return (
-        <button
-          key={st.n}
-          type="button"
-          data-label={st.full}
-          aria-label={st.full}
-          className={st.cls || undefined}
-          aria-pressed={here}
-          aria-disabled={st.dir ? undefined : true}
-          disabled={advanceStage.isPending || pickStage.pending}
-          onClick={() => {
-            if (canMove) advanceStage.mutate(st.dir!);
-          }}
-        >
-          <span className="no">{st.n}.</span>
-          {st.short}
-        </button>
-      );
-    return (
-      <PillMenu
-        key={st.n}
-        hover
-        label={picked ? "Status within the stage" : st.full}
-        className={picked ? `sw-pick ${st.pick}` : st.cls}
-        pressed={picked ? undefined : here}
-        items={items}
-        value={value}
-        disabled={advanceStage.isPending || pickStage.pending}
-        onPress={canMove ? () => advanceStage.mutate(st.dir!) : undefined}
-        onPick={(key) => pickStage.go(key, items.find((it) => it.key === key)?.text ?? "")}
-      >
-        {picked ? (
-          (items.find((it) => it.key === value)?.text ?? `${st.n}. ${st.short}`)
-        ) : (
-          <>
-            <span className="no">{st.n}.</span>
-            {st.short}
-          </>
-        )}
-      </PillMenu>
-    );
-  };
   // Everyone on the post (phase87), in the order picked.
   const teamNames = (creative?.team_user_ids ?? []).map(
     (uid) => teamMembers?.find((m) => m.user_id === uid)?.user?.name ?? "Someone",
@@ -889,118 +812,36 @@ export function CreativeReviewPage({ id }: { id: string }) {
           at its real size (direct instruction: no jumping height). */}
       <div className={`stage${membershipLoading || creativeVersions === undefined ? " stage-wait" : ""}`}>
         <div className="stage-h">
-          {/* The stage pills on the left (direct instruction); a client
-              sees them too, but can't change them (direct instruction). */}
+          {/* One Status dropdown, as on the table (direct instruction, in
+              place of the six stage pills): every stage, each followed by
+              its statuses. A client sees the post's stage, not changeable. */}
           {membership && (
-              <>
-                <div
-                  // The table's Status pills (direct instruction): grey until
-                  // picked, then solid in the stage's colour.
-                  className={`stagesw${isStaff ? "" : " ro"}`}
-                  title="Whether this post is visible through a share link, and whether it's been approved"
-                >
-                  {isStaff ? STAGE_PILLS.map(stagePill) : (
-                  <>
-                  {/* Short words (direct instruction), so six fit beside
-                      the tools; each one's full name is its label.
-                      Concept and In Production are shown, not picked: a
-                      post moves to In Production by itself once its
-                      Concept is written, and on to Internal Review when
-                      its first artwork or copy is saved (phase102). */}
-                  <button
-                    data-label="Concept"
-                    aria-label="Concept"
-                    type="button"
-                    className="sw-concept"
-                    aria-pressed={creative.stage === STAGE.concept}
-                    aria-disabled="true"
-                    title="A post is in Concept until its Concept is written"
-                  >
-                    <span className="no">1.</span>
-                    Concept
-                  </button>
-                  <button
-                    data-label="In Production"
-                    aria-label="In Production"
-                    type="button"
-                    className="sw-concept"
-                    aria-pressed={creative.stage === STAGE.production}
-                    aria-disabled="true"
-                    title="A post is In Production until its first artwork or copy is saved"
-                  >
-                    <span className="no">2.</span>
-                    Production
-                  </button>
-                  <button
-                    data-label="Internal Review"
-                    aria-label="Internal Review"
-                    type="button"
-                    aria-pressed={creative.stage === STAGE.internal}
-                    disabled={advanceStage.isPending}
-                    aria-disabled={isStaff ? undefined : true}
-                    onClick={() => {
-                      if (isStaff && creative.stage >= STAGE.review) advanceStage.mutate("to_internal");
-                    }}
-                  >
-                    <span className="no">3.</span>
-                    Internal
-                  </button>
-                  <button
-                    data-label="Client Review"
-                    aria-label="Client Review"
-                    type="button"
-                    className="sw-client"
-                    aria-pressed={creative.stage === STAGE.review}
-                    disabled={advanceStage.isPending}
-                    aria-disabled={isStaff ? undefined : true}
-                    onClick={() => {
-                      if (isStaff && creative.stage !== STAGE.review) advanceStage.mutate("to_review");
-                    }}
-                  >
-                    <span className="no">4.</span>
-                    Client
-                  </button>
-                  <button
-                    data-label="Approved"
-                    aria-label="Approved"
-                    type="button"
-                    className="sw-approved"
-                    aria-pressed={creative.stage === STAGE.approved}
-                    disabled={advanceStage.isPending}
-                    aria-disabled={isStaff ? undefined : true}
-                    onClick={() => {
-                      if (isStaff && creative.stage !== STAGE.approved) advanceStage.mutate("to_approved");
-                    }}
-                  >
-                    <span className="no">5.</span>
-                    Approved
-                  </button>
-                  {/* Live (phase99): Frank sets it when it finds the post on
-                      Instagram; set by hand, now is its live date. */}
-                  <button
-                    data-label="Live"
-                    aria-label="Live"
-                    type="button"
-                    className="sw-live"
-                    aria-pressed={creative.stage === STAGE.live}
-                    disabled={advanceStage.isPending}
-                    aria-disabled={isStaff ? undefined : true}
-                    onClick={() => {
-                      if (isStaff && creative.stage !== STAGE.live) advanceStage.mutate("to_live");
-                    }}
-                  >
-                    <span className="no">6.</span>
-                    Live
-                  </button>
-                  </>
+            <div className="stagesel">
+              {isStaff ? (
+                <StagePillMenu
+                  post={creative}
+                  statuses={projectStatuses}
+                  delivery={creative.projects?.delivery === "continuous" ? "continuous" : "scheduled"}
+                  color={stageColor(creative.stage, creative.exception ?? null)}
+                />
+              ) : (
+                <span className="stg" style={{ background: stageColor(creative.stage, creative.exception ?? null) }}>
+                  {creative.exception ? (
+                    exceptionLabel(creative.exception)
+                  ) : (
+                    <>
+                      <span className="no">{creative.stage}.</span>
+                      {stageLabel(creative.stage, creative.projects?.delivery === "continuous" ? "continuous" : "scheduled")}
+                    </>
                   )}
-                </div>
-                {pickStage.error && (
-                  <span className="autherr stage-status-err">{errorMessage(pickStage.error, "Couldn't change the status")}</span>
-                )}
-                {pickStage.dialog}
-              </>
-            )}
+                </span>
+              )}
+              {/* The sections as icons after the Status, a separator
+                  between, each named on hover (direct instruction). */}
+              <span className="toolsep" />
+              <SectionRail active={activeSection} onSelect={setActiveSection} sections={SECTIONS} />
+            </div>
+          )}
           <div className="tools">
             {/* Who's here, in pictures only (direct instruction: no
                 "is editing" line); someone editing has a pulsing dot, and
@@ -1009,27 +850,28 @@ export function CreativeReviewPage({ id }: { id: string }) {
             {isStaff && (
               <>
                 <span className="toolsep" />
-                {/* Share for review (phase150), at any status: the account
-                    manager decides whether to send it. New Post in its menu
-                    (direct instruction: one button, to clear the header),
-                    to the project's table with the New Post window open. */}
-                {creative.projects ? (
-                  <SplitButton
-                    label="Share"
-                    ariaLabel="Share for review"
-                    onClick={() => setShareOpen(true)}
-                    menuLabel="More actions"
-                    items={[
-                      {
-                        label: `New ${itemWord(creative.projects.delivery).one}`,
-                        hint: "On the project's table",
-                        onClick: () => router.push(`/projects/${creative.projects!.id}?new=1`),
-                      },
-                    ]}
-                  />
-                ) : (
-                  <button type="button" className="btn primary" aria-label="Share for review" onClick={() => setShareOpen(true)}>
-                    Share
+                {/* Share for review, a button beside + Post (direct
+                    instruction), at any status (phase150): the account
+                    manager decides whether to send it. */}
+                <button
+                  type="button"
+                  className="btn primary"
+                  aria-label="Share for review"
+                  onClick={() => setShareOpen(true)}
+                >
+                  Share
+                </button>
+                {creative.projects && (
+                  <button
+                    type="button"
+                    className="btn primary newpost"
+                    title={`New ${itemWord(creative.projects.delivery).one}`}
+                    aria-label={`New ${itemWord(creative.projects.delivery).one}`}
+                    // To the project's table, the New Post window open there
+                    // (direct instruction).
+                    onClick={() => router.push(`/projects/${creative.projects!.id}?new=1`)}
+                  >
+                    +<span className="newpost-l"> New</span>
                   </button>
                 )}
                 <button
@@ -1057,8 +899,6 @@ export function CreativeReviewPage({ id }: { id: string }) {
             <span>{creative.projects.name}</span>
           </Link>
         )}
-        {/* No Checks for a client (direct instruction, 26 Nov 2026). */}
-        <SectionRail active={activeSection} onSelect={setActiveSection} sections={isStaff ? ALL_SECTIONS : CLIENT_SECTIONS} />
         {/* The Creative and Copy versions in the centre panel's top-right
             corner, opposite the sections (direct instruction: to give the
             pills and buttons room). A client sees only the latest, so no
@@ -1305,7 +1145,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
                 />
               )}
               {frameError && expanded && <p className="autherr pexpand-err">{frameError}</p>}
-              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserveX={tablet ? 320 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0) + (hasScrollHint(postFormats(creative)) ? 46 : 0)} fill={expanded}>
+              {/* Scrolling the phone, said by a label that follows the
+                  pointer over it (direct instruction), not a line under it. */}
+              <ScrollHint formats={postFormats(creative)}>
+              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserveX={tablet ? 320 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0)} fill={expanded}>
               {/* The phone's "Posts" bar, back to the feed; not on an iPad
                   (reported directly: it's Instagram's, not the iPad's). */}
               {!tablet && (
@@ -1386,8 +1229,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
               />
               </div>
               </PhoneFrame>
+              </ScrollHint>
               </div>
-              <ScrollHint formats={postFormats(creative)} />
               </PostNeighbours>
             )}
             {activeSection === "checks" && isStaff && (

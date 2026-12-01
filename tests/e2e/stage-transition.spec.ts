@@ -9,29 +9,28 @@ import { test, expect } from "./fixtures";
 // specs exercise the UI built on top of that.
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
+// The post page's one Status dropdown, as the table's (direct instruction,
+// in place of its six stage pills): picks a stage or status by its text.
+async function pickStatus(page: import("@playwright/test").Page, option: RegExp) {
+  await page.locator(".stagesel").getByRole("button", { name: /^Status of / }).click();
+  await page.getByRole("listbox").getByRole("option", { name: option }).click();
+}
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 test("staff advances a creative to Client Review, making it visible through a shared link", async ({ page, frank }) => {
-  const creativeId = await frank.createCreativeAtStage(1, "Advance To Review Test");
+  // In Production: from Concept, the dropdown first asks to approve its
+  // Concept, as the table's does (stage-statuses.spec).
+  const creativeId = await frank.createCreativeAtStage(2, "Advance To Review Test");
   await frank.loginAsStaff(page);
   await page.goto(`/creatives/${creativeId}`);
   await page.waitForSelector(".stage-h");
 
-  // A post with nothing on it shows Concept. A stage with no statuses
-  // opens no list on pointing at it (direct instruction).
-  const pressed = page.locator('.stagesw button[aria-pressed="true"]');
-  await expect(pressed).toHaveText("1.Concept");
-  const approvedPill = page.locator(".stagesw").getByRole("button", { name: "Approved", exact: true });
-  await expect(approvedPill).not.toHaveAttribute("aria-haspopup");
-  await approvedPill.hover();
-  await page.waitForTimeout(300);
-  await expect(page.getByRole("listbox")).toHaveCount(0);
-  await page.mouse.move(0, 0);
-
-  // By its full name: the pill itself reads "4. Client" (1.33.0).
-  await page.locator(".stagesw").getByRole("button", { name: "Client Review", exact: true }).click();
-  // Its full name is its label; the pill reads "4. Client" (1.33.0).
-  await expect(pressed).toHaveAttribute("aria-label", "Client Review");
+  // One dropdown, naming the stage the post is in.
+  const status = page.locator(".stagesel").getByRole("button", { name: /^Status of / });
+  await expect(status).toHaveText(/^2\./);
+  await pickStatus(page, /^4\./);
+  await expect(status).toHaveText(/^4\./, { timeout: 15_000 });
 
   await page.getByRole("button", { name: "Share for review" }).click();
   await page.click('button[role="radio"]:has-text("Current Post")');
@@ -51,14 +50,11 @@ test("a real client-role session has no entry point and cannot advance a creativ
   await frank.loginAsClient(page);
   await page.goto(`/creatives/${creativeId}`);
   await page.waitForSelector(".stage-h");
-  // A client sees the stage, read only (1.30.1): the pills are there, every
-  // one disabled, and never the team's switch. (Checking for no switch at
-  // all passed only by looking before the page had drawn it.)
-  await expect(page.locator(".stagesw.ro")).toBeVisible();
-  await expect(page.locator(".stagesw:not(.ro)")).toHaveCount(0);
-  const pills = page.locator(".stagesw.ro button");
-  await expect(pills).toHaveCount(6);
-  for (const pill of await pills.all()) await expect(pill).toBeDisabled();
+  // A client sees the stage, read only: its pill, never the team's
+  // dropdown. (Looked for once the pill is drawn, so the absence isn't
+  // checked before the page has drawn anything.)
+  await expect(page.locator(".stagesel .stg")).toHaveText(/^1\./);
+  await expect(page.locator(".stagesel").getByRole("button", { name: /^Status of / })).toHaveCount(0);
 
   // Not just UI absence — the RPC itself rejects a non-staff caller,
   // bypassing the page entirely.
@@ -85,8 +81,9 @@ test("staff can approve a creative directly, and revoke that approval", async ({
   await page.goto(`/creatives/${creativeId}`);
   await page.waitForSelector(".stage-h");
 
-  await page.locator(".stagesw").getByRole("button", { name: "Approved", exact: true }).click();
-  await expect(page.locator('.stagesw button[aria-pressed="true"]')).toHaveAttribute("aria-label", "Approved");
+  const status = page.locator(".stagesel").getByRole("button", { name: /^Status of / });
+  await pickStatus(page, /^5\./);
+  await expect(status).toHaveText(/^5\./, { timeout: 15_000 });
 
   // Real attribution recorded, same shape as a guest approval gets.
   const admin = createClient(SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -102,9 +99,8 @@ test("staff can approve a creative directly, and revoke that approval", async ({
   expect(approved?.approved_by_name).not.toBeNull();
 
   // Revoke — moving back to Client Review clears the approval record.
-  // By its full name: the pill itself reads "4. Client" (1.33.0).
-  await page.locator(".stagesw").getByRole("button", { name: "Client Review", exact: true }).click();
-  await expect(page.locator('.stagesw button[aria-pressed="true"]')).toHaveAttribute("aria-label", "Client Review");
+  await pickStatus(page, /^4\./);
+  await expect(status).toHaveText(/^4\./, { timeout: 15_000 });
   const { data: revoked } = await admin
     .from("creatives")
     .select("stage, approved_at, approved_by_name")

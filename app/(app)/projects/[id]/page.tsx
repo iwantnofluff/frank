@@ -269,7 +269,7 @@ export default function ProjectPage({
             </p>
           )}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="hdr-acts" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {/* Who else on the team has this project open (phase82). */}
           <PresenceAvatars
             people={present}

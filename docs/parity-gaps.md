@@ -7082,8 +7082,30 @@ Reported directly: adding a column from the table's Columns menu didn't ask to s
 
 **Verified**: new `tests/e2e/table-columns.spec.ts` (2). An Admin adds Shoot Notes: Save as New View shows while the menu is open, and closing the menu opens Save As New View. Saved as With Notes, the view's order holds the new column. Only Shoot Notes has a × (one in the menu); Delete asks, then the column is gone from the database and the table. A User sees neither + Add Column nor a ×, and the database refuses their delete. Screenshots of the menu and the confirmation looked at. The table and New Project specs pass with it (40: project-calendar, continuous-calendar, new-project, table-columns), after the dev server was restarted from a stuck font error that had failed every page.
 
-## Share and New Post as one button on a post's page (1.126.2, 2026-12-01)
+## Share and New Post as one button on a post's page (1.126.2, 2026-12-01; undone in 1.126.3)
 
 Suggested after the "is editing" change and agreed directly: to clear the post page's header, Share and + New are one button. Share does what it did; the arrow beside it opens a small menu with New Post ("On the project's table"), which goes to the project's table with the New Post window open, as + New did. It's the same split button as the project page's + New. Edit stays on its own. The stage pills are unchanged (decided against folding them into a dropdown: they show where a post sits in the whole journey, and moving a post on stays one click). The old rule shortening "+ New" to "+" on narrower screens is gone with the button.
 
 **Verified**: `new-brief.spec.ts`'s post-page test updated: Share reads "Share", there's no separate New Post button in the header, and More actions → New Post opens the New Post window on the project's table. That spec and those using Share (client-view, frank-tour, share-eligibility, stage-transition, share-copy) and collaboration pass (34). Screenshots of the header and the open menu looked at.
+
+## Share and + New back as two buttons (1.126.3, 2026-12-01)
+
+Decided directly, after seeing 1.126.2's one button: Share and New Post do different things, and a split button (with its gap and arrow) reads as one action with other ways to do it. They're back as two buttons, Share and + New, exactly as before 1.126.2 (the narrow-screen rule showing just "+" is back with it). The column changes in 1.126.2 stay.
+
+**Verified**: the 1.126.2 changes to the post page, its CSS and `new-brief.spec.ts` reversed, and nothing else. `new-brief.spec.ts` (its original "+ New" test) and the specs using Share pass; screenshot of the header looked at.
+
+## The post page: one Status dropdown with the sections beside it, a following scroll label (1.126.3, 2026-12-01)
+
+Three changes, all direct instruction.
+
+- **Sections**: Brief, Content, Checks and Feed move from the centre panel's top-left corner into the header, as icons after the Status dropdown with a separator between. Each one's name shows in a small label below it on hover. The selected one is blue on the light blue square, as before. (First tried as a named row along the panel's bottom-right, then moved here, directly.) Checks is left out of them for now, for everyone (direct instruction); the checks themselves are still in the Edit window's Checks tab, and the section's panel is kept to bring back.
+- **Status**: the six stage pills give way to one Status dropdown, the table's own (`StagePillMenu`): every stage, each followed by its statuses, in the stage's colour, at exactly the old pills' size (13.9px, the same padding and height; direct instruction: not smaller). It behaves as the table's does: a post still in Concept asks to approve its Concept before it moves on, which the pills didn't. Approving and moving back to Client Review record and clear the approval as before. A client sees the stage as a plain pill, not changeable.
+- **Scrolling the phone**: "Scroll inside the phone to read the caption" is no longer a line under the phone. It's a small dark label that follows the pointer while it's over the phone, gone once the phone is scrolled or the pointer leaves. The review link's phone has the same, its note having been the same line. It's drawn on the page itself, so a scaled panel can't put it out of step with the pointer. It shows only when the phone's screen has more to scroll to (direct instruction): a short caption that fits shows no label.
+
+**Verified**: stage-transition, stage-statuses and client-view rewritten for the dropdown and passing (11): a post moves to Client Review, Approved and back; statuses in another stage move it there; a client sees the stage with nothing to press, and the database still refuses them. Measured on the real page: the label sits 14px right of and 15px below the pointer, and is gone when the pointer leaves; with a short caption the phone doesn't scroll and no label appears, and with a 40-line caption it scrolls and the label does; the dropdown reads 13.9px with the old pills' padding, 26px tall. Screenshots of the header with a section's name on hover, the whole page, the open Status menu and the label looked at. Every spec that opens a post or a review link run (81 files): post-approval and live-dates moved to the dropdown too (setting Live from it still records the hand-set live date and keeps the approval), five screenshots updated after their diffs showed only the new header, the review link's phone without its line, the table's smaller Share and + New, and the Approve button at Client (from 1.117.0, missing from comment-cards' picture). One failure left, the already-broken `video-review.spec.ts` post-page test.
+
+## Header buttons the Status dropdown's size (1.126.3, 2026-12-01)
+
+Direct instruction: the buttons in a post's header (Share, + New, Edit) and on a project's table (Concept Generator, Share, + New and its arrow) are now the Status dropdown's size: 26px tall, 13.9px words, in place of the larger standard button. Buttons elsewhere are unchanged.
+
+**Verified**: measured on the real pages, every one 26px tall, the same as the dropdown, on a post and on a table. Screenshots of both headers looked at.

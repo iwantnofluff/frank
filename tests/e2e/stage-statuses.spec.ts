@@ -133,9 +133,9 @@ test("a client switches to its own statuses and back, its posts following by nam
   await expect.poll(async () => (await statuses(frank.agencyId, frank.clientId)).some((s) => s.label === "Paused")).toBe(true);
   expect((await statuses(frank.agencyId)).some((s) => s.label === "Hold")).toBe(true);
 
-  // On the post: its pill lists the client's.
+  // On the post: its Status dropdown names the client's.
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
-  await expect(page.locator(".stagesw").getByRole("button", { name: "Status within the stage" })).toHaveText("3c. Paused", { timeout: 20_000 });
+  await expect(page.locator(".stagesel").getByRole("button", { name: /^Status of / })).toHaveText("3c. Paused", { timeout: 20_000 });
 
   // Back to the agency's: "Paused" has no match, so the stage's first.
   await page.goto(`${APP_URL}/clients/${frank.clientId}/settings/statuses`);
@@ -147,7 +147,7 @@ test("a client switches to its own statuses and back, its posts following by nam
   expect(await now()).toBe(agencyList.find((s) => s.label === "Internal QC (Copy)")!.id);
 });
 
-test("a post takes its stage's first status, the team picks another from its pill in any stage, the table's pill moves it anywhere, and a client sees none", async ({ page, browser, frank }) => {
+test("a post takes its stage's first status, the team picks another from the post's Status dropdown in any stage, the table's pill moves it anywhere, and a client sees none", async ({ page, browser, frank }) => {
   test.setTimeout(120_000);
   // A status in Client Review too (phase151): the team's only.
   await admin.from("stage_statuses").insert({ agency_id: frank.agencyId, stage: 4, label: "Chased Once", position: 0 });
@@ -158,38 +158,29 @@ test("a post takes its stage's first status, the team picks another from its pil
   await admin.from("creatives").update({ stage: 3, scheduled_at: new Date().toISOString() }).eq("id", frank.creativeId);
   expect((await now()).status_id).toBe(id("Internal QC (Copy)"));
 
-  // On the post: the active pill opens below it, the stage first, then its statuses only.
+  // On the post: one Status dropdown, as the table's (direct instruction):
+  // every stage, each followed by its statuses, opening below it.
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
-  const postPill = page.locator(".stagesw").getByRole("button", { name: "Status within the stage" });
-  await expect(postPill).toHaveText("3a. Internal QC (Copy)");
+  const postPill = page.locator(".stagesel").getByRole("button", { name: /^Status of / });
+  await expect(postPill).toHaveText("3a. Internal QC (Copy)", { timeout: 20_000 });
   await postPill.click();
-  const menu = page.getByRole("listbox", { name: "Status within the stage" });
-  await expect(menu.getByRole("option")).toHaveText(["3. Internal", "3a. Internal QC (Copy)", "3b. Internal QC (Creative)", "3c. Hold", "3d. Cancel"]);
+  const menu = page.getByRole("listbox", { name: /^Status of / });
+  const options = await menu.getByRole("option").allTextContents();
+  expect(options.slice(0, 2)).toEqual(["1. Concept", "2. In Production"]);
+  expect(options).toEqual(expect.arrayContaining(["3a. Internal QC (Copy)", "3b. Internal QC (Creative)", "3c. Hold", "3d. Cancel", "4a. Chased Once"]));
   const pill = (await postPill.boundingBox())!;
   expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(pill.y + pill.height);
   await menu.getByRole("option", { name: "3c. Hold" }).click();
   await expect.poll(async () => (await now()).status_id).toBe(id("Hold"));
-  // Settled on screen too: the stages are off while a pick is saving, so a
-  // point at one meanwhile opens nothing.
   await expect(postPill).toHaveText("3c. Hold");
-  await expect(page.locator(".stagesw").getByRole("button", { name: "Client Review", exact: true })).toBeEnabled();
 
-  // Pointing at another stage opens its statuses (direct instruction);
-  // picking one moves the post there with it.
-  await page.mouse.move(0, 0);
-  await page.locator(".stagesw").getByRole("button", { name: "Client Review", exact: true }).hover();
-  const clientMenu = page.getByRole("listbox", { name: "Client Review" });
-  await expect(clientMenu.getByRole("option").first()).toHaveText("4. Client");
-  const clientStatuses = await clientMenu.getByRole("option").allTextContents();
-  if (clientStatuses.length > 1) {
-    await clientMenu.getByRole("option").nth(1).click();
-    await expect.poll(async () => (await now()).stage).toBe(4);
-    await expect(page.locator(".stagesw").getByRole("button", { name: "Status within the stage" })).toHaveText(clientStatuses[1]);
-  } else {
-    await clientMenu.getByRole("option").first().click();
-    await expect.poll(async () => (await now()).stage).toBe(4);
-  }
+  // A status in another stage moves the post there with it.
+  await postPill.click();
+  await menu.getByRole("option", { name: "4a. Chased Once" }).click();
+  await expect.poll(async () => (await now()).stage).toBe(4);
+  expect((await now()).status_id).toBe(id("Chased Once"));
+  await expect(postPill).toHaveText("4a. Chased Once");
   // Back for the table's checks below.
   await admin.from("creatives").update({ stage: 3, status_id: id("Hold") }).eq("id", frank.creativeId);
 
@@ -232,12 +223,12 @@ test("a post takes its stage's first status, the team picks another from its pil
   await expect.poll(now).toEqual({ stage: 4, status_id: id("Chased Once") });
   await expect(tablePill).toHaveText("4a. Chased Once");
 
-  // On the post, Client Review's pill opens its statuses.
+  // On the post, its dropdown takes it back to the stage itself.
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   await expect(postPill).toHaveText("4a. Chased Once", { timeout: 20_000 });
   await postPill.click();
-  await expect(menu.getByRole("option")).toHaveText(["4. Client", "4a. Chased Once"]);
-  await menu.getByRole("option", { name: "4. Client" }).click();
+  await expect(menu.getByRole("option", { name: "4a. Chased Once" })).toBeVisible();
+  await menu.getByRole("option", { name: "4. Client Review", exact: true }).click();
   await expect.poll(now).toEqual({ stage: 4, status_id: null });
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(tablePill).toHaveText("4. Client Review", { timeout: 20_000 });
@@ -269,8 +260,8 @@ test("a post takes its stage's first status, the team picks another from its pil
   const clientPage = await (await browser.newContext()).newPage();
   await frank.loginAsClient(clientPage);
   await clientPage.goto(`${APP_URL}/creatives/${frank.creativeId}`);
-  await expect(clientPage.locator(".stagesw.ro")).toBeVisible({ timeout: 20_000 });
-  await expect(clientPage.getByRole("button", { name: "Status within the stage" })).toHaveCount(0);
+  await expect(clientPage.locator(".stagesel .stg")).toBeVisible({ timeout: 20_000 });
+  await expect(clientPage.locator(".stagesel").getByRole("button", { name: /^Status of / })).toHaveCount(0);
   await expect(clientPage.getByText("Chased Once")).toHaveCount(0);
   await clientPage.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(clientPage.locator("tr[data-row]").first()).toBeVisible({ timeout: 20_000 });

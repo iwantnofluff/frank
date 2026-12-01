@@ -29,6 +29,14 @@ async function signIn(email: string, password: string) {
   return c;
 }
 
+
+// The post page's Status dropdown (as the table's): picks a stage by its text.
+async function pickStatus(page: import("@playwright/test").Page, option: RegExp) {
+  await page.locator(".stagesel").getByRole("button", { name: /^Status of / }).click();
+  await page.getByRole("listbox").getByRole("option", { name: option }).click();
+}
+const statusOf = (page: import("@playwright/test").Page) => page.locator(".stagesel").getByRole("button", { name: /^Status of / });
+
 test("a scheduled post found live on Instagram by its caption is logged with its delay", async ({ frank }) => {
   test.setTimeout(90_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
@@ -159,8 +167,9 @@ test("the team sets Live by hand; a post planned before 14 Oct 2026 counts as li
   await admin.from("creatives").update({ stage: 5, approved_at: ago(20), approved_by_name: "Client Person", scheduled_at: before }).eq("id", frank.creativeId);
   await frank.loginAsStaff(page);
   await page.goto(`/creatives/${frank.creativeId}`);
-  await page.getByRole("button", { name: "Live", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Live", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(statusOf(page)).toBeVisible({ timeout: 15_000 });
+  await pickStatus(page, /^6\./);
+  await expect(statusOf(page)).toHaveText(/^6\./, { timeout: 15_000 });
   const { data: row } = await admin.from("post_live_dates").select("source, live_at").eq("creative_id", frank.creativeId).single();
   expect(row!.source).toBe("manual");
   expect(Date.parse(row!.live_at)).toBe(Date.parse(before));
@@ -172,8 +181,8 @@ test("the team sets Live by hand; a post planned before 14 Oct 2026 counts as li
   expect(post).toEqual({ stage: 6, approved_by_name: "Client Person" });
 
   // Back to Approved: the hand-set date goes, the approval stays.
-  await page.getByRole("button", { name: "Approved", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Approved", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await pickStatus(page, /^5\./);
+  await expect(statusOf(page)).toHaveText(/^5\./, { timeout: 15_000 });
   await expect(liveDate).toHaveCount(0);
   expect((await admin.from("post_live_dates").select("creative_id").eq("creative_id", frank.creativeId)).data).toEqual([]);
   const { data: back } = await admin.from("creatives").select("stage, approved_by_name").eq("id", frank.creativeId).single();

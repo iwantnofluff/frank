@@ -17,6 +17,14 @@ const comments = async (id: string) =>
   (await admin.from("comments").select("body, author_id, visibility").eq("creative_id", id)).data;
 const userId = async (email: string) => (await admin.from("users").select("id").eq("email", email).single()).data!.id;
 
+
+// The post page's Status dropdown (as the table's): picks a stage by its text.
+async function pickStatus(page: import("@playwright/test").Page, option: RegExp) {
+  await page.locator(".stagesel").getByRole("button", { name: /^Status of / }).click();
+  await page.getByRole("listbox").getByRole("option", { name: option }).click();
+}
+const statusOf = (page: import("@playwright/test").Page) => page.locator(".stagesel").getByRole("button", { name: /^Status of / });
+
 test("a client approves a post at Client from its comments", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const id = await frank.createCreativeAtStage(4, "Client Approves Post");
@@ -27,7 +35,7 @@ test("a client approves a post at Client from its comments", async ({ page, fran
   await approve.click();
   // Approved, shown on its stage; past Client a client has no comments
   // panel (26 Nov 2026), so it closes, as after Approve Concept.
-  await expect(page.getByRole("button", { name: "Approved", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 15_000 });
+  await expect(page.locator(".stagesel .stg")).toHaveText(/^5\./, { timeout: 15_000 });
   await expect(page.locator(".composer")).toHaveCount(0);
   const p = await post(id);
   expect(p.stage).toBe(5);
@@ -52,14 +60,15 @@ test("the team approves with the button, or by the Approved status; nobody appro
 
   // The status at the top: the same comment, shown straight away.
   await page.goto(`/creatives/${byStatus}`);
-  await page.getByRole("button", { name: "Approved", exact: true }).click();
+  await expect(statusOf(page)).toBeVisible({ timeout: 15_000 });
+  await pickStatus(page, /^5\./);
   await expect(page.locator(".cmt", { hasText: "Approved" })).toBeVisible({ timeout: 15_000 });
   expect((await post(byStatus)).stage).toBe(5);
   expect(await comments(byStatus)).toEqual([{ body: "Approved", author_id: staffId, visibility: "public" }]);
   // To Live and back keeps its approval, with no second comment.
-  await page.getByRole("button", { name: "Live", exact: true }).click();
+  await pickStatus(page, /^6\./);
   await expect.poll(async () => (await post(byStatus)).stage).toBe(6);
-  await page.getByRole("button", { name: "Approved", exact: true }).click();
+  await pickStatus(page, /^5\./);
   await expect.poll(async () => (await post(byStatus)).stage).toBe(5);
   expect(await comments(byStatus)).toHaveLength(1);
 

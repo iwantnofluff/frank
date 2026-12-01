@@ -3097,6 +3097,15 @@ a.fd-ref:hover {
 .review .cmts-h {
   min-height: 54.8px;
 }
+/* "+ Post" beside Edit (direct instruction), its name always showing now
+   the versions have moved to the panel's corner. */
+/* Only where the bar would otherwise wrap (narrower than 1300px), just
+   "+", its name in its tooltip. */
+@media (max-width: 1300px) {
+  .stage-h .newpost .newpost-l {
+    display: none;
+  }
+}
 /* With the versions moved out, the separator before "+ Post" divides it
    from the people here; with nobody else here it has nothing to divide. */
 .stage-h .tools > .toolsep:first-child {
@@ -3177,6 +3186,41 @@ a.fd-ref:hover {
 }
 /* Larger than the table's, read on its own here: 5% (direct instruction),
    5% again, then 10% more, twice. */
+/* The header buttons on a post (Share, + New, Edit) and on a project's
+   table (Concept Generator, Share, + New), the Status dropdown's size
+   (direct instruction): 26px tall, its 13.9px words. */
+.stage-h .tools .btn,
+.hdr-acts .btn {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  font-size: 13.9px;
+}
+.stage-h .tools .split .split-t,
+.hdr-acts .split .split-t {
+  padding: 0 6px;
+}
+/* The post page's one Status dropdown (direct instruction): the table's
+   pill at exactly the size the stage pills here were, then the sections. */
+.stagesel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stagesel .stg {
+  gap: 4.8px;
+  padding: 2.7px 8px;
+  border-radius: 4.6px;
+  font-size: 13.9px;
+  font-weight: 600;
+}
+.stagesel .stg-pick {
+  padding-right: 24px;
+  background-position: right 7px center;
+  background-size: 11px;
+}
 .stagesw button {
   gap: 4.8px;
   padding: 2.7px 8px;
@@ -3374,9 +3418,6 @@ select.sort:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.revback ~ .secrail {
-  top: 48px;
-}
 .revback svg {
   width: 18px;
   height: 18px;
@@ -3387,28 +3428,51 @@ select.sort:hover {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The sections as icons in the header, after the Status and a separator
+   (direct instruction); each one's name shows below it on hover. */
 .secrail {
-  position: absolute;
-  top: 12px;
-  left: 0;
-  z-index: 5;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
 }
-/* Plain icons; only the selected one has a square behind it, as the left
-   rail's does (direct instruction). Dark, lightening on hover, and 10%
-   larger than first drawn (direct instruction). */
 .secrail-item {
   position: relative;
-  width: 42px;
-  height: 42px;
   display: grid;
   place-items: center;
-  border-radius: 11px;
   color: var(--ink);
   background: none;
-  transition: background 0.15s, color 0.15s;
+  transition: color 0.15s;
+}
+/* The selected one blue, on the light blue square, as before. */
+.secrail-ic {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  transition: background 0.15s;
+}
+.secrail-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 20;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12.2px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.14s ease, transform 0.18s ease;
+}
+.secrail-item:hover .secrail-label,
+.secrail-item:focus-visible .secrail-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 /* A little thicker than drawn (direct instruction): the filled shapes
    outlined in their own colour too (on the icons' 1200 grid). */
@@ -3441,32 +3505,9 @@ select.sort:hover {
 }
 .secrail-item[aria-current="true"] {
   color: var(--action);
+}
+.secrail-item[aria-current="true"] .secrail-ic {
   background: var(--action-soft);
-}
-/* Its name as plain text, sliding out to the right only while hovered or
-   focused (direct instruction). */
-.secrail-label {
-  position: absolute;
-  left: calc(100% + 4px);
-  top: 50%;
-  color: var(--ink);
-  font-size: 13.2px;
-  font-weight: 500;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-10px, -50%);
-  transition: opacity 0.16s ease, transform 0.2s ease;
-}
-/* The selected section's name stays shown (direct instruction). */
-.secrail-item[aria-current="true"] .secrail-label {
-  color: var(--action);
-}
-.secrail-item:hover .secrail-label,
-.secrail-item:focus-visible .secrail-label,
-.secrail-item[aria-current="true"] .secrail-label {
-  opacity: 1;
-  transform: translate(0, -50%);
 }
 /* The phone full size (direct instruction: a video small on a laptop):
    its button under Copy (.vexpand-btn); pressed, the phone is lifted over
@@ -8020,12 +8061,6 @@ a.inlink {
 .dk-card > .dk-fmt {
   position: absolute;
   bottom: calc(100% + 6px);
-  left: 0;
-  right: 0;
-}
-.dk-card > .dk-scrollhint {
-  position: absolute;
-  top: 100%;
   left: 0;
   right: 0;
 }
@@ -12769,18 +12804,28 @@ button.feedgrid-live {
   margin-left: auto;
   margin-right: auto;
 }
-.dk-scrollhint {
-  display: flex;
+/* Scrolling a review's phone (ScrollHint): a small label following the
+   pointer over the phone (direct instruction), not a line under it. */
+.scrollhint-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 300;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 10px;
-  font-size: 12.7px;
-  color: var(--muted);
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12.2px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
-.dk-scrollhint svg {
-  width: 14px;
-  height: 14px;
+.scrollhint-tip svg {
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

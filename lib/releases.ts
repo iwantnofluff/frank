@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.3",
+    date: "2026-12-01",
+    title: "A cleaner post header",
+    changes: [
+      "On a post, one Status dropdown, as on the table, in place of the six stage pills, with Brief, Content and Feed as icons beside it (hover for their names).",
+      "\"Scroll to read the caption\" follows your pointer over the phone, and only when there's more to scroll to.",
+      "Share and + New are two buttons again on a post, and the header buttons on posts and tables match the Status dropdown's size.",
+    ],
+  },
+  {
     version: "1.126.2",
     date: "2026-12-01",
     title: "Columns and a tidier post header",

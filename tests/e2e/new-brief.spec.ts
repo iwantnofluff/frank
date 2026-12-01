@@ -201,14 +201,12 @@ test("a post takes several references, each a link in the table and on its Brief
   await expect(page.getByRole("link", { name: "https://example.com/second" })).toHaveAttribute("href", "https://example.com/second");
 });
 
-test("a post page's Share menu has New Post, which opens the New Post window on its project's table", async ({ page, frank }) => {
+test("a post page's + New opens the New Post window on its project's table", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`/creatives/${frank.creativeId}`);
-  // One button (direct instruction): Share, New Post in its menu.
-  await expect(page.getByRole("button", { name: "Share for review" })).toHaveText("Share");
-  await expect(page.locator(".stage-h").getByRole("button", { name: "New Post", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "More actions" }).click();
-  await page.getByRole("menuitem", { name: /^New Post/ }).click();
+  const button = page.getByRole("button", { name: "New Post", exact: true });
+  await expect(button).toHaveText("+ New");
+  await button.click();
   // The table, with the window open (direct instruction), the address
   // back to the project's own so a reload doesn't open it again.
   await expect(page.locator("#nbName")).toBeVisible({ timeout: 15_000 });

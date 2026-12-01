@@ -176,6 +176,7 @@ export function DesktopReview({
               {/* In the same phone as the Review page (direct instruction:
                   desktop only; the phone layout is the phone itself). It
                   fits the window, and the post scrolls inside it. */}
+              <ScrollHint formats={active ? postFormats(active) : []}>
               <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserve={RESERVE}>
                 {/* The phone's "Posts" bar; not on an iPad. */}
                 {!tablet && (
@@ -210,7 +211,7 @@ export function DesktopReview({
                   />
                 </div>
               </PhoneFrame>
-              {active && <ScrollHint formats={postFormats(active)} />}
+              </ScrollHint>
             </div>
           )}
         </div>
