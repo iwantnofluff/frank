@@ -48,6 +48,28 @@ test("adding a column asks to save a new view; an added column can be deleted, t
   await expect(page.locator(".tbl th", { hasText: "Shoot Notes" })).toHaveCount(0);
 });
 
+// Reported directly: added and then deleted, a column left Save as New View
+// showing though the table was as it started.
+test("a column added then deleted leaves nothing to save", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await page.waitForSelector(".tblwrap, .empty", { timeout: 20_000 });
+  const save = page.locator(".split", { hasText: "Save as New View" });
+  await expect(save).toHaveCount(0);
+  await page.getByRole("button", { name: /^Columns/ }).click();
+  const pop = page.locator(".colpop");
+  await pop.getByRole("button", { name: "+ Add Column" }).click();
+  await pop.getByLabel("Column name").fill("Gone Soon");
+  await pop.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(pop.getByLabel("Name of Gone Soon")).toBeVisible({ timeout: 15_000 });
+  await expect(save).toBeVisible();
+  await pop.getByRole("button", { name: "Remove Gone Soon" }).click();
+  await page.getByRole("dialog", { name: "Delete Column?" }).getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Delete Column?" })).toHaveCount(0);
+  await expect(save).toHaveCount(0);
+});
+
 test("a User can't add or delete columns", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const { data: col } = await admin

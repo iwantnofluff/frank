@@ -354,9 +354,11 @@ export function ContinuousCalendarTable({
   const deleteColumn = useDeleteCustomColumn(projectId);
   // An added column, asked about before it's deleted for everyone.
   const [deletingColumn, setDeletingColumn] = useState<{ key: string; label: string } | null>(null);
-  // A column added while the Columns menu was open: on the Main Table,
-  // closing it asks to save the table as a new view (direct instruction).
-  const addedColumn = useRef(false);
+  // Columns added since the view was loaded or saved: a change to save
+  // (direct instruction), until saved, discarded or deleted again. On the
+  // Main Table, closing the Columns menu after adding one asks to save it as
+  // a new view.
+  const [addedColumns, setAddedColumns] = useState<string[]>([]);
   // The Main Table starts from the project's own defaults (phase96).
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(defaultHidden.map((k) => [k, false])),
@@ -415,13 +417,10 @@ export function ContinuousCalendarTable({
   const baselineHidden = activeView?.hidden_columns ?? defaultHidden;
   const baselineWidths = activeView?.column_widths ?? {};
   const currentHidden = hiddenListFromVisibility(columnVisibility);
-  const isDirty =
-    !sameStringArray(columnOrder, baselineOrder) ||
-    !sameStringArray(currentHidden, baselineHidden) ||
-    !sameWidths(columnWidths, baselineWidths);
 
   function loadView(view: CalendarViewRow | null) {
     setActiveViewId(view?.id ?? null);
+    setAddedColumns([]);
     setColumnOrder(view ? view.column_order : projectOrder);
     setColumnVisibility(Object.fromEntries((view ? view.hidden_columns : defaultHidden).map((k) => [k, false])));
     setColumnWidths(view ? view.column_widths : {});
@@ -473,6 +472,7 @@ export function ContinuousCalendarTable({
         });
         setActiveViewId(created.id);
       }
+      setAddedColumns([]);
       setSaveModal(null);
     } catch {
       // Left open so the error message (and Cancel) stay visible when
@@ -724,6 +724,21 @@ export function ContinuousCalendarTable({
   }
   const allColumnKeys = Object.keys(allColumnDefs);
   const resolvedOrder = resolveOrder(columnOrder, allColumnKeys);
+  // Changed from the view as shown, not as stored (direct instruction): a
+  // column added then deleted, or an order that comes out the same, leaves
+  // nothing to save. Columns no longer there don't count.
+  const knownColumn = new Set(allColumnKeys);
+  const isDirty =
+    !sameStringArray(resolvedOrder, resolveOrder(baselineOrder, allColumnKeys)) ||
+    !sameStringArray(
+      currentHidden.filter((k) => knownColumn.has(k)),
+      [...baselineHidden].filter((k) => knownColumn.has(k)).sort(),
+    ) ||
+    !sameWidths(
+      Object.fromEntries(Object.entries(columnWidths).filter(([k]) => knownColumn.has(k))),
+      Object.fromEntries(Object.entries(baselineWidths).filter(([k]) => knownColumn.has(k))),
+    ) ||
+    addedColumns.some((k) => knownColumn.has(k));
   const visibleOrderedKeys = resolvedOrder.filter((k) => columnVisibility[k] !== false);
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
@@ -1645,7 +1660,7 @@ export function ContinuousCalendarTable({
                   // save: Save on a saved view, Save as New View on the
                   // Main Table (direct instruction).
                   setColumnOrder([...resolvedOrder, `cx:${id}`]);
-                  addedColumn.current = true;
+                  setAddedColumns((keys) => [...keys, `cx:${id}`]);
                 }}
               />
             ) : undefined
@@ -1662,8 +1677,7 @@ export function ContinuousCalendarTable({
           }
           onClose={() => {
             setColumnsPopoverAnchor(null);
-            if (addedColumn.current && !activeView) setSaveModal({ mode: "create", initialName: "" });
-            addedColumn.current = false;
+            if (addedColumns.some((k) => knownColumn.has(k)) && !activeView) setSaveModal({ mode: "create", initialName: "" });
           }}
         />
       )}
@@ -1681,6 +1695,7 @@ export function ContinuousCalendarTable({
             try {
               await deleteColumn.mutateAsync(deletingColumn.key.slice(3));
               setColumnOrder((order) => order.filter((k) => k !== deletingColumn.key));
+              setAddedColumns((keys) => keys.filter((k) => k !== deletingColumn.key));
               setDeletingColumn(null);
             } catch {
               // Shown in the window (deleteColumn.error), which stays open.

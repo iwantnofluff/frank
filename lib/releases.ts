@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.4",
+    date: "2026-12-01",
+    title: "Save as New View only when something changed",
+    changes: ["A column added and then deleted no longer leaves Save as New View showing; a view counts as changed only by what you can see."],
+  },
+  {
     version: "1.126.3",
     date: "2026-12-01",
     title: "A cleaner post header",

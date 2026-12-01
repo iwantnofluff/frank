@@ -7109,3 +7109,9 @@ Three changes, all direct instruction.
 Direct instruction: the buttons in a post's header (Share, + New, Edit) and on a project's table (Concept Generator, Share, + New and its arrow) are now the Status dropdown's size: 26px tall, 13.9px words, in place of the larger standard button. Buttons elsewhere are unchanged.
 
 **Verified**: measured on the real pages, every one 26px tall, the same as the dropdown, on a post and on a table. Screenshots of both headers looked at.
+
+## Save as New View goes once an added column is deleted again (1.126.4, 2026-12-01)
+
+Reported directly: a column added and then deleted left Save as New View showing, though the table was as it started. The table compared its column order as stored, and adding a column had stored every column's place, so deleting it never made the two match again. Now a view counts as changed only by what's shown: the order its columns come out in, which are hidden (columns no longer there aside), their widths, and any column added since it was loaded or saved that's still there. A column added then deleted leaves nothing to save; adding one still asks, as 1.126.2 made it.
+
+**Verified**: new test in `tests/e2e/table-columns.spec.ts`: no Save as New View at first, shown once Gone Soon is added, gone once it's deleted. The column, table and New Project specs pass with it (41: table-columns, project-calendar, continuous-calendar, new-project), including adding a column still asking to save and hiding, reordering and resizing still counting as changes.
