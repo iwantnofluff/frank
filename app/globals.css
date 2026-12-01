@@ -14371,17 +14371,30 @@ textarea.bin.tallbox {
   height: 9px;
   border-radius: 50%;
   background: #22a06b;
-  box-shadow: 0 0 0 2px var(--surface);
+  box-shadow: 0 0 0 2px var(--surface);  animation: presence-editing 1.6s ease-in-out infinite;
+}
+/* Editing: the dot pulses (direct instruction, in place of the "is
+   editing" line). Still for anyone who asks for less motion. */
+@keyframes presence-editing {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presence-p.editing::after {
+    animation: none;
+  }
 }
 .presence-more {
   margin-left: 4px;
   font-size: 12.2px;
   color: var(--muted);
-}
-.presence-note {
-  font-size: 12.7px;
-  color: #1a7f53;
-  white-space: nowrap;
 }
 .presence-banner {
   margin: 0 0 10px;

@@ -49,7 +49,7 @@ import { CarouselNav } from "@/components/creative-review/CarouselNav";
 import { VideoPlayer, type FrameApi, type TimelineMarker } from "@/components/creative-review/VideoPlayer";
 import { CaptionHighlighter } from "@/components/creative-review/CaptionHighlighter";
 import { useProjectPresence } from "@/hooks/use-project-presence";
-import { PresenceAvatars } from "@/components/app-shell/PresenceAvatars";
+import { PresenceAvatars, firstName } from "@/components/app-shell/PresenceAvatars";
 import { STAGE, exceptionLabel, stageColor, stageLabel } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
 import { useProjectStatuses } from "@/hooks/use-stage-statuses";
@@ -1001,15 +1001,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
               </>
             )}
           <div className="tools">
-            {editingNow.length > 0 && (
-              <span className="presence-note">
-                {editingNow.join(" and ")} {editingNow.length === 1 ? "is" : "are"} editing
-              </span>
-            )}
-            <PresenceAvatars
-              people={hereToo}
-              describe={(p) => `${p.name}, ${p.editing ? "editing this post" : "on this post"}`}
-            />
+            {/* Who's here, in pictures only (direct instruction: no
+                "is editing" line); someone editing has a pulsing dot, and
+                says so on hover. */}
+            <PresenceAvatars people={hereToo} describe={(p) => (p.editing ? `${firstName(p.name)} is editing` : p.name)} />
             {isStaff && (
               <>
                 <span className="toolsep" />

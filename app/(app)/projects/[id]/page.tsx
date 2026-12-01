@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useProject } from "@/hooks/use-project";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useProjectPresence } from "@/hooks/use-project-presence";
-import { PresenceAvatars } from "@/components/app-shell/PresenceAvatars";
+import { PresenceAvatars, firstName } from "@/components/app-shell/PresenceAvatars";
 import { useCreatives } from "@/hooks/use-creatives";
 import { useHiddenStatusIds } from "@/hooks/use-stage-statuses";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
@@ -273,9 +273,11 @@ export default function ProjectPage({
           {/* Who else on the team has this project open (phase82). */}
           <PresenceAvatars
             people={present}
+            // The name on hover; someone editing says what (direct
+            // instruction: "Hardik is editing").
             describe={(p) => {
               const post = p.viewing ? creatives?.find((c) => c.id === p.viewing)?.name : null;
-              return post ? `${p.name}, ${p.editing ? "editing" : "on"} ${post}` : `${p.name}, on this table`;
+              return p.editing ? `${firstName(p.name)} is editing${post ? ` ${post}` : ""}` : p.name;
             }}
           />
           {/* Where there's no table to hold it (Other Content with nothing

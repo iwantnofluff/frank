@@ -7,8 +7,13 @@ import { initials } from "@/lib/initials";
 import type { PresentPerson } from "@/hooks/use-project-presence";
 
 // Who else is here (direct instruction, phase82): their pictures, a few
-// then "+2", each saying on hover who and what they're doing. A dot on
-// anyone editing.
+// then "+2", each saying on hover who and what they're doing. A pulsing
+// dot on anyone editing.
+
+// "Hardik Singh" → "Hardik", for "Hardik is editing".
+export function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] || name;
+}
 export function PresenceAvatars({ people, describe }: { people: PresentPerson[]; describe: (p: PresentPerson) => string }) {
   const { data: photos } = useAvatarUrls(people.map((p) => p.avatarAssetId));
   if (!people.length) return null;

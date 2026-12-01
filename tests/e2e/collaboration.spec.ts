@@ -109,19 +109,22 @@ test("the team sees who's on a project and post, and who's editing", async ({ pa
     await b.goto(APP_URL + "/creatives/" + frank.creativeId);
     const av = page.locator(".presence .presence-p");
     await expect(av).toHaveCount(1, { timeout: 20_000 });
-    await expect(av).toHaveAttribute("title", "Raj Second, on E2E Test Creative");
+    // The name on hover; editing, what (direct instruction).
+    await expect(av).toHaveAttribute("title", "Raj Second");
     await b.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(page.locator(".presence-p.editing")).toHaveCount(1, { timeout: 15_000 });
-    await expect(page.locator(".presence .presence-p")).toHaveAttribute("title", "Raj Second, editing E2E Test Creative");
+    await expect(page.locator(".presence .presence-p")).toHaveAttribute("title", "Raj is editing E2E Test Creative");
     // The staff member goes to the post; Raj renames it in his open window,
     // and it shows here without a reload.
     await page.goto(APP_URL + "/creatives/" + frank.creativeId);
-    await expect(page.locator(".presence-note")).toBeVisible({ timeout: 20_000 });
+    // No "is editing" line (direct instruction): the dot, and the hover.
+    await expect(page.locator(".presence-p.editing")).toHaveAttribute("title", "Raj is editing", { timeout: 20_000 });
+    await expect(page.getByText("Raj Second is editing", { exact: true })).toHaveCount(0);
     await b.getByRole("tab", { name: "Brief" }).click();
     await b.locator("#nbName").fill("Renamed live by Raj");
     await b.getByRole("button", { name: "Update" }).click();
     await expect(page.getByText("Renamed live by Raj").first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator(".presence-note")).toContainText("Raj Second is editing", { timeout: 20_000 });
+    await expect(page.locator(".presence-p.editing")).toHaveAttribute("title", "Raj is editing", { timeout: 20_000 });
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(page.locator(".presence-banner")).toContainText("Raj Second is editing this post too", { timeout: 15_000 });
     await ctx.close();

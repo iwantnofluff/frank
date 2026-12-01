@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.1",
+    date: "2026-12-01",
+    title: "Quieter \"is editing\"",
+    changes: ["Someone editing a post shows as a pulsing green dot on their picture instead of a line of text; hover any picture for the name, or \"Hardik is editing\"."],
+  },
+  {
     version: "1.126.0",
     date: "2026-12-01",
     title: "Pins and areas on review links",
