@@ -12,8 +12,8 @@ export interface EditorColumn {
 // The columns of a project's table, to choose and arrange (direct
 // instruction), in the New Project window's Columns step and the table's
 // Columns picker alike: drag a row to move it, tick to show it, rename it
-// (when allowed), and, for one added in the New Project window and not
-// yet saved, take it out again.
+// (when allowed), and take out one that was added (one in the New Project
+// window not yet saved, or a table's own added column).
 export function ColumnEditor({
   columns,
   hidden,
@@ -21,6 +21,7 @@ export function ColumnEditor({
   onReorder,
   onRename,
   onRemove,
+  canRemove = (key) => key.startsWith("new:"),
 }: {
   columns: EditorColumn[];
   hidden: Set<string>;
@@ -30,6 +31,9 @@ export function ColumnEditor({
   onRename?: (key: string, label: string) => void;
   // Only for columns that can be taken out (canRemove).
   onRemove?: (key: string) => void;
+  // Which can: by default one added in the New Project window and not yet
+  // saved; on a table, its own added columns (never the standard ones).
+  canRemove?: (key: string) => boolean;
 }) {
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
@@ -93,7 +97,7 @@ export function ColumnEditor({
             <span className="coled-name">{c.label}</span>
           )}
           <span className="coled-type">{c.typeLabel}</span>
-          {onRemove && c.key.startsWith("new:") && (
+          {onRemove && canRemove(c.key) && (
             <button type="button" className="coled-x" aria-label={`Remove ${c.label}`} onClick={() => onRemove(c.key)}>
               ×
             </button>

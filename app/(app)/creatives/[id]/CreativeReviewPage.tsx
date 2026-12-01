@@ -50,6 +50,7 @@ import { VideoPlayer, type FrameApi, type TimelineMarker } from "@/components/cr
 import { CaptionHighlighter } from "@/components/creative-review/CaptionHighlighter";
 import { useProjectPresence } from "@/hooks/use-project-presence";
 import { PresenceAvatars, firstName } from "@/components/app-shell/PresenceAvatars";
+import { SplitButton } from "@/components/ui/SplitButton";
 import { STAGE, exceptionLabel, stageColor, stageLabel } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
 import { useProjectStatuses } from "@/hooks/use-stage-statuses";
@@ -1008,28 +1009,27 @@ export function CreativeReviewPage({ id }: { id: string }) {
             {isStaff && (
               <>
                 <span className="toolsep" />
-                {/* Share for review, a button beside + Post (direct
-                    instruction), at any status (phase150): the account
-                    manager decides whether to send it. */}
-                <button
-                  type="button"
-                  className="btn primary"
-                  aria-label="Share for review"
-                  onClick={() => setShareOpen(true)}
-                >
-                  Share
-                </button>
-                {creative.projects && (
-                  <button
-                    type="button"
-                    className="btn primary newpost"
-                    title={`New ${itemWord(creative.projects.delivery).one}`}
-                    aria-label={`New ${itemWord(creative.projects.delivery).one}`}
-                    // To the project's table, the New Post window open there
-                    // (direct instruction).
-                    onClick={() => router.push(`/projects/${creative.projects!.id}?new=1`)}
-                  >
-                    +<span className="newpost-l"> New</span>
+                {/* Share for review (phase150), at any status: the account
+                    manager decides whether to send it. New Post in its menu
+                    (direct instruction: one button, to clear the header),
+                    to the project's table with the New Post window open. */}
+                {creative.projects ? (
+                  <SplitButton
+                    label="Share"
+                    ariaLabel="Share for review"
+                    onClick={() => setShareOpen(true)}
+                    menuLabel="More actions"
+                    items={[
+                      {
+                        label: `New ${itemWord(creative.projects.delivery).one}`,
+                        hint: "On the project's table",
+                        onClick: () => router.push(`/projects/${creative.projects!.id}?new=1`),
+                      },
+                    ]}
+                  />
+                ) : (
+                  <button type="button" className="btn primary" aria-label="Share for review" onClick={() => setShareOpen(true)}>
+                    Share
                   </button>
                 )}
                 <button

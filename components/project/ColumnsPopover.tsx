@@ -26,6 +26,8 @@ export function ColumnsPopover({
   onToggleAll,
   onReorder,
   onRename,
+  onRemove,
+  canRemove,
   onClose,
   footer,
 }: {
@@ -41,6 +43,10 @@ export function ColumnsPopover({
   onReorder: (keys: string[]) => void;
   // Owners and Admins (phase96); absent, names can't be changed here.
   onRename?: (key: string, label: string) => void;
+  // Deleting a column the project added, for Owners and Admins (direct
+  // instruction); the standard columns can only be hidden.
+  onRemove?: (key: string) => void;
+  canRemove?: (key: string) => boolean;
   onClose: () => void;
   // Below the list: adding a column, for Owners and Admins (phase96).
   footer?: React.ReactNode;
@@ -86,7 +92,15 @@ export function ColumnsPopover({
             {visibleCount} of {totalCount} shown
           </span>
         </button>
-        <ColumnEditor columns={columns} hidden={hidden} onToggle={onToggle} onReorder={onReorder} onRename={onRename} />
+        <ColumnEditor
+          columns={columns}
+          hidden={hidden}
+          onToggle={onToggle}
+          onReorder={onReorder}
+          onRename={onRename}
+          onRemove={onRemove}
+          canRemove={canRemove}
+        />
       </div>
       {footer && <div className="cp-f">{footer}</div>}
     </div>

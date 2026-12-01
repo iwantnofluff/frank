@@ -3097,15 +3097,6 @@ a.fd-ref:hover {
 .review .cmts-h {
   min-height: 54.8px;
 }
-/* "+ Post" beside Edit (direct instruction), its name always showing now
-   the versions have moved to the panel's corner. */
-/* Only where the bar would otherwise wrap (narrower than 1300px), just
-   "+", its name in its tooltip. */
-@media (max-width: 1300px) {
-  .stage-h .newpost .newpost-l {
-    display: none;
-  }
-}
 /* With the versions moved out, the separator before "+ Post" divides it
    from the people here; with nobody else here it has nothing to divide. */
 .stage-h .tools > .toolsep:first-child {

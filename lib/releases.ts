@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.2",
+    date: "2026-12-01",
+    title: "Columns and a tidier post header",
+    changes: [
+      "Adding a column to a table asks you to save it as a new view (or Save, on a saved view).",
+      "Columns your team added can be deleted from the Columns menu by Owners and Admins; the standard columns can still only be hidden.",
+      "On a post, Share and + New are one button: Share, with New Post in the menu beside it.",
+    ],
+  },
+  {
     version: "1.126.1",
     date: "2026-12-01",
     title: "Quieter \"is editing\"",

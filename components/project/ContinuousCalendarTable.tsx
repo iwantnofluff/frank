@@ -4,6 +4,8 @@ import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
 import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { useCreateCustomColumn } from "@/hooks/use-create-custom-column";
+import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, type PlatformFilter, type PostFilter, type StatusKey } from "@/lib/post-filters";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -349,6 +351,12 @@ export function ContinuousCalendarTable({
   // No entry for a key means "visible" everywhere this is read (`!== false`)
   // — a new custom column needs no sync effect to default it to shown.
   const createColumn = useCreateCustomColumn(projectId);
+  const deleteColumn = useDeleteCustomColumn(projectId);
+  // An added column, asked about before it's deleted for everyone.
+  const [deletingColumn, setDeletingColumn] = useState<{ key: string; label: string } | null>(null);
+  // A column added while the Columns menu was open: on the Main Table,
+  // closing it asks to save the table as a new view (direct instruction).
+  const addedColumn = useRef(false);
   // The Main Table starts from the project's own defaults (phase96).
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(defaultHidden.map((k) => [k, false])),
@@ -1617,13 +1625,27 @@ export function ContinuousCalendarTable({
           }))}
           onReorder={setColumnOrder}
           onRename={canAddColumns ? (key, label) => renameColumn.mutate({ key, label }) : undefined}
+          onRemove={
+            canAddColumns
+              ? (key) => {
+                  setColumnsPopoverAnchor(null);
+                  setDeletingColumn({ key, label: allColumnDefs[key]?.label ?? "this column" });
+                }
+              : undefined
+          }
+          canRemove={(key) => key.startsWith("cx:")}
           visibility={columnVisibility}
           frozenCount={FROZEN_COLUMNS.length}
           footer={
             canAddColumns ? (
               <AddColumnForm
                 onAdd={async (column) => {
-                  await createColumn.mutateAsync({ ...column, position: customColumns.length });
+                  const id = await createColumn.mutateAsync({ ...column, position: customColumns.length });
+                  // Into this table's arrangement, so it's a change to
+                  // save: Save on a saved view, Save as New View on the
+                  // Main Table (direct instruction).
+                  setColumnOrder([...resolvedOrder, `cx:${id}`]);
+                  addedColumn.current = true;
                 }}
               />
             ) : undefined
@@ -1638,7 +1660,36 @@ export function ContinuousCalendarTable({
               return next;
             })
           }
-          onClose={() => setColumnsPopoverAnchor(null)}
+          onClose={() => {
+            setColumnsPopoverAnchor(null);
+            if (addedColumn.current && !activeView) setSaveModal({ mode: "create", initialName: "" });
+            addedColumn.current = false;
+          }}
+        />
+      )}
+
+      {deletingColumn && (
+        <ConfirmDialog
+          title="Delete Column?"
+          message={`${deletingColumn.label} goes from this project's table for everyone, with what's filled in under it. The standard columns can only be hidden.`}
+          confirmLabel="Delete"
+          pendingLabel="Deleting…"
+          isPending={deleteColumn.isPending}
+          error={deleteColumn.error}
+          errorFallback="Couldn't delete the column"
+          onConfirm={async () => {
+            try {
+              await deleteColumn.mutateAsync(deletingColumn.key.slice(3));
+              setColumnOrder((order) => order.filter((k) => k !== deletingColumn.key));
+              setDeletingColumn(null);
+            } catch {
+              // Shown in the window (deleteColumn.error), which stays open.
+            }
+          }}
+          onClose={() => {
+            deleteColumn.reset();
+            setDeletingColumn(null);
+          }}
         />
       )}
 

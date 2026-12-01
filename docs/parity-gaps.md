@@ -7070,3 +7070,20 @@ On a computer, the link's comment box now has Pin and Area, as on the post's pag
 Reported directly: on a post's page, "Hardik Singh is editing" beside the pictures pushed the header onto two lines. Decided directly: the line goes; the green dot on someone editing now pulses (still for anyone who asks their device for less motion); hovering a picture shows the person's name, or "Hardik is editing" for someone editing. The project page's pictures say the same, with the post they're editing ("Hardik is editing Wedding season gifting"). The Edit window's own "is editing this post too" note stays, as it warns before two people change the same post.
 
 **Verified**: `collaboration.spec.ts` updated and passing (2): the picture says "Raj Second" on hover, then "Raj is editing E2E Test Creative" on the project page and "Raj is editing" on the post's page, with no "is editing" line. Measured on the real page: the dot's animation runs (presence-editing, 1.6s, infinite; its opacity read 0.63 then 0.74 0.8s apart). Screenshot of the header with one person editing looked at.
+
+## Adding a column asks to save a view; added columns can be deleted (1.126.2, 2026-12-01)
+
+Reported directly: adding a column from the table's Columns menu didn't ask to save a view, and a column could only be hidden, never deleted. A project's added columns belong to the project, so every view shows them, and adding one never changed the table's own arrangement. Nothing was left to save.
+
+- **Adding**: the new column now goes into the table's arrangement, so it's a change to save. On a saved view its Save appears. On the Main Table, closing the Columns menu after adding one opens Save As New View; Cancel leaves the change unsaved, with Save as New View still offered.
+- **Deleting** (decided directly: added columns only): in the Columns menu, each column the project added has a ×, for Owners and Admins (the people who can add one). It asks first, then removes the column from the project's table for everyone. The table's standard columns have no × and can only be hidden, as before. The database already allowed this (`custom_columns_delete`, Owners and Admins); no migration.
+
+**Not done**: what was filled in under a deleted column stays in each post's `cx` values, shown nowhere. Nothing reads it, and nothing tidies it away.
+
+**Verified**: new `tests/e2e/table-columns.spec.ts` (2). An Admin adds Shoot Notes: Save as New View shows while the menu is open, and closing the menu opens Save As New View. Saved as With Notes, the view's order holds the new column. Only Shoot Notes has a × (one in the menu); Delete asks, then the column is gone from the database and the table. A User sees neither + Add Column nor a ×, and the database refuses their delete. Screenshots of the menu and the confirmation looked at. The table and New Project specs pass with it (40: project-calendar, continuous-calendar, new-project, table-columns), after the dev server was restarted from a stuck font error that had failed every page.
+
+## Share and New Post as one button on a post's page (1.126.2, 2026-12-01)
+
+Suggested after the "is editing" change and agreed directly: to clear the post page's header, Share and + New are one button. Share does what it did; the arrow beside it opens a small menu with New Post ("On the project's table"), which goes to the project's table with the New Post window open, as + New did. It's the same split button as the project page's + New. Edit stays on its own. The stage pills are unchanged (decided against folding them into a dropdown: they show where a post sits in the whole journey, and moving a post on stays one click). The old rule shortening "+ New" to "+" on narrower screens is gone with the button.
+
+**Verified**: `new-brief.spec.ts`'s post-page test updated: Share reads "Share", there's no separate New Post button in the header, and More actions → New Post opens the New Post window on the project's table. That spec and those using Share (client-view, frank-tour, share-eligibility, stage-transition, share-copy) and collaboration pass (34). Screenshots of the header and the open menu looked at.
