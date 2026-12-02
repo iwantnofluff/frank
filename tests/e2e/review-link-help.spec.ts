@@ -38,3 +38,20 @@ test("a review link's Help opens its four articles, on a computer and a phone", 
   await page.locator(".dk-side").getByRole("button", { name: "Help", exact: true }).click();
   await expect(page.getByRole("complementary", { name: "Help" }).locator(".help-row")).toHaveCount(4);
 });
+
+// The prompt above the name list (direct instruction, 2 Dec 2026), with an
+// "i" on a computer saying how to pin or box part of the artwork.
+test("the review link's prompt has an i that says how to pin or box part of the artwork", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await frank.createClientContact("Priya Client", "priya@example.com");
+  const token = await frank.createSharedLink({ canApprove: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/review/${token}`);
+  const lead = page.locator(".dk-side .rv-lead");
+  await expect(lead).toContainText("Pick your name. Comment + Post or Approve.", { timeout: 20_000 });
+  const pop = lead.locator(".rv-tip-pop");
+  await expect(pop).toHaveCSS("opacity", "0");
+  await lead.locator(".rv-tip").hover();
+  await expect(pop).toHaveCSS("opacity", "1");
+  await expect(pop).toHaveText("Press Pin and click the spot, or press Area and drag a box around any part.");
+});

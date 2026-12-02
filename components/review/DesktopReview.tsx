@@ -88,6 +88,7 @@ export function DesktopReview({
               projectName={projectName}
               projectId={controller.data?.status === "ok" ? controller.data.project.id : null}
               count={`${creatives.length} ${creatives.length === 1 ? "post" : "posts"}`}
+              clientLogoUrl={clientLogoUrl}
             />
           </div>
           <div className="dk-items">

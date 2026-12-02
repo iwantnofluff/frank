@@ -7152,3 +7152,21 @@ The names already left behind this way (on the list with no place at the client 
 Asked directly whether a help icon with only what's relevant to a client's review should show on the review link; agreed, as suggested: its own short articles, not the team's help filtered (even the client articles there point to Client Settings and the planner, which a review-link visitor can't open). A "?" at the top right (the top of the comments on a computer, the end of the top bar on a phone) opens the team's help panel's look from the right with four articles (`lib/link-help.ts`): Reviewing a Post, Pointing at Part of the Artwork, Approving a Post, and Seeing All Your Posts in One Place. No search, Ask Frank or Show Me, which are about Frank as a whole for a signed-in team. The team signed in on the link sees the same four. The panel is drawn on the page itself, so the phone's sticky post header can't show through it.
 
 **Verified**: new `review-link-help.spec.ts`: on a computer the "?" opens the four, one opens with its text, Back returns, Escape closes; on a phone the top bar's "?" opens the same four; signed in as the team, the same. Screenshots of the closed "?", the list, an article and the phone panel looked at; the phone panel was first drawn under the post's sticky header, then moved onto the page itself. Every review-link spec run with it (111): `shared-review-phone.png` and `shared-review-desktop.png` updated after their diffs showed only the "?" (the phone's top row a little closer, as the "?" was first cut off at 390px wide). One failure left, the already-broken `video-review.spec.ts` post-page test.
+
+## The client's round logo on the review link (1.126.8, 2026-12-02)
+
+Direct instruction: on the review link, the client's round logo before its name, in the post list's header on a computer (its initial without one, as the agency's logo beside Frank's). This reverses, on a computer, the earlier "no client logo: too many logos"; the phone's top bar keeps to that, with no client logo.
+
+**Verified**: screenshots of the header with the client's initial and with a real logo uploaded. shared-review-public, shared-review-brief, review-link-help and client-view pass (20); `shared-review-desktop.png` updated after its diff showed only the logo and the name moved along for it.
+
+## The review link's prompt, and an "i" for pins (1.126.8, 2026-12-02)
+
+Direct instruction: the line above the name list reads "Pick your name. Comment + Post or Approve." (without "or Approve" where the link can't approve), in place of "Pick your name, then comment or approve." After it, on a computer, a small "i": pointing at it (or tabbing to it) shows "Press Pin and click the spot, or press Area and drag a box around any part." Not on a phone, which has no Pin or Area. The help article describing the link's layout says so.
+
+**Verified**: new test in `review-link-help.spec.ts`: the line's words, the note hidden until the "i" is pointed at, then shown with its words. shared-review-account (the phone's line, no "i"), shared-review-public and review-link-help pass (23). Screenshot of the note open looked at.
+
+## Pin and Area 10px closer to the comment box (1.126.8, 2026-12-02)
+
+Direct instruction: the Pin and Area icons 10px closer to the comment box. Measured first: their buttons ended 10px above the box on the post's page and the team's review link, 8px on a client's; now the box sits straight under their row (0px), the icons' own 28px buttons the only space between.
+
+**Verified**: measured on the real pages, all three 0px after; screenshots of the post page's and a client's review-link comment box looked at. Comment and review-link specs, screenshot ones included, pass (28).

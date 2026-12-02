@@ -196,7 +196,18 @@ export function GuestComposer({
           {/* The first thing to do. Picking a name is all it takes: no
               account, no sign-in. */}
           <p className="rv-lead">
-            Pick your name, then comment{canApprove ? " or approve" : ""}.
+            {/* Worded as given (direct instruction, 2 Dec 2026), with how
+                to pin or box a part of the artwork on pointing at the "i",
+                on a computer, where Pin and Area are. */}
+            Pick your name. Comment + Post{canApprove ? " or Approve" : ""}.
+            {variant === "desktop" && (
+              <span className="rv-tip" tabIndex={0} aria-label="Press Pin and click the spot, or press Area and drag a box around any part.">
+                i
+                <span className="rv-tip-pop" role="tooltip">
+                  Press Pin and click the spot, or press Area and drag a box around any part.
+                </span>
+              </span>
+            )}
           </p>
           <div className="field" style={{ marginBottom: 8 }}>
             <select

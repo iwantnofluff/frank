@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.8",
+    date: "2026-12-02",
+    title: "Review link touches",
+    changes: [
+      "On a computer, a review link shows the client's round logo before their name.",
+      "The line above the name list reads \"Pick your name. Comment + Post or Approve.\", with an \"i\" that says how to pin a spot or box an area.",
+      "Pin and Area sit closer to the comment box.",
+    ],
+  },
+  {
     version: "1.126.7",
     date: "2026-12-01",
     title: "Help on review links",

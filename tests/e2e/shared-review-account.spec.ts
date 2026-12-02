@@ -52,7 +52,7 @@ test("Create an account: a window to choose a password, then an email to activat
 
   // In order (direct instruction): the first step leads, the account comes last.
   const bar = page.locator(".m-bar");
-  await expect(bar.locator(".rv-lead")).toHaveText("Pick your name, then comment or approve.");
+  await expect(bar.locator(".rv-lead")).toHaveText("Pick your name. Comment + Post or Approve.");
   const line = bar.locator(".rv-account");
   await expect(line).toContainText(
     "Optional" + "Want all of E2E Test Client's posts in one place? Create an account or Log In. You don't need one to comment or approve.",

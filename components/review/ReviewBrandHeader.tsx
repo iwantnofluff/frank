@@ -4,8 +4,9 @@ import { GatedLink } from "./GatedLink";
 
 // The top of a review link (direct instruction): Frank's logo with its
 // strapline, a divider and the agency's logo, as the app's own header has
-// them; then the client's name (no logo: too many logos, direct
-// instruction), and the project and how many posts it holds. The agency's
+// them; then the client's name, after its round logo on a computer (direct
+// instruction, 2 Dec 2026; none on a phone, where it was too many logos),
+// and the project and how many posts it holds. The agency's
 // logo is round, as everywhere in Frank; without one, its initial. The
 // client's and project's names open their pages in Frank (direct
 // instruction), asking anyone signed out to sign in first. On a phone the
@@ -22,6 +23,7 @@ export function ReviewBrandHeader({
   aside,
   tools,
   detail,
+  clientLogoUrl,
 }: {
   agencyName: string;
   agencyLogoUrl: string | null;
@@ -37,6 +39,9 @@ export function ReviewBrandHeader({
   tools?: ReactNode;
   // In place of the project's line, under the client's name.
   detail?: ReactNode;
+  // The client's round logo before its name (its initial without one); none
+  // when not given (the phone's).
+  clientLogoUrl?: string | null;
 }) {
   return (
     <div className="rv-head">
@@ -48,6 +53,7 @@ export function ReviewBrandHeader({
         {tools}
       </div>
       <div className="rv-client">
+        {clientLogoUrl !== undefined && <Round url={clientLogoUrl} name={clientName} className="rv-agency rv-clientlogo" />}
         <div className="rv-client-t">
           <b>
             {clientId ? (
