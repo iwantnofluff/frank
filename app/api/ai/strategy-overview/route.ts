@@ -6,9 +6,9 @@ import {
   monthSection,
   monthSource,
   monthWhat,
-  isListSection,
   overviewHash,
   overviewPrompt,
+  overviewStyle,
   sectionSource,
   type OverviewSection,
 } from "@/lib/strategy-overview";
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ overview: existing.overview });
   }
 
-  const result = await runAiTask(supabase, client.agency_id, user.id, "strategy_overview", overviewPrompt(client.name, what, source, isListSection(key)));
+  const result = await runAiTask(supabase, client.agency_id, user.id, "strategy_overview", overviewPrompt(client.name, what, source, overviewStyle(key)));
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }

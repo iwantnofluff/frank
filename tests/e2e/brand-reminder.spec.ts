@@ -139,10 +139,11 @@ test("the boxes show their overviews, and only a changed one is asked for again"
   await admin.from("client_strategy_overviews").insert([
     // Prioritised Features as a numbered list (direct instruction).
     { client_id: frank.clientId, section: "features", overview: "1. The Diwali hamper\n2. Free delivery", source_hash: overviewHash(features, "features") },
-    { client_id: frank.clientId, section: "tone", overview: "Overview of the voice, up to date.\n\nA second paragraph about it.", source_hash: overviewHash(tone) },
+    // Tone of Voice as short lines (direct instruction, 2 Dec 2026).
+    { client_id: frank.clientId, section: "tone", overview: "Overview of the voice, up to date.\nWarm, never preachy.", source_hash: overviewHash(tone, "tone") },
     // Written before the audience last changed.
     { client_id: frank.clientId, section: "audience", overview: "An older overview of the audience.", source_hash: "00000000" },
-    { client_id: frank.clientId, section: monthSection(month), overview: "Overview of this month, up to date.", source_hash: overviewHash(ms) },
+    { client_id: frank.clientId, section: monthSection(month), overview: "Overview of this month, up to date.\n\nA second paragraph about it.", source_hash: overviewHash(ms) },
   ]);
 
   const asked: string[] = [];
@@ -160,17 +161,20 @@ test("the boxes show their overviews, and only a changed one is asked for again"
   // Named for its month, here only (direct instruction).
   await expect(page.locator(".brandrem-box").nth(3).locator(".brandrem-h b").first()).toHaveText(/^[A-Z][a-z]{2} \d{4} Strategy$/);
   await expect(page.getByRole("heading", { name: "Strategy Overview" })).toBeVisible();
-  // In its paragraphs, and in full on hover.
+  // The month in its paragraphs; Tone of Voice in its short lines, and in full on hover.
+  await expect(page.locator(".brandrem-box").nth(3).locator(".brandrem-ov").first().locator("p")).toHaveText(["Overview of this month, up to date.", "A second paragraph about it."]);
   const toneBox = page.locator(".brandrem-box", { hasText: "Tone of Voice" });
-  await expect(toneBox.locator(".brandrem-ov").first().locator("p")).toHaveText(["Overview of the voice, up to date.", "A second paragraph about it."]);
+  await expect(toneBox.locator(".brandrem-ov").first().locator(".brandrem-punch li")).toHaveText(["Overview of the voice, up to date.", "Warm, never preachy."]);
   await expect(toneBox.locator(".brandrem-full")).toHaveCSS("opacity", "0");
   await toneBox.hover();
   await expect(toneBox.locator(".brandrem-full")).toHaveCSS("opacity", "1");
   // Prioritised Features, numbered, up to date (not asked for again).
   await expect(page.locator(".brandrem-box", { hasText: "Prioritised Features" }).locator(".brandrem-ov ol li").first()).toHaveText("The Diwali hamper");
   await expect(page.locator(".brandrem-box", { hasText: "Prioritised Features" }).locator(".brandrem-ov ol").first().locator("li")).toHaveText(["The Diwali hamper", "Free delivery"]);
-  // The out-of-date one stays up while Frank is asked for a new one.
+  // The out-of-date one stays up while Frank is asked for a new one, in
+  // paragraphs as it was written.
   await expect(page.locator(".brandrem-box", { hasText: "Target Audience" })).toContainText("An older overview of the audience.");
+  await expect(page.locator(".brandrem-box", { hasText: "Target Audience" }).locator(".brandrem-tg")).toHaveCount(0);
   await expect.poll(() => asked).toEqual(["audience"]);
 
   // A Client sees them, and never asks.

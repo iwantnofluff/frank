@@ -14014,6 +14014,31 @@ button.hbrand-add:hover {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+/* Target Audience's groups, each label over who they are, and Tone of
+   Voice's short lines, one each (direct instruction, 2 Dec 2026). */
+.brandrem-tg,
+.brandrem-punch {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.2px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.brandrem-tg li + li {
+  margin-top: 8px;
+}
+.brandrem-tg b {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.brandrem-punch li + li {
+  margin-top: 6px;
+}
 /* The whole overview over its box while it's hovered or focused: the
    hover previews' motion (opacity only, so it doesn't move under the
    pointer), opening with --dur-open, closing faster. */

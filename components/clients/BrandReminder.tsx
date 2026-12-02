@@ -15,14 +15,16 @@ import {
 import { filledFields, monthOf } from "@/lib/monthly-strategy";
 import { isPendingNote } from "@/lib/knowledge-sections";
 import {
-  isListSection,
+  audienceGroups,
   monthBoxLabel,
   monthSection,
   monthSource,
   overviewHash,
   overviewItems,
   overviewParagraphs,
+  overviewStyle,
   sectionSource,
+  toneLines,
 } from "@/lib/strategy-overview";
 
 // The brand at a glance on a client's page (direct instruction: so whoever
@@ -157,15 +159,34 @@ function Overview({
   }, [canRefresh, stale, hash, section, mutate]);
 
   if (written) {
-    // Prioritised Features as a numbered list (direct instruction); one
-    // written before as paragraphs shows as those until it's rewritten.
-    const items = isListSection(section) ? overviewItems(written.overview) : null;
+    // Prioritised Features as a numbered list (direct instruction), Target
+    // Audience as its groups and Tone of Voice as short lines (2 Dec 2026);
+    // one written before as paragraphs shows as those until it's rewritten.
+    const style = overviewStyle(section);
+    const items = style === "list" ? overviewItems(written.overview) : null;
+    const groups = style === "audience" ? audienceGroups(written.overview) : null;
+    const lines = style === "tone" ? toneLines(written.overview) : null;
     const paragraphs = items ? (
       <ol className="brandrem-list">
         {items.map((item, i) => (
           <li key={i}>{item}</li>
         ))}
       </ol>
+    ) : groups ? (
+      <ul className="brandrem-tg">
+        {groups.map((g, i) => (
+          <li key={i}>
+            <b>{g.label}</b>
+            <span>{g.text}</span>
+          </li>
+        ))}
+      </ul>
+    ) : lines ? (
+      <ul className="brandrem-punch">
+        {lines.map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
     ) : (
       overviewParagraphs(written.overview).map((p, i) => <p key={i}>{p}</p>)
     );

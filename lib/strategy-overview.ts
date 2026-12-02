@@ -53,17 +53,38 @@ const OVERVIEW_STYLE = "paragraphs-1";
 // Prioritised Features as a short numbered list instead (direct
 // instruction, 27 Nov 2026).
 const LIST_STYLE = "list-1";
+// Target Audience as its groups, Primary first, and Tone of Voice as a few
+// short, punchy lines (direct instruction, 2 Dec 2026: easier to take in).
+const AUDIENCE_STYLE = "audience-1";
+const TONE_STYLE = "tone-1";
+
+export type OverviewStyle = "paragraphs" | "list" | "audience" | "tone";
+
+// How a box is written: a month's strategy stays in paragraphs.
+export function overviewStyle(section: string): OverviewStyle {
+  if (section === "features") return "list";
+  if (section === "audience") return "audience";
+  if (section === "tone") return "tone";
+  return "paragraphs";
+}
 
 // Whether a box is written as a numbered list rather than paragraphs.
 export function isListSection(section: string): boolean {
-  return section === "features";
+  return overviewStyle(section) === "list";
 }
+
+const STYLE_KEYS: Record<OverviewStyle, string> = {
+  paragraphs: OVERVIEW_STYLE,
+  list: LIST_STYLE,
+  audience: AUDIENCE_STYLE,
+  tone: TONE_STYLE,
+};
 
 // The fingerprint an overview is saved with: what it's from, and how it's
 // written.
 export function overviewHash(source: string, section?: string): string {
-  const style = section && isListSection(section) ? LIST_STYLE : OVERVIEW_STYLE;
-  return sourceHash(`${style}\n${source}`);
+  const style = section ? overviewStyle(section) : "paragraphs";
+  return sourceHash(`${STYLE_KEYS[style]}\n${source}`);
 }
 
 // FNV-1a, 32-bit: the same in the browser and on the server.
@@ -77,11 +98,14 @@ export function sourceHash(source: string): string {
 }
 
 // What Frank is asked to write.
-export function overviewPrompt(clientName: string, what: string, source: string, list = false): string {
-  if (list) {
+export function overviewPrompt(clientName: string, what: string, source: string, style: OverviewStyle = "paragraphs"): string {
+  const intro = [
+    `You write short snapshots for an agency team about their client ${clientName}.`,
+    `Below is everything the team has recorded as the client's ${what}.`,
+  ];
+  if (style === "list") {
     return [
-      `You write short snapshots for an agency team about their client ${clientName}.`,
-      `Below is everything the team has recorded as the client's ${what}.`,
+      ...intro,
       "List the features as a numbered list, the most important first, so someone can take them in at a glance before starting work for this client.",
       "One feature per line, written as 1. 2. 3. and so on, each two to six words, at most eight.",
       "Use only what is below; never add anything, and don't give advice of your own.",
@@ -90,9 +114,32 @@ export function overviewPrompt(clientName: string, what: string, source: string,
       source,
     ].join("\n");
   }
+  if (style === "audience") {
+    return [
+      ...intro,
+      "List the audience groups so someone can take them in at a glance before starting work for this client.",
+      'One group per line, written as "Primary: " then who they are, then "Secondary: ", "Tertiary: " for the next, in order of importance; any more after that start "Also: ".',
+      "If what is below ranks the groups, keep that order; if it doesn't, the one it says most about comes first. If there's only one group, write only the Primary line.",
+      "After the label, at most twelve words: who they are and what matters to them, as a phrase, not a sentence.",
+      "Use only what is below; never add anything, and don't give advice of your own.",
+      "The lines only: no heading, no preamble, no bullets, no other markdown.",
+      "",
+      source,
+    ].join("\n");
+  }
+  if (style === "tone") {
+    return [
+      ...intro,
+      "Capture the tone of voice in three or four short, punchy sentences, so someone gets it in seconds before writing for this client.",
+      "Each sentence on its own line, at most seven words, the most important first. Cover the voice, how it speaks, and what it never does.",
+      "Use only what is below; never add anything, and don't give advice of your own.",
+      "The sentences only: no heading, no preamble, no bullets or numbers, no markdown, and don't start with the client's name.",
+      "",
+      source,
+    ].join("\n");
+  }
   return [
-    `You write short snapshots for an agency team about their client ${clientName}.`,
-    `Below is everything the team has recorded as the client's ${what}.`,
+    ...intro,
     "Rewrite it as an overview of 60 to 100 words that someone could read in a few seconds before starting work for this client,",
     "in two or three short paragraphs, each about one idea, separated by a blank line.",
     "Cover all of it, the most important first. Use only what is below; never add anything.",
@@ -101,6 +148,29 @@ export function overviewPrompt(clientName: string, what: string, source: string,
     "",
     source,
   ].join("\n");
+}
+
+// A Target Audience overview's groups, each with its label; null when it
+// isn't written that way (one written before, as paragraphs).
+export function audienceGroups(overview: string): { label: string; text: string }[] | null {
+  const lines = overview
+    .split("\n")
+    .map((l) => l.replace(/\*\*/g, "").replace(/^[-*•]\s+/, "").trim())
+    .filter(Boolean);
+  const groups = lines.map((l) => /^([A-Za-z][A-Za-z ]{0,20}):\s+(.+)$/.exec(l));
+  if (!groups.length || groups.some((g) => !g)) return null;
+  return groups.map((g) => ({ label: g![1].trim(), text: g![2].trim() }));
+}
+
+// A Tone of Voice overview's lines; null when it's paragraphs (one written
+// before, with sentences running on).
+export function toneLines(overview: string): string[] | null {
+  const lines = overview
+    .split("\n")
+    .map((l) => l.replace(/\*\*/g, "").replace(/^([-*•]|\d+[.)])\s+/, "").trim())
+    .filter(Boolean);
+  if (lines.length < 2 || lines.some((l) => l.split(/\s+/).length > 16)) return null;
+  return lines;
 }
 
 // The label of a month's box.

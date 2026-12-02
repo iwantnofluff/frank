@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.130.1",
+    date: "2026-12-02",
+    title: "Shorter Target Audience and Tone of Voice",
+    changes: [
+      "On a client's page, Target Audience now lists its groups, Primary, Secondary and so on, a line each, and Tone of Voice is a few short, punchy lines. Each client's two boxes are rewritten the next time someone on the team opens it.",
+    ],
+  },
+  {
     version: "1.130.0",
     date: "2026-12-02",
     title: "Client Users on a client's projects",
