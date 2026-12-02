@@ -58,7 +58,7 @@ test("Create an account: a window to choose a password, then an email to activat
     "Optional" + "Want all of E2E Test Client's posts in one place? Create an account or Log In. You don't need one to comment or approve.",
   );
   const order = await bar.evaluate((el) =>
-    [".rv-lead", "select", "textarea", ".m-decide", ".rv-account"].map((sel) =>
+    [".rv-lead", "select", "textarea", ".rv-acts", ".rv-account"].map((sel) =>
       Array.from(el.querySelectorAll("*")).indexOf(el.querySelector(sel)!),
     ),
   );

@@ -201,10 +201,15 @@ export function GuestComposer({
                 on a computer, where Pin and Area are. */}
             Pick your name. Comment + Post{canApprove ? " or Approve" : ""}.
             {variant === "desktop" && (
-              <span className="rv-tip" tabIndex={0} aria-label="Press Pin and click the spot, or press Area and drag a box around any part.">
-                i
+              <span className="rv-tip" tabIndex={0} aria-label="Comment on any part on the image or video with the Pin or Area selector below.">
+                {/* The "i" as drawn (supplied directly). */}
+                <svg viewBox="0 0 1200 1200" aria-hidden="true">
+                  <circle cx="600" cy="600" r="372" fill="none" stroke="currentColor" strokeWidth="72" />
+                  <circle cx="600" cy="432" r="36" fill="currentColor" />
+                  <path d="M600 552v216" fill="none" stroke="currentColor" strokeWidth="72" strokeLinecap="round" />
+                </svg>
                 <span className="rv-tip-pop" role="tooltip">
-                  Press Pin and click the spot, or press Area and drag a box around any part.
+                  Comment on any part on the image or video with the Pin or Area selector below.
                 </span>
               </span>
             )}
@@ -278,7 +283,15 @@ export function GuestComposer({
             </p>
           )}
 
-          <div className="cf" style={{ marginTop: 8 }}>
+        </>
+      )}
+
+      {/* Post and Approve side by side, Approve in Frank's green as on the
+          post's page (direct instruction, 2 Dec 2026). Approve stays, off,
+          with nobody on the list to comment as. */}
+      {(!noOne || (active && canApprove)) && (
+        <div className="cf rv-acts">
+          {!noOne && (
             <button
               type="button"
               className="btn primary sm"
@@ -287,20 +300,12 @@ export function GuestComposer({
             >
               {posting ? "Posting…" : "Post"}
             </button>
-          </div>
-        </>
-      )}
-
-      {active && canApprove && (
-        <div className="m-decide">
-          <button
-            type="button"
-            className="m-ok"
-            disabled={approveDisabled}
-            onClick={handleApprove}
-          >
-            {alreadyApproved ? "Approved" : "Approve"}
-          </button>
+          )}
+          {active && canApprove && (
+            <button type="button" className="btn sm approve-concept" disabled={approveDisabled} onClick={handleApprove}>
+              {alreadyApproved ? "Approved" : "Approve"}
+            </button>
+          )}
         </div>
       )}
 

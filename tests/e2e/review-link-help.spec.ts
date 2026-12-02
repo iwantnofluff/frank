@@ -53,5 +53,5 @@ test("the review link's prompt has an i that says how to pin or box part of the 
   await expect(pop).toHaveCSS("opacity", "0");
   await lead.locator(".rv-tip").hover();
   await expect(pop).toHaveCSS("opacity", "1");
-  await expect(pop).toHaveText("Press Pin and click the spot, or press Area and drag a box around any part.");
+  await expect(pop).toHaveText("Comment on any part on the image or video with the Pin or Area selector below.");
 });

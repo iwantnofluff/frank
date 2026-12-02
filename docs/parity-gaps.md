@@ -7170,3 +7170,9 @@ Direct instruction: the line above the name list reads "Pick your name. Comment 
 Direct instruction: the Pin and Area icons 10px closer to the comment box. Measured first: their buttons ended 10px above the box on the post's page and the team's review link, 8px on a client's; now the box sits straight under their row (0px), the icons' own 28px buttons the only space between.
 
 **Verified**: measured on the real pages, all three 0px after; screenshots of the post page's and a client's review-link comment box looked at. Comment and review-link specs, screenshot ones included, pass (28).
+
+## The review link's "i", its note, and Post beside Approve (1.126.9, 2026-12-02)
+
+Direct instruction: the "i" after "Pick your name. Comment + Post or Approve." is drawn as supplied (a ring, a dot and a rounded stem, in grey); its note now reads "Comment on any part on the image or video with the Pin or Area selector below." And Post and Approve sit side by side under the comment box, Approve in Frank's green as on the post's page, in place of the full-width blue Approve under its own rule. With nobody on the list to comment as, Approve still shows, off, as before.
+
+**Verified**: screenshots on a computer (the note open, Post and Approve together) and a phone. review-link-help (the note's words), shared-review-account (the order: prompt, name, comment box, Post and Approve, account), shared-review-public (Approve, including off with nobody listed), client-preferences, post-approval and client-invites pass (34).

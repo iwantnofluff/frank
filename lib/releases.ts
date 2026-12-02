@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.9",
+    date: "2026-12-02",
+    title: "Post and Approve side by side",
+    changes: [
+      "On a review link, Post and Approve sit side by side, Approve in Frank's green.",
+      "A clearer \"i\" beside \"Pick your name\", saying how to comment on part of the image or video.",
+    ],
+  },
+  {
     version: "1.126.8",
     date: "2026-12-02",
     title: "Review link touches",
