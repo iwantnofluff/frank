@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.128.0",
+    date: "2026-12-02",
+    title: "Duplicate posts, and languages",
+    changes: [
+      "Tick posts in the table and Duplicate: each copy is named \"(Copy)\" and keeps the status, dates, team, brief and language, without the artwork, caption, Text on Image or VO.",
+      "A post's language (English, the other EU languages, Hindi or Hinglish): under Team on its Brief, and in a new Language column after Time that your team can change from the table.",
+      "A Languages filter beside Statuses. On screens narrower than 1,600px the filters sit in one Filters button, so the toolbar stays on one line.",
+    ],
+  },
+  {
     version: "1.127.0",
     date: "2026-12-02",
     title: "Frank on a narrower window",

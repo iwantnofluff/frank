@@ -4,7 +4,10 @@ import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
 import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { useCreateCustomColumn } from "@/hooks/use-create-custom-column";
-import { useNarrowScreen } from "@/hooks/use-phone-screen";
+import { useDuplicateCreatives, useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
+import { useFoldedFilters, useNarrowScreen } from "@/hooks/use-phone-screen";
+import { ALL_LANGUAGE_KEYS, LANGUAGES, type LanguageKey } from "@/lib/languages";
+import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, type PlatformFilter, type PostFilter, type StatusKey } from "@/lib/post-filters";
@@ -157,6 +160,8 @@ const CHECKBOX_COL_WIDTH = 36;
 // default (DEFAULT_HIDDEN_COLUMNS, Slides from 5 Nov 2026).
 export const TOGGLABLE_COLUMNS = [
   { key: "time", label: "Time", sub: "Time of post", width: 84 },
+  // Its language (phase187, decided directly: after Time).
+  { key: "language", label: "Language", sub: "Of the post", width: 132 },
   { key: "creative", label: "Post Name", sub: "Post identifier", width: 196 },
   { key: "type", label: "Format", sub: "Platform and type", width: 141 },
   // Wide enough for its "Add Slides" button (direct instruction).
@@ -316,13 +321,15 @@ export function ProjectCalendarTable({
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
+  // The Languages filter (phase187), as Statuses: every language at first.
+  const [languageFilter, setLanguageFilter] = useState<LanguageKey[]>(ALL_LANGUAGE_KEYS);
   // Posts on a status that hides them (phase143) are left out unless
   // Show Hidden is ticked.
   const [showHidden, setShowHidden] = useState(false);
   const { data: hiddenStatuses } = useHiddenStatusIds();
   const filter = useMemo<PostFilter>(
-    () => ({ statuses: statusFilter, platform: platformFilter, hidden: showHidden ? undefined : hiddenStatuses }),
-    [statusFilter, platformFilter, showHidden, hiddenStatuses],
+    () => ({ statuses: statusFilter, platform: platformFilter, hidden: showHidden ? undefined : hiddenStatuses, languages: languageFilter }),
+    [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter],
   )
 
   // Checkbox multi-select — table views only (Week/Month), not the
@@ -339,6 +346,8 @@ export function ProjectCalendarTable({
     setSelected(new Set());
   }
   const archiveCreatives = useArchiveCreatives(projectId);
+  const duplicateCreatives = useDuplicateCreatives(projectId);
+  const setLanguage = useSetCreativeLanguage(projectId);
   function toggleSelected(id: string) {
     setSelected((prev) => {
       const next = new Set(prev);
@@ -810,6 +819,8 @@ export function ProjectCalendarTable({
   // other rather than the checkbox overlapping Week.
   // A narrower window: Week, Publish Date and Day as one column.
   const narrow = useNarrowScreen();
+  // The filters in one Filters button below 1,400px (useFoldedFilters).
+  const foldFilters = useFoldedFilters();
   const dateLeft = narrow ? 0 : WEEK_W;
   const skOffset = isStaff ? CHECKBOX_COL_WIDTH : 0;
   const columns = [
@@ -989,13 +1000,17 @@ export function ProjectCalendarTable({
         <div style={{ flex: 1 }} />
         {/* Status, Platform and Active/Archived in one Filters button on a
             narrower window (direct instruction), the toolbar on one line. */}
-        {narrow ? (
+        {foldFilters ? (
           <FiltersMenu
-            active={statusFilter.length !== ALL_STATUSES.length || platformFilter !== "all" || showHidden || archiveMode !== "active"}
+            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== "all" || showHidden || archiveMode !== "active"}
           >
             <div className="filters-row">
               <span className="filters-k">Status</span>
               <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+            </div>
+            <div className="filters-row">
+              <span className="filters-k">Language</span>
+              <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} />
             </div>
             <div className="filters-row">
               <span className="filters-k">Platform</span>
@@ -1022,6 +1037,8 @@ export function ProjectCalendarTable({
         ) : (
           <>
             <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+            {/* Languages, as Statuses (direct instruction). */}
+            <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} />
             <select
               className="sort"
               value={platformFilter}
@@ -1046,7 +1063,7 @@ export function ProjectCalendarTable({
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
         )}
-        {archiveSwitch && !narrow && (
+        {archiveSwitch && !foldFilters && (
           <>
             <span className="toolsep" />
             {archiveSwitch}
@@ -1134,6 +1151,25 @@ export function ProjectCalendarTable({
           <button type="button" className="btn sm" onClick={() => setSelected(new Set())}>
             Cancel
           </button>
+          {/* Duplicate (phase187, decided directly): each ticked post copied,
+              "(Copy)" on its name, nothing made for it carried over. */}
+          {archiveMode === "active" && (
+            <button
+              type="button"
+              className="btn sm"
+              disabled={duplicateCreatives.isPending}
+              onClick={async () => {
+                try {
+                  await duplicateCreatives.mutateAsync([...selected]);
+                  setSelected(new Set());
+                } catch {
+                  // Shown under the bar (duplicateCreatives.error).
+                }
+              }}
+            >
+              {duplicateCreatives.isPending ? "Duplicating…" : "Duplicate"}
+            </button>
+          )}
           <button
             type="button"
             className="btn sm"
@@ -1156,6 +1192,9 @@ export function ProjectCalendarTable({
             Permanently Delete
           </button>
         </div>
+      )}
+      {duplicateCreatives.error && (
+        <p className="autherr">{errorMessage(duplicateCreatives.error, "Couldn't duplicate these posts")}</p>
       )}
       {archiveCreatives.error && (
         <p className="autherr">{errorMessage(archiveCreatives.error, "Couldn't update these posts")}</p>
@@ -1382,6 +1421,34 @@ export function ProjectCalendarTable({
                         {visibleOrderedKeys.map((key) => {
                           const exp = expectedContent(postFormats(c));
                           switch (key) {
+                            // Its language (phase187, decided directly): the team picks it
+                            // here as on its Brief; a client reads it.
+                            case "language":
+                              return (
+                                <td key={key}>
+                                  {isStaff ? (
+                                    <select
+                                      className="tlang"
+                                      aria-label={`Language of ${c.name}`}
+                                      value={c.language ?? ""}
+                                      disabled={setLanguage.isPending}
+                                      onClick={(e) => e.stopPropagation()}
+                                      onChange={(e) => setLanguage.mutate({ creativeId: c.id, language: e.target.value || null })}
+                                    >
+                                      <option value="">—</option>
+                                      {LANGUAGES.map((l) => (
+                                        <option key={l} value={l}>
+                                          {l}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : c.language ? (
+                                    c.language
+                                  ) : (
+                                    <span className="tdim">—</span>
+                                  )}
+                                </td>
+                              );
                             case "time":
                               return (
                                 <td key={key}>

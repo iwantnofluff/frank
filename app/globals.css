@@ -3260,6 +3260,28 @@ a.fd-ref:hover {
 .hdr-acts .split .split-t {
   padding: 0 6px;
 }
+/* The Languages filter's list (phase187): 27 rows, scrolled inside. */
+.langpop-b {
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+}
+/* A post's language in the table (phase187): the team picks it here, a
+   quiet select that reads as the cell's text until opened. */
+.tbl select.tlang {
+  max-width: 100%;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.tbl select.tlang:hover,
+.tbl select.tlang:focus-visible {
+  border-color: var(--line-2);
+  background: var(--surface);
+}
 /* A table's Filters button on a narrower window (FiltersMenu): Status,
    Platform and Active/Archived in one small menu, a dot while any is on. */
 .filtersbtn {

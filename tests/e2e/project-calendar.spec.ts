@@ -44,6 +44,9 @@ test("project calendar — jumps to the month of a newly created brief", async (
 });
 
 test("project calendar — status filter narrows the visible rows", async ({ page, frank }) => {
+  // Wide enough for the filters themselves (below 1,600px they're in
+  // the Filters button, narrow-window.spec.ts).
+  await page.setViewportSize({ width: 1680, height: 900 });
   // Fixture's default creative is stage 4 (Client Review), scheduled_at
   // 2027-03-15 — an extra stage-1 creative on the same date lets the
   // "Client Review" filter be checked against a real exclusion, not just
@@ -73,6 +76,9 @@ test("project calendar — status filter narrows the visible rows", async ({ pag
 });
 
 test("project calendar — a post with no date is an Idea, the team's only, under the weeks", async ({ page, frank }) => {
+  // Wide enough for the filters themselves (below 1,600px they're in
+  // the Filters button, narrow-window.spec.ts).
+  await page.setViewportSize({ width: 1680, height: 900 });
   const { createClient } = await import("@supabase/supabase-js");
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -151,6 +157,9 @@ test("project calendar — a client never sees an Idea", async ({ page, frank })
 });
 
 test("project calendar — platform filter shows posts going out on that platform", async ({ page, frank }) => {
+  // Wide enough for the filters themselves (below 1,600px they're in
+  // the Filters button, narrow-window.spec.ts).
+  await page.setViewportSize({ width: 1680, height: 900 });
   // Fixture's post is Instagram Post (Meta); one LinkedIn-only post beside it.
   const li = await frank.createCreativeAtStage(4, "LinkedIn Only E2E");
   const { createClient } = await import("@supabase/supabase-js");
@@ -202,7 +211,7 @@ test("project calendar — Columns picker hides and reshows a column", async ({ 
   await page.waitForSelector(".colpop");
   await page.getByRole("checkbox", { name: /^Show Concept/ }).click();
   await expect(page.locator("th", { hasText: "Concept" })).toHaveCount(0);
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 18/19");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 19/20");
 
   await page.click('button:has-text("Columns")');
   await page.getByRole("checkbox", { name: /^Show Concept/ }).click();
@@ -293,9 +302,9 @@ test("project calendar — matches the real content-planner template's default c
   await goToMonth(page, "March 2027");
   await page.waitForSelector(".tbl");
 
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 19/19");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 20/20");
   for (const label of [
-    "Week", "Publish Date", "Day", "Time", "Status", "Format", "Slides", "Team",
+    "Week", "Publish Date", "Day", "Time", "Language", "Status", "Format", "Slides", "Team",
     "Post Name", "Concept", "VO", "Notes for Designer", "Creative", "Text on Image", "Caption/Copy", "Alt Text", "WIIFM Direction", "Internal Feedback", "Client Feedback",
   ]) {
     // Anchored at the start: a th's text is always {label}{sub} with no

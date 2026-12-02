@@ -1,0 +1,107 @@
+import { createClient } from "@supabase/supabase-js";
+import { test, expect, APP_URL } from "./fixtures";
+
+// A post's language and duplicating posts (phase187, decided directly,
+// 2 Dec 2026): one language per post, picked in the table's Language column
+// (after Time) or under Team on its Brief; a Languages filter beside
+// Statuses; and Duplicate on ticked rows, "(Copy)" on the name, the status
+// kept, nothing made for the post carried over.
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+// Wide enough for the filters themselves (below 1,600px they're in the
+// Filters button).
+test.use({ viewport: { width: 1680, height: 900 } });
+
+test("a post's language is picked in the table and its Brief, and filtered like Statuses", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await admin.from("creatives").update({ scheduled_at: new Date(Date.now() + 86_400_000).toISOString() }).eq("id", frank.creativeId);
+  const other = await frank.createCreativeAtStage(3, "Second Post");
+  await admin.from("creatives").update({ scheduled_at: new Date(Date.now() + 2 * 86_400_000).toISOString() }).eq("id", other);
+  const languageOf = async (id: string) => (await admin.from("creatives").select("language").eq("id", id).single()).data!.language;
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  // After Time.
+  await expect(page.locator(".tbl thead th", { hasText: "Language" })).toBeVisible({ timeout: 20_000 });
+  const heads = await page.locator(".tbl thead th").allTextContents();
+  const at = heads.findIndex((h) => h.startsWith("Time"));
+  expect(heads[at + 1]).toContain("Language");
+  // Picked in the table.
+  await page.getByLabel("Language of E2E Test Creative").selectOption("Hindi", { timeout: 20_000 });
+  await expect.poll(() => languageOf(frank.creativeId)).toBe("Hindi");
+
+  // The filter: Hindi alone shows only it; No Language only the other.
+  await page.getByRole("button", { name: "Language", exact: true }).click();
+  const pop = page.getByRole("dialog", { name: "Languages" });
+  await pop.getByRole("checkbox", { name: "All Languages" }).click();
+  await pop.getByRole("checkbox", { name: "Hindi" }).click();
+  await pop.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("button", { name: "Language", exact: true })).toHaveText("Hindi");
+  await expect(page.locator("tr[data-row]", { hasText: "E2E Test Creative" })).toHaveCount(1);
+  await expect(page.locator("tr[data-row]", { hasText: "Second Post" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Language", exact: true }).click();
+  await pop.getByRole("checkbox", { name: "Hindi" }).click();
+  await pop.getByRole("checkbox", { name: "No Language" }).click();
+  await pop.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator("tr[data-row]", { hasText: "Second Post" })).toHaveCount(1);
+  await expect(page.locator("tr[data-row]", { hasText: "E2E Test Creative" })).toHaveCount(0);
+
+  // On its Brief, under Team: saved as it's picked.
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await expect(page.locator("#nbLanguage")).toHaveValue("Hindi");
+  await page.locator("#nbLanguage").selectOption("French");
+  await expect.poll(() => languageOf(frank.creativeId)).toBe("French");
+  // The database keeps to the list.
+  const { error } = await admin.from("creatives").update({ language: "Klingon" }).eq("id", frank.creativeId);
+  expect(error?.message).toContain("creatives_language_check");
+});
+
+test("Duplicate copies ticked posts with (Copy), the same status, and nothing made for them; a client can't", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  await admin
+    .from("creatives")
+    .update({
+      scheduled_at: new Date(Date.now() + 86_400_000).toISOString(),
+      language: "Hinglish",
+      concept: "The brief's concept.",
+      slide_text: ["Text on the image"],
+      voiceover: "The VO script.",
+      team_user_ids: [staffId],
+    })
+    .eq("id", frank.creativeId);
+  await frank.createCopyVersion(frank.creativeId, 1, { caption: "A caption." });
+  await frank.createArtworkVersion(frank.creativeId, 1, "art.png");
+  const original = (await admin.from("creatives").select("stage, status_id, scheduled_at, formats, team_user_ids, concept, language").eq("id", frank.creativeId).single()).data!;
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await page.getByLabel("Select E2E Test Creative").check({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Duplicate", exact: true }).click();
+  await expect(page.locator("tr[data-row]", { hasText: "E2E Test Creative (Copy)" })).toHaveCount(1, { timeout: 15_000 });
+
+  const { data: copy } = await admin
+    .from("creatives")
+    .select("id, stage, status_id, scheduled_at, formats, team_user_ids, concept, language, slide_text, voiceover, approved_at")
+    .eq("project_id", frank.projectId)
+    .eq("name", "E2E Test Creative (Copy)")
+    .single();
+  // Kept: status, date, formats, team, brief, language.
+  expect({ stage: copy!.stage, status_id: copy!.status_id, scheduled_at: copy!.scheduled_at, formats: copy!.formats, team_user_ids: copy!.team_user_ids, concept: copy!.concept, language: copy!.language }).toEqual(original);
+  // Not carried over: Text on Image, VO, caption, artwork.
+  expect(copy!.slide_text ?? []).toEqual([]);
+  expect(copy!.voiceover).toBeNull();
+  expect((await admin.from("copy_versions").select("id").eq("creative_id", copy!.id)).data).toEqual([]);
+  expect((await admin.from("creative_versions").select("id").eq("creative_id", copy!.id)).data).toEqual([]);
+
+  // A client can't, by the posts' own rules.
+  const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await c.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
+  const { error } = await c.rpc("duplicate_creatives", { p_creative_ids: [frank.creativeId] });
+  expect(error).not.toBeNull();
+  expect((await admin.from("creatives").select("id").eq("project_id", frank.projectId).ilike("name", "%(Copy)%")).data).toHaveLength(1);
+});

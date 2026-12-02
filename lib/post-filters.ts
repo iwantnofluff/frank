@@ -1,5 +1,6 @@
 import { postFormats } from "./formats.ts";
 import { IDEA, isIdea, stageLabel } from "./stage-labels.ts";
+import { languageKey, type LanguageKey } from "./languages.ts";
 
 // The planner's filters (direct instruction): status by the stages a
 // post moves through (the older bands, Changes Requested / Rejected, went;
@@ -86,6 +87,9 @@ export interface PostFilter {
   // Statuses whose posts are hidden (phase143: Cancel by default), unless
   // Show Hidden is ticked.
   hidden?: ReadonlySet<string>;
+  // The languages shown (phase187), "none" for a post with none picked;
+  // every post when not given.
+  languages?: LanguageKey[];
 }
 
 export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES, platform: "all" };
@@ -93,10 +97,11 @@ export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES, platform: "all" }
 // Whether a post shows: its status (Idea or stage), and any of its formats
 // on the platform.
 export function matchesFilter(
-  post: { stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null },
+  post: { stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null },
   filter: PostFilter,
 ): boolean {
   if (post.status_id && filter.hidden?.has(post.status_id)) return false;
+  if (filter.languages && !filter.languages.includes(languageKey(post))) return false;
   if (!filter.statuses.includes(statusKey(post))) return false;
   if (filter.platform !== "all" && !postFormats(post).some((f) => platformOf(f) === filter.platform)) return false;
   return true;

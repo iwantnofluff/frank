@@ -5,6 +5,9 @@ import { admin } from "./sweep";
 // who sign in. Signed out, it asks to sign in and comes back; off the
 // project, it says the Table isn't available.
 test("Share copies the Table's link, which a client signs in to open", async ({ page, frank, context }) => {
+  // Wide enough for the filters themselves (below 1,600px they're in
+  // the Filters button, narrow-window.spec.ts).
+  await page.setViewportSize({ width: 1680, height: 900 });
   test.setTimeout(90_000);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await frank.loginAsStaff(page);

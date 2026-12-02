@@ -12,6 +12,8 @@ export interface CreativeListRow {
   exception: "changes_requested" | "rejected" | null;
   // Its status within its stage (phase123, phase151).
   status_id: string | null;
+  // Its language (phase187), none until picked.
+  language: string | null;
   // The first of team_user_ids, kept by the database (phase87).
   lead_user_id: string | null;
   // Everyone on the post, in the order picked (phase87).
@@ -62,7 +64,7 @@ export function useCreatives(projectId: string) {
       const { data: rows, error } = await supabase
         .from("creatives")
         .select(
-          "id, name, format, stage, exception, status_id, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, archived_at",
+          "id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, archived_at",
         )
         .eq("project_id", projectId)
         .order("position");

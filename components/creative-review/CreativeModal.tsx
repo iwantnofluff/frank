@@ -19,6 +19,8 @@ import { useUpdateCreativeCx } from "@/hooks/use-update-creative-cx";
 import { PostChangedError, useUpdateBrief, type BriefFields } from "@/hooks/use-update-brief";
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { useProjectTeam } from "@/hooks/use-project-team";
+import { useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
+import { LANGUAGES } from "@/lib/languages";
 import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
@@ -1236,6 +1238,7 @@ export function CreativeModal(props: CreativeModalProps) {
   const agencyId = isCreate ? agency?.agencyId : props.creative.agency_id;
   const clientId = isCreate ? props.clientId : props.creative.projects?.client_id;
   const projectId = isCreate ? props.projectId : props.creative.project_id;
+  const setLanguage = useSetCreativeLanguage(projectId);
 
   const { data: teamMembers } = useTeamMembers(agency?.agencyId);
   const { data: customColumns } = useCustomColumns(projectId);
@@ -1297,6 +1300,9 @@ export function CreativeModal(props: CreativeModalProps) {
   // there's nothing to warn about changing.
   const { data: repeatIssue } = useRepeatIssueCount(isCreate ? clientId : undefined, isCreate ? format : undefined);
   const [teamUserIds, setTeamUserIds] = useState<string[]>(isCreate ? [] : (props.creative.team_user_ids ?? []));
+  // Its language (phase187, decided directly: under Team). A post's saves
+  // as it's picked, as the table's does; a new one's with the post.
+  const [language, setLanguageState] = useState<string | null>(isCreate ? null : (props.creative.language ?? null));
   // A new post's Team starts with whoever's ticked in the project's settings
   // (phase101, direct instruction), once both are known and only if it
   // hasn't been touched; anyone not yet joined or since removed is left out.
@@ -1511,6 +1517,7 @@ export function CreativeModal(props: CreativeModalProps) {
         name: name.trim(),
         formats,
         teamUserIds,
+        language,
         concept,
         referenceUrls: tidyReferences(referenceUrls),
         slideCount,
@@ -2740,6 +2747,30 @@ export function CreativeModal(props: CreativeModalProps) {
                 setTeamUserIds(next);
               }}
             />
+          </div>
+
+          <div className="field">
+            <label htmlFor="nbLanguage">Language</label>
+            <select
+              id="nbLanguage"
+              className="bin one"
+              value={language ?? ""}
+              disabled={setLanguage.isPending}
+              onChange={(e) => {
+                const next = e.target.value || null;
+                setLanguageState(next);
+                // A post already made: saved now. A new one: with the post.
+                if (creativeId) setLanguage.mutate({ creativeId, language: next });
+              }}
+            >
+              <option value="">—</option>
+              {LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+            {setLanguage.error && <p className="autherr">{errorMessage(setLanguage.error, "Couldn't save the language")}</p>}
           </div>
 
           <div className="msection-h">Concept</div>

@@ -51,7 +51,7 @@ test("continuous calendar — the template's columns, named as in the New Post w
   // The default order (decided directly, phase140): Due Date, Publish
   // Date, then the rest; every column shows on a project that hides none.
   // Destination, Funnel, TG and Final Creative gone.
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 16/16");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 17/17");
   // Each heading's name, without its <small> subtitle.
   const headings = await page.locator("thead tr").first().locator("th").evaluateAll((ths) =>
     ths
@@ -63,7 +63,7 @@ test("continuous calendar — the template's columns, named as in the New Post w
       .filter(Boolean),
   );
   expect(headings).toEqual([
-    "Due Date", "Publish Date", "Asset Name", "Format", "Caption/Copy", "Text on Image", "Creative", "Status", "Team",
+    "Due Date", "Publish Date", "Language", "Asset Name", "Format", "Caption/Copy", "Text on Image", "Creative", "Status", "Team",
     "Concept", "Slides", "VO", "Notes for Designer", "Alt Text", "WIIFM Direction", "Principles",
   ]);
 });
@@ -81,7 +81,8 @@ test("continuous calendar — Notes for Designer persist", async ({ page, frank 
   // post's window at the notes, and the table shows them once saved,
   // without a reload.
   const row = page.locator("tr[data-row]", { hasText: "Chip Test Creative" });
-  await expect(row.locator("textarea, input:not([type=checkbox]), select")).toHaveCount(0);
+  // (Language's own dropdown aside, phase187: picked in the table by direction.)
+  await expect(row.locator("textarea, input:not([type=checkbox]), select:not(.tlang)")).toHaveCount(0);
   await row.getByRole("button", { name: "Add Notes" }).click();
   await expect(page.locator("#nbNotes")).toBeFocused({ timeout: 15_000 });
   await page.locator("#nbNotes").fill("Keep the logo top left");
@@ -130,6 +131,9 @@ test("continuous calendar — Format, Text on Image and Copy come from the post 
 });
 
 test("continuous calendar — status filter narrows the visible rows", async ({ page, frank }) => {
+  // Wide enough for the filters themselves (below 1,600px they're in
+  // the Filters button, narrow-window.spec.ts).
+  await page.setViewportSize({ width: 1680, height: 900 });
   const projectId = await frank.createContinuousProject();
   await frank.createContinuousCreative(projectId, { name: "Client Review Creative", dueOn: "2027-03-15", stage: 4 });
   await frank.createContinuousCreative(projectId, { name: "Concept Stage Creative", dueOn: "2027-03-15", stage: 1 });
@@ -247,7 +251,8 @@ test("a real client-role session sees the continuous table read-only", async ({ 
   const row = page.locator("tr[data-row]", { hasText: "Client View Creative" });
   // Nothing to edit and no Add or Edit buttons (Notes for Designer and
   // Principles are the team's to fill, in the post's window).
-  await expect(row.locator("textarea, input:not([type=checkbox]), select")).toHaveCount(0);
+  // (Language's own dropdown aside, phase187: picked in the table by direction.)
+  await expect(row.locator("textarea, input:not([type=checkbox]), select:not(.tlang)")).toHaveCount(0);
   await expect(row.locator(".tpending-btn, .tedit-btn")).toHaveCount(0);
   // Notes for Designer is the team's (phase112): no column for a client.
   await expect(page.locator("th", { hasText: /^Notes for Designer/ })).toHaveCount(0);

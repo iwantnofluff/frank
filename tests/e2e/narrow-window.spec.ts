@@ -42,8 +42,9 @@ test("on a narrower window the table and its header stay on one line", async ({ 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Filters, some on" })).toBeVisible();
 
-  // Wider: as before.
-  await page.setViewportSize({ width: 1440, height: 800 });
+  // Wider: as before (the filters themselves from 1,600px, where the
+  // toolbar has room for them and Save as New View, phase187).
+  await page.setViewportSize({ width: 1680, height: 800 });
   await page.goto(`/projects/${frank.projectId}`);
   await expect(page.locator(".tbl td.sk1").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: /^Filters/ })).toHaveCount(0);

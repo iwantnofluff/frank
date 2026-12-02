@@ -28,6 +28,9 @@ test("a Cancelled post is hidden from the table and the counts, Show Hidden brin
 
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   await admin.from("memberships").update({ role: "owner" }).eq("user_id", staffId).eq("agency_id", frank.agencyId);
+  // Wide enough for the filters themselves (below 1,600px they're in the
+  // Filters button, narrow-window.spec.ts).
+  await page.setViewportSize({ width: 1680, height: 900 });
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   const row = page.locator("tr[data-row]", { hasText: "E2E Test Creative" });

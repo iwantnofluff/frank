@@ -29,7 +29,7 @@ test("a new Content Planner's table starts in the default order, Slides, Alt Tex
   await page.reload();
   await expect(page.locator(".tbl thead")).toBeVisible({ timeout: 20_000 });
   expect(await headerKeys(page)).toEqual([
-    "week", "date", "day", "time", "creative", "type", "status", "postCopy", "imageOnText", "artwork",
+    "week", "date", "day", "time", "language", "creative", "type", "status", "postCopy", "imageOnText", "artwork",
     "concept", "voiceover", "notes", "approach", "internalFeedback", "clientFeedback",
   ]);
 });
@@ -54,7 +54,7 @@ test("Other Content leads with Due Date and Publish Date, and the Publish Date c
   const post = await frank.createContinuousCreative(projectId, { name: "Columns listing", dueOn: today });
   await page.reload();
   await expect(page.locator(".tbl thead")).toBeVisible({ timeout: 20_000 });
-  expect(await headerKeys(page)).toEqual(["date", "publishDate", "creative", "type", "artwork", "status", "lead", "conceptRef"]);
+  expect(await headerKeys(page)).toEqual(["date", "publishDate", "language", "creative", "type", "artwork", "status", "lead", "conceptRef"]);
   await expect(page.locator('.tbl thead th[data-col-key="date"]')).toContainText("Due Date");
   await expect(page.locator('.tbl thead th[data-col-key="publishDate"]')).toContainText("Publish Date");
 

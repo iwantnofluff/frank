@@ -15,6 +15,8 @@ export interface CreativeRow {
   exception: "changes_requested" | "rejected" | null;
   // Its status within its stage (phase123, phase151).
   status_id: string | null;
+  // Its language (phase187), none until picked.
+  language: string | null;
   lead_user_id: string | null;
   // Everyone on the post, in the order picked (phase87).
   team_user_ids: string[];
