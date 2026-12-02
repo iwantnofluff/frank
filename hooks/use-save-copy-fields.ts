@@ -1,5 +1,6 @@
 "use client";
 
+import { detectLanguage } from "@/lib/ai/detect-language-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
@@ -52,6 +53,8 @@ export function useSaveCopyFields(creativeId: string) {
         queryClient.invalidateQueries({ queryKey: ["copy-versions", creativeId] }),
         queryClient.invalidateQueries({ queryKey: ["copy-versions-by-creative"], refetchType: "all" }),
       ]);
+      // Its language from its words, while blank (phase188), never waited on.
+      detectLanguage(queryClient, creativeId);
     },
   });
 }

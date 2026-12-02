@@ -155,8 +155,10 @@ export const TOGGLABLE_COLUMNS = [
   // When the post goes live (phase140); Due Date, frozen first, is when
   // the work is due.
   { key: "publishDate", label: "Publish Date", sub: "Goes live", width: 112 },
-  // Its language (phase187, decided directly: after Time).
-  { key: "language", label: "Language", sub: "Of the post", width: 132 },
+  // Its language (phase187, decided directly: after Time), as wide as it
+  // needs and no wider (direct instruction): its select at its widest
+  // (78px, whichever language) and the cell's padding and rule.
+  { key: "language", label: "Language", sub: "Of the post", width: 102 },
   { key: "creative", label: "Asset Name", sub: "Asset identifier", width: 196 },
   { key: "type", label: "Format", sub: "Platform and type", width: 141 },
   // The copy before the visual it goes with (direct instruction); hidden
@@ -429,9 +431,30 @@ export function ContinuousCalendarTable({
   const baselineWidths = activeView?.column_widths ?? {};
   const currentHidden = hiddenListFromVisibility(columnVisibility);
 
-  function loadView(view: CalendarViewRow | null) {
+  // A view's filters (phase189, direct instruction: changing them is a
+  // change to the view, saved with it): its own, or the Main Table's (every
+  // status, or a shared link's own, every language and platform).
+  const filtersOf = (view: CalendarViewRow | null) => ({
+    statuses: (view ? ((view.filters?.statuses as StatusKey[] | undefined) ?? ALL_STATUSES) : (initialStatuses ?? ALL_STATUSES)),
+    languages: (view?.filters?.languages as LanguageKey[] | undefined) ?? ALL_LANGUAGE_KEYS,
+    platform: ((view?.filters?.platform as PlatformFilter | undefined) ?? "all"),
+  });
+  // What's saved: each left out when it's everything.
+  const filtersToSave = () => ({
+    ...(statusFilter.length !== ALL_STATUSES.length ? { statuses: statusFilter } : {}),
+    ...(languageFilter.length !== ALL_LANGUAGE_KEYS.length ? { languages: languageFilter } : {}),
+    ...(platformFilter !== "all" ? { platform: platformFilter } : {}),
+  });
+
+  function loadView(view: CalendarViewRow | null, keepFilters = false) {
     setActiveViewId(view?.id ?? null);
     setAddedColumns([]);
+    if (!keepFilters) {
+      const f = filtersOf(view);
+      setStatusFilter(f.statuses);
+      setLanguageFilter(f.languages);
+      setPlatformFilter(f.platform);
+    }
     setColumnOrder(view ? view.column_order : projectOrder);
     setColumnVisibility(Object.fromEntries((view ? view.hidden_columns : defaultHidden).map((k) => [k, false])));
     setColumnWidths(view ? view.column_widths : {});
@@ -442,7 +465,8 @@ export function ContinuousCalendarTable({
   if (!viewRestored && savedViews) {
     setViewRestored(true);
     const kept = rememberedViewId ? savedViews.find((v) => v.id === rememberedViewId) : null;
-    if (kept) loadView(kept);
+    // A shared link's own statuses stay as it asked.
+    if (kept) loadView(kept, !!initialStatuses);
   }
   // Writing to the tab's store, an outside system; only once restored, so
   // the first render's Main Table doesn't overwrite what was kept.
@@ -469,6 +493,7 @@ export function ContinuousCalendarTable({
           columnOrder,
           hiddenColumns: currentHidden,
           columnWidths,
+          filters: filtersToSave(),
         });
         setActiveViewId(updated.id);
       } else {
@@ -480,6 +505,7 @@ export function ContinuousCalendarTable({
           columnOrder,
           hiddenColumns: currentHidden,
           columnWidths,
+          filters: filtersToSave(),
         });
         setActiveViewId(created.id);
       }
@@ -749,7 +775,11 @@ export function ContinuousCalendarTable({
       Object.fromEntries(Object.entries(columnWidths).filter(([k]) => knownColumn.has(k))),
       Object.fromEntries(Object.entries(baselineWidths).filter(([k]) => knownColumn.has(k))),
     ) ||
-    addedColumns.some((k) => knownColumn.has(k));
+    addedColumns.some((k) => knownColumn.has(k)) ||
+    // The statuses, languages or platform shown (phase189).
+    !sameStringArray(statusFilter, filtersOf(activeView).statuses) ||
+    !sameStringArray(languageFilter, filtersOf(activeView).languages) ||
+    platformFilter !== filtersOf(activeView).platform;
   const visibleOrderedKeys = resolvedOrder.filter((k) => columnVisibility[k] !== false);
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
@@ -1004,6 +1034,12 @@ export function ContinuousCalendarTable({
           </>
         )}
         {viewMode !== "calendar" && isStaff && isDirty && (
+          <>
+          {/* Back as the view was (direct instruction: a way out of
+              saving), as Discard Changes in its menu. */}
+          <button type="button" className="btn sm" onClick={discardChanges}>
+            Cancel
+          </button>
           <span className="split">
             <button
               type="button"
@@ -1075,6 +1111,7 @@ export function ContinuousCalendarTable({
               </div>
             )}
           </span>
+          </>
         )}
       </div>
 

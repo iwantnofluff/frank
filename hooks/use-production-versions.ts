@@ -1,5 +1,6 @@
 "use client";
 
+import { detectLanguage } from "@/lib/ai/detect-language-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
@@ -129,6 +130,8 @@ export function useSaveProduction(creativeId: string, projectId: string) {
         queryClient.invalidateQueries({ queryKey: ["creative", creativeId] }),
         queryClient.invalidateQueries({ queryKey: ["creatives", projectId] }),
       ]);
+      // Its language from its words, while blank (phase188), never waited on.
+      detectLanguage(queryClient, creativeId, projectId);
     },
   });
 }

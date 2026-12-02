@@ -44,6 +44,8 @@ export type AiTask =
   | "concept_plan"
   | "concept_write"
   | "concept_critic"
+  // A post's language from its copy (phase188).
+  | "detect_language"
   // Ask Frank (phase147): logged, never counted towards the limit.
   | "ask_frank";
 

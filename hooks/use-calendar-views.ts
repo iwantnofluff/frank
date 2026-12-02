@@ -12,6 +12,8 @@ export interface CalendarViewRow {
   column_order: string[];
   hidden_columns: string[];
   column_widths: Record<string, number>;
+  // Its filters (phase189), each left out when it's everything.
+  filters: ViewFilters;
   // Its project (phase96); null for the shared ones saved before.
   project_id: string | null;
   created_by: string;
@@ -37,7 +39,7 @@ export function useCalendarViews(tableType: CalendarViewTableType, projectId: st
       const supabase = createClient();
       const { data, error } = await supabase
         .from("calendar_views")
-        .select("id, name, column_order, hidden_columns, column_widths, project_id, created_by, created_at, updated_at")
+        .select("id, name, column_order, hidden_columns, column_widths, filters, project_id, created_by, created_at, updated_at")
         .eq("table_type", tableType)
         .or(`project_id.is.null,project_id.eq.${projectId}`)
         .order("name");
@@ -52,6 +54,15 @@ export interface CalendarViewInput {
   columnOrder: string[];
   hiddenColumns: string[];
   columnWidths: Record<string, number>;
+  filters: ViewFilters;
+}
+
+// A view's filters (phase189): the statuses, languages and platform it
+// shows, each left out when it's everything.
+export interface ViewFilters {
+  statuses?: string[];
+  languages?: string[];
+  platform?: string;
 }
 
 // calendar_views has no parent row to derive agency_id from via trigger
@@ -83,6 +94,7 @@ export function useCreateCalendarView() {
           column_order: input.columnOrder,
           hidden_columns: input.hiddenColumns,
           column_widths: input.columnWidths,
+          filters: input.filters,
           created_by: user.id,
         })
         .select()
@@ -108,6 +120,7 @@ export function useUpdateCalendarView() {
           column_order: input.columnOrder,
           hidden_columns: input.hiddenColumns,
           column_widths: input.columnWidths,
+          filters: input.filters,
           // Saving over a shared view makes it this project's (phase96).
           project_id: projectId,
           updated_at: new Date().toISOString(),

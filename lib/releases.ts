@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.129.0",
+    date: "2026-12-02",
+    title: "Languages detected, and views that keep their filters",
+    changes: [
+      "Frank fills in a post's language from its copy, Text on Image or VO once they're saved, Hinglish included, while it's blank; one you've picked is never changed. One small AI request a post.",
+      "Changing the statuses, languages or platform shown now asks to save the view, and a saved view keeps its filters. Cancel beside Save puts the view back.",
+      "The Language column is only as wide as it needs to be.",
+    ],
+  },
+  {
     version: "1.128.0",
     date: "2026-12-02",
     title: "Duplicate posts, and languages",

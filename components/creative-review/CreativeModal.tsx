@@ -1303,6 +1303,15 @@ export function CreativeModal(props: CreativeModalProps) {
   // Its language (phase187, decided directly: under Team). A post's saves
   // as it's picked, as the table's does; a new one's with the post.
   const [language, setLanguageState] = useState<string | null>(isCreate ? null : (props.creative.language ?? null));
+  // Filled in by Frank from the copy (phase188) while the window's open:
+  // shown here too, as the post's own changes. Set while rendering, React's
+  // way to follow a prop.
+  const savedLanguage = isCreate ? null : (props.creative.language ?? null);
+  const [seenLanguage, setSeenLanguage] = useState(savedLanguage);
+  if (savedLanguage !== seenLanguage) {
+    setSeenLanguage(savedLanguage);
+    setLanguageState(savedLanguage);
+  }
   // A new post's Team starts with whoever's ticked in the project's settings
   // (phase101, direct instruction), once both are known and only if it
   // hasn't been touched; anyone not yet joined or since removed is left out.

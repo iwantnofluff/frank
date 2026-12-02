@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { detectLanguage } from "@/lib/ai/detect-language-client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 import { storedSlideCount, type FormatSizes } from "@/lib/formats";
 
@@ -123,7 +124,7 @@ export function useCreateCreative(projectId: string) {
     // is created — refetchType: "all" keeps the cache itself current
     // regardless, so a share link made right after New Brief never
     // undercounts the piece that was just added.
-    onSuccess: async () => {
+    onSuccess: async (id, input) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: ["creatives", projectId],
@@ -132,6 +133,10 @@ export function useCreateCreative(projectId: string) {
         // The table's Caption and Alt Text columns, for a row's own copy.
         queryClient.invalidateQueries({ queryKey: ["copy-versions-by-creative"], refetchType: "all" }),
       ]);
+      // Made with words of its own (a typed row) and no language picked:
+      // Frank fills it in from them (phase188), never waited on.
+      const typed = Object.values(input.copyFields ?? {}).some((v) => v.trim()) || !!input.voiceover?.trim() || !!input.slideText?.some((t) => t.trim());
+      if (typed && !input.language) detectLanguage(queryClient, id, projectId);
     },
   });
 }

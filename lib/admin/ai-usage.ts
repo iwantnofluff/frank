@@ -33,6 +33,7 @@ export const TASK_LABELS: Record<AiTask, string> = {
   concept_plan: "Concepts: planning",
   concept_write: "Concepts: writing",
   concept_critic: "Concepts: critic",
+  detect_language: "Detecting a post's language",
   ask_frank: "Ask Frank (not counted)",
 };
 

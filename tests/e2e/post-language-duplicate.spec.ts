@@ -105,3 +105,35 @@ test("Duplicate copies ticked posts with (Copy), the same status, and nothing ma
   expect(error).not.toBeNull();
   expect((await admin.from("creatives").select("id").eq("project_id", frank.projectId).ilike("name", "%(Copy)%")).data).toHaveLength(1);
 });
+
+// Detected from the copy by Frank (phase188): asked after a save, never for
+// a post whose language is set or with too few words to tell, and so never
+// over one someone picked. (The answer itself is Frank's AI, checked by hand
+// with a throwaway spec, never here.)
+test("saving copy asks Frank for the language; a picked language or too few words is left alone", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const asked: unknown[] = [];
+  await page.route("**/api/ai/detect-language", async (r) => {
+    asked.push(r.request().postDataJSON());
+    await r.fulfill({ json: { skipped: true, reason: "stand_in" } });
+  });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await page.getByRole("button", { name: "Edit", exact: true }).click({ timeout: 20_000 });
+  await page.getByRole("tab", { name: "Content" }).click();
+  await page.locator('[data-focus="copy"] textarea').first().fill("Christmas bakes are back on the market this week.");
+  await page.getByRole("button", { name: /^Save Copy V1/ }).click();
+  await expect.poll(() => asked).toEqual([{ creativeId: frank.creativeId }]);
+  await page.unroute("**/api/ai/detect-language");
+
+  // The route itself, as the team: no request made, nothing logged.
+  const events = async () => (await admin.from("ai_usage_events").select("id").eq("agency_id", frank.agencyId).eq("task", "detect_language")).data!.length;
+  await admin.from("creatives").update({ language: "English" }).eq("id", frank.creativeId);
+  const set = await (await page.request.post(`${APP_URL}/api/ai/detect-language`, { data: { creativeId: frank.creativeId } })).json();
+  expect(set).toMatchObject({ skipped: true, reason: "already_set", language: "English" });
+  const short = await frank.createCreativeAtStage(3, "Few Words");
+  await frank.createCopyVersion(short, 1, { caption: "Big sale #offer" });
+  expect(await (await page.request.post(`${APP_URL}/api/ai/detect-language`, { data: { creativeId: short } })).json()).toMatchObject({ skipped: true, reason: "too_few_words" });
+  expect(await events()).toBe(0);
+  expect((await admin.from("creatives").select("language").eq("id", short).single()).data!.language).toBeNull();
+});
