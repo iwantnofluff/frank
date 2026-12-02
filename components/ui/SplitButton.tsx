@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
 
@@ -14,7 +14,7 @@ export function SplitButton({
   items,
   ariaLabel,
 }: {
-  label: string;
+  label: ReactNode;
   // Its full name where the label is short ("+ New" is "New Post").
   ariaLabel?: string;
   onClick: () => void;
@@ -45,7 +45,7 @@ export function SplitButton({
 
   return (
     <span className="split">
-      <button type="button" className="btn primary" aria-label={ariaLabel} onClick={onClick}>
+      <button type="button" className="btn primary" aria-label={ariaLabel} title={ariaLabel} onClick={onClick}>
         {label}
       </button>
       <button

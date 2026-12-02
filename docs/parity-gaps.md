@@ -7182,3 +7182,15 @@ Direct instruction: the "i" after "Pick your name. Comment + Post or Approve." i
 Direct instruction: under Optional, "Create an account" is now "Create Account", and it and Log In go bold on hover (drawn heavier, so the sentence doesn't shift; underline-free, Log In now styled as the same link). "Optional" is in black rather than the line's grey. "Pick your name. Comment + Post or Approve." sits 5px in. The help that names the button follows (lib/link-help.ts, lib/help-content.ts).
 
 **Verified**: screenshots of the comment column and of Create Account hovered. shared-review-account (its words, the order, the window it opens), shared-review-public and review-link-help pass (23); 340 unit tests.
+
+## Narrower windows: the table and post pages stay on one line (1.127.0, 2026-12-02)
+
+Reported directly, with screenshots at about 1,100px wide (a laptop with a side panel open): the table page's title wrapped onto two lines, Concept Generator and + New broke inside their buttons and were cut off, Active and Archived dropped to their own line, and the three frozen date columns took a third of the width; the post page's breadcrumbs wrapped. Agreed directly (all five suggested). Each applies below 1,250px wide only (`NARROW_QUERY` in hooks/use-phone-screen.ts, the same as the CSS's `@media (max-width: 1250px)`); wider, everything is as it was (the table page's screenshot test still matches its picture from before).
+
+1. **The table page's header**: the title on one line, a long name cut short with "…" (in full on hover); header buttons never break inside; below 1,250px Concept Generator is its lightbulb and + New its "+", each named on hover.
+2. **One compact frozen column**: Week, Publish Date and Day as one "Publish Date" column, the day and week under the date ("Thu · W49"), the rest of the table getting about 120px more. Columns still counts them as three. (Other Content's table already had one frozen date column.)
+3. **One Filters button**: Status, Platform and Active/Archived in a small menu, a dot on the button while any isn't at its usual setting (all statuses, all platforms, nothing hidden, Active), on both tables.
+4. **Breadcrumbs on one line**: each step cut short with "…" as room runs out, the page you're on last to give way and "All Clients" never; each in full on hover.
+5. **The comments column narrower**: 300px on the post page (363px wider), and the review link's list and comments 280px and 320px.
+
+**Verified**: new `narrow-window.spec.ts`: at 1,100px the title and breadcrumbs are one line each, Week and Day's own columns are gone with the day and week under the date, + New shows "+", the filters are in one button with Status, Platform and Showing, and choosing Archived puts a dot on it; at 1,440px all as before. Screenshots at 1,100px of the table (empty and with a row, a long project name) and the post page, the open Filters menu, and the same table at 1,440px, looked at. project-calendar, continuous-calendar, table-columns, new-brief, creative-review, stage-statuses, frank-tour, mobile-project, search and shared-review-public pass (77).

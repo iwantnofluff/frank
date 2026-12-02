@@ -4,9 +4,11 @@ import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
 import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { useCreateCustomColumn } from "@/hooks/use-create-custom-column";
+import { useNarrowScreen } from "@/hooks/use-phone-screen";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, type PlatformFilter, type PostFilter, type StatusKey } from "@/lib/post-filters";
+import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusRow } from "@/components/project/use-focus-row";
@@ -125,6 +127,13 @@ const FROZEN_COLUMNS = [
   { key: "week", label: "Week", sub: "No.", width: WEEK_W, stickyClass: "sk1", left: 0 },
   { key: "date", label: "Publish Date", sub: "Of post", width: DATE_W, stickyClass: "sk2", left: WEEK_W },
   { key: "day", label: "Day", sub: "Of week", width: 64, stickyClass: "sk3", left: WEEK_W + DATE_W },
+] as const;
+// On a narrower window (direct instruction, 2 Dec 2026), the three as one
+// compact frozen column, the day and week under the date, giving the rest
+// of the table their room. Counted as the three still (Columns 17/20).
+const COMPACT_DATE_W = 112;
+const COMPACT_FROZEN = [
+  { key: "date", label: "Publish Date", sub: "Day · Week", width: COMPACT_DATE_W, stickyClass: "sk2 skfirst", left: 0 },
 ] as const;
 
 // Staff-only checkbox column, sticky ahead of Week/Date/Day when shown —
@@ -799,9 +808,12 @@ export function ProjectCalendarTable({
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
   // other rather than the checkbox overlapping Week.
+  // A narrower window: Week, Publish Date and Day as one column.
+  const narrow = useNarrowScreen();
+  const dateLeft = narrow ? 0 : WEEK_W;
   const skOffset = isStaff ? CHECKBOX_COL_WIDTH : 0;
   const columns = [
-    ...FROZEN_COLUMNS.map((c) => ({ ...c, draggable: false, left: c.left + skOffset })),
+    ...(narrow ? COMPACT_FROZEN : FROZEN_COLUMNS).map((c) => ({ ...c, draggable: false, left: c.left + skOffset })),
     ...visibleOrderedKeys.map((key) => ({
       key,
       label: allColumnDefs[key].label,
@@ -975,19 +987,55 @@ export function ProjectCalendarTable({
           </button>
         </div>
         <div style={{ flex: 1 }} />
-        <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
-        <select
-          className="sort"
-          value={platformFilter}
-          aria-label="Platform"
-          onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
-        >
-          {PLATFORM_FILTERS.map((f) => (
-            <option key={f.value} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+        {/* Status, Platform and Active/Archived in one Filters button on a
+            narrower window (direct instruction), the toolbar on one line. */}
+        {narrow ? (
+          <FiltersMenu
+            active={statusFilter.length !== ALL_STATUSES.length || platformFilter !== "all" || showHidden || archiveMode !== "active"}
+          >
+            <div className="filters-row">
+              <span className="filters-k">Status</span>
+              <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+            </div>
+            <div className="filters-row">
+              <span className="filters-k">Platform</span>
+              <select
+                className="sort"
+                value={platformFilter}
+                aria-label="Platform"
+                onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
+              >
+                {PLATFORM_FILTERS.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {archiveSwitch && (
+              <div className="filters-row">
+                <span className="filters-k">Showing</span>
+                {archiveSwitch}
+              </div>
+            )}
+          </FiltersMenu>
+        ) : (
+          <>
+            <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+            <select
+              className="sort"
+              value={platformFilter}
+              aria-label="Platform"
+              onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
+            >
+              {PLATFORM_FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         {viewMode !== "calendar" && (
           <button
             className="btn sm"
@@ -998,7 +1046,7 @@ export function ProjectCalendarTable({
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
         )}
-        {archiveSwitch && (
+        {archiveSwitch && !narrow && (
           <>
             <span className="toolsep" />
             {archiveSwitch}
@@ -1207,15 +1255,19 @@ export function ProjectCalendarTable({
               {draftRow && (
                 <tr className="draft" data-draft="">
                   {isStaff && <td className="skchk" style={{ left: 0 }} />}
-                  <td className="sk1" style={{ left: skOffset }}>
-                    <span className="tdim">—</span>
-                  </td>
-                  <td className="sk2" style={{ left: WEEK_W + skOffset }}>
+                  {!narrow && (
+                    <td className="sk1" style={{ left: skOffset }}>
+                      <span className="tdim">—</span>
+                    </td>
+                  )}
+                  <td className={narrow ? "sk2 skfirst" : "sk2"} style={{ left: dateLeft + skOffset }}>
                     <DraftField draft={draft} field="date" />
                   </td>
-                  <td className="sk3" style={{ left: WEEK_W + DATE_W + skOffset }}>
-                    <span className="tdim">—</span>
-                  </td>
+                  {!narrow && (
+                    <td className="sk3" style={{ left: WEEK_W + DATE_W + skOffset }}>
+                      <span className="tdim">—</span>
+                    </td>
+                  )}
                   {visibleOrderedKeys.map((key) => {
                     // Every column the window's Brief and Content can fill
                     // (direct instruction: Slides, VO, Text on Image,
@@ -1289,11 +1341,13 @@ export function ProjectCalendarTable({
                             />
                           </td>
                         )}
-                        <td className="sk1" style={{ left: skOffset }}>
-                          {dt ? isoWeekNumber(dt) : <span className="tdim">—</span>}
-                        </td>
+                        {!narrow && (
+                          <td className="sk1" style={{ left: skOffset }}>
+                            {dt ? isoWeekNumber(dt) : <span className="tdim">—</span>}
+                          </td>
+                        )}
                         {/* Past its date and not live: red (direct instruction). */}
-                        <td className={`sk2${isOverdue(c) ? " tlate" : ""}`} style={{ left: WEEK_W + skOffset }}>
+                        <td className={`sk2${narrow ? " skfirst" : ""}${isOverdue(c) ? " tlate" : ""}`} style={{ left: dateLeft + skOffset }}>
                           {!dt ? (
                             isStaff && (
                               <button type="button" className="tpending-btn" title="Give it a Publish Date" onClick={pickDate(c, "date")}>
@@ -1313,10 +1367,18 @@ export function ProjectCalendarTable({
                               {dt.getDate()} {MONTH_ABBR[dt.getMonth()]} {String(dt.getFullYear()).slice(2)}
                             </>
                           )}
+                          {/* The day and week under it, on a narrower window. */}
+                          {narrow && dt && (
+                            <small className="tdatesub">
+                              {DAY_ABBR[(dt.getDay() + 6) % 7]} · W{isoWeekNumber(dt)}
+                            </small>
+                          )}
                         </td>
-                        <td className="sk3" style={{ left: WEEK_W + DATE_W + skOffset }}>
-                          {dt ? DAY_ABBR[(dt.getDay() + 6) % 7] : <span className="tdim">—</span>}
-                        </td>
+                        {!narrow && (
+                          <td className="sk3" style={{ left: WEEK_W + DATE_W + skOffset }}>
+                            {dt ? DAY_ABBR[(dt.getDay() + 6) % 7] : <span className="tdim">—</span>}
+                          </td>
+                        )}
                         {visibleOrderedKeys.map((key) => {
                           const exp = expectedContent(postFormats(c));
                           switch (key) {

@@ -78,6 +78,7 @@ function ProjectCrumb({ projectId, concepts = false }: { projectId: string; conc
       <span className="sep">/</span>
       {project?.client_id ? (
         <button
+          title={project.clients?.name ?? "—"}
           type="button"
           onClick={() => router.push(`/clients/${project.client_id}`)}
         >
@@ -90,14 +91,14 @@ function ProjectCrumb({ projectId, concepts = false }: { projectId: string; conc
       {/* A planner's Concept Generator (phase176): the planner, then it. */}
       {concepts ? (
         <>
-          <button type="button" onClick={() => router.push(`/projects/${projectId}`)}>
+          <button title={project?.name ?? "—"} type="button" onClick={() => router.push(`/projects/${projectId}`)}>
             {project?.name ?? "—"}
           </button>
           <span className="sep">/</span>
           <b>Concept Generator</b>
         </>
       ) : (
-        <b>{project?.name ?? "—"}</b>
+        <b title={project?.name ?? "—"}>{project?.name ?? "—"}</b>
       )}
     </>
   );
@@ -114,6 +115,7 @@ function CreativeCrumb({ creativeId }: { creativeId: string }) {
       <span className="sep">/</span>
       {project?.client_id ? (
         <button
+          title={project.clients?.name ?? "—"}
           type="button"
           onClick={() => router.push(`/clients/${project.client_id}`)}
         >
@@ -125,6 +127,7 @@ function CreativeCrumb({ creativeId }: { creativeId: string }) {
       <span className="sep">/</span>
       {project?.id ? (
         <button
+          title={project.name}
           type="button"
           onClick={() => router.push(`/projects/${project.id}`)}
         >
@@ -135,7 +138,7 @@ function CreativeCrumb({ creativeId }: { creativeId: string }) {
       )}
       <span className="sep">/</span>
       {/* No date after it now (direct instruction): it's above the phone. */}
-      <b>{creative?.name ?? "—"}</b>
+      <b title={creative?.name ?? "—"}>{creative?.name ?? "—"}</b>
     </>
   );
 }
@@ -146,7 +149,7 @@ function StaticCrumb({ pathname }: { pathname: string }) {
   const match = Object.keys(STATIC_CRUMBS).find((prefix) =>
     pathname.startsWith(prefix),
   );
-  return <b>{match ? STATIC_CRUMBS[match] : "Frank"}</b>;
+  return <b title={match ? STATIC_CRUMBS[match] : "Frank"}>{match ? STATIC_CRUMBS[match] : "Frank"}</b>;
 }
 
 // Client Settings (direct instruction): All Clients / the client / Client
@@ -158,7 +161,7 @@ function ClientSettingsCrumb({ clientId }: { clientId: string }) {
     <>
       <AllClientsCrumbLink />
       <span className="sep">/</span>
-      <button type="button" onClick={() => router.push(`/clients/${clientId}`)}>
+      <button title={client?.name ?? "—"} type="button" onClick={() => router.push(`/clients/${clientId}`)}>
         {client?.name ?? "—"}
       </button>
       <span className="sep">/</span>

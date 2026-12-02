@@ -4,9 +4,11 @@ import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
 import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { useCreateCustomColumn } from "@/hooks/use-create-custom-column";
+import { useNarrowScreen } from "@/hooks/use-phone-screen";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, type PlatformFilter, type PostFilter, type StatusKey } from "@/lib/post-filters";
+import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusRow } from "@/components/project/use-focus-row";
@@ -743,6 +745,8 @@ export function ContinuousCalendarTable({
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
   // other rather than the checkbox overlapping Due Date.
+  // A narrower window: the filters in one Filters button.
+  const narrow = useNarrowScreen();
   const skOffset = isStaff ? CHECKBOX_COL_WIDTH : 0;
   const columns = [
     ...FROZEN_COLUMNS.map((c) => ({ ...c, draggable: false, left: c.left + skOffset })),
@@ -919,19 +923,55 @@ export function ContinuousCalendarTable({
           </button>
         </div>
         <div style={{ flex: 1 }} />
-        <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
-        <select
-          className="sort"
-          value={platformFilter}
-          aria-label="Platform"
-          onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
-        >
-          {PLATFORM_FILTERS.map((f) => (
-            <option key={f.value} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+        {/* Status, Platform and Active/Archived in one Filters button on a
+            narrower window (direct instruction), the toolbar on one line. */}
+        {narrow ? (
+          <FiltersMenu
+            active={statusFilter.length !== ALL_STATUSES.length || platformFilter !== "all" || showHidden || archiveMode !== "active"}
+          >
+            <div className="filters-row">
+              <span className="filters-k">Status</span>
+              <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+            </div>
+            <div className="filters-row">
+              <span className="filters-k">Platform</span>
+              <select
+                className="sort"
+                value={platformFilter}
+                aria-label="Platform"
+                onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
+              >
+                {PLATFORM_FILTERS.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {archiveSwitch && (
+              <div className="filters-row">
+                <span className="filters-k">Showing</span>
+                {archiveSwitch}
+              </div>
+            )}
+          </FiltersMenu>
+        ) : (
+          <>
+            <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+            <select
+              className="sort"
+              value={platformFilter}
+              aria-label="Platform"
+              onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
+            >
+              {PLATFORM_FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         {viewMode !== "calendar" && (
           <button
             className="btn sm"
@@ -942,7 +982,7 @@ export function ContinuousCalendarTable({
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
         )}
-        {archiveSwitch && (
+        {archiveSwitch && !narrow && (
           <>
             <span className="toolsep" />
             {archiveSwitch}

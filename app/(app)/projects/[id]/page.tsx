@@ -243,8 +243,10 @@ export default function ProjectPage({
     <div className="pad projpage">
       <SampleBanner clientId={project?.client_id} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-        <div>
-          <h1 className="h1">
+        {/* On one line, the end of a long name cut short (direct instruction:
+            it wrapped on a narrower window); in full on hover. */}
+        <div className="projhead-t">
+          <h1 className="h1" title={project ? (project.delivery === "scheduled" ? `${project.clients?.name ?? "—"} — ${project.name}` : project.name) : undefined}>
             {/* The client, a thin vertical rule, then the project (direct
                 instruction). Screen readers hear a dash between them. */}
             {project && project.delivery === "scheduled" ? (
@@ -335,14 +337,15 @@ export default function ProjectPage({
           {confirmedStaff && project?.delivery === "scheduled" && conceptsAllowed(myAgency?.plan) && (
             <>
               <span className="toolsep" />
-              <Link className="btn concept-gen-btn" href={`/projects/${id}/concepts`}>
+              <Link className="btn concept-gen-btn" href={`/projects/${id}/concepts`} title="Concept Generator" aria-label="Concept Generator">
                 {/* A lightbulb, drawn for this (the prototype has none). */}
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 18h6" />
                   <path d="M10 21h4" />
                   <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
                 </svg>
-                Concept Generator
+                {/* Just the lightbulb on a narrower window, named on hover. */}
+                <span className="cg-l">Concept Generator</span>
               </Link>
             </>
           )}
@@ -359,7 +362,12 @@ export default function ProjectPage({
           {showNewBrief && project && (
             <SplitButton
               // "+ New" (direct instruction), its full name for screen readers.
-              label="+ New"
+              // Just "+" on a narrower window, as on a post's page.
+              label={
+                <span>
+                  +<span className="newpost-l"> New</span>
+                </span>
+              }
               ariaLabel={`New ${itemWord(project.delivery).one}`}
               onClick={() => setNewBriefOpen(true)}
               menuLabel="How to add it"

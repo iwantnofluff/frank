@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.127.0",
+    date: "2026-12-02",
+    title: "Frank on a narrower window",
+    changes: [
+      "On a narrower window (a laptop with a side panel open), nothing wraps: a project's title and the breadcrumbs stay on one line, shortened with \"…\" (in full on hover).",
+      "Week, Publish Date and Day become one compact column, the day and week under the date, giving the rest of the table more room.",
+      "Status, Platform and Active/Archived sit in one Filters button, with a dot while any is changed; Concept Generator and + New show as their icons.",
+      "A post's comments column is a little narrower, so the post keeps its room.",
+    ],
+  },
+  {
     version: "1.126.10",
     date: "2026-12-02",
     title: "A clearer account line on review links",
