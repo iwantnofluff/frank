@@ -44,14 +44,17 @@ export type AiTask =
   | "concept_plan"
   | "concept_write"
   | "concept_critic"
-  // A post's language from its copy (phase188).
+  // A post's language from its copy (phase188), and the one-off filling
+  // in of the posts there were before it (phase190), not counted.
   | "detect_language"
+  | "detect_language_backfill"
   // Ask Frank (phase147): logged, never counted towards the limit.
   | "ask_frank";
 
 // Requests logged but left out of the monthly limit (decided directly:
 // Ask Frank is help, free to the workspace).
-const UNCOUNTED_TASKS: AiTask[] = ["ask_frank"];
+// The one-off language fill (decided directly, phase190) neither.
+const UNCOUNTED_TASKS: AiTask[] = ["ask_frank", "detect_language_backfill"];
 
 export async function runAiTask(
   supabase: SupabaseClient,

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.129.1",
+    date: "2026-12-02",
+    title: "Languages filled in for every post",
+    changes: ["Every existing post with copy now has its language filled in. Those requests are a one-off, shown in Credit Usage but not counted towards your monthly AI limit."],
+  },
+  {
     version: "1.129.0",
     date: "2026-12-02",
     title: "Languages detected, and views that keep their filters",

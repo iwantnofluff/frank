@@ -28,7 +28,8 @@ export function useAiUsage(enabled: boolean) {
           .select("created_at, user_id, task")
           .gte("created_at", monthStart(now).toISOString())
           // Ask Frank's questions don't count towards the limit (phase147).
-          .or("task.is.null,task.neq.ask_frank")
+          // Nor the one-off language fill (phase190).
+          .or("task.is.null,task.not.in.(ask_frank,detect_language_backfill)")
           .order("created_at")
           .range(from, from + PAGE - 1);
         if (error) throw error;
