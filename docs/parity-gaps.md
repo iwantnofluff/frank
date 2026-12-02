@@ -7176,3 +7176,9 @@ Direct instruction: the Pin and Area icons 10px closer to the comment box. Measu
 Direct instruction: the "i" after "Pick your name. Comment + Post or Approve." is drawn as supplied (a ring, a dot and a rounded stem, in grey); its note now reads "Comment on any part on the image or video with the Pin or Area selector below." And Post and Approve sit side by side under the comment box, Approve in Frank's green as on the post's page, in place of the full-width blue Approve under its own rule. With nobody on the list to comment as, Approve still shows, off, as before.
 
 **Verified**: screenshots on a computer (the note open, Post and Approve together) and a phone. review-link-help (the note's words), shared-review-account (the order: prompt, name, comment box, Post and Approve, account), shared-review-public (Approve, including off with nobody listed), client-preferences, post-approval and client-invites pass (34).
+
+## The review link's account line (1.126.10, 2026-12-02)
+
+Direct instruction: under Optional, "Create an account" is now "Create Account", and it and Log In go bold on hover (drawn heavier, so the sentence doesn't shift; underline-free, Log In now styled as the same link). "Optional" is in black rather than the line's grey. "Pick your name. Comment + Post or Approve." sits 5px in. The help that names the button follows (lib/link-help.ts, lib/help-content.ts).
+
+**Verified**: screenshots of the comment column and of Create Account hovered. shared-review-account (its words, the order, the window it opens), shared-review-public and review-link-help pass (23); 340 unit tests.

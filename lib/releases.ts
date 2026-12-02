@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.126.10",
+    date: "2026-12-02",
+    title: "A clearer account line on review links",
+    changes: ["On a review link, Optional reads in black, Create Account (was Create an account) and Log In go bold on hover, and Pick your name sits a little further in."],
+  },
+  {
     version: "1.126.9",
     date: "2026-12-02",
     title: "Post and Approve side by side",

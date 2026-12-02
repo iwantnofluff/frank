@@ -55,7 +55,7 @@ test("Create an account: a window to choose a password, then an email to activat
   await expect(bar.locator(".rv-lead")).toHaveText("Pick your name. Comment + Post or Approve.");
   const line = bar.locator(".rv-account");
   await expect(line).toContainText(
-    "Optional" + "Want all of E2E Test Client's posts in one place? Create an account or Log In. You don't need one to comment or approve.",
+    "Optional" + "Want all of E2E Test Client's posts in one place? Create Account or Log In. You don't need one to comment or approve.",
   );
   const order = await bar.evaluate((el) =>
     [".rv-lead", "select", "textarea", ".rv-acts", ".rv-account"].map((sel) =>
@@ -66,7 +66,7 @@ test("Create an account: a window to choose a password, then an email to activat
   await expect(bar.getByRole("button", { name: "Close" })).toHaveCount(0);
 
   // No name picked: the window asks for it.
-  await line.getByRole("button", { name: "Create an account" }).click();
+  await line.getByRole("button", { name: "Create Account" }).click();
   const win = page.getByRole("dialog", { name: "Create Your Account" });
   await expect(win).toContainText("Optional. You don't need an account to comment or approve.");
   await expect(win.getByRole("button", { name: "Create Account" })).toBeDisabled();
@@ -99,7 +99,7 @@ test("Create an account: a window to choose a password, then an email to activat
 
   // Again straight away: not sent twice.
   await page.getByLabel("Who are you?").selectOption({ label: "Dana Invited" });
-  await line.getByRole("button", { name: "Create an account" }).click();
+  await line.getByRole("button", { name: "Create Account" }).click();
   await expect(win.getByRole("status")).toHaveText(
     `We emailed ${invited.email} a link a moment ago. Use that one, or try again in a minute.`,
   );
@@ -107,7 +107,7 @@ test("Create an account: a window to choose a password, then an email to activat
 
   // Someone who's joined already.
   await page.getByLabel("Who are you?").selectOption({ label: "Joe Joined" });
-  await line.getByRole("button", { name: "Create an account" }).click();
+  await line.getByRole("button", { name: "Create Account" }).click();
   await expect(win.getByRole("status")).toHaveText("You already have an account. Log in to see everything in one place.");
   await win.getByRole("button", { name: "Done" }).click();
 
@@ -158,7 +158,7 @@ test("the email's link activates the account with its password, back on the revi
   await expect(bar.locator(".rv-account p")).toHaveText(
     `Signed in as ${invited.email}. All of E2E Test Client's posts are in one place in your content planner.`,
   );
-  await expect(bar.getByRole("button", { name: "Create an account" })).toHaveCount(0);
+  await expect(bar.getByRole("button", { name: "Create Account" })).toHaveCount(0);
   await expect(bar.getByRole("link", { name: "Log In" })).toHaveCount(0);
   await expect(bar.getByRole("link", { name: "Open Your Content Planner" })).toHaveAttribute(
     "href",
@@ -180,7 +180,7 @@ test("Create an account on a post not in review yet asks for the name in its win
   const bar = page.locator(".m-bar");
   await expect(bar.locator(".m-noone")).toContainText("isn't ready for your review yet");
   await expect(bar.getByLabel("Who are you?")).toHaveCount(0);
-  await bar.locator(".rv-account").getByRole("button", { name: "Create an account" }).click();
+  await bar.locator(".rv-account").getByRole("button", { name: "Create Account" }).click();
   const win = page.getByRole("dialog", { name: "Create Your Account" });
   await win.getByLabel("Who are you?").selectOption({ label: "Dana Invited" });
   await expect(win.getByLabel("Email")).toHaveValue(invited.email);

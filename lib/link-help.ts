@@ -75,7 +75,7 @@ export const LINK_HELP: LinkHelpArticle[] = [
     summary: "An optional account, and how it differs from this link.",
     blocks: [
       { kind: "p", text: "You don't need an account to comment or approve: this link is enough, and your agency can send you more." },
-      { kind: "p", text: "With an account, you can see all of your posts in one place, whenever you like, without waiting for a link. Create an account, at the bottom of the comments, sets one up with your email; Log In is for when you already have one." },
+      { kind: "p", text: "With an account, you can see all of your posts in one place, whenever you like, without waiting for a link. Create Account, at the bottom of the comments, sets one up with your email; Log In is for when you already have one." },
     ],
   },
 ];

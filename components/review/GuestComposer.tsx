@@ -67,7 +67,7 @@ export function GuestComposer({
     controller.data?.status === "ok" ? controller.data.client_name : null;
   const workspaceName =
     controller.data?.status === "ok" ? controller.data.agency_name : null;
-  // Whose account Create an account is for: the remembered name, or the one picked.
+  // Whose account Create Account is for: the remembered name, or the one picked.
   const chosenEmail = knowsWho ? identity.email! : pickerValue ? email : null;
   const alreadyApproved = !!active?.approved_at;
   const approveDisabled = approving || alreadyApproved || noOne;
@@ -404,11 +404,12 @@ function AccountLine({
       <div className="rv-account-h">Optional</div>
       <p>
         Want all of {theirs} posts in one place?{" "}
+        {/* Named as given, each bold on hover (direct instruction, 2 Dec 2026). */}
         <button type="button" className="rv-linkbtn" onClick={() => setOpen(true)}>
-          Create an account
+          Create Account
         </button>{" "}
         or{" "}
-        <a href={`/login?redirect_to=${encodeURIComponent(pathname)}`} style={{ color: "var(--action)" }}>
+        <a className="rv-linkbtn" href={`/login?redirect_to=${encodeURIComponent(pathname)}`}>
           Log In
         </a>
         . You don&apos;t need one to comment or approve.

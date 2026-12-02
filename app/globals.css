@@ -14232,7 +14232,8 @@ textarea.bin.tallbox {
   font-size: 13.7px;
   font-weight: 500;
   color: var(--ink);
-  margin: 0 0 6px;
+  /* 5px in (direct instruction). */
+  margin: 0 0 6px 5px;
 }
 /* An account: last, set apart, and quieter than what comes before it. */
 .rv-account {
@@ -14256,6 +14257,8 @@ textarea.bin.tallbox {
   color: var(--action);
 }
 .rv-account-h {
+  /* In black, not the line's grey (direct instruction). */
+  color: var(--ink);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -14300,7 +14303,16 @@ textarea.bin.tallbox {
   padding: 0;
   font: inherit;
   color: var(--action);
+  text-decoration: none;
   cursor: pointer;
+}
+/* Bold on hover (direct instruction), drawn heavier rather than set in a
+   heavier weight, so the line around it doesn't shift. */
+.rv-linkbtn:hover:not(:disabled),
+.rv-linkbtn:focus-visible {
+  text-shadow:
+    0.35px 0 0 currentColor,
+    -0.35px 0 0 currentColor;
 }
 .rv-linkbtn:disabled {
   color: var(--muted);

@@ -498,7 +498,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "p",
         text: "[People](client:/settings/people) you've invited as Clients of that client are listed under Who are you?, so they can comment under their own name straight away, before they've accepted their invite and after it expires. On People, a Client who hasn't made an account yet is marked No account yet. Only they can comment on a link.",
       },
-      { kind: "p", text: "On the link your client is told what to do first: Pick your name. Comment + Post or Approve, above the name list (on a computer, its \"i\" says how to pin a spot or box an area), then the comment box and Approve. Last, under Optional: Want all of their posts in one place? Create an account or Log In; they don't need one to comment or approve. Once they're signed in, those are replaced by who they're signed in as and Open Your Content Planner, their planner for that client. There's no Close: a browser won't let a page close a tab it didn't open. Create an account opens a window with their email filled in (from the name they picked, or asked for in the window) to choose a password (one box, with Show); Frank then emails them a link, and logging in with that password from it activates the account and brings them back to the link, signed in, with a link to their content planner. Both the email and the password are needed, so nobody else can switch on their account by picking their name. Someone who already uses Frank keeps their own password and just gets the link. Not sent twice within a minute. Someone who has already joined is asked to log in instead." },
+      { kind: "p", text: "On the link your client is told what to do first: Pick your name. Comment + Post or Approve, above the name list (on a computer, its \"i\" says how to pin a spot or box an area), then the comment box and Approve. Last, under Optional: Want all of their posts in one place? Create Account or Log In; they don't need one to comment or approve. Once they're signed in, those are replaced by who they're signed in as and Open Your Content Planner, their planner for that client. There's no Close: a browser won't let a page close a tab it didn't open. Create Account opens a window with their email filled in (from the name they picked, or asked for in the window) to choose a password (one box, with Show); Frank then emails them a link, and logging in with that password from it activates the account and brings them back to the link, signed in, with a link to their content planner. Both the email and the password are needed, so nobody else can switch on their account by picking their name. Someone who already uses Frank keeps their own password and just gets the link. Not sent twice within a minute. Someone who has already joined is asked to log in instead." },
     ],
   },
   {
@@ -541,7 +541,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
-          "On a link, under Optional: Create an account or Log In. Once you're signed in, the link shows who you're signed in as and Open Your Content Planner.",
+          "On a link, under Optional: Create Account or Log In. Once you're signed in, the link shows who you're signed in as and Open Your Content Planner.",
           "On a link you still comment by picking your name, even when signed in.",
         ],
       },
