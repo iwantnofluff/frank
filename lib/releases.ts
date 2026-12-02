@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.130.0",
+    date: "2026-12-02",
+    title: "Client Users on a client's projects",
+    changes: ["A client's page shows, for Owners and Admins, a Client Users column with the client's people on each project. Anyone who hasn't signed up yet is marked on hover."],
+  },
+  {
     version: "1.129.1",
     date: "2026-12-02",
     title: "Languages filled in for every post",

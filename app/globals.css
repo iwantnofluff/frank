@@ -1252,6 +1252,15 @@ body.lightrail .search input::placeholder {
   color: var(--muted);
   text-align: right;
 }
+/* A client page's Client Users column: names on one line, left-aligned
+   under its heading, the rest on hover. */
+.crow .cusers {
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .iconbtn {
   width: 30px;
   height: 30px;
