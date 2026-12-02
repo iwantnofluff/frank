@@ -7228,3 +7228,9 @@ Asked directly: the language for every current post. Decided directly: not count
 On live, before: 310 posts with no language, 291 with words. After: 289 filled, all English (checked: no live post's copy, Text on Image or VO has Hindi script or common Hinglish words), 1 refused as its workspace's free trial has ended (read-only, as it should be), 19 with too few words left blank until their copy is saved. Live now: 290 English, 21 blank.
 
 **Verified**: dry runs on staging (84 of 121 with words) and live (291 of 310); a real run of 4 on staging, each logged as the one-off task; then live as above, the tally read back from the database. phase190 rehearsed and applied to staging and live before the run. Until this code is live, live's limit counts these requests (it reads the log each time), and stops when it is, those already made included.
+
+## Ideas on every month, under the weeks (unreleased, 2026-12-02)
+
+Asked directly that an Idea (no date) follow whatever month is shown; first moved above the weeks, then put back underneath (direct instruction: keep it below, but on all months). It already showed on every month in Week and Month view, under the weeks, months with no posts of their own included, while Idea is among the statuses shown; the code is as it was, and the test now holds it to that. The Calendar view has no place for undated posts.
+
+**Verified**: `project-calendar.spec.ts`'s Idea test: in March 2027 (with the fixture's post) No Scheduled Date is the last band and the Idea the last row; in June 2027 (no posts of its own) No Scheduled Date is still there with its Idea.

@@ -75,7 +75,7 @@ test("project calendar — status filter narrows the visible rows", async ({ pag
   await expect(page.locator(".pname", { hasText: "Concept-Stage E2E" })).toBeVisible();
 });
 
-test("project calendar — a post with no date is an Idea, the team's only, under the weeks", async ({ page, frank }) => {
+test("project calendar — a post with no date is an Idea, the team's only, under the weeks in every month", async ({ page, frank }) => {
   // Wide enough for the filters themselves (below 1,600px they're in
   // the Filters button, narrow-window.spec.ts).
   await page.setViewportSize({ width: 1680, height: 900 });
@@ -91,10 +91,14 @@ test("project calendar — a post with no date is an Idea, the team's only, unde
   await frank.loginAsStaff(page);
   await page.goto(`/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty");
-  // In any month, under the weeks (direct instruction).
+  // In every month, under the weeks (direct instruction), with posts that
+  // month (March 2027, the fixture's) or none.
   await goToMonth(page, "March 2027");
   const band = page.locator("tr.ideaband");
   await expect(band).toHaveText(/No Scheduled Date\s*1 Idea/);
+  await expect(page.locator("tr.wkband").last()).toHaveClass(/ideaband/);
+  await expect(page.locator("tr[data-row]").last()).toContainText("Loyalty Card Idea");
+
   const row = page.locator("tr[data-row]", { hasText: "Loyalty Card Idea" });
   await expect(row.locator(".stg.idea")).toHaveText(/^0\.\s*Idea$/);
   // Not shown when Idea isn't among the statuses.
@@ -130,6 +134,9 @@ test("project calendar — a post with no date is an Idea, the team's only, unde
   await expect(again).toHaveCount(0);
   await expect(band).toHaveText(/No Scheduled Date\s*1 Idea/);
   await expect(page.locator("tr[data-row]", { hasText: "Loyalty Card Idea" }).locator(".stg.idea")).toHaveText(/^0\.\s*Idea$/);
+  // A month with no posts of its own: the Ideas still there.
+  await goToMonth(page, "June 2027");
+  await expect(page.locator("tr.ideaband")).toHaveText(/No Scheduled Date\s*1 Idea/);
 });
 
 test("project calendar — a client never sees an Idea", async ({ page, frank }) => {
