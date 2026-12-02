@@ -21,7 +21,7 @@ export interface NotificationRow {
   // For a comment, or a mention in one: who, and what they said.
   comment: { id: string; body: string; who: string } | null;
   // For a mention: who, what they wrote, and the project.
-  mention: { who: string; body: string; project: { id: string; name: string; client: string | null } } | null;
+  mention: { who: string; body: string; project: { id: string; name: string; client: string | null; clientId: string | null } } | null;
   created_at: string;
   read_at: string | null;
   creative: {
@@ -86,7 +86,7 @@ export function useNotifications(enabled = true) {
         if (!mentionIds.length) return;
         const { data: msgs } = await supabase
           .from("project_discussion")
-          .select("id, body, author_id, project:projects(id, name, client:clients(name))")
+          .select("id, body, author_id, project:projects(id, name, client:clients(id, name))")
           .in("id", mentionIds);
         const authorIds = [...new Set((msgs ?? []).map((m) => m.author_id as string))];
         const names = new Map<string, string>();
@@ -95,12 +95,12 @@ export function useNotifications(enabled = true) {
           for (const u of users ?? []) names.set(u.id as string, u.name as string);
         }
         for (const m of msgs ?? []) {
-          const project = m.project as unknown as { id: string; name: string; client: { name: string } | null } | null;
+          const project = m.project as unknown as { id: string; name: string; client: { id: string; name: string } | null } | null;
           if (!project) continue;
           mentions.set(m.id as string, {
             who: names.get(m.author_id as string) ?? "Someone",
             body: m.body as string,
-            project: { id: project.id, name: project.name, client: project.client?.name ?? null },
+            project: { id: project.id, name: project.name, client: project.client?.name ?? null, clientId: project.client?.id ?? null },
           });
         }
       };

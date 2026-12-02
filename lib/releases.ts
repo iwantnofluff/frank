@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.131.0",
+    date: "2026-12-02",
+    title: "Client Users, Missed Deadlines and mention counts",
+    changes: [
+      "The Clients table shows each client's people under Client Users, in full.",
+      "A red number beside a client's name counts your unread mentions there; click it to see them again at the bottom right.",
+      "A client's projects table shows each project's Missed Deadlines, in red: posts whose date has passed and aren't live.",
+      "Status is gone from both tables; the Active and Archived filters above them stay.",
+    ],
+  },
+  {
     version: "1.130.1",
     date: "2026-12-02",
     title: "Shorter Target Audience and Tone of Voice",

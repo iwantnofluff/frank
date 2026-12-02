@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { bandOf } from "@/lib/stage-labels";
 import { STAGE_COUNT } from "@/lib/stage-labels";
+import { isOverdue, isPastDue } from "@/lib/post-live";
 
 export interface ProjectCreativeStats {
   total: number;
@@ -22,6 +23,10 @@ export interface ProjectCreativeStats {
   // stage 1-3 it's sitting at, matching lib/stage-labels.ts's STAGE_TABLE
   // order exactly. Powers the client workspace table's 4 status columns.
   byStage: [number, number, number, number, number, number];
+  // Posts whose date shows red in the project's table (direct instruction,
+  // 2 Dec 2026): its live or publish date passed and it isn't live, or its
+  // Due Date passed and it isn't approved.
+  missed: number;
 }
 
 // Per-project creative counts for the client workspace's project rows
@@ -61,6 +66,7 @@ export function useProjectCreativeStats(clientId: string) {
           latestApprovedAt: null,
           latestActivityAt: null,
           byStage: [0, 0, 0, 0, 0, 0],
+          missed: 0,
         };
       }
       const projectIds = projects.map((p) => p.id);
@@ -69,7 +75,7 @@ export function useProjectCreativeStats(clientId: string) {
       const [{ data: creatives, error: creativesError }, { data: hiding, error: hidingError }] = await Promise.all([
         supabase
           .from("creatives")
-          .select("project_id, stage, exception, approved_at, created_at, status_id")
+          .select("project_id, stage, exception, approved_at, created_at, status_id, scheduled_at, due_on, publish_on")
           .in("project_id", projectIds)
           .is("archived_at", null),
         // Posts on a status that hides them (phase143) aren't counted. A
@@ -80,11 +86,13 @@ export function useProjectCreativeStats(clientId: string) {
       if (hidingError) throw hidingError;
       const hidden = new Set((hiding ?? []).map((r) => r.id as string));
 
+      const now = Date.now();
       for (const c of creatives) {
         if (c.status_id && hidden.has(c.status_id)) continue;
         const s = stats[c.project_id];
         if (!s) continue;
         s.total++;
+        if (isOverdue(c, now) || isPastDue(c, now)) s.missed++;
         if (c.stage >= 1 && c.stage <= STAGE_COUNT) s.byStage[c.stage - 1]++;
         const band = bandOf(c.stage, c.exception);
         if (band === "approved") {

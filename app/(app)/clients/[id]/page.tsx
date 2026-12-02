@@ -7,10 +7,6 @@ import { useClientDetail } from "@/hooks/use-client";
 import { useProjects, type ProjectListRow } from "@/hooks/use-projects";
 import { useProjectCreativeStats } from "@/hooks/use-project-creative-stats";
 import { useIsStaff } from "@/hooks/use-is-staff";
-import { useMyAgency } from "@/hooks/use-my-agency";
-import { useMyMembership } from "@/hooks/use-my-membership";
-import { useClientPeople, type ClientPerson } from "@/hooks/use-project-access";
-import { seesAllClients } from "@/lib/roles";
 import { useProjectFolders, type ProjectFolderRow } from "@/hooks/use-project-folders";
 import { useDeleteProjectFolder } from "@/hooks/use-delete-project-folder";
 import { KBadge } from "@/components/project/KBadge";
@@ -46,10 +42,9 @@ type ArchiveFilter = "active" | "archived";
 // track absorbs any difference.
 // In Production (phase102) sits between Concept and Internal Review.
 // Status (128px) matches the dashboard's own Status column width.
-const PROJECT_ROW_COLUMNS = "1fr 74px 96px 96px 90px 128px 92px";
-// With the Client Users column (direct instruction, 2 Dec 2026), for the
-// Owners and Admins who can see who's on each project.
-const PROJECT_ROW_COLUMNS_WITH_USERS = "1fr 170px 74px 96px 96px 90px 128px 92px";
+// Status went, and Missed Deadlines came in its place (direct instruction,
+// 2 Dec 2026).
+const PROJECT_ROW_COLUMNS = "1fr 74px 96px 96px 90px 96px 92px";
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -83,15 +78,6 @@ export default function ClientWorkspacePage({
   // A client's own people get the client wording (it used to follow the
   // "Preview as" switch, now gone).
   const asClient = !isStaff && !isStaffPending;
-  // Who from the client is on each project. Only Owners and Admins can read
-  // everyone's access (project_access_select), so only they get the column.
-  const { data: agency } = useMyAgency();
-  const { data: me } = useMyMembership(agency?.agencyId);
-  const isAdmin = !!me && !me.client_id && seesAllClients(me.role);
-  const { data: people } = useClientPeople(id, isAdmin);
-  const clientUsersOn = (projectId: string): ClientPerson[] =>
-    (people ?? []).filter((m) => m.kind === "client" && m.projectIds.includes(projectId));
-  const rowColumns = isAdmin ? PROJECT_ROW_COLUMNS_WITH_USERS : PROJECT_ROW_COLUMNS;
   const { data: folders } = useProjectFolders(id);
   const deleteFolder = useDeleteProjectFolder();
 
@@ -157,26 +143,13 @@ export default function ClientWorkspacePage({
   const showTable =
     filtered.length > 0 || (archiveFilter === "active" && (folders?.length ?? 0) > 0);
 
-  // Names, with anyone not yet signed up marked on hover.
-  function renderClientUsers(projectId: string) {
-    const on = clientUsersOn(projectId);
-    return (
-      <div
-        className="cusers ago"
-        title={on.length ? on.map((m) => (m.accepted ? m.name : `${m.name} (invited)`)).join("\n") : undefined}
-      >
-        {!people ? "…" : on.length ? on.map((m) => m.name).join(", ") : "—"}
-      </div>
-    );
-  }
-
   function renderProjectRow(p: ProjectListRow) {
     const s = projectStats?.[p.id];
     return (
       <Link
         href={`/projects/${p.id}`}
         className="crow"
-        style={{ gridTemplateColumns: rowColumns }}
+        style={{ gridTemplateColumns: PROJECT_ROW_COLUMNS }}
         key={p.id}
       >
         <div className="cname">
@@ -189,17 +162,13 @@ export default function ClientWorkspacePage({
             </span>
           </div>
         </div>
-        {isAdmin && renderClientUsers(p.id)}
         {[STAGE.concept, STAGE.production, STAGE.internal, STAGE.review].map((stage) => (
           <div key={stage} className="stagecount ago">
             {statsPending ? "…" : (s?.byStage[stage - 1] ?? 0)}
           </div>
         ))}
-        <div className="ago">
-          <span className={`tag ${p.archived_at ? "grey" : "blue"}`}>
-            <span className="dot" />
-            {p.archived_at ? "Archived" : "Active"}
-          </span>
+        <div className={`stagecount ago${s?.missed ? " missed" : ""}`}>
+          {statsPending ? "…" : (s?.missed ?? 0)}
         </div>
         <div className="ago">{formatDate(s?.latestApprovedAt ?? null)}</div>
       </Link>
@@ -360,14 +329,15 @@ export default function ClientWorkspacePage({
 
       {!projectsError && showTable && (
         <div className="clients">
-          <div className="crow head" style={{ gridTemplateColumns: rowColumns }}>
+          <div className="crow head" style={{ gridTemplateColumns: PROJECT_ROW_COLUMNS }}>
             <div>Project</div>
-            {isAdmin && <div className="cusers ago">Client Users</div>}
             <div className="ago">Concept</div>
             <div className="ago">In Production</div>
             <div className="ago">Internal Review</div>
             <div className="ago">Client Review</div>
-            <div className="ago">Status</div>
+            <div className="ago" title="Posts whose date has passed and aren't live, or are past their Due Date and not approved">
+              Missed Deadlines
+            </div>
             <div className="ago">Latest Approved</div>
           </div>
           {unfiled.map((p) => renderProjectRow(p))}

@@ -145,7 +145,7 @@ test("a project moves to another client, leaving its folder behind and its share
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${frank.clientId}`);
   const row = page.locator(".crow", { hasText: "E2E Test Project" });
-  await expect(row).toContainText("Active");
+  await expect(row).toBeVisible();
   // The project's profile opens from its own page (direct instruction).
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await page.getByRole("button", { name: "Settings", exact: true }).click();

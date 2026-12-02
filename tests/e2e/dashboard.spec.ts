@@ -73,8 +73,9 @@ test("dashboard — client row shows real Projects/Last activity data, not place
   const cells = row.locator("> div");
   // Fixture seeds exactly one active project for this client, and its one
   // creative was created moments ago by this same test run.
-  await expect(cells.nth(1)).not.toHaveText("…");
-  await expect(cells.nth(1)).toHaveText("1");
+  // Client, Client Users, Projects, Last Activity.
+  await expect(cells.nth(2)).not.toHaveText("…");
+  await expect(cells.nth(2)).toHaveText("1");
   await expect(cells.nth(3)).not.toHaveText("—");
   await expect(cells.nth(3)).not.toHaveText("…");
 });

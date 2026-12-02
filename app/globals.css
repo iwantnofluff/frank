@@ -1252,14 +1252,49 @@ body.lightrail .search input::placeholder {
   color: var(--muted);
   text-align: right;
 }
-/* A client page's Client Users column: names on one line, left-aligned
-   under its heading, the rest on hover. */
+/* The Clients table's Client Users: full names, wrapping a name at a time
+   onto the next line when they don't fit (direct instruction, 2 Dec 2026);
+   one not signed up yet in grey. */
 .crow .cusers {
-  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 5px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13.2px;
+  color: var(--ink);
+}
+.crow.head .cusers {
+  font-size: inherit;
+}
+.crow .cusers > span {
   white-space: nowrap;
+}
+.crow .cusers > .invited {
+  color: var(--muted);
+}
+/* A project's Missed Deadlines, in red when there are any. */
+.crow .missed {
+  color: var(--rose);
+  font-weight: 600;
+}
+/* Your unread mentions on a client: the bell's count, beside its name. */
+.crow .cname .cmentions {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--rose);
+  color: #fff;
+  font-size: 10.7px;
+  font-weight: 700;
+  vertical-align: 1px;
+  cursor: pointer;
+}
+.crow .cname .cmentions:hover {
+  filter: brightness(0.92);
 }
 .iconbtn {
   width: 30px;
@@ -16647,7 +16682,8 @@ tr.rowflash > td + td {
     grid-template-columns: minmax(0, 1fr) !important;
   }
   .clients .crow.head,
-  .clients .crow > .ago {
+  .clients .crow > .ago,
+  .clients .crow > .cusers {
     display: none;
   }
   /* A client's page goes straight to its projects: the brand overview is

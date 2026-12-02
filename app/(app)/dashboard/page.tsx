@@ -17,14 +17,17 @@ import { errorMessage } from "@/lib/errors";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useMyProfile, useMyFirstName } from "@/hooks/use-my-profile";
 import { addressed, pickGreeting } from "@/lib/greetings";
+import { useClientUsers } from "@/hooks/use-client-users";
+import { useNotifications } from "@/hooks/use-notifications";
+import { hrefOf, mentionClientId, showMentions } from "@/components/app-shell/MentionPop";
 
 type Filter = "active" | "archived";
 
-// Same final two column widths (date, then the actions menu) as the
-// client workspace's own project table's override, so the "..." button
-// lands in an identically-sized, identically-positioned slot on both
-// screens — see PROJECT_ROW_COLUMNS there.
-const CLIENT_ROW_COLUMNS = "1fr 96px 128px 92px";
+// Status went, and the team gets Client Users after Client, the full
+// names wrapping onto more lines as they need (direct instruction, 2 Dec
+// 2026).
+const CLIENT_ROW_COLUMNS = "1fr 96px 92px";
+const CLIENT_ROW_COLUMNS_WITH_USERS = "minmax(0, 1fr) minmax(0, 1fr) 96px 92px";
 
 function clientInitials(name: string) {
   return name
@@ -66,6 +69,20 @@ export default function DashboardPage() {
   // row-level security error (reported directly), so they don't see it.
   const { data: me } = useMyMembership(agency?.agencyId);
   const canAddClient = confirmedStaff && !!me && !me.client_id && seesAllClients(me.role);
+  const { data: clientUsers, isPending: clientUsersPending } = useClientUsers(confirmedStaff);
+  const rowColumns = confirmedStaff ? CLIENT_ROW_COLUMNS_WITH_USERS : CLIENT_ROW_COLUMNS;
+  // Your unread mentions on each client (direct instruction): its count
+  // opens them at the bottom right again, dismissed ones included.
+  const { data: notifications } = useNotifications();
+  const mentionsByClient = useMemo(() => {
+    const by: Record<string, string[]> = {};
+    for (const n of notifications ?? []) {
+      const clientId = mentionClientId(n);
+      if (n.read_at || !clientId || !hrefOf(n)) continue;
+      (by[clientId] ??= []).push(n.id);
+    }
+    return by;
+  }, [notifications]);
 
   const touring = useTouring();
   const filtered = useMemo(() => {
@@ -195,17 +212,20 @@ export default function DashboardPage() {
 
       {!isError && filtered.length > 0 && (
         <div className="clients" data-tour="clients">
-          <div className="crow head" style={{ gridTemplateColumns: CLIENT_ROW_COLUMNS }}>
+          <div className="crow head" style={{ gridTemplateColumns: rowColumns }}>
             <div>Client</div>
+            {confirmedStaff && <div className="cusers">Client Users</div>}
             <div className="ago">Projects</div>
-            <div className="ago">Status</div>
             <div className="ago">Last Activity</div>
           </div>
-          {filtered.map((c) => (
+          {filtered.map((c) => {
+            const mentions = mentionsByClient[c.id] ?? [];
+            const users = clientUsers?.[c.id] ?? [];
+            return (
             <Link
               href={`/clients/${c.id}`}
               className="crow"
-              style={{ gridTemplateColumns: CLIENT_ROW_COLUMNS }}
+              style={{ gridTemplateColumns: rowColumns }}
               key={c.id}
             >
               <div className="cname">
@@ -228,26 +248,59 @@ export default function DashboardPage() {
                   <b>
                     {c.name}
                     {c.is_sample && <span className="tag amber sample-tag">Sample</span>}
+                    {mentions.length > 0 && (
+                      // In the row's link, so a span that acts as a button
+                      // rather than a button inside it.
+                      <span
+                        className="cmentions"
+                        role="button"
+                        tabIndex={0}
+                        title="Show your unread mentions"
+                        aria-label={`${mentions.length} unread ${mentions.length === 1 ? "mention" : "mentions"}, show them`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          showMentions(mentions);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key !== "Enter" && e.key !== " ") return;
+                          e.preventDefault();
+                          e.stopPropagation();
+                          showMentions(mentions);
+                        }}
+                      >
+                        {mentions.length > 99 ? "99+" : mentions.length}
+                      </span>
+                    )}
                   </b>
                   <span>{c.industry || "—"}</span>
                 </div>
               </div>
+              {confirmedStaff && (
+                <div className="cusers">
+                  {clientUsersPending ? (
+                    "…"
+                  ) : users.length ? (
+                    users.map((u, i) => (
+                      <span key={u.userId} className={u.accepted ? undefined : "invited"} title={u.accepted ? undefined : "Invited, not signed up yet"}>
+                        {u.name}
+                        {i < users.length - 1 ? "," : ""}
+                      </span>
+                    ))
+                  ) : (
+                    "—"
+                  )}
+                </div>
+              )}
               <div className="ago">
                 {clientStatsPending ? "…" : (clientListStats?.[c.id]?.activeProjectCount ?? 0)}
-              </div>
-              <div className="ago">
-                {/* A hidden sample, listed during a walkthrough, isn't one of
-                    the archived clients. */}
-                <span className={`tag ${c.archived_at && !c.is_sample ? "grey" : "blue"}`}>
-                  <span className="dot" />
-                  {c.archived_at && !c.is_sample ? "Archived" : "Active"}
-                </span>
               </div>
               <div className="ago">
                 {clientStatsPending ? "…" : formatDate(clientListStats?.[c.id]?.lastActivityAt ?? null)}
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       )}
 

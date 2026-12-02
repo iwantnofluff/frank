@@ -36,9 +36,34 @@ function subscribe(listener: () => void) {
   };
 }
 
+// Brought back on request (direct instruction, 2 Dec 2026: a client's
+// count on the Clients table opens its mentions here again): those
+// mentions alone, dismissed ones included, until they're put away again.
+type Focus = { ids: string[] | null; version: number };
+let focus: Focus = { ids: null, version: 0 };
+const focusListeners = new Set<() => void>();
+export function showMentions(ids: string[]) {
+  const stored = JSON.parse(readStore()) as string[];
+  writeStore(stored.filter((id) => !ids.includes(id)));
+  focus = { ids, version: focus.version + 1 };
+  focusListeners.forEach((l) => l());
+}
+function subscribeFocus(listener: () => void) {
+  focusListeners.add(listener);
+  return () => {
+    focusListeners.delete(listener);
+  };
+}
+const noFocus: Focus = { ids: null, version: 0 };
+
+// The client a mention is about, for its count on the Clients table.
+export function mentionClientId(n: NotificationRow): string | null {
+  return n.kind === "comment_mention" ? (n.creative?.project?.client?.id ?? null) : (n.mention?.project.clientId ?? null);
+}
+
 // Where a mention opens: the post at that comment, or the project's
 // Discussion.
-function hrefOf(n: NotificationRow): string | null {
+export function hrefOf(n: NotificationRow): string | null {
   if (n.kind === "comment_mention" && n.creative && n.comment) return `/creatives/${n.creative.id}?comment=${n.comment.id}`;
   if (n.kind === "discussion_mention" && n.mention) return `/projects/${n.mention.project.id}?panel=discussion`;
   return null;
@@ -49,6 +74,12 @@ function hrefOf(n: NotificationRow): string | null {
 // next time it is. Open Post goes there and marks it read; Dismiss puts it
 // away here only, the bell keeping it either way.
 export function MentionPop() {
+  const f = useSyncExternalStore(subscribeFocus, () => focus, () => noFocus);
+  // Starting again at the first each time it's brought back.
+  return <MentionStack key={f.version} focusIds={f.ids} />;
+}
+
+function MentionStack({ focusIds }: { focusIds: string[] | null }) {
   const router = useRouter();
   const { data: user } = useCurrentUser();
   const uid = user?.id;
@@ -62,7 +93,10 @@ export function MentionPop() {
   // newest first; it stays in range as they're put away.
   const [at, setAt] = useState(0);
 
-  const waiting = gone === null ? [] : (data ?? []).filter((n) => !n.read_at && !gone.includes(n.id) && hrefOf(n) !== null);
+  const unread = gone === null ? [] : (data ?? []).filter((n) => !n.read_at && !gone.includes(n.id) && hrefOf(n) !== null);
+  // Brought back: just those, while any are left.
+  const focused = focusIds ? unread.filter((n) => focusIds.includes(n.id)) : [];
+  const waiting = focused.length ? focused : unread;
   const index = Math.min(at, Math.max(waiting.length - 1, 0));
   const n = waiting[index];
   if (!n) return null;
