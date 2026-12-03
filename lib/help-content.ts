@@ -529,7 +529,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
-          "Every project of yours, each in a table by month, with Week, Month and Calendar views, and each post's own page.",
+          "Every project of yours, each in a table by month, with Table and Calendar views, and each post's own page.",
           "You comment as yourself, with your photo.",
           "Comment in Concept as well as Client Review: Approve Concept on a post's concept, and Approve when it's in Client Review if your agency lets you approve.",
           "Pin a spot on the artwork, mark an area, or select words in the caption to comment on just those. Reply, edit, and resolve your own comments, and filter them.",

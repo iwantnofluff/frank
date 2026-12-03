@@ -50,7 +50,7 @@ import type { FocusTarget } from "@/components/creative-review/CreativeModal";
 
 import { CopySummaryText } from "@/components/project/CopySummaryText";
 import { CopyCaptionChip } from "@/components/project/CopyCaptionChip";
-import { getMonthWeeks, getWeekDays, isoWeekNumber, dateKey } from "@/lib/calendar-weeks";
+import { getMonthWeeks, isoWeekNumber, dateKey } from "@/lib/calendar-weeks";
 import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 import { ArtworkCell } from "@/components/project/ArtworkCell";
@@ -118,7 +118,9 @@ const MONTH_NAMES = [
 const MONTH_ABBR = MONTH_NAMES.map((m) => m.slice(0, 3));
 const DAY_ABBR = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-type ViewMode = "week" | "month" | "calendar";
+// The table (a month of posts as rows) or the calendar (direct instruction,
+// 3 Dec 2026: Week went; Table is the old Month).
+type ViewMode = "table" | "calendar";
 
 // Week/Date/Day are frozen — always shown, always sticky (left offsets
 // below match their fixed widths) — not offered in the Columns picker.
@@ -318,10 +320,10 @@ export function ProjectCalendarTable({
   const today = useMemo(() => new Date(), []);
   const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : today));
   useFocusRow(focusPostId);
-  const [viewMode, setViewMode] = useState<ViewMode>("month");
+  const [viewMode, setViewMode] = useState<ViewMode>("table");
   // The draft row lives in the table, so opening one from the Calendar grid
   // switches to the Month table (the prototype refuses instead).
-  if (draftRow && viewMode === "calendar") setViewMode("month");
+  if (draftRow && viewMode === "calendar") setViewMode("table");
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
@@ -341,7 +343,7 @@ export function ProjectCalendarTable({
     [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter, typeFilter],
   )
 
-  // Checkbox multi-select — table views only (Week/Month), not the
+  // Checkbox multi-select — the Table view only, not the
   // Calendar grid. Cleared whenever the underlying row set changes (the
   // page's own Active/Archived toggle, or a successful archive/restore),
   // so a stale selection never lingers pointing at rows no longer shown.
@@ -804,7 +806,7 @@ export function ProjectCalendarTable({
   }, [creatives, shownFilter]);
 
   const weeks = useMemo(() => {
-    const dayChunks = viewMode === "week" ? [getWeekDays(anchor)] : getMonthWeeks(anchor.getFullYear(), anchor.getMonth());
+    const dayChunks = getMonthWeeks(anchor.getFullYear(), anchor.getMonth());
     return dayChunks
       .map((days) => {
         const keys = new Set(days.map(dateKey));
@@ -812,7 +814,7 @@ export function ProjectCalendarTable({
         return { days, items };
       })
       .filter((w) => w.items.length > 0);
-  }, [filtered, anchor, viewMode]);
+  }, [filtered, anchor]);
 
   // Ideas (direct instruction): posts with no Publish Date yet, in their
   // own section under the weeks whatever the month, while Idea is among
@@ -911,43 +913,19 @@ export function ProjectCalendarTable({
   const customColumnByKey = new Map(customColumns.map((c) => [`cx:${c.id}`, c]));
 
   function goPrev() {
-    if (viewMode === "week") {
-      setAnchor((a) => {
-        const next = new Date(a);
-        next.setDate(next.getDate() - 7);
-        return next;
-      });
-    } else {
-      setAnchor((a) => new Date(a.getFullYear(), a.getMonth() - 1, 1));
-    }
+    setAnchor((a) => new Date(a.getFullYear(), a.getMonth() - 1, 1));
   }
   function goNext() {
-    if (viewMode === "week") {
-      setAnchor((a) => {
-        const next = new Date(a);
-        next.setDate(next.getDate() + 7);
-        return next;
-      });
-    } else {
-      setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + 1, 1));
-    }
+    setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + 1, 1));
   }
   function goToday() {
     setAnchor(today);
   }
-  // Whether the month or week shown is today's.
-  const awayFromToday =
-    viewMode === "week"
-      ? dateKey(getWeekDays(anchor)[0]) !== dateKey(getWeekDays(today)[0])
-      : anchor.getFullYear() !== today.getFullYear() || anchor.getMonth() !== today.getMonth();
+  // Whether the month shown is today's.
+  const awayFromToday = anchor.getFullYear() !== today.getFullYear() || anchor.getMonth() !== today.getMonth();
 
-  const monthLabel = useMemo(() => {
-    // The month short, never in full (direct instruction): "Nov 2026".
-    if (viewMode !== "week") return `${MONTH_ABBR[anchor.getMonth()]} ${anchor.getFullYear()}`;
-    const days = getWeekDays(anchor);
-    const [start, end] = [days[0], days[6]];
-    return `${start.getDate()} ${MONTH_ABBR[start.getMonth()]} – ${end.getDate()} ${MONTH_ABBR[end.getMonth()]} ${end.getFullYear()}`;
-  }, [anchor, viewMode]);
+  // The month short, never in full (direct instruction): "Nov 2026".
+  const monthLabel = `${MONTH_ABBR[anchor.getMonth()]} ${anchor.getFullYear()}`;
 
   const todayKey = dateKey(today);
 
@@ -1058,24 +1036,21 @@ export function ProjectCalendarTable({
           </button>
         </div>
         <div className="calmonth">{monthLabel}</div>
-        {/* Only once moved off the current month or week (direct
-            instruction, 3 Dec 2026): there, it would do nothing. */}
-        {awayFromToday && (
-          <button className="btn sm" type="button" onClick={goToday}>
-            Today
-          </button>
-        )}
         <div className="seg2">
-          <button type="button" aria-pressed={viewMode === "week"} onClick={() => setViewMode("week")}>
-            Week
-          </button>
-          <button type="button" aria-pressed={viewMode === "month"} onClick={() => setViewMode("month")}>
-            Month
+          <button type="button" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")}>
+            Table
           </button>
           <button type="button" aria-pressed={viewMode === "calendar"} onClick={() => setViewMode("calendar")}>
             Calendar
           </button>
         </div>
+        {/* After Calendar (direct instruction, 3 Dec 2026), and only once
+            moved off the current month: there, it would do nothing. */}
+        {awayFromToday && (
+          <button className="btn sm" type="button" onClick={goToday}>
+            Today
+          </button>
+        )}
         <div style={{ flex: 1 }} />
         {/* Status, Language, Platform, Type and Active/Archived in one
             Filters button at every width (direct instruction, 3 Dec 2026:
@@ -1421,7 +1396,7 @@ export function ProjectCalendarTable({
                         </span>
                       </td>
                     </tr>
-                  ) : viewMode === "month" && (
+                  ) : (
                     <tr className="wkband">
                       <td colSpan={columns.length + (isStaff ? 1 : 0)}>
                         <span className="bandin">

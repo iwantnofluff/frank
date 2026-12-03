@@ -7381,3 +7381,21 @@ Asked directly whether the tables need Today, then decided directly: shown only 
 Reported directly after 1.136.1: on the page the two buttons sit just right, 10px in from the video's top and right; expanded they should sit the same. Expanded, they were 16px from the screen's edge, but the video doesn't always fill the screen's width (black at either side on a taller phone), so they sat at the video's very edge. Now, expanded on a phone, they're 10px in from the video's own top and right, Comment 44px under Collapse as on the page, wherever the video sits: its edges worked out from the player's size and the video's shape, as the timeline's foot already is. The drawn phone on a computer keeps its button 10px inside the video too.
 
 **Verified**: in the app, in a throwaway spec with a 9:16 Reel: at 390 by 844 (black either side) and 390 by 640 (the video the screen's height), Collapse 10px from the video's top and right and Comment 54px from its top; in the drawn phone at 1,440 by 900, 10px (7px drawn, the phone scaled). Looked at a screenshot. `video-review.spec.ts` now expects 10px from the video's corner; it, `mobile-post` and `review-back-expand` pass.
+
+## Week, Month and Calendar never move (1.138.0, 2026-12-03)
+
+Asked directly: Week, Month and Calendar should never change size or move when clicked, even if that sets them a little further right. They moved with what sat before them: the date (at least 130px, but a week's range, "30 Nov – 6 Dec 2026", is longer than a month's, "Dec 2026") and, since 1.137.1, Today coming and going. The date is now always 170px, room for the longest it says (a week across two years, "28 Dec – 3 Jan 2027"), and Today keeps its room when hidden (invisible, out of the tab order and screen readers). The switch now sits about 110px further right than before 1.137.1. Both tables.
+
+**Verified**: `project-calendar.spec.ts` now checks the switch's left edge stays the same through Week, Month, Calendar and Today, that Today is hidden on the current month and week, and that "28 Dec – 3 Jan 2027" fits the date's room. `project-calendar.png` changed only in the switch's place, looked at before updating it. `project-calendar`, `continuous-calendar` and `narrow-window` pass on the local test database.
+
+## Table and Calendar only: Week gone (1.138.0, 2026-12-03)
+
+Decided directly: only a Table and a Calendar view, "easier". Week is gone from both tables; Table is what Month was (a month of posts as rows, under their week bands), and the table opens on it as it opened on Month. The arrows and Today move by the month. A deliberate difference from the prototype, whose switch was Week, Month and Calendar. The view isn't saved with a view or a link, so nothing saved changes. With no week's range to show, the date's room is back to a month's (90px, the widest, "May 2028"), so the switch sits a little further left than in the last entry, and still never moves. The tour's step, the Help and the New Project window now say Table and Calendar.
+
+**Verified**: `project-calendar.spec.ts` now checks the switch is Table and Calendar, Table first and picked, its left edge the same through Next, Calendar, Table and Today, Today only off this month, and every month's name fits the date's room; Calendar mode's test goes back by Table. `project-calendar.png` changed only in the switch, looked at before updating it. `project-calendar`, `continuous-calendar`, `narrow-window`, `frank-tour` and `new-project` pass on the local test database.
+
+## Today after Calendar (1.138.0, 2026-12-03)
+
+Asked directly: Today after Calendar. It's now the switch's right-hand neighbour in both tables, shown only once moved off the current month, as before. Coming after the switch, its showing moves nothing, so it no longer keeps its room while hidden: the switch sits straight after the date.
+
+**Verified**: `project-calendar.spec.ts` also checks Today starts right of the switch, which still doesn't move. `project-calendar.png` changed only in the switch's place, looked at before updating it. `project-calendar` and `continuous-calendar` pass.

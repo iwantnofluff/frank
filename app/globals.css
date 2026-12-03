@@ -1593,10 +1593,14 @@ body.lightrail .search input::placeholder {
   stroke-linejoin: round;
   display: block;
 }
+/* One width for every month it shows (the widest, "May 2028"), so Table
+   and Calendar never move beside it (direct instruction, 3 Dec 2026). */
 .calmonth {
   font-size: 14.7px;
   font-weight: 600;
-  min-width: 130px;
+  flex: none;
+  width: 90px;
+  white-space: nowrap;
 }
 .tblwrap {
   overflow-x: auto;

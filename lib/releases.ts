@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.138.0",
+    date: "2026-12-03",
+    title: "Table and Calendar views",
+    changes: [
+      "A project's views are now Table (a month at a time, as Month was) and Calendar; Week has gone.",
+      "Table and Calendar stay put when you switch between them, and Today sits after them, once you've moved off the current month.",
+    ],
+  },
+  {
     version: "1.137.2",
     date: "2026-12-03",
     title: "Reel buttons placed as on the page",

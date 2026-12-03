@@ -203,7 +203,7 @@ test("project calendar — Calendar mode renders the day grid and hides the Colu
   await expect(page.locator(".ev", { hasText: "E2E Test Creative" })).toBeVisible();
   await expect(page.locator('button:has-text("Columns")')).toHaveCount(0);
 
-  await page.click('button[aria-pressed]:has-text("Month")');
+  await page.click('button[aria-pressed]:has-text("Table")');
   await expect(page.locator(".tbl")).toBeVisible();
   await expect(page.locator('button:has-text("Columns")')).toBeVisible();
 });
@@ -647,24 +647,42 @@ test("project calendar — back from a post, the table is on the view it was on"
   await expect(page.locator('.vtab[aria-selected="true"]', { hasText: "Main Table" })).toBeVisible({ timeout: 15_000 });
 });
 
-// Today only once moved off the current month or week (direct instruction,
-// 3 Dec 2026): on it, Today would do nothing.
-test("project calendar — Today shows only away from the current month or week", async ({ page, frank }) => {
+// Today after Calendar, and only once moved off the current month (direct
+// instruction, 3 Dec 2026): on it, Today would do nothing. Table and Calendar (Week went, Table
+// is the old Month) never move, whatever's picked or shown.
+test("project calendar — Table and Calendar only, never moving; Today only away from this month", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty");
-  const today = page.locator(".calbar").getByRole("button", { name: "Today", exact: true });
+  const bar = page.locator(".calbar");
+  await expect(bar.locator(".seg2 button")).toHaveText(["Table", "Calendar"]);
+  await expect(bar.locator(".seg2 button[aria-pressed=true]")).toHaveText("Table");
+  const today = bar.getByRole("button", { name: "Today", exact: true });
   const month = page.locator(".calmonth");
   const now = await month.textContent();
-  await expect(today).toHaveCount(0);
+  const at = () => bar.locator(".seg2").evaluate((e) => Math.round(e.getBoundingClientRect().left));
+  const x = await at();
+  await expect(today).toBeHidden();
   await page.click('.calnav button[title="Next"]');
   await expect(today).toBeVisible();
+  expect(await at()).toBe(x);
+  // After Calendar (direct instruction).
+  const switchRight = await bar.locator(".seg2").evaluate((e) => e.getBoundingClientRect().right);
+  expect((await today.boundingBox())!.x).toBeGreaterThan(switchRight);
+  for (const mode of ["Calendar", "Table"]) {
+    await bar.getByRole("button", { name: mode, exact: true }).click();
+    expect(await at()).toBe(x);
+  }
   await today.click();
   await expect(month).toHaveText(now ?? "");
-  await expect(today).toHaveCount(0);
-  // The same by the week.
-  await page.locator(".calbar").getByRole("button", { name: "Week", exact: true }).click();
-  await expect(today).toHaveCount(0);
-  await page.click('.calnav button[title="Previous"]');
-  await expect(today).toBeVisible();
+  await expect(today).toBeHidden();
+  expect(await at()).toBe(x);
+  // Every month's name fits the date's room.
+  const fits = await month.evaluate((e) =>
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].every((m) => {
+      e.textContent = `${m} 2028`;
+      return e.scrollWidth <= e.clientWidth;
+    }),
+  );
+  expect(fits).toBe(true);
 });

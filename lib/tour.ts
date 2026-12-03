@@ -474,8 +474,8 @@ export const GUIDES: Record<string, TourStep[]> = {
       id: "pp-views",
       place: "project",
       spot: [".seg2"],
-      title: "Week, Month or Calendar",
-      body: "See the planner as a table by week or month, or as a calendar.",
+      title: "Table or Calendar",
+      body: "See the planner as a table, a month at a time, or as a calendar.",
     },
     {
       id: "pp-new",

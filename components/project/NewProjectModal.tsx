@@ -240,7 +240,7 @@ export function NewProjectModal({
             <span className="kt">
               <b>Content Planner</b>
               <span>
-                Goes live on a date. You get Week, Month and Calendar views with a publish date
+                Goes live on a date. You get Table and Calendar views with a publish date
                 on every piece.
               </span>
               <span className="keg">Social Media · Paid Campaigns</span>
