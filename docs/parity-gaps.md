@@ -7353,3 +7353,13 @@ Reported directly after 1.136.0, from a phone: expanded, Comment sat beside Coll
 Reported directly: on a phone the "Frank 1.136.1 is ready. Reload to get it." notice wrapped its words. It already spanned the screen less 12px each side; the words shared their line with Later and Reload. Below 900px the words now take a line of their own, the buttons under them at the right. The review link's "This page has been updated" notice is laid out the same.
 
 **Verified**: at 390px with a newer version faked, in a throwaway spec: the words one line (20px tall, 336px wide) in a 366px notice, Later and Reload beneath at the right. Looked at a screenshot. `updates.spec.ts` passes.
+
+## The calendar's posts without a time, more room, and their status (1.137.0, 2026-12-03)
+
+Asked directly: on the Calendar view, no time on a post; a little more room between its name and its formats; and its status at the bottom left. Each post now shows its name, then 4px down its formats, then 4px down its status as a small pill in the stage's colour, worded as the table's Status pill (`postStatusText` in `lib/project-statuses.ts`: its status, "2a. In Progress (Content)", where it has one, else the stage, or Changes Requested / Rejected). A client sees the stage, as in the table (the project's statuses are the team's). The same on a Project's calendar.
+
+**Verified**: unit test for `postStatusText`. In the app, in a throwaway spec with a Reel at Client Review, a Carousel and Story at 2a and a Post at Approved: no time on any, the formats under the name, the statuses "2a. In Progress (Content)", "4. Client Review" and "5. Approved" at the foot. Looked at a screenshot of the month. `project-calendar` and `continuous-calendar` pass (33 tests).
+
+Then, reported directly from live: the status shouldn't sit beside the post's coloured line but under it, at the post's foot; and the days slid out from under their names, the grid running off the page, while an empty month lined up. The day columns had been `1fr` each, whose least is their content, so a day with long formats grew and pushed the rest. Now the days and their names are seven equal columns (`minmax(0, 1fr)`) whatever is in them, the status a line of its own at the foot of each post from its left edge, and a post's formats one under the other when two don't fit the day, only a name longer than the day cut short.
+
+**Verified**: in the app at 1,440px, with posts like the report's (two long formats each, LinkedIn Carousel (Document) among them): every day 185px, its left edge under its name's, the grid ending inside the page; two months on, empty, the same. Looked at a screenshot. `project-calendar` and `continuous-calendar` pass.

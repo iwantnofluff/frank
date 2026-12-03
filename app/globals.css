@@ -2369,9 +2369,12 @@ input[type="checkbox"]:disabled::after {
 }
 
 /* Calendar grid ("Calendar" mode) — month grid of day cells. */
+/* Seven equal days, whatever's in them (reported directly: long formats
+   widened their day, so the days slid from under their names and the
+   grid ran off the page). */
 .calhead {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   background: #fafbfc;
   border-bottom: 1px solid var(--line);
 }
@@ -2383,11 +2386,12 @@ input[type="checkbox"]:disabled::after {
 }
 .calgrid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   border: 1px solid var(--line-2);
   border-top: none;
 }
 .cell {
+  min-width: 0;
   min-height: 124px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -2461,7 +2465,27 @@ input[type="checkbox"]:disabled::after {
   display: flex;
   align-items: center;
   gap: 4px;
+  /* A little room under the name (direct instruction, 3 Dec 2026). */
+  margin-top: 4px;
+}
+/* The post's status on a line of its own at its foot, from the left edge
+   under the bar rather than beside it (direct instruction): its pill,
+   small, one line. */
+.ev {
+  flex-wrap: wrap;
+}
+.ev .estat {
+  flex-basis: 100%;
+  display: flex;
   margin-top: 1px;
+  min-width: 0;
+}
+.ev .estat .stg {
+  font-size: 10px;
+  padding: 1px 5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ev .etm {
   font-size: 11.2px;
@@ -3454,9 +3478,12 @@ a.fd-ref:hover {
   background: var(--stage-review-bg);
   color: var(--stage-review-ink);
 }
-/* On the calendar: smaller, on one line, a long one cut short. */
+/* On the calendar: smaller, a second under the first when both don't fit
+   the day (its days are of equal width), and only a name longer than the
+   day cut short. */
 .fmtchips.sm {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: 3px;
   overflow: hidden;
 }
 .fmtchips.sm .fmtchip {
@@ -9835,6 +9862,7 @@ button.avatar {
   display: grid;
   place-items: center;
   border-radius: 50%;
+  /* Black at half, so it reads on any artwork (direct instruction). */
   background: rgba(0, 0, 0, 0.5);
   color: #fff;
 }
@@ -9868,7 +9896,6 @@ button.avatar {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  /* Black at half, so it reads on any artwork (direct instruction). */
   background: rgba(0, 0, 0, 0.5);
   color: #fff;
 }
@@ -9882,6 +9909,12 @@ button.avatar {
 }
 .qcmt-btn.under-expand {
   top: 54px;
+}
+/* Expanded, the same column as on the page, Comment under Collapse
+   (direct instruction), further in from the screen's edge. */
+.vplayer.full .vexpand {
+  top: 16px;
+  right: 16px;
 }
 .vplayer.full .qcmt-btn.under-expand {
   top: 60px;
@@ -9910,12 +9943,6 @@ body.qcomment .rv-team aside > .composer {
    stays at the foot. */
 body.qcomment .m-bar .rv-account {
   display: none;
-/* Expanded, the same column as on the page, Comment under Collapse
-   (direct instruction), further in from the screen's edge. */
-.vplayer.full .vexpand {
-  top: 16px;
-  right: 16px;
-}
 }
 .qcmt-head {
   position: fixed;
@@ -14900,6 +14927,12 @@ textarea.bin.tallbox {
 @media (max-width: 899px) {
   .updready {
     width: calc(100% - 24px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 8px;
+  }
+  .updready span {
+    flex-basis: 100%;
   }
 }
 @keyframes updready-in {
@@ -14927,12 +14960,6 @@ textarea.bin.tallbox {
   margin-left: 2px;
   color: var(--muted);
   flex-shrink: 0;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    row-gap: 8px;
-  }
-  .updready span {
-    flex-basis: 100%;
   transition:
     background-color var(--dur-fast) var(--ease-std),
     color var(--dur-fast) var(--ease-std);

@@ -1242,6 +1242,7 @@ export function ContinuousCalendarTable({
           month={anchor.getMonth()}
           creatives={creatives}
           filter={shownFilter}
+          statuses={projectStatuses}
         />
       ) : weeks.length === 0 && ideas.length === 0 && !draftRow ? (
         <div className="empty">

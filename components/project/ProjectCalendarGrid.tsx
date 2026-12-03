@@ -9,13 +9,10 @@ import { getMonthGridDays, dateKey } from "@/lib/calendar-weeks";
 import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopover";
 import { FormatChips } from "@/components/project/FormatChips";
 import { postFormats } from "@/lib/formats";
+import { postStatusText, type StatusLike } from "@/lib/project-statuses";
 
 const DAY_ABBR = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_PER_CELL = 3;
-
-function timeOf(dt: Date) {
-  return `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
-}
 
 // Ports frank-prototype.html's "Calendar" mode (renderCal()'s calendar
 // branch) — a real month grid, not the Month-mode table. "+N more"
@@ -26,12 +23,16 @@ export function ProjectCalendarGrid({
   month,
   creatives,
   filter,
+  statuses,
 }: {
   year: number;
   month: number;
   creatives: CreativeListRow[];
   // The table's status and platform filters (lib/post-filters.ts).
   filter: PostFilter;
+  // The project's statuses, for each post's (the team's; a client sees the
+  // stage, as in the table).
+  statuses?: StatusLike[];
 }) {
   const router = useRouter();
   const today = useMemo(() => new Date(), []);
@@ -95,7 +96,7 @@ export function ProjectCalendarGrid({
               className={`cell${out ? " out" : ""}${isToday ? " today" : ""}${weekend && !out ? " wknd" : ""}`}
             >
               <span className="dnum">{dt.getDate()}</span>
-              {shown.map(({ c, dt: itemDt }) => {
+              {shown.map(({ c }) => {
                 const color = stageColor(c.stage, c.exception);
                 return (
                   <button
@@ -109,10 +110,20 @@ export function ProjectCalendarGrid({
                     <span className="bar4" style={{ background: color }} />
                     <span className="ebody">
                       <span className="et">{c.name}</span>
-                      <span className="erow">
-                        <span className="etm">{timeOf(itemDt)}</span>
-                        {/* Its formats, coloured (direct instruction). */}
-                        {postFormats(c).length > 0 && <FormatChips ids={postFormats(c)} small />}
+                      {/* Its formats, coloured (direct instruction); no time
+                          (direct instruction, 3 Dec 2026). */}
+                      {postFormats(c).length > 0 && (
+                        <span className="erow">
+                          <FormatChips ids={postFormats(c)} small />
+                        </span>
+                      )}
+                    </span>
+                    {/* Its status on a line of its own at the foot, from the
+                        left edge, not beside the bar (direct instruction, 3
+                        Dec 2026), as its pill says it. */}
+                    <span className="estat">
+                      <span className="stg" style={{ background: color }}>
+                        {postStatusText(c, statuses, "scheduled")}
                       </span>
                     </span>
                   </button>
