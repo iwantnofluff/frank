@@ -19,21 +19,33 @@ export interface DesignCheckInput {
   hasLogo: boolean;
   // The client's Knowledge notes, each with its section.
   brandNotes: string[];
+  // A video (3 Dec 2026): its frames' titles in time order, in place of
+  // slides, and whether its thumbnail follows them.
+  video?: { frameTitles: string[]; hasThumbnail: boolean };
 }
 
 export function buildDesignCheckPrompt(input: DesignCheckInput): string {
-  const { noun, slides, earlier, hasLogo, brandNotes } = input;
+  const { noun, slides, earlier, hasLogo, brandNotes, video } = input;
   const n = noun.toLowerCase();
   const parts: string[] = [
     "You review social media artwork for a design agency's team before it goes to the client. You judge the design, not the words.",
   ];
   const attached: string[] = [];
   if (hasLogo) attached.push(`an image titled "Client logo": the client's own logo`);
-  attached.push(
-    slides === 1
-      ? `an image titled "${noun} 1": the artwork being checked`
-      : `${slides} images titled "${noun} 1" to "${noun} ${slides}": the artwork being checked, one ${n} each`,
-  );
+  if (video) {
+    const titles = video.frameTitles;
+    attached.push(
+      titles.length === 1
+        ? `an image titled "${titles[0]}": a still frame from the video being checked`
+        : `${titles.length} images titled "${titles[0]}" to "${titles[titles.length - 1]}": still frames from the video being checked, in time order`,
+    );
+    if (video.hasThumbnail) attached.push(`an image titled "Thumbnail": the video's cover image, also being checked`);
+  } else
+    attached.push(
+      slides === 1
+        ? `an image titled "${noun} 1": the artwork being checked`
+        : `${slides} images titled "${noun} 1" to "${noun} ${slides}": the artwork being checked, one ${n} each`,
+    );
   if (earlier > 0)
     attached.push(
       `${earlier} image${earlier === 1 ? "" : "s"} titled "Earlier post 1"${earlier > 1 ? ` to "Earlier post ${earlier}"` : ""}: the client's most recent approved posts, newest first, showing how their posts usually look`,
@@ -49,7 +61,9 @@ export function buildDesignCheckPrompt(input: DesignCheckInput): string {
       `Logo Position: ${compare ? "where the logo sits (which corner or edge, how far in) and whether that matches where it usually sits on the earlier posts" : "where the logo sits and whether it is clear of the edges and other elements"}.`,
       `Fonts: ${brandNotes.length ? "if the brand knowledge names the brand's fonts, whether the artwork uses them; otherwise " : ""}${compare ? "whether the typefaces look consistent with the earlier posts (serif or sans-serif, weight, width, style)" : "whether the typefaces work together, with no more than two families"}. Don't claim to name a font you can't be sure of; describe it.`,
       "Visual Hierarchy: alignment (text and elements on a shared edge or centre line), size (the most important words largest, then a clear order), proximity (related things together, unrelated apart), contrast and spacing (legible, nothing cramped or touching the edges).",
-      `For a carousel, judge every ${n} and name the ${n} when something is wrong on only some of them.`,
+      video
+        ? `Judge the video across its frames${video.hasThumbnail ? " and the thumbnail" : ""}, and name the frame's time (or the thumbnail) when something is wrong on only some of them. A frame with no logo or text is fine if they appear elsewhere in the video.`
+        : `For a carousel, judge every ${n} and name the ${n} when something is wrong on only some of them.`,
       "Each is OK when it's right, and WARN when something should change: say exactly what and where, plainly, in one or two sentences.",
       "Reply with exactly 4 blocks, in the order above, separated by a line containing only ---, each written as:",
       "TONE: OK or WARN",

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.133.0",
+    date: "2026-12-03",
+    title: "Check Creative and Check Design read videos",
+    changes: [
+      "On a video post, Check Creative reads a frame every 2 seconds (frames where nothing changed are left out) and the thumbnail, checks the words on screen against the Text on Image, and gives Frank's view of the video: the hook, story flow, pacing, sound off, safe zones, brand and call to action. It goes by the VO script, as it can't hear the sound.",
+      "Check Design reads the video's frames and thumbnail too. Each is still one AI request.",
+    ],
+  },
+  {
     version: "1.132.1",
     date: "2026-12-03",
     title: "Added columns marked",

@@ -14,6 +14,8 @@ import { CxCell } from "@/components/project/CxCell";
 import type { CreativeRow } from "@/hooks/use-creative";
 import { useCopyVersions, type CopyVersionRow } from "@/hooks/use-copy-versions";
 import { useCreativeVersions, versionSlides, type CreativeVersionRow } from "@/hooks/use-creative-versions";
+import { useArtworkUrl } from "@/hooks/use-asset-signed-url";
+import { videoFrames, type VideoFrame } from "@/lib/video-frames";
 import { useCreateCreative } from "@/hooks/use-create-creative";
 import { useUpdateCreativeCx } from "@/hooks/use-update-creative-cx";
 import { PostChangedError, useUpdateBrief, type BriefFields } from "@/hooks/use-update-brief";
@@ -229,9 +231,10 @@ const CHECK_SECTION_DESCRIPTIONS: Record<CheckKind, string> = {
   wiifm:
     "Whether this copy leads with a real reader benefit, and draws on the workspace's own reference material.",
   brand: "Whether this copy fits this client's brand knowledge — tone, client rules, and anything else documented for them.",
-  creative: "Whether each slide of the latest artwork says what its Text on Image says: missing or changed words, misspellings, wrong numbers.",
+  creative:
+    "Whether each slide of the latest artwork says what its Text on Image says: missing or changed words, misspellings, wrong numbers. On a video, Frank reads a frame every 2 seconds and the thumbnail, then gives its view of the hook, story, pacing, sound-off viewing, safe zones, brand and call to action.",
   design:
-    "The latest artwork's logo size and position and its fonts, against this client's last 10 Approved or Live posts and any fonts named in their Knowledge, and its visual hierarchy: alignment, size, proximity and spacing.",
+    "The latest artwork's logo size and position and its fonts, against this client's last 10 Approved or Live posts and any fonts named in their Knowledge, and its visual hierarchy: alignment, size, proximity and spacing. On a video, its frames and thumbnail.",
 };
 
 // The two checks that read the artwork (direct instruction), each its own
@@ -253,6 +256,16 @@ const ARTWORK_CHECKS = {
     what: "in the design",
   },
 } as const;
+
+// What a check on a video read (3 Dec 2026): its frames, every 2 seconds
+// with repeats left out, and its thumbnail.
+function videoSource(kind: "creative" | "design", video: { frames: number; thumbnail: boolean }, compared: number | undefined): string {
+  const read = `${video.frames} frame${video.frames === 1 ? "" : "s"} of the latest video${video.thumbnail ? " and its thumbnail" : ""}`;
+  if (kind === "creative") return `Checked ${read}. Frank can't hear the sound, so it went by the VO script.`;
+  return compared
+    ? `Checked ${read} against this client's last ${compared === 1 ? "Approved or Live post" : `${compared} Approved or Live posts`}.`
+    : `Checked ${read} on their own: no earlier Approved or Live posts with artwork to compare with.`;
+}
 
 // While a check runs (direct instruction): as proofreading's wait, with
 // Draft with Frank's dots.
@@ -411,6 +424,7 @@ function ArtworkCheck({
   versionId,
   hasArtwork,
   hasText,
+  videoKey,
 }: {
   kind: "creative" | "design";
   creativeId: string;
@@ -418,15 +432,20 @@ function ArtworkCheck({
   versionId: string | null;
   hasArtwork: boolean;
   hasText: boolean;
+  // The latest artwork when it's one video: its frames go with the check.
+  videoKey: string | null;
 }) {
   const check = ARTWORK_CHECKS[kind];
+  const videoUrl = useArtworkUrl(videoKey ?? undefined);
   const [findings, setFindings] = useState<CheckFinding[] | null>(null);
   const [compared, setCompared] = useState<number | undefined>(undefined);
+  const [video, setVideo] = useState<{ frames: number; thumbnail: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   // By finding, while the window's open: acknowledged, ignored, or posted.
   const [marks, setMarks] = useState<Record<number, "ack" | "ignored" | "posted">>({});
-  const canRun = hasArtwork && (hasText || !check.needsText);
+  // A video's words are checked when written; its view is given either way.
+  const canRun = hasArtwork && (hasText || !check.needsText || !!videoKey);
 
   async function run() {
     if (!canRun || running) return;
@@ -434,15 +453,22 @@ function ArtworkCheck({
     setError(null);
     setMarks({});
     try {
+      let sent: { frames: VideoFrame[]; duration: number } | null = null;
+      if (videoKey) {
+        const url = videoUrl.data ?? (await videoUrl.refetch()).data;
+        if (!url) throw new Error("Frank couldn't open this video to read its frames.");
+        sent = await videoFrames(videoKey, url);
+      }
       const res = await fetch(check.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ creativeId }),
+        body: JSON.stringify({ creativeId, ...(sent ? { frames: sent.frames, duration: sent.duration } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Couldn't run this check");
       setFindings(data.findings);
       setCompared(data.compared);
+      setVideo(data.video ?? null);
     } catch (err) {
       setError(errorMessage(err, "Couldn't run this check"));
     } finally {
@@ -454,7 +480,7 @@ function ArtworkCheck({
     ? kind === "design"
       ? "Upload the artwork first, then check its design."
       : "Upload the artwork first, then check it against its Text on Image."
-    : check.needsText && !hasText
+    : check.needsText && !hasText && !videoKey
       ? "Write the Text on Image on the Production tab first, then check the artwork against it."
       : null;
 
@@ -474,7 +500,7 @@ function ArtworkCheck({
   const commentText = checkCommentText(
     CHECK_LABELS[kind],
     acked.map(({ f }) => f),
-    `${acked.length} thing${acked.length === 1 ? "" : "s"} to fix ${check.what}.`,
+    `${acked.length} thing${acked.length === 1 ? "" : "s"} to fix ${video ? "in the video" : check.what}.`,
   );
   const markPosted = () =>
     setMarks((all) => {
@@ -502,10 +528,10 @@ function ArtworkCheck({
               <b>{CHECK_LABELS[kind]}</b>
               <span className="tdim">
                 {open.length
-                  ? `${open.length} to look at${matched.length ? `; ${matched.join(", ")} ${kind === "design" ? (matched.length === 1 ? "looks right" : "look right") : matched.length === 1 ? "matches" : "match"}` : ""}`
+                  ? `${open.length} to look at${matched.length ? `; ${matched.join(", ")} ${kind === "design" || video ? (matched.length === 1 ? "looks right" : "look right") : matched.length === 1 ? "matches" : "match"}` : ""}`
                   : warns.length
                     ? "Nothing left to look at"
-                    : kind === "design"
+                    : kind === "design" || video
                       ? `${matched.join(", ").replace(/, ([^,]*)$/, " and $1")} all look right`
                       : "Every one matches its Text on Image"}
               </span>
@@ -558,7 +584,7 @@ function ArtworkCheck({
               onPosted={markPosted}
             />
           )}
-          <p className="checksource">{check.source(compared)}</p>
+          <p className="checksource">{video ? videoSource(kind, video, compared) : check.source(compared)}</p>
         </>
       )}
     </div>
@@ -1151,6 +1177,7 @@ function CheckSection({
   knowledgeLoading,
   projectId,
   copyVersionNo,
+  videoKey,
 }: {
   kind: CheckKind;
   creativeId: string;
@@ -1166,9 +1193,12 @@ function CheckSection({
   knowledgeLoading: boolean;
   projectId?: string;
   copyVersionNo?: number | null;
+  videoKey: string | null;
 }) {
   if (kind === "creative" || kind === "design")
-    return <ArtworkCheck kind={kind} creativeId={creativeId} versionId={versionId} hasArtwork={hasArtwork} hasText={hasText} />;
+    return (
+      <ArtworkCheck kind={kind} creativeId={creativeId} versionId={versionId} hasArtwork={hasArtwork} hasText={hasText} videoKey={videoKey} />
+    );
   return (
     <LiveCheck
       kind={kind}
@@ -1267,6 +1297,11 @@ export function CreativeModal(props: CreativeModalProps) {
   // about to add rather than a generic "Save".
   const nextCopyVersionNo = (latestCopyVersion?.version_no ?? 0) + 1;
   const latestCreativeVersionNo = creativeVersions[0]?.version_no ?? 0;
+  // The latest artwork when it's one video, whose frames the artwork checks
+  // read (3 Dec 2026).
+  const latestSlides = versionSlides(creativeVersions[0]);
+  const singleVideoKey =
+    latestSlides.length === 1 && latestSlides[0].asset.mime_type.startsWith("video/") ? latestSlides[0].asset.storage_key : null;
   const nextCreativeVersionNo = latestCreativeVersionNo + 1;
 
   // ---- Brief tab state ----------------------------------------------
@@ -3597,6 +3632,7 @@ export function CreativeModal(props: CreativeModalProps) {
                 knowledgeLoading={kind === "wiifm" ? agencyKnowledgeLoading : clientKnowledgeLoading}
                 projectId={projectId}
                 copyVersionNo={latestCopyVersion?.version_no ?? null}
+                videoKey={singleVideoKey}
               />
               {kind === "wiifm" && isVideo && (
                 <>

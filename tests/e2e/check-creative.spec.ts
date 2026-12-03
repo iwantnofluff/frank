@@ -138,3 +138,108 @@ test("findings are acknowledged or ignored, and Add To Comments fills a box with
   await expect(cp.getByText("BOOK A CALL TODAY")).toHaveCount(0);
   await ctx.close();
 });
+
+// A post that is one video (direct instruction, 3 Dec 2026): the browser
+// takes a frame every 2 seconds, leaving out repeats, and sends them with
+// either check; Text on Image isn't needed for Frank's view of it.
+async function videoPost(frank: { agencyId: string; creativeId: string; staffEmail: string }, file: Buffer | null) {
+  const { data: staff } = await admin.from("users").select("id").eq("email", frank.staffEmail).single();
+  const key = `${frank.agencyId}/${frank.creativeId}/${crypto.randomUUID()}-reel.mp4`;
+  // Storage takes MP4, not WebM; the browser reads the file for what it is.
+  if (file) expect((await admin.storage.from("assets").upload(key, file, { contentType: "video/mp4" })).error).toBeNull();
+  const { data: asset } = await admin
+    .from("assets")
+    .insert({ agency_id: frank.agencyId, storage_key: key, filename: "reel.mp4", mime_type: "video/mp4", bytes: file?.length ?? 1, created_by: staff!.id })
+    .select("id")
+    .single();
+  await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: asset!.id, created_by: staff!.id });
+  await admin.from("creatives").update({ format: "ig_reel", formats: ["ig_reel"], slide_text: [] }).eq("id", frank.creativeId);
+  return key;
+}
+
+test("a video's check sends its frames, a repeat left out, with no Text on Image needed", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/dashboard`);
+  // 5 seconds, recorded in the browser: one card for 3.5 seconds, then
+  // another, so the frame at 2 seconds repeats the first.
+  const b64: string = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = 180;
+    c.height = 320;
+    const ctx = c.getContext("2d")!;
+    const rec = new MediaRecorder(c.captureStream(15), { mimeType: "video/webm" });
+    const chunks: Blob[] = [];
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    const start = performance.now();
+    rec.start(250);
+    await new Promise<void>((resolve) => {
+      const tick = () => {
+        const s = (performance.now() - start) / 1000;
+        ctx.fillStyle = s < 3.5 ? "#1d4ed8" : "#b91c1c";
+        ctx.fillRect(0, 0, 180, 320);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(s < 3.5 ? "Slow mornings?" : "Book now", 20, 160);
+        if (s < 5.3) requestAnimationFrame(tick);
+        else resolve();
+      };
+      tick();
+    });
+    rec.stop();
+    await new Promise((r) => (rec.onstop = r));
+    const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  });
+  const key = await videoPost(frank, Buffer.from(b64, "base64"));
+
+  // The AI's answer seeded, never asked for here.
+  let sent: { frames?: { t: number; data: string }[]; duration?: number } = {};
+  await page.route("**/api/ai/check-creative", (route) => {
+    sent = JSON.parse(route.request().postData() ?? "{}");
+    return route.fulfill({
+      json: {
+        findings: [
+          { tone: "ok", title: "Hook", body: "Opens on a question." },
+          { tone: "warn", title: "Call To Action", body: "Book now is only on screen for a moment." },
+        ],
+        video: { frames: 2, thumbnail: false },
+      },
+    });
+  });
+  await openChecks(page, frank.creativeId);
+  await expect(page.getByText("Write the Text on Image on the Production tab first")).toHaveCount(0);
+  await page.getByRole("button", { name: "Check Creative" }).click();
+  const box = page.getByRole("region", { name: "Check Creative findings" });
+  await expect(box).toContainText("1 to look at; Hook looks right", { timeout: 30_000 });
+  await expect(page.getByText("Checked 2 frames of the latest video. Frank can't hear the sound, so it went by the VO script.")).toBeVisible();
+  // Taken at 0, 2, 4 and the end; 2 repeats 0 and the end repeats 4, so
+  // two frames go, as JPEGs.
+  expect(sent.frames?.map((f) => f.t)).toEqual([0, 4]);
+  expect(sent.duration).toBeGreaterThan(5);
+  for (const f of sent.frames ?? []) expect(Buffer.from(f.data, "base64").subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+
+  await box.getByRole("button", { name: "Acknowledge: Call To Action" }).click();
+  await page.getByRole("button", { name: "Add To Comments" }).click();
+  await expect(page.getByRole("textbox", { name: "Comment to add" })).toHaveValue(
+    "Check Creative: 1 thing to fix in the video.\n\nCall To Action: Book now is only on screen for a moment.",
+  );
+  await admin.storage.from("assets").remove([key]);
+});
+
+test("a video check with no frames is refused before any AI call, for both checks", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await videoPost(frank, null);
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/dashboard`);
+  for (const endpoint of ["check-creative", "check-design"]) {
+    const res = await page.request.post(`${APP_URL}/api/ai/${endpoint}`, {
+      data: { creativeId: frank.creativeId, frames: [{ t: 0, data: Buffer.from("not an image").toString("base64") }] },
+    });
+    expect(res.status()).toBe(400);
+    expect((await res.json()).error).toBe("Frank couldn't read any frames from this video. Try the check again.");
+  }
+  expect(await usage(frank.agencyId)).toBe(0);
+});

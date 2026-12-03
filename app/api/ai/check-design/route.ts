@@ -5,6 +5,7 @@ import type { Attachment } from "@/lib/ai/attachment";
 import { loadArtworkImage } from "@/lib/ai/artwork-image";
 import { modelById } from "@/lib/ai/models";
 import { buildDesignCheckPrompt, designCheckFindings } from "@/lib/ai/build-design-check-prompt";
+import { frameAttachments, spread } from "@/lib/ai/frame-attachments";
 import { CREATIVE_VERSIONS_SELECT, versionSlides, type CreativeVersionRow } from "@/lib/creative-queries";
 import { frameLimits, postFormats } from "@/lib/formats";
 import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
@@ -27,6 +28,10 @@ const SECTION_LABELS: Record<string, string> = Object.fromEntries(KNOWLEDGE_SECT
 // and the basics of visual hierarchy. The team's only; one call through
 // runAiTask, so the agency's monthly cap and usage log apply. Claude only,
 // as Check Creative: the other providers don't send images.
+//
+// A post that is one video (direct instruction, 3 Dec 2026): up to 10 of
+// the frames the browser sends (lib/video-frames.ts), spread evenly, and
+// its latest thumbnail, in place of slides.
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -34,7 +39,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-  let body: { creativeId?: string };
+  let body: { creativeId?: string; frames?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -75,10 +80,10 @@ export async function POST(request: Request) {
     .eq("creative_id", post.id)
     .order("version_no", { ascending: false })
     .limit(1);
-  const slides = versionSlides((versions?.[0] ?? null) as unknown as CreativeVersionRow | null)
-    .filter((s) => s.asset.mime_type.startsWith("image/"))
-    .slice(0, MAX_SLIDES);
-  if (!slides.length) return NextResponse.json({ error: "Upload the artwork first, then check it." }, { status: 400 });
+  const allSlides = versionSlides((versions?.[0] ?? null) as unknown as CreativeVersionRow | null);
+  const isVideo = allSlides.length === 1 && allSlides[0].asset.mime_type.startsWith("video/");
+  const slides = allSlides.filter((s) => s.asset.mime_type.startsWith("image/")).slice(0, MAX_SLIDES);
+  if (!slides.length && !isVideo) return NextResponse.json({ error: "Upload the artwork first, then check it." }, { status: 400 });
 
   const noun = frameLimits(postFormats({ format: post.format, formats: post.formats }))?.noun ?? "Image";
   const clientId = (post.projects as unknown as { client_id: string } | null)?.client_id ?? null;
@@ -101,8 +106,32 @@ export async function POST(request: Request) {
     }
   }
 
-  // The post's own slides, numbered as the team numbers them.
+  // The post's own slides, numbered as the team numbers them; a video's
+  // frames and thumbnail.
   let shown = 0;
+  let video: { frameTitles: string[]; hasThumbnail: boolean } | undefined;
+  if (isVideo) {
+    const frames = spread(frameAttachments(body.frames).attachments, MAX_SLIDES);
+    if (!frames.length) {
+      return NextResponse.json({ error: "Frank couldn't read any frames from this video. Try the check again." }, { status: 400 });
+    }
+    const frameTitles: string[] = [];
+    for (const f of frames) {
+      const bytes = Buffer.from(f.base64, "base64");
+      if (add({ bytes, mediaType: f.mediaType as Attachment["mediaType"] }, f.title)) frameTitles.push(f.title);
+    }
+    const { data: thumbs } = await supabase
+      .from("thumbnail_versions")
+      .select("asset:assets(storage_key)")
+      .eq("creative_id", post.id)
+      .not("asset_id", "is", null)
+      .order("version_no", { ascending: false })
+      .limit(1);
+    const thumbKey = (thumbs?.[0]?.asset as unknown as { storage_key: string } | null)?.storage_key;
+    const hasThumbnail = !!thumbKey && add(await loadArtworkImage(supabase, thumbKey), "Thumbnail");
+    video = { frameTitles, hasThumbnail };
+    shown = frameTitles.length + (hasThumbnail ? 1 : 0);
+  }
   for (const s of slides) {
     if (add(await loadArtworkImage(supabase, s.asset.storage_key), `${noun} ${shown + 1}`)) shown++;
   }
@@ -162,8 +191,12 @@ export async function POST(request: Request) {
     .filter((n) => n.body?.trim() && !isPendingNote(n))
     .map((n) => `[${SECTION_LABELS[n.section] ?? n.section}] ${n.body!.trim()}`);
 
-  const prompt = buildDesignCheckPrompt({ noun, slides: shown, earlier, hasLogo, brandNotes });
+  const prompt = buildDesignCheckPrompt({ noun, slides: shown, earlier, hasLogo, brandNotes, video });
   const result = await runAiTask(supabase, post.agency_id, user.id, "check_design", prompt, attachments);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
-  return NextResponse.json({ findings: designCheckFindings(result.text ?? ""), compared: earlier });
+  return NextResponse.json({
+    findings: designCheckFindings(result.text ?? ""),
+    compared: earlier,
+    ...(video ? { video: { frames: video.frameTitles.length, thumbnail: video.hasThumbnail } } : {}),
+  });
 }

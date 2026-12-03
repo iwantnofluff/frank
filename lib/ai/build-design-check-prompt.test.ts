@@ -46,3 +46,17 @@ test("designCheckFindings — by order when no title names an area", () => {
   assert.equal(found[1].tone, "warn");
   assert.equal(found[1].title, "Logo Position");
 });
+
+test("buildDesignCheckPrompt — a video's frames and thumbnail in place of slides", () => {
+  const prompt = buildDesignCheckPrompt({
+    noun: "Image",
+    slides: 4,
+    earlier: 2,
+    hasLogo: true,
+    brandNotes: [],
+    video: { frameTitles: ["Frame at 0:00", "Frame at 0:02", "Frame at 0:06"], hasThumbnail: true },
+  });
+  assert.match(prompt, /"Client logo"[^]*"Frame at 0:00" to "Frame at 0:06": still frames[^]*"Thumbnail": the video's cover image[^]*"Earlier post 1" to "Earlier post 2"/);
+  assert.doesNotMatch(prompt, /"Image 1"|For a carousel/);
+  assert.match(prompt, /Judge the video across its frames and the thumbnail/);
+});

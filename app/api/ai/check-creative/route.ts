@@ -5,8 +5,10 @@ import type { Attachment } from "@/lib/ai/attachment";
 import { loadArtworkImage } from "@/lib/ai/artwork-image";
 import { modelById } from "@/lib/ai/models";
 import { buildCreativeCheckPrompt, creativeCheckFindings, type CreativeCheckSlide } from "@/lib/ai/build-creative-check-prompt";
+import { buildVideoCheckPrompt, videoCheckAreas, videoCheckFindings } from "@/lib/ai/build-video-check-prompt";
+import { frameAttachments } from "@/lib/ai/frame-attachments";
 import { CREATIVE_VERSIONS_SELECT, versionSlides, type CreativeVersionRow } from "@/lib/creative-queries";
-import { frameLimits, postFormats } from "@/lib/formats";
+import { formatsLabel, frameLimits, postFormats } from "@/lib/formats";
 
 // This check's limit for all its images together, so one check's request
 // (and what it costs against the cap) stays predictable.
@@ -17,6 +19,11 @@ const MAX_COMBINED_BYTES = 20 * 1024 * 1024;
 // call through runAiTask, so the agency's monthly cap and usage log apply.
 // Only Claude reads images here (lib/ai/providers), so another model is
 // told so rather than sent images it would ignore.
+//
+// A post that is one video (direct instruction, 3 Dec 2026): the browser
+// sends its frames, every 2 seconds (lib/video-frames.ts), and Frank
+// checks their words, the thumbnail's, and gives its own view of the video
+// (lib/ai/build-video-check-prompt.ts), in the same one request.
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -24,7 +31,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-  let body: { creativeId?: string };
+  let body: { creativeId?: string; frames?: unknown; duration?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -35,7 +42,7 @@ export async function POST(request: Request) {
   // Read as the caller: RLS decides whether they can see it at all.
   const { data: post } = await supabase
     .from("creatives")
-    .select("id, agency_id, format, formats, slide_count, slide_text")
+    .select("id, agency_id, format, formats, slide_count, slide_text, thumbnail_text, voiceover")
     .eq("id", body.creativeId)
     .maybeSingle();
   if (!post) return NextResponse.json({ error: "This post isn't available" }, { status: 404 });
@@ -76,6 +83,18 @@ export async function POST(request: Request) {
     ? Math.min(Math.max(post.slide_count ?? frames.min, frames.min, slides.length), frames.max)
     : 1;
   if (!slides.length) return NextResponse.json({ error: "Upload the artwork first, then check it." }, { status: 400 });
+  if (count === 1 && slides.length === 1 && slides[0].asset.mime_type.startsWith("video/")) {
+    return checkVideo(supabase, user.id, {
+      agencyId: post.agency_id,
+      creativeId: post.id,
+      formatLabel: formatsLabel(formats),
+      textOnImage: texts[0] ?? "",
+      thumbnailText: post.thumbnail_text ?? "",
+      voiceover: post.voiceover ?? "",
+      frames: body.frames,
+      duration: typeof body.duration === "number" && Number.isFinite(body.duration) ? body.duration : 0,
+    });
+  }
   if (!texts.some((t) => t.trim())) {
     return NextResponse.json({ error: "Write the Text on Image first, on the Production tab, then check it." }, { status: 400 });
   }
@@ -118,4 +137,45 @@ export async function POST(request: Request) {
   const result = await runAiTask(supabase, post.agency_id, user.id, "check_creative", buildCreativeCheckPrompt(checkSlides, noun), attachments);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
   return NextResponse.json({ findings: creativeCheckFindings(checkSlides, result.text ?? "", noun) });
+}
+
+// One video: its frames, its latest thumbnail, and Frank's view.
+async function checkVideo(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  v: {
+    agencyId: string;
+    creativeId: string;
+    formatLabel: string;
+    textOnImage: string;
+    thumbnailText: string;
+    voiceover: string;
+    frames: unknown;
+    duration: number;
+  },
+) {
+  const { times, attachments } = frameAttachments(v.frames);
+  if (!attachments.length) {
+    return NextResponse.json({ error: "Frank couldn't read any frames from this video. Try the check again." }, { status: 400 });
+  }
+  const { data: thumbs } = await supabase
+    .from("thumbnail_versions")
+    .select("asset:assets(storage_key)")
+    .eq("creative_id", v.creativeId)
+    .not("asset_id", "is", null)
+    .order("version_no", { ascending: false })
+    .limit(1);
+  const thumbKey = (thumbs?.[0]?.asset as unknown as { storage_key: string } | null)?.storage_key;
+  const thumb = thumbKey ? await loadArtworkImage(supabase, thumbKey) : null;
+  const combined = attachments.reduce((n, a) => n + a.base64.length * 0.75, 0);
+  const hasThumbnail = !!thumb && combined + thumb.bytes.length <= MAX_COMBINED_BYTES;
+  if (hasThumbnail) attachments.push({ base64: Buffer.from(thumb.bytes).toString("base64"), mediaType: thumb.mediaType, title: "Thumbnail" });
+
+  const input = { ...v, frameTimes: times, hasThumbnail };
+  const result = await runAiTask(supabase, v.agencyId, userId, "check_creative", buildVideoCheckPrompt(input), attachments);
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json({
+    findings: videoCheckFindings(result.text ?? "", videoCheckAreas(input)),
+    video: { frames: times.length, thumbnail: hasThumbnail },
+  });
 }
