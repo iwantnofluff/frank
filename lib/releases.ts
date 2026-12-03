@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.137.1",
+    date: "2026-12-03",
+    title: "Calendar statuses at the foot, and Today when needed",
+    changes: [
+      "On the Calendar view, a post's status sits at the bottom of its day.",
+      "Today shows only once you've moved off the current month or week, where it brings you back.",
+    ],
+  },
+  {
     version: "1.137.0",
     date: "2026-12-03",
     title: "Statuses on the calendar",

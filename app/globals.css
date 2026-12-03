@@ -2474,6 +2474,22 @@ input[type="checkbox"]:disabled::after {
 .ev {
   flex-wrap: wrap;
 }
+/* The status at the foot of the day (direct instruction, 3 Dec 2026): the
+   day a column, its posts sharing its height, each one's status line
+   pushed to its own foot (align-content), so one post's sits at the day's
+   bottom. The date and +N more keep their own size. */
+.calgrid .cell {
+  display: flex;
+  flex-direction: column;
+}
+.calgrid .cell > .dnum,
+.calgrid .cell > .more {
+  align-self: flex-start;
+}
+.calgrid .cell > .ev {
+  flex: 1 1 auto;
+  align-content: space-between;
+}
 .ev .estat {
   flex-basis: 100%;
   display: flex;

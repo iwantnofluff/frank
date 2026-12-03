@@ -646,3 +646,25 @@ test("project calendar — back from a post, the table is on the view it was on"
   await page.goBack();
   await expect(page.locator('.vtab[aria-selected="true"]', { hasText: "Main Table" })).toBeVisible({ timeout: 15_000 });
 });
+
+// Today only once moved off the current month or week (direct instruction,
+// 3 Dec 2026): on it, Today would do nothing.
+test("project calendar — Today shows only away from the current month or week", async ({ page, frank }) => {
+  await frank.loginAsStaff(page);
+  await page.goto(`/projects/${frank.projectId}`);
+  await page.waitForSelector(".tblwrap, .empty");
+  const today = page.locator(".calbar").getByRole("button", { name: "Today", exact: true });
+  const month = page.locator(".calmonth");
+  const now = await month.textContent();
+  await expect(today).toHaveCount(0);
+  await page.click('.calnav button[title="Next"]');
+  await expect(today).toBeVisible();
+  await today.click();
+  await expect(month).toHaveText(now ?? "");
+  await expect(today).toHaveCount(0);
+  // The same by the week.
+  await page.locator(".calbar").getByRole("button", { name: "Week", exact: true }).click();
+  await expect(today).toHaveCount(0);
+  await page.click('.calnav button[title="Previous"]');
+  await expect(today).toBeVisible();
+});

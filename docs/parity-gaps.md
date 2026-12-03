@@ -7363,3 +7363,15 @@ Asked directly: on the Calendar view, no time on a post; a little more room betw
 Then, reported directly from live: the status shouldn't sit beside the post's coloured line but under it, at the post's foot; and the days slid out from under their names, the grid running off the page, while an empty month lined up. The day columns had been `1fr` each, whose least is their content, so a day with long formats grew and pushed the rest. Now the days and their names are seven equal columns (`minmax(0, 1fr)`) whatever is in them, the status a line of its own at the foot of each post from its left edge, and a post's formats one under the other when two don't fit the day, only a name longer than the day cut short.
 
 **Verified**: in the app at 1,440px, with posts like the report's (two long formats each, LinkedIn Carousel (Document) among them): every day 185px, its left edge under its name's, the grid ending inside the page; two months on, empty, the same. Looked at a screenshot. `project-calendar` and `continuous-calendar` pass.
+
+## The calendar's status at the foot of the day (1.137.1, 2026-12-03)
+
+Asked directly after 1.137.0: a post's status should start from the bottom of its day, not straight after its formats. A day on the calendar is now a column: its posts share its height, each one's status line pushed to its own foot, so a day's one post has its status at the day's bottom, level with its neighbours'. With two or three posts the last one's is at the bottom and each other's at the foot of its share. The date and "+N more" keep their own size.
+
+**Verified**: in the app at 1,440px, in a throwaway spec with days of one post and of two: each one-post day's status 12px from the day's bottom (its padding), the same across days; in the two-post day, the second's 12px from the bottom. Looked at a screenshot. `project-calendar` and `continuous-calendar` pass.
+
+## Today only away from the current month or week (1.137.1, 2026-12-03)
+
+Asked directly whether the tables need Today, then decided directly: shown only once moved off the current month (or week, in Week). It only ever brings the table back to the month or week holding today, so on it, where the table opens, it did nothing. A deliberate difference from the prototype, whose Today (`#calToday`) always shows on a Content Planner. Both tables; the phone's Today, which goes to the nearest post, is unchanged.
+
+**Verified**: `project-calendar.spec.ts` now checks Today is absent on the current month, shown after Next, takes the table back and goes, and the same by the week. `project-calendar.png` changed only where Today was (Week, Month and Calendar moved left into its place), looked at before updating it. `project-calendar`, `continuous-calendar` and `narrow-window` pass on the local test database.

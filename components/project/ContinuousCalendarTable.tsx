@@ -871,6 +871,11 @@ export function ContinuousCalendarTable({
   function goToday() {
     setAnchor(today);
   }
+  // Whether the month or week shown is today's.
+  const awayFromToday =
+    viewMode === "week"
+      ? dateKey(getWeekDays(anchor)[0]) !== dateKey(getWeekDays(today)[0])
+      : anchor.getFullYear() !== today.getFullYear() || anchor.getMonth() !== today.getMonth();
 
   const monthLabel = useMemo(() => {
     // The month short, never in full (direct instruction): "Nov 2026".
@@ -989,9 +994,13 @@ export function ContinuousCalendarTable({
           </button>
         </div>
         <div className="calmonth">{monthLabel}</div>
-        <button className="btn sm" type="button" onClick={goToday}>
-          Today
-        </button>
+        {/* Only once moved off the current month or week (direct
+            instruction, 3 Dec 2026): there, it would do nothing. */}
+        {awayFromToday && (
+          <button className="btn sm" type="button" onClick={goToday}>
+            Today
+          </button>
+        )}
         <div className="seg2">
           <button type="button" aria-pressed={viewMode === "week"} onClick={() => setViewMode("week")}>
             Week
