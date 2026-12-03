@@ -11,6 +11,7 @@ import { NoArtwork } from "@/components/creative-review/NoArtwork";
 import { dayMonth } from "@/lib/artwork-removal";
 import { CarouselNav } from "@/components/creative-review/CarouselNav";
 import { slideFrames } from "@/lib/slide-frames";
+import { QuickCommentButton } from "./QuickComment";
 
 // The image area of a post on the review link (phone and desktop): the
 // artwork, a carousel's slides with arrows, or "No artwork yet".
@@ -169,6 +170,8 @@ export function ReviewMedia({
             // The format's shape until the image's own is known.
             style={{ width: "100%", aspectRatio: `auto ${aspectRatioCss(format, active.sizes)}` }}
           />
+          {/* Comment, over the top right, on a phone (QuickComment). */}
+          <QuickCommentButton className="over-image" />
           <AnnotationLayer
             mode={shown && canPlace ? controller.toolMode : null}
             pins={here.flatMap((m) => (m.anchor.type === "pin" ? [{ ...m.anchor, commentId: m.commentId }] : []))}

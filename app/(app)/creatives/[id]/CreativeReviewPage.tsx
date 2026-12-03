@@ -46,6 +46,7 @@ import { AnnotationLayer, type ToolMode } from "@/components/creative-review/Ann
 import { NoArtwork } from "@/components/creative-review/NoArtwork";
 import { CarouselNav } from "@/components/creative-review/CarouselNav";
 import { VideoPlayer, type FrameApi, type TimelineMarker } from "@/components/creative-review/VideoPlayer";
+import { QuickCommentBar, QuickCommentButton, QuickCommentContext } from "@/components/review/QuickComment";
 import { CaptionHighlighter } from "@/components/creative-review/CaptionHighlighter";
 import { useProjectPresence } from "@/hooks/use-project-presence";
 import { PresenceAvatars, firstName } from "@/components/app-shell/PresenceAvatars";
@@ -715,6 +716,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
             // The format's shape until the image's own is known.
             style={{ aspectRatio: `auto ${aspectRatioCss(shownFormat, creative.sizes)}` }}
           />
+          {/* Comment, over the top right, on a phone (QuickComment). */}
+          <QuickCommentButton className="over-image" />
           <AnnotationLayer
             mode={toolMode}
             pins={pins}
@@ -771,6 +774,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
   if (phone) {
     const status = pillOptions.find((o) => o.id === creative.status_id);
     return (
+      // The comment bubble over the artwork (QuickComment).
+      <QuickCommentContext.Provider value={true}>
+      <QuickCommentBar />
       <MobilePost
         projectId={creative.project_id}
         postId={creative.id}
@@ -800,6 +806,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
         comments={comments}
         commentJump={showComments ? <CommentCountJump count={(allComments ?? []).length} scope="app" /> : null}
       />
+      </QuickCommentContext.Provider>
     );
   }
 

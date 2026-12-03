@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { commentPosted } from "./QuickComment";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { formatVideoTime } from "@/lib/annotations";
 import { AnchorBadge } from "@/components/creative-review/CommentsPanel";
@@ -92,6 +93,9 @@ export function GuestComposer({
     const result = await postComment(who.name.trim(), who.email.trim());
     if (result && result.status !== "ok") {
       setError(describeStatus(result.status));
+    } else if (result) {
+      // A box floated to the top (QuickComment) goes back.
+      commentPosted();
     }
   }
 

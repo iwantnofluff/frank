@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.136.0",
+    date: "2026-12-03",
+    title: "Comment from the top on a phone",
+    changes: [
+      "On a phone, a comment bubble on the artwork brings the comment box to the top of the screen, beside the Reel or image, with a Close. Posting puts it back. On a post's page and on a review link.",
+      "An expanded Reel's Collapse button now sits at the top right of a phone's screen.",
+    ],
+  },
+  {
     version: "1.135.0",
     date: "2026-12-03",
     title: "Posts, Creatives and Copy filters",

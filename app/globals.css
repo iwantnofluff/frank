@@ -9809,11 +9809,21 @@ button.avatar {
 .m-card .vexpand-stick {
   top: 51px;
 }
-/* Expanded, nothing's over the video: the button sits as near its top as
-   when it's not (reported directly: it floated lower). */
+/* Expanded: the screen's top right (direct instruction, 3 Dec 2026: it sat
+   at the video's own top, which on a tall phone is well down the screen).
+   The drawn phone on a computer keeps it at the video's top, inside the
+   phone (fixed, it went to the window's corner). */
 .vplayer.full .vexpand-stick,
 .m-card .vplayer.full .vexpand-stick {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  right: 0;
+  width: 0;
+}
+.pf-screen .vplayer.full .vexpand-stick {
+  position: sticky;
   top: 0;
+  width: auto;
 }
 /* A little larger (direct instruction; was 32px, its icon 16px). */
 .vexpand {
@@ -9839,6 +9849,95 @@ button.avatar {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* Comment (QuickComment, direct instruction, 3 Dec 2026): Expand's look,
+   on a phone, over the artwork's top right; under Expand on a Reel, beside
+   Collapse once expanded. */
+.qcmt-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 7;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(20, 22, 26, 0.55);
+  color: #fff;
+}
+.qcmt-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.qcmt-btn.under-expand {
+  top: 54px;
+}
+.vplayer.full .qcmt-btn.under-expand {
+  top: 10px;
+  right: 54px;
+}
+/* Opened, the page's own comment box floats at the top of the screen,
+   under Frank's top bar (--qc-top, set as it opens) or at the very top over
+   an expanded video, the Close bar above its words. */
+body.qcomment .mpost .composer,
+body.qcomment .m-bar,
+body.qcomment .rv-team aside > .composer {
+  position: fixed;
+  top: calc(var(--qc-top, 0px) + env(safe-area-inset-top, 0px) + 8px);
+  left: 8px;
+  right: 8px;
+  z-index: 70;
+  max-height: calc(100dvh - var(--qc-top, 0px) - 16px);
+  overflow-y: auto;
+  padding: 44px 12px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 44px rgba(20, 22, 26, 0.28);
+}
+/* Floated, a link's box keeps to commenting: its Optional account note
+   stays at the foot. */
+body.qcomment .m-bar .rv-account {
+  display: none;
+}
+.qcmt-head {
+  position: fixed;
+  top: calc(var(--qc-top, 0px) + env(safe-area-inset-top, 0px) + 8px);
+  left: 8px;
+  right: 8px;
+  z-index: 71;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 14px;
+  font-size: 14.2px;
+  pointer-events: none;
+}
+.qcmt-x {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted);
+  pointer-events: auto;
+}
+.qcmt-x:hover {
+  background: var(--canvas);
+}
+.qcmt-x svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 /* Expanded (direct instruction): the video fills the phone's screen, on
    black, its timeline under it, over the post's header and caption. The

@@ -155,3 +155,65 @@ test("on a phone the comment count in the header goes to the comment box, on the
     await ctx.close();
   }
 });
+
+// Comment without scrolling down (direct instruction, 3 Dec 2026): the
+// bubble over the artwork brings the page's own comment box to the top of
+// the screen, Close puts it back keeping the words, and posting puts it
+// back too; on the post's page and on a review link.
+test("on a phone the bubble over the artwork brings the comment box to the top; posting or Close puts it back", async ({ page, browser, frank }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // A real image (a 1px PNG), so the artwork shows and the bubble with it.
+  const { data: staff } = await admin.from("users").select("id").eq("email", frank.staffEmail).single();
+  const key = `${frank.agencyId}/${frank.creativeId}/${crypto.randomUUID()}-art.png`;
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  expect((await admin.storage.from("assets").upload(key, png, { contentType: "image/png" })).error).toBeNull();
+  const { data: asset } = await admin
+    .from("assets")
+    .insert({ agency_id: frank.agencyId, storage_key: key, filename: "art.png", mime_type: "image/png", bytes: png.length, created_by: staff!.id })
+    .select("id")
+    .single();
+  await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: asset!.id, created_by: staff!.id });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  const bubble = page.getByRole("button", { name: "Comment", exact: true });
+  const composer = page.locator(".mpost .composer");
+  const box = composer.getByPlaceholder("Add a comment…");
+  await expect(bubble).toBeVisible({ timeout: 20_000 });
+  await expect(composer).toBeVisible();
+
+  await bubble.click();
+  await expect(page.locator("body")).toHaveClass(/qcomment/);
+  // At the top, under Frank's bar.
+  const barBottom = await page.locator(".topbar").evaluate((e) => e.getBoundingClientRect().bottom);
+  expect((await composer.boundingBox())!.y).toBeCloseTo(barBottom + 8, 0);
+  await box.fill("Kept for later");
+  await page.getByRole("button", { name: "Close the comment box" }).click();
+  await expect(page.locator("body")).not.toHaveClass(/qcomment/);
+  await expect(box).toHaveValue("Kept for later");
+
+  await bubble.click();
+  await box.fill("Posted from the top");
+  await composer.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(page.locator("body")).not.toHaveClass(/qcomment/, { timeout: 15_000 });
+  await expect(page.locator(".mpost .cmt", { hasText: "Posted from the top" })).toBeVisible();
+
+  // On a review link, the visitor's box at the very top.
+  await frank.createClientContact("Casey Client", "casey@example.com");
+  const token = await frank.createSharedLink();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const guest = await ctx.newPage();
+    await guest.goto(`${APP_URL}/review/${token}`);
+    await guest.locator(".m-bar select").selectOption({ label: "Casey Client" });
+    await guest.getByRole("button", { name: "Comment", exact: true }).click();
+    await expect(guest.locator(".m-bar textarea")).toBeFocused();
+    expect((await guest.locator(".m-bar").boundingBox())!.y).toBeLessThan(20);
+    await guest.locator(".m-bar textarea").fill("From the link");
+    await guest.locator(".m-bar").getByRole("button", { name: "Post", exact: true }).click();
+    await expect(guest.locator("body")).not.toHaveClass(/qcomment/, { timeout: 15_000 });
+  } finally {
+    await ctx.close();
+    await admin.storage.from("assets").remove([key]);
+  }
+});

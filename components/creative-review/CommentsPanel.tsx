@@ -1,5 +1,6 @@
 "use client";
 
+import { commentPosted } from "@/components/review/QuickComment";
 import { canApproveConcept, useApproveConcept } from "@/hooks/use-approve-concept";
 import { canApprovePost, useApprovePost } from "@/hooks/use-approve-post";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
@@ -225,6 +226,8 @@ function Composer({
         slackWould ? slackOn : true,
       );
       reset();
+      // A box floated to the top (QuickComment) goes back.
+      commentPosted();
       setSlackOn(true);
       // Back to the team's own comment: Private again, as it starts.
       if (forClient) setInternal(true);

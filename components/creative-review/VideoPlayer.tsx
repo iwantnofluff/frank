@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { formatVideoTime } from "@/lib/annotations";
 import { avatarColour } from "@/lib/avatar-colour";
 import { VideoSafeZones } from "./SafeZoneOverlay";
 import { captureFrame } from "@/lib/video-frame";
 import { FrameDialog } from "./FrameDialog";
+import { QuickCommentButton, QuickCommentContext } from "@/components/review/QuickComment";
 
 export interface TimelineMarker {
   commentId: string;
@@ -83,6 +84,7 @@ export function VideoPlayer({
   onFrameApi?: (api: FrameApi | null) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const quick = useContext(QuickCommentContext);
   // The frame being checked before it's used (FrameDialog): its image,
   // file and moment.
   const [frame, setFrame] = useState<{ url: string; file: File; t: number } | null>(null);
@@ -193,8 +195,11 @@ export function VideoPlayer({
       <div className="vframe" style={{ "--vr": r } as CSSProperties}>
         {/* Stays in view below the phone's top bar while the video
             scrolls under it (direct instruction), until the video's gone. */}
-        {expandable && (
+        {(expandable || quick) && (
           <div className="vexpand-stick">
+            {/* Comment, under Expand, or beside Collapse (QuickComment). */}
+            <QuickCommentButton className={expandable ? "under-expand" : undefined} />
+            {expandable && (
             <button
               type="button"
               className="vexpand"
@@ -215,6 +220,7 @@ export function VideoPlayer({
                 </svg>
               )}
             </button>
+            )}
           </div>
         )}
         <video

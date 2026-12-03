@@ -13,6 +13,7 @@ import { copySummaryParts, postFormats } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { ReviewMedia } from "./ReviewMedia";
+import { QuickCommentBar, QuickCommentContext } from "./QuickComment";
 import { LinkHelp } from "./LinkHelp";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge } from "./MomentBadge";
@@ -55,6 +56,10 @@ export function MobileReview({
   );
 
   return (
+    // The comment bubble over the artwork (QuickComment), while this is the
+    // layout on screen.
+    <QuickCommentContext.Provider value={shown}>
+    {shown && <QuickCommentBar />}
     <div className="phone">
       <div className="ph-screen">
         <div className="m-top">
@@ -247,5 +252,6 @@ export function MobileReview({
         {active && !team && controller.view === "post" && <GuestComposer controller={controller} variant="mobile" />}
       </div>
     </div>
+    </QuickCommentContext.Provider>
   );
 }
