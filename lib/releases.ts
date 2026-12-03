@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.134.1",
+    date: "2026-12-03",
+    title: "Format pills sized to fit",
+    changes: [
+      "Format pills are now the same size as the Status pills, and the Format column widens to fit the longest format on a project. A width you set yourself still wins.",
+    ],
+  },
+  {
     version: "1.134.0",
     date: "2026-12-03",
     title: "Coloured formats and a Video or Static filter",

@@ -13,7 +13,7 @@ import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, TYPE_FILTERS, type PlatformFilter, type PostFilter, type StatusKey, type TypeFilter } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
-import { FormatChips } from "@/components/project/FormatChips";
+import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusRow } from "@/components/project/use-focus-row";
@@ -795,13 +795,18 @@ export function ContinuousCalendarTable({
   // width whenever it's shown, so both keep sitting flush against each
   // other rather than the checkbox overlapping Due Date.
   const skOffset = isStaff ? CHECKBOX_COL_WIDTH : 0;
+  // The Format column wide enough for the longest format on the project's
+  // posts (direct instruction), unless its width was set by hand.
+  const formatWidth = useFormatColumnWidth(creatives.flatMap((c) => postFormats(c)));
+  const widthOf = (key: string) =>
+    columnWidths[key] ?? (key === "type" ? Math.max(allColumnDefs[key].width, formatWidth) : allColumnDefs[key].width);
   const columns = [
     ...FROZEN_COLUMNS.map((c) => ({ ...c, draggable: false, left: c.left + skOffset })),
     ...visibleOrderedKeys.map((key) => ({
       key,
       label: allColumnDefs[key].label,
       sub: allColumnDefs[key].sub,
-      width: columnWidths[key] ?? allColumnDefs[key].width,
+      width: widthOf(key),
       stickyClass: "",
       left: 0,
       draggable: true,
