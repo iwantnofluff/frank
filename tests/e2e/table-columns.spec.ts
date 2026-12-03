@@ -39,6 +39,9 @@ test("adding a column asks to save a new view; an added column can be deleted, t
   await page.getByRole("button", { name: /^Columns/ }).click();
   await expect(pop.locator(".coled-x")).toHaveCount(1);
   await expect(pop.getByRole("button", { name: "Remove Shoot Notes" })).toBeVisible();
+  // Marked as added, and only it (direct instruction, 3 Dec 2026).
+  await expect(pop.locator(".coled-added")).toHaveCount(1);
+  await expect(pop.locator(".coled-row", { hasText: "Added" }).locator(".coled-name")).toHaveValue("Shoot Notes");
   await pop.getByRole("button", { name: "Remove Shoot Notes" }).click();
   const confirm = page.getByRole("dialog", { name: "Delete Column?" });
   await expect(confirm).toContainText("Shoot Notes goes from this project's table for everyone");

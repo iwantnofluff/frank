@@ -96,6 +96,14 @@ export function ColumnEditor({
           ) : (
             <span className="coled-name">{c.label}</span>
           )}
+          {/* Added for this project, rather than one of Frank's own
+              (direct instruction, 3 Dec 2026): the same columns that can
+              be taken out. */}
+          {canRemove(c.key) && (
+            <span className="coled-added" title="Added for this project. The others are Frank's own.">
+              Added
+            </span>
+          )}
           <span className="coled-type">{c.typeLabel}</span>
           {onRemove && canRemove(c.key) && (
             <button type="button" className="coled-x" aria-label={`Remove ${c.label}`} onClick={() => onRemove(c.key)}>

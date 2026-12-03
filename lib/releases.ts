@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.132.1",
+    date: "2026-12-03",
+    title: "Added columns marked",
+    changes: ["In a table's Columns list, and the New Project window's, a small Added tag marks the columns added for that project, as against Frank's own."],
+  },
+  {
     version: "1.132.0",
     date: "2026-12-03",
     title: "Starred languages",
