@@ -18,7 +18,7 @@ function PasscodeGate({
   const [code, setCode] = useState("");
 
   return (
-    <div className="authwrap" style={{ background: "#101318" }}>
+    <div className="authwrap reviewgate" style={{ background: "#101318" }}>
       <form
         className="authcard"
         onSubmit={(e) => {
@@ -48,7 +48,7 @@ function PasscodeGate({
 
 function UnavailableNotice() {
   return (
-    <div className="authwrap" style={{ background: "#101318" }}>
+    <div className="authwrap reviewgate" style={{ background: "#101318" }}>
       <div className="authcard" style={{ textAlign: "center" }}>
         <h1 className="h1">This link isn&rsquo;t available</h1>
         <p className="sub">

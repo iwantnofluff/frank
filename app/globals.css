@@ -15934,6 +15934,63 @@ button.sortbtn:hover {
   }
 }
 
+/* Signing in on a phone (direct instruction, 3 Dec 2026): Frank's sign-in
+   screens and a review link's passcode screen with every text 0.5pt
+   larger, and their buttons 25% taller. The phone width is
+   PHONE_QUERY's (hooks/use-phone-screen.ts). */
+@media (max-width: 899px) {
+  .fd-title {
+    font-size: calc(40px + 0.5pt);
+  }
+  .fd-title.long {
+    font-size: calc(42px + 0.5pt);
+  }
+  .fd-sub,
+  .fdoor .authfield,
+  .fdoor .authfield input,
+  .fdoor .subfield span,
+  .fdoor .btn.primary,
+  .fd-switch {
+    font-size: calc(15px + 0.5pt);
+  }
+  .fdoor .sub,
+  .fdoor .signsmall,
+  .fdoor .authlink {
+    font-size: calc(14px + 0.5pt);
+  }
+  .fdoor .autherr {
+    font-size: calc(13.7px + 0.5pt);
+  }
+  .fd-foot {
+    font-size: calc(13px + 0.5pt);
+  }
+  /* 48px to 60px. */
+  .fdoor .btn.primary {
+    height: 60px;
+  }
+  .fd-switch {
+    padding: 12.5px 20px;
+  }
+  .reviewgate .h1 {
+    font-size: calc(26.2px + 0.5pt);
+  }
+  .reviewgate .sub,
+  .reviewgate .field input {
+    font-size: calc(14.2px + 0.5pt);
+  }
+  .reviewgate .field span {
+    font-size: calc(15.2px + 0.5pt);
+  }
+  .reviewgate .autherr {
+    font-size: calc(13.7px + 0.5pt);
+  }
+  /* 35px to 44px. */
+  .reviewgate .btn.primary {
+    min-height: 44px;
+    font-size: calc(14.2px + 0.5pt);
+  }
+}
+
 /* A tip (direct instruction): top right under the header for 5 seconds,
    sliding in and out as the Help panel does (24px from the right, opening
    with --dur-open, closing faster). The team only (components/app-shell/
