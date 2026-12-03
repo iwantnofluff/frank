@@ -6,7 +6,9 @@ import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { useCreateCustomColumn } from "@/hooks/use-create-custom-column";
 import { useDuplicateCreatives, useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
 import { useFoldedFilters } from "@/hooks/use-phone-screen";
-import { ALL_LANGUAGE_KEYS, LANGUAGES, type LanguageKey } from "@/lib/languages";
+import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
+import { useProject } from "@/hooks/use-project";
+import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -303,6 +305,8 @@ export function ContinuousCalendarTable({
   const prefetchPost = usePrefetchPost();
   // Each person's role here, after their name in the Team column (phase85).
   const { data: roles } = useProjectRoles(projectId);
+  // Its client, for the client's starred languages (phase191).
+  const { data: thisProject } = useProject(projectId);
   const today = useMemo(() => new Date(), []);
   const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : today));
   useFocusRow(focusPostId);
@@ -974,7 +978,7 @@ export function ContinuousCalendarTable({
             </div>
             <div className="filters-row">
               <span className="filters-k">Language</span>
-              <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} />
+              <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={thisProject?.client_id} />
             </div>
             <div className="filters-row">
               <span className="filters-k">Platform</span>
@@ -1002,7 +1006,7 @@ export function ContinuousCalendarTable({
           <>
             <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
             {/* Languages, as Statuses (direct instruction). */}
-            <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} />
+            <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={thisProject?.client_id} />
             <select
               className="sort"
               value={platformFilter}
@@ -1382,12 +1386,7 @@ export function ContinuousCalendarTable({
                                       onClick={(e) => e.stopPropagation()}
                                       onChange={(e) => setLanguage.mutate({ creativeId: c.id, language: e.target.value || null })}
                                     >
-                                      <option value="">—</option>
-                                      {LANGUAGES.map((l) => (
-                                        <option key={l} value={l}>
-                                          {l}
-                                        </option>
-                                      ))}
+                                      <LanguageOptions clientId={thisProject?.client_id} />
                                     </select>
                                   ) : c.language ? (
                                     c.language

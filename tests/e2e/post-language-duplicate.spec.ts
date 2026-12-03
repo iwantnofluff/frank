@@ -60,6 +60,50 @@ test("a post's language is picked in the table and its Brief, and filtered like 
   expect(error?.message).toContain("creatives_language_check");
 });
 
+// Starred languages (phase191, direct instruction, 3 Dec 2026): per client,
+// English to begin with; first in the Languages filter and in each language
+// picker, the rest A to Z; starred and unstarred by the team in the filter.
+test("a client's starred languages lead the lists, and the team stars them in the filter", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const starredOf = async () => (await admin.from("clients").select("starred_languages").eq("id", frank.clientId).single()).data!.starred_languages;
+  expect(await starredOf()).toEqual(["English"]);
+  await admin.from("creatives").update({ scheduled_at: new Date(Date.now() + 86_400_000).toISOString() }).eq("id", frank.creativeId);
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  // The picker: Starred, then the rest A to Z without them.
+  const picker = page.getByLabel("Language of E2E Test Creative");
+  await expect(picker.locator('optgroup[label="Starred"] option')).toHaveText(["English"], { timeout: 20_000 });
+  const rest = await picker.locator('optgroup[label="All Languages"] option').allTextContents();
+  expect(rest).not.toContain("English");
+  expect(rest).toEqual([...rest].sort());
+
+  // Star Hindi, unstar English, in the filter.
+  await page.getByRole("button", { name: "Language", exact: true }).click();
+  const pop = page.getByRole("dialog", { name: "Languages" });
+  await pop.getByRole("button", { name: "Star Hindi" }).click();
+  await expect.poll(starredOf).toEqual(["English", "Hindi"]);
+  await expect(pop.getByRole("button", { name: "Unstar Hindi" })).toBeVisible();
+  await pop.getByRole("button", { name: "Unstar English" }).click();
+  await expect.poll(starredOf).toEqual(["Hindi"]);
+  // Hindi first in the filter, then a line, English back in its place.
+  const names = await pop.locator(".cpr .cn").allTextContents();
+  expect(names.slice(0, 2)).toEqual(["All Languages", "Hindi"]);
+  expect(names.indexOf("English")).toBeGreaterThan(names.indexOf("Dutch"));
+  await pop.getByRole("button", { name: "Done" }).click();
+  await expect(picker.locator('optgroup[label="Starred"] option')).toHaveText(["Hindi"]);
+
+  // A client sees the order but can't star.
+  const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await c.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
+  const { data } = await c.from("clients").update({ starred_languages: ["French"] }).eq("id", frank.clientId).select("id");
+  expect(data ?? []).toEqual([]);
+  expect(await starredOf()).toEqual(["Hindi"]);
+  // The database keeps to the list.
+  const { error } = await admin.from("clients").update({ starred_languages: ["Klingon"] }).eq("id", frank.clientId);
+  expect(error?.message).toContain("clients_starred_languages_check");
+});
+
 test("Duplicate copies ticked posts with (Copy), the same status, and nothing made for them; a client can't", async ({ page, frank }) => {
   test.setTimeout(120_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;

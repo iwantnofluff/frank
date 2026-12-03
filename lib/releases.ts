@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.132.0",
+    date: "2026-12-03",
+    title: "Starred languages",
+    changes: [
+      "Star a client's most used languages in the Languages filter: they come first there and in every language picker on its projects. English starts starred; the rest are A to Z.",
+    ],
+  },
+  {
     version: "1.131.0",
     date: "2026-12-02",
     title: "Client Users, Missed Deadlines and mention counts",

@@ -20,7 +20,7 @@ import { PostChangedError, useUpdateBrief, type BriefFields } from "@/hooks/use-
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { useProjectTeam } from "@/hooks/use-project-team";
 import { useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
-import { LANGUAGES } from "@/lib/languages";
+import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
@@ -2772,12 +2772,7 @@ export function CreativeModal(props: CreativeModalProps) {
                 if (creativeId) setLanguage.mutate({ creativeId, language: next });
               }}
             >
-              <option value="">—</option>
-              {LANGUAGES.map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
+              <LanguageOptions clientId={clientId} />
             </select>
             {setLanguage.error && <p className="autherr">{errorMessage(setLanguage.error, "Couldn't save the language")}</p>}
           </div>

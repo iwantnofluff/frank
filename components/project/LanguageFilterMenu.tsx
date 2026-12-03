@@ -3,12 +3,30 @@
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
-import { ALL_LANGUAGE_KEYS, LANGUAGES, languageFilterLabel, type LanguageKey } from "@/lib/languages";
+import { useClientDetail, useStarLanguage } from "@/hooks/use-client";
+import { useIsStaff } from "@/hooks/use-is-staff";
+import { errorMessage } from "@/lib/errors";
+import { ALL_LANGUAGE_KEYS, languageFilterLabel, languageGroups, type Language, type LanguageKey } from "@/lib/languages";
 
 // The table's Languages filter (phase187, direct instruction: working as
 // Statuses does): All Languages, each language, and No Language for posts
-// with none picked yet, any combination at once.
-export function LanguageFilterMenu({ value, onChange }: { value: LanguageKey[]; onChange: (next: LanguageKey[]) => void }) {
+// with none picked yet, any combination at once. The client's starred
+// languages first, the team starring and unstarring them here (phase191,
+// direct instruction, 3 Dec 2026), the rest A to Z.
+export function LanguageFilterMenu({
+  value,
+  onChange,
+  clientId,
+}: {
+  value: LanguageKey[];
+  onChange: (next: LanguageKey[]) => void;
+  clientId: string | null | undefined;
+}) {
+  const { data: client } = useClientDetail(clientId ?? "");
+  const { starred, rest } = languageGroups(client?.starred_languages);
+  const { isStaff, isPending: staffPending } = useIsStaff();
+  const canStar = !!client && isStaff && !staffPending;
+  const star = useStarLanguage(clientId ?? "");
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const pop = usePresence(anchor);
   const ref = useRef<HTMLDivElement>(null);
@@ -49,6 +67,27 @@ export function LanguageFilterMenu({ value, onChange }: { value: LanguageKey[]; 
       <span className="cn">{label}</span>
     </button>
   );
+  // A language with its star beside it, for the team.
+  const languageRow = (l: Language, on: boolean) =>
+    canStar ? (
+      <div className="langrow" key={l}>
+        {row(l, l)}
+        <button
+          type="button"
+          className={`langstar${on ? " on" : ""}`}
+          aria-pressed={on}
+          aria-label={on ? `Unstar ${l}` : `Star ${l}`}
+          title={on ? "Unstar" : "Star, to show it first"}
+          onClick={() => star.mutate({ language: l, on: !on })}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+        </button>
+      </div>
+    ) : (
+      row(l, l)
+    );
 
   return (
     <>
@@ -75,8 +114,11 @@ export function LanguageFilterMenu({ value, onChange }: { value: LanguageKey[]; 
                 <b>All Languages</b>
               </span>
             </button>
-            {LANGUAGES.map((l) => row(l, l))}
+            {starred.map((l) => languageRow(l, true))}
+            {starred.length > 0 && <div className="langsep" role="separator" />}
+            {rest.map((l) => languageRow(l, false))}
             {row("none", "No Language")}
+            {star.error && <p className="autherr">{errorMessage(star.error, "Couldn't change the star")}</p>}
           </div>
           <div className="fmtpop-f">
             <button type="button" className="btn primary sm" onClick={() => setAnchor(null)}>

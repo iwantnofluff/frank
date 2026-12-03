@@ -1,14 +1,16 @@
 // A post's language (phase187, decided directly, 2 Dec 2026): one per post,
-// English first as the most used, then the other official EU languages,
-// Hindi and Hinglish, A to Z. Stored by name; the database checks the
-// same list (supabase/migrations/phase187_language_and_duplicate.sql).
+// the official EU languages, Hindi and Hinglish, A to Z (English among
+// them since a client's starred ones lead the lists instead, phase191).
+// Stored by name; the database checks the same list
+// (supabase/migrations/phase187_language_and_duplicate.sql, and phase191
+// for a client's stars).
 export const LANGUAGES = [
-  "English",
   "Bulgarian",
   "Croatian",
   "Czech",
   "Danish",
   "Dutch",
+  "English",
   "Estonian",
   "Finnish",
   "French",
@@ -48,4 +50,15 @@ export function languageFilterLabel(keys: LanguageKey[]): string {
 
 export function languageKey(post: { language?: string | null }): LanguageKey {
   return (post.language as Language | null | undefined) ?? "none";
+}
+
+// A client's starred languages first, in the list's order, then the rest
+// (direct instruction, 3 Dec 2026). Anything starred that isn't a language
+// is ignored.
+export function languageGroups(starred: readonly string[] | null | undefined): { starred: Language[]; rest: Language[] } {
+  const on = new Set(starred ?? []);
+  return {
+    starred: LANGUAGES.filter((l) => on.has(l)),
+    rest: LANGUAGES.filter((l) => !on.has(l)),
+  };
 }

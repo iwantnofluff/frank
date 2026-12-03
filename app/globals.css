@@ -2226,6 +2226,53 @@ body.lightrail .search input::placeholder {
 .cpr:hover {
   background: var(--canvas);
 }
+/* A language in the Languages filter, with its star (phase191): starred
+   ones first, a line, then the rest. */
+.langrow {
+  display: flex;
+  align-items: center;
+}
+.langrow .cpr {
+  flex: 1;
+  min-width: 0;
+}
+.langstar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--muted);
+  opacity: 0.55;
+}
+.langrow:hover .langstar,
+.langstar:focus-visible {
+  opacity: 1;
+}
+.langstar:hover {
+  background: var(--canvas);
+}
+.langstar svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.langstar.on {
+  color: var(--amber);
+  opacity: 1;
+}
+.langstar.on svg {
+  fill: currentColor;
+}
+.langsep {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--line);
+}
 .cpr.all {
   font-weight: 600;
   border-bottom: 1px solid var(--line);
