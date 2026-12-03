@@ -2457,6 +2457,7 @@ input[type="checkbox"]:disabled::after {
   color: var(--ink);
 }
 .ev .erow {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -3413,6 +3414,49 @@ a.fd-ref:hover {
 .filters-k {
   font-size: 12.7px;
   color: var(--muted);
+}
+/* A post's formats by what they are (direct instruction, 3 Dec 2026), in
+   Frank's own colours (the stage tokens above): green for video, rust for
+   static, orange for a Story, which can be either. Words in the darker
+   -ink, as on the stage pills. */
+.fmtchips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.fmtchip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.7px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.fmtchip.video {
+  background: var(--stage-approved-bg);
+  color: var(--stage-approved-ink);
+}
+.fmtchip.static {
+  background: var(--stage-concept-bg);
+  color: var(--stage-concept-ink);
+}
+.fmtchip.both {
+  background: var(--stage-review-bg);
+  color: var(--stage-review-ink);
+}
+/* On the calendar: smaller, on one line, a long one cut short. */
+.fmtchips.sm {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.fmtchips.sm .fmtchip {
+  padding: 0 5px;
+  font-size: 10.5px;
+  line-height: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 /* A project's title on one line, a long name cut short (direct
    instruction: it wrapped on a narrower window), its buttons never

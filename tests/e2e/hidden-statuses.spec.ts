@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { test, expect, APP_URL } from "./fixtures";
+import { test, expect, APP_URL, openFilters } from "./fixtures";
 
 // A status can hide its posts (phase143, direct instruction: a Cancelled
 // post shouldn't appear): Cancel does, from the start. Its posts are left
@@ -38,6 +38,7 @@ test("a Cancelled post is hidden from the table and the counts, Show Hidden brin
   await expect(row).toHaveCount(0);
 
   // Show Hidden: back, until it's unticked.
+  await openFilters(page);
   const filterBtn = page.getByRole("button", { name: "Status", exact: true });
   await expect(filterBtn).toHaveText("All Statuses");
   await filterBtn.click();
@@ -47,6 +48,7 @@ test("a Cancelled post is hidden from the table and the counts, Show Hidden brin
   await expect(filterBtn).toHaveText("All Statuses + Hidden");
   await expect(row).toHaveCount(1);
   await expect(row.locator(".stagepill, .pillsel, button").filter({ hasText: "3d. Cancel" }).first()).toBeVisible();
+  await openFilters(page);
   await filterBtn.click();
   await pop.getByRole("checkbox", { name: "Show Hidden" }).click();
   await pop.getByRole("button", { name: "Done" }).click();

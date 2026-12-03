@@ -1,4 +1,4 @@
-import { test, expect, APP_URL } from "./fixtures";
+import { test, expect, APP_URL, openFilters } from "./fixtures";
 import { admin } from "./sweep";
 
 // Share on the Table (direct instruction): the Table's own link, for clients
@@ -83,6 +83,7 @@ test("Share copies the Table's link, which a client signs in to open", async ({ 
   await page.waitForURL(new RegExp(`/projects/${frank.projectId}\\?statuses=1(,|%2C)4&month=2027-03$`));
   await expect(page.getByRole("heading", { name: /E2E Test Project/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share Table" })).toHaveCount(0);
+  await openFilters(page);
   await expect(page.getByRole("button", { name: "Status" })).toHaveText("2 Statuses");
   // On March, without moving there.
   await expect(page.locator(".calmonth")).toHaveText("Mar 2027");

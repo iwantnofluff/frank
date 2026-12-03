@@ -1,4 +1,4 @@
-import { test, expect, goToMonth, chooseFormat, showStatuses } from "./fixtures";
+import { test, expect, goToMonth, chooseFormat, showStatuses, openFilters } from "./fixtures";
 
 // The saved-view Save button is a .split; so, now, is New Post's — this is
 // the one that saves the view.
@@ -61,6 +61,7 @@ test("project calendar — status filter narrows the visible rows", async ({ pag
 
   // Idea, then the six stages (In Production, phase102), any combination;
   // then Show Hidden, for posts on a status that hides them (phase143).
+  await openFilters(page);
   await page.getByRole("button", { name: "Status", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Statuses" }).getByRole("checkbox")).toHaveText([
     "All Statuses", "0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live", "Show Hidden",
@@ -177,7 +178,8 @@ test("project calendar — platform filter shows posts going out on that platfor
   await page.goto(`/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty");
   await goToMonth(page, "March 2027");
-  const platform = page.getByLabel("Platform");
+  const menu = await openFilters(page);
+  const platform = menu.getByLabel("Platform");
   await expect(platform.locator("option")).toHaveText(["All Platforms", "Meta", "LinkedIn", "Pinterest", "YouTube"]);
   await platform.selectOption("linkedin");
   await expect(page.locator(".pname", { hasText: "LinkedIn Only E2E" })).toBeVisible();

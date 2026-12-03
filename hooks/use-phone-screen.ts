@@ -40,23 +40,3 @@ export function useNarrowScreen() {
     () => false,
   );
 }
-
-// The width below which a table's filters fold into one Filters button
-// (direct instruction): wider than NARROW_QUERY, as the toolbar grew a
-// Languages filter (phase187) and wrapped at 1,280px, and with Save as New
-// View showing, at 1,440px too. It all fits on one line from 1,600px.
-export const FILTERS_QUERY = "(max-width: 1599px)";
-
-function subscribeFilters(onChange: () => void) {
-  const mq = window.matchMedia(FILTERS_QUERY);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-
-export function useFoldedFilters() {
-  return useSyncExternalStore(
-    subscribeFilters,
-    () => window.matchMedia(FILTERS_QUERY).matches,
-    () => false,
-  );
-}

@@ -556,9 +556,23 @@ export async function chooseFormat(page: import("@playwright/test").Page, label 
   await pop.waitFor({ state: "detached" });
 }
 
+// The tables' filters are in one Filters button at every width (direct
+// instruction, 3 Dec 2026): opens it, unless it's open already, and gives
+// back the menu, whose Status, Language, Platform, Type and Showing are as
+// they were in the toolbar.
+export async function openFilters(page: import("@playwright/test").Page) {
+  // By the button: a menu just closed is still fading out, and visible.
+  const button = page.getByRole("button", { name: /^Filters/ });
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  const menu = page.getByRole("dialog", { name: "Filters" });
+  await expect(menu).toHaveClass(/is-open/);
+  return menu;
+}
+
 // The tables' status filter (multi-choice, direct instruction): shows only
 // the statuses named, by their labels ("0. Idea", "4. Client Review").
 export async function showStatuses(page: import("@playwright/test").Page, labels: string[]) {
+  await openFilters(page);
   await page.getByRole("button", { name: "Status", exact: true }).click();
   const pop = page.getByRole("dialog", { name: "Statuses" });
   const all = pop.getByRole("checkbox", { name: "All Statuses" });

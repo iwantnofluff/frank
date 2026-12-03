@@ -7,6 +7,8 @@ import type { CreativeListRow } from "@/hooks/use-creatives";
 import { stageColor } from "@/lib/stage-labels";
 import { getMonthGridDays, dateKey } from "@/lib/calendar-weeks";
 import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopover";
+import { FormatChips } from "@/components/project/FormatChips";
+import { postFormats } from "@/lib/formats";
 
 const DAY_ABBR = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_PER_CELL = 3;
@@ -109,6 +111,8 @@ export function ProjectCalendarGrid({
                       <span className="et">{c.name}</span>
                       <span className="erow">
                         <span className="etm">{timeOf(itemDt)}</span>
+                        {/* Its formats, coloured (direct instruction). */}
+                        {postFormats(c).length > 0 && <FormatChips ids={postFormats(c)} small />}
                       </span>
                     </span>
                   </button>

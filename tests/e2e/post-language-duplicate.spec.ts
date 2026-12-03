@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { test, expect, APP_URL } from "./fixtures";
+import { test, expect, APP_URL, openFilters } from "./fixtures";
 
 // A post's language and duplicating posts (phase187, decided directly,
 // 2 Dec 2026): one language per post, picked in the table's Language column
@@ -33,14 +33,17 @@ test("a post's language is picked in the table and its Brief, and filtered like 
   await expect.poll(() => languageOf(frank.creativeId)).toBe("Hindi");
 
   // The filter: Hindi alone shows only it; No Language only the other.
+  await openFilters(page);
   await page.getByRole("button", { name: "Language", exact: true }).click();
   const pop = page.getByRole("dialog", { name: "Languages" });
   await pop.getByRole("checkbox", { name: "All Languages" }).click();
   await pop.getByRole("checkbox", { name: "Hindi" }).click();
   await pop.getByRole("button", { name: "Done" }).click();
+  await openFilters(page);
   await expect(page.getByRole("button", { name: "Language", exact: true })).toHaveText("Hindi");
   await expect(page.locator("tr[data-row]", { hasText: "E2E Test Creative" })).toHaveCount(1);
   await expect(page.locator("tr[data-row]", { hasText: "Second Post" })).toHaveCount(0);
+  await openFilters(page);
   await page.getByRole("button", { name: "Language", exact: true }).click();
   await pop.getByRole("checkbox", { name: "Hindi" }).click();
   await pop.getByRole("checkbox", { name: "No Language" }).click();
@@ -79,6 +82,7 @@ test("a client's starred languages lead the lists, and the team stars them in th
   expect(rest).toEqual([...rest].sort());
 
   // Star Hindi, unstar English, in the filter.
+  await openFilters(page);
   await page.getByRole("button", { name: "Language", exact: true }).click();
   const pop = page.getByRole("dialog", { name: "Languages" });
   await pop.getByRole("button", { name: "Star Hindi" }).click();

@@ -5,14 +5,15 @@ import { columnTypeLabel } from "@/lib/column-types";
 import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { useCreateCustomColumn } from "@/hooks/use-create-custom-column";
 import { useDuplicateCreatives, useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
-import { useFoldedFilters, useNarrowScreen } from "@/hooks/use-phone-screen";
+import { useNarrowScreen } from "@/hooks/use-phone-screen";
 import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
 import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, type PlatformFilter, type PostFilter, type StatusKey } from "@/lib/post-filters";
+import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, TYPE_FILTERS, type PlatformFilter, type PostFilter, type StatusKey, type TypeFilter } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
+import { FormatChips } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusRow } from "@/components/project/use-focus-row";
@@ -39,7 +40,7 @@ import { SaveViewModal } from "@/components/project/SaveViewModal";
 import { PermanentDeleteConfirm } from "@/components/project/PermanentDeleteConfirm";
 import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
-import { artworkNoun, copyNoun, copySummary, expectedContent, formatsLabel, postFormats, hasVideoFormat } from "@/lib/formats";
+import { artworkNoun, copyNoun, copySummary, expectedContent, postFormats, hasVideoFormat } from "@/lib/formats";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
 import { isOverdue } from "@/lib/post-live";
 import { EditPostWindow } from "@/components/project/EditPostWindow";
@@ -324,6 +325,8 @@ export function ProjectCalendarTable({
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
+  // Video or Static (direct instruction, 3 Dec 2026).
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   // The Languages filter (phase187), as Statuses: every language at first.
   const [languageFilter, setLanguageFilter] = useState<LanguageKey[]>(ALL_LANGUAGE_KEYS);
   // Posts on a status that hides them (phase143) are left out unless
@@ -331,8 +334,8 @@ export function ProjectCalendarTable({
   const [showHidden, setShowHidden] = useState(false);
   const { data: hiddenStatuses } = useHiddenStatusIds();
   const filter = useMemo<PostFilter>(
-    () => ({ statuses: statusFilter, platform: platformFilter, hidden: showHidden ? undefined : hiddenStatuses, languages: languageFilter }),
-    [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter],
+    () => ({ statuses: statusFilter, platform: platformFilter, hidden: showHidden ? undefined : hiddenStatuses, languages: languageFilter, type: typeFilter }),
+    [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter, typeFilter],
   )
 
   // Checkbox multi-select — table views only (Week/Month), not the
@@ -459,12 +462,14 @@ export function ProjectCalendarTable({
     statuses: (view ? ((view.filters?.statuses as StatusKey[] | undefined) ?? ALL_STATUSES) : (initialStatuses ?? ALL_STATUSES)),
     languages: (view?.filters?.languages as LanguageKey[] | undefined) ?? ALL_LANGUAGE_KEYS,
     platform: ((view?.filters?.platform as PlatformFilter | undefined) ?? "all"),
+    type: ((view?.filters?.type as TypeFilter | undefined) ?? "all"),
   });
   // What's saved: each left out when it's everything.
   const filtersToSave = () => ({
     ...(statusFilter.length !== ALL_STATUSES.length ? { statuses: statusFilter } : {}),
     ...(languageFilter.length !== ALL_LANGUAGE_KEYS.length ? { languages: languageFilter } : {}),
     ...(platformFilter !== "all" ? { platform: platformFilter } : {}),
+    ...(typeFilter !== "all" ? { type: typeFilter } : {}),
   });
 
   function loadView(view: CalendarViewRow | null, keepFilters = false) {
@@ -475,6 +480,7 @@ export function ProjectCalendarTable({
       setStatusFilter(f.statuses);
       setLanguageFilter(f.languages);
       setPlatformFilter(f.platform);
+      setTypeFilter(f.type);
     }
     setColumnOrder(view ? view.column_order : projectOrder);
     setColumnVisibility(Object.fromEntries((view ? view.hidden_columns : defaultHidden).map((k) => [k, false])));
@@ -843,15 +849,14 @@ export function ProjectCalendarTable({
     // The statuses, languages or platform shown (phase189).
     !sameStringArray(statusFilter, filtersOf(activeView).statuses) ||
     !sameStringArray(languageFilter, filtersOf(activeView).languages) ||
-    platformFilter !== filtersOf(activeView).platform;
+    platformFilter !== filtersOf(activeView).platform ||
+    typeFilter !== filtersOf(activeView).type;
   const visibleOrderedKeys = resolvedOrder.filter((k) => columnVisibility[k] !== false);
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
   // other rather than the checkbox overlapping Week.
   // A narrower window: Week, Publish Date and Day as one column.
   const narrow = useNarrowScreen();
-  // The filters in one Filters button below 1,400px (useFoldedFilters).
-  const foldFilters = useFoldedFilters();
   const dateLeft = narrow ? 0 : WEEK_W;
   const skOffset = isStaff ? CHECKBOX_COL_WIDTH : 0;
   const columns = [
@@ -1029,11 +1034,11 @@ export function ProjectCalendarTable({
           </button>
         </div>
         <div style={{ flex: 1 }} />
-        {/* Status, Platform and Active/Archived in one Filters button on a
-            narrower window (direct instruction), the toolbar on one line. */}
-        {foldFilters ? (
-          <FiltersMenu
-            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== "all" || showHidden || archiveMode !== "active"}
+        {/* Status, Language, Platform, Type and Active/Archived in one
+            Filters button at every width (direct instruction, 3 Dec 2026:
+            less clutter). */}
+        <FiltersMenu
+            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== "all" || typeFilter !== "all" || showHidden || archiveMode !== "active"}
           >
             <div className="filters-row">
               <span className="filters-k">Status</span>
@@ -1058,6 +1063,16 @@ export function ProjectCalendarTable({
                 ))}
               </select>
             </div>
+                        <div className="filters-row">
+              <span className="filters-k">Type</span>
+              <select className="sort" value={typeFilter} aria-label="Type" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>
+                {TYPE_FILTERS.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
             {archiveSwitch && (
               <div className="filters-row">
                 <span className="filters-k">Showing</span>
@@ -1065,25 +1080,6 @@ export function ProjectCalendarTable({
               </div>
             )}
           </FiltersMenu>
-        ) : (
-          <>
-            <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
-            {/* Languages, as Statuses (direct instruction). */}
-            <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={thisProject?.client_id} />
-            <select
-              className="sort"
-              value={platformFilter}
-              aria-label="Platform"
-              onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
-            >
-              {PLATFORM_FILTERS.map((f) => (
-                <option key={f.value} value={f.value}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
-          </>
-        )}
         {viewMode !== "calendar" && (
           <button
             className="btn sm"
@@ -1093,12 +1089,6 @@ export function ProjectCalendarTable({
           >
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
-        )}
-        {archiveSwitch && !foldFilters && (
-          <>
-            <span className="toolsep" />
-            {archiveSwitch}
-          </>
         )}
         {viewMode !== "calendar" && isStaff && isDirty && (
           <>
@@ -1528,7 +1518,7 @@ export function ProjectCalendarTable({
                                   {/* None yet (phase114): Add Format for the
                                       team, opening the post at the picker. */}
                                   {postFormats(c).length ? (
-                                    <span className="tdim">{formatsLabel(postFormats(c))}</span>
+                                    <FormatChips ids={postFormats(c)} />
                                   ) : (
                                     <MissingContent expected {...fill(c, "format")} />
                                   )}

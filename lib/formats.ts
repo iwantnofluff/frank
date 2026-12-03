@@ -159,6 +159,16 @@ export function isReelFormat(id: string | null | undefined): boolean {
   return !!id && REEL_FORMAT_IDS.has(id);
 }
 
+// What a format is for the tables' colours and the Video or Static filter
+// (direct instruction, 3 Dec 2026): a Story, which can be a still or a
+// video, is both (Frank's orange); a format that goes out as video is
+// video (green); everything else is static (rust).
+export type FormatKind = "video" | "static" | "both";
+export function formatKind(id: string): FormatKind {
+  if (STORY_FORMAT_IDS.has(id)) return "both";
+  return VIDEO_FORMAT_IDS.has(id) ? "video" : "static";
+}
+
 export function hasVideoFormat(ids: string[]): boolean {
   return ids.some((id) => VIDEO_FORMAT_IDS.has(id));
 }

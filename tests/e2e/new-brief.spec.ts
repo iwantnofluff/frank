@@ -153,7 +153,8 @@ test("a post can have several formats, with all their copy fields, and closes wi
   await page.getByRole("button", { name: "Save and Close" }).click();
   await expect(page.locator(".scrim")).toHaveCount(0);
 
-  await expect(page.locator("tr", { hasText: "Multi Format E2E" })).toContainText("Meta Feed Ad + Instagram Post");
+  // Each format its own coloured label (direct instruction, 3 Dec 2026).
+  await expect(page.locator("tr", { hasText: "Multi Format E2E" }).locator(".fmtchip")).toHaveText(["Meta Feed Ad", "Instagram Post"]);
 });
 
 test("a post takes several references, each a link in the table and on its Brief", async ({ page, frank }) => {

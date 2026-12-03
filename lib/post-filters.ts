@@ -1,4 +1,4 @@
-import { postFormats } from "./formats.ts";
+import { formatKind, postFormats } from "./formats.ts";
 import { IDEA, isIdea, stageLabel } from "./stage-labels.ts";
 import { languageKey, type LanguageKey } from "./languages.ts";
 
@@ -9,6 +9,9 @@ import { languageKey, type LanguageKey } from "./languages.ts";
 // a post goes out as.
 export type StatusKey = "idea" | "1" | "2" | "3" | "4" | "5" | "6";
 export type PlatformFilter = "all" | "meta" | "linkedin" | "pinterest" | "youtube";
+// Video or Static (direct instruction, 3 Dec 2026): a Story, which can be
+// either, shows under both.
+export type TypeFilter = "all" | "video" | "static";
 
 export const STATUS_OPTIONS: { value: StatusKey; label: string }[] = [
   { value: "idea", label: `0. ${IDEA.label}` },
@@ -70,6 +73,12 @@ export const PLATFORM_FILTERS: { value: PlatformFilter; label: string }[] = [
   { value: "youtube", label: "YouTube" },
 ];
 
+export const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+  { value: "all", label: "Video and Static" },
+  { value: "video", label: "Video" },
+  { value: "static", label: "Static" },
+];
+
 // Which platform a format belongs to: Meta covers Instagram, Facebook,
 // Meta's own placements and WhatsApp. Anything else (ads elsewhere, email,
 // print…) is under none of them, so shows only with All Platforms.
@@ -90,12 +99,15 @@ export interface PostFilter {
   // The languages shown (phase187), "none" for a post with none picked;
   // every post when not given.
   languages?: LanguageKey[];
+  // Video or Static; every post when not given.
+  type?: TypeFilter;
 }
 
 export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES, platform: "all" };
 
-// Whether a post shows: its status (Idea or stage), and any of its formats
-// on the platform.
+// Whether a post shows: its status (Idea or stage), any of its formats on
+// the platform, and any of them of the type (a post with none is under
+// neither).
 export function matchesFilter(
   post: { stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null },
   filter: PostFilter,
@@ -104,5 +116,6 @@ export function matchesFilter(
   if (filter.languages && !filter.languages.includes(languageKey(post))) return false;
   if (!filter.statuses.includes(statusKey(post))) return false;
   if (filter.platform !== "all" && !postFormats(post).some((f) => platformOf(f) === filter.platform)) return false;
+  if (filter.type && filter.type !== "all" && !postFormats(post).some((f) => [filter.type, "both"].includes(formatKind(f)))) return false;
   return true;
 }

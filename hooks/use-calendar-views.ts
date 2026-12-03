@@ -57,12 +57,14 @@ export interface CalendarViewInput {
   filters: ViewFilters;
 }
 
-// A view's filters (phase189): the statuses, languages and platform it
-// shows, each left out when it's everything.
+// A view's filters (phase189): the statuses, languages, platform and type
+// it shows, each left out when it's everything.
 export interface ViewFilters {
   statuses?: string[];
   languages?: string[];
   platform?: string;
+  // Video or Static (3 Dec 2026).
+  type?: string;
 }
 
 // calendar_views has no parent row to derive agency_id from via trigger

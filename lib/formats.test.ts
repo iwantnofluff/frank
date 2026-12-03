@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat } from "./formats.ts";
+import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind } from "./formats.ts";
 
 test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel", () => {
   assert.equal(FORMATS.length, 46);
@@ -205,4 +205,15 @@ test("Facebook's carousels hold up to 10 slides, its Reel and Video Carousel are
   assert.equal(hasVideoFormat(["fb_carousel"]), false);
   assert.equal(isReelFormat("fb_reel"), true);
   assert.equal(artworkNoun(["fb_video_carousel"]), "Creatives");
+});
+
+test("formatKind — Stories are both, video formats video, the rest static", () => {
+  assert.equal(formatKind("ig_story"), "both");
+  assert.equal(formatKind("wa_status"), "both");
+  assert.equal(formatKind("ig_reel"), "video");
+  assert.equal(formatKind("yt_video"), "video");
+  assert.equal(formatKind("fb_video_carousel"), "video");
+  assert.equal(formatKind("ig_carousel"), "static");
+  assert.equal(formatKind("ig_feed"), "static");
+  assert.equal(formatKind("packaging"), "static");
 });

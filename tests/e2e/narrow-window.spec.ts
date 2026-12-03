@@ -5,8 +5,8 @@ import { test, expect } from "./fixtures";
 // panel open, about 1,100px): nothing wraps. Below 1,250px the project's
 // title and the breadcrumbs stay on one line, cut short; Concept Generator
 // and + New are their icons; Week, Publish Date and Day are one compact
-// frozen column; Status, Platform and Active/Archived are one Filters
-// button. Wider, all as before.
+// frozen column. Wider, all as before. The filters are one Filters button
+// at every width (direct instruction, 3 Dec 2026).
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -42,12 +42,11 @@ test("on a narrower window the table and its header stay on one line", async ({ 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Filters, some on" })).toBeVisible();
 
-  // Wider: as before (the filters themselves from 1,600px, where the
-  // toolbar has room for them and Save as New View, phase187).
+  // Wider: as before, the filters still in their one button.
   await page.setViewportSize({ width: 1680, height: 800 });
   await page.goto(`/projects/${frank.projectId}`);
   await expect(page.locator(".tbl td.sk1").first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("button", { name: /^Filters/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Status", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Filters/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Status", exact: true })).toHaveCount(0);
   expect(await shown()).toBe("+ New");
 });

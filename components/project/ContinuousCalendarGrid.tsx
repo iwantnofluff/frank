@@ -7,6 +7,8 @@ import type { CreativeListRow } from "@/hooks/use-creatives";
 import { stageColor } from "@/lib/stage-labels";
 import { getMonthGridDays, dateKey } from "@/lib/calendar-weeks";
 import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopover";
+import { FormatChips } from "@/components/project/FormatChips";
+import { postFormats } from "@/lib/formats";
 
 const DAY_ABBR = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_PER_CELL = 3;
@@ -103,6 +105,12 @@ export function ContinuousCalendarGrid({
                     <span className="bar4" style={{ background: color }} />
                     <span className="ebody">
                       <span className="et">{c.name}</span>
+                      {/* Its formats, coloured (direct instruction). */}
+                      {postFormats(c).length > 0 && (
+                        <span className="erow">
+                          <FormatChips ids={postFormats(c)} small />
+                        </span>
+                      )}
                     </span>
                   </button>
                 );

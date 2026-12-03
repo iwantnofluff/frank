@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.134.0",
+    date: "2026-12-03",
+    title: "Coloured formats and a Video or Static filter",
+    changes: [
+      "A post's formats are coloured in the tables and on the calendar: green for video, rust for static, orange for a Story, which can be either.",
+      "A new Type filter shows Video or Static posts; a Story shows under both. A saved view keeps it with its other filters.",
+      "The filters are now always in the one Filters button, at every window width, so the toolbar stays uncluttered.",
+    ],
+  },
+  {
     version: "1.133.0",
     date: "2026-12-03",
     title: "Check Creative and Check Design read videos",
