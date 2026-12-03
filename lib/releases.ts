@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.137.2",
+    date: "2026-12-03",
+    title: "Reel buttons placed as on the page",
+    changes: ["On a phone, an expanded Reel's Collapse and Comment buttons sit as far in from the video's corner as they do on the page."],
+  },
+  {
     version: "1.137.1",
     date: "2026-12-03",
     title: "Calendar statuses at the foot, and Today when needed",
