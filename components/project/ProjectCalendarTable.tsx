@@ -11,7 +11,7 @@ import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, matchesFilter, PLATFORM_FILTERS, TYPE_FILTERS, type PlatformFilter, type PostFilter, type StatusKey, type TypeFilter } from "@/lib/post-filters";
+import { ALL_STATUSES, matchesFilter, HAS_FILTERS, PLATFORM_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type PostFilter, type PostsShown, type StatusKey, type TypeFilter } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -280,7 +280,7 @@ export function ProjectCalendarTable({
   // already filtered to — drives the checkbox bar's label and which way
   // the archive mutation writes (delete vs. restore), same rows either
   // way.
-  archiveMode: "active" | "archived";
+  archiveMode: PostsShown;
   // The page's Active and Archived, after Columns (direct instruction).
   archiveSwitch?: React.ReactNode;
   customColumns: CustomColumnRow[];
@@ -327,6 +327,9 @@ export function ProjectCalendarTable({
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
   // Video or Static (direct instruction, 3 Dec 2026).
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  // With or without artwork, and copy (direct instruction, 3 Dec 2026).
+  const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
+  const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
   // The Languages filter (phase187), as Statuses: every language at first.
   const [languageFilter, setLanguageFilter] = useState<LanguageKey[]>(ALL_LANGUAGE_KEYS);
   // Posts on a status that hides them (phase143) are left out unless
@@ -362,10 +365,15 @@ export function ProjectCalendarTable({
       return next;
     });
   }
-  async function handleBulkArchive() {
+  // With All showing (direct instruction, 3 Dec 2026), a selection can
+  // hold both: Archive takes the active among it, Restore the archived.
+  const selectedRows = creatives.filter((c) => selected.has(c.id));
+  const anyActive = selectedRows.some((c) => !c.archived_at);
+  const anyArchived = selectedRows.some((c) => !!c.archived_at);
+  async function handleBulkArchive(archive: boolean) {
     await archiveCreatives.mutateAsync({
-      creativeIds: Array.from(selected),
-      archived: archiveMode === "active",
+      creativeIds: selectedRows.filter((c) => !c.archived_at === archive).map((c) => c.id),
+      archived: archive,
     });
     setSelected(new Set());
   }
@@ -463,6 +471,8 @@ export function ProjectCalendarTable({
     languages: (view?.filters?.languages as LanguageKey[] | undefined) ?? ALL_LANGUAGE_KEYS,
     platform: ((view?.filters?.platform as PlatformFilter | undefined) ?? "all"),
     type: ((view?.filters?.type as TypeFilter | undefined) ?? "all"),
+    creative: ((view?.filters?.creative as HasFilter | undefined) ?? "all"),
+    copy: ((view?.filters?.copy as HasFilter | undefined) ?? "all"),
   });
   // What's saved: each left out when it's everything.
   const filtersToSave = () => ({
@@ -470,6 +480,8 @@ export function ProjectCalendarTable({
     ...(languageFilter.length !== ALL_LANGUAGE_KEYS.length ? { languages: languageFilter } : {}),
     ...(platformFilter !== "all" ? { platform: platformFilter } : {}),
     ...(typeFilter !== "all" ? { type: typeFilter } : {}),
+    ...(creativeFilter !== "all" ? { creative: creativeFilter } : {}),
+    ...(copyFilter !== "all" ? { copy: copyFilter } : {}),
   });
 
   function loadView(view: CalendarViewRow | null, keepFilters = false) {
@@ -481,6 +493,8 @@ export function ProjectCalendarTable({
       setLanguageFilter(f.languages);
       setPlatformFilter(f.platform);
       setTypeFilter(f.type);
+      setCreativeFilter(f.creative);
+      setCopyFilter(f.copy);
     }
     setColumnOrder(view ? view.column_order : projectOrder);
     setColumnVisibility(Object.fromEntries((view ? view.hidden_columns : defaultHidden).map((k) => [k, false])));
@@ -677,6 +691,19 @@ export function ProjectCalendarTable({
   const toggleRow = (id: string) => setExpandedRow((r) => (r === id ? null : id));
   const { data: copyVersionsByCreative } = useCopyVersionsByCreative(creativeIds);
   const { data: artworkByCreative } = useArtworkByCreative(creativeIds);
+  // The filters with which posts have artwork and copy, once known.
+  const withCreative = useMemo(
+    () => (artworkByCreative ? new Set(Object.keys(artworkByCreative).filter((id) => artworkByCreative[id])) : undefined),
+    [artworkByCreative],
+  );
+  const withCopy = useMemo(
+    () => (copyVersionsByCreative ? new Set(Object.keys(copyVersionsByCreative).filter((id) => copyVersionsByCreative[id]?.length)) : undefined),
+    [copyVersionsByCreative],
+  );
+  const shownFilter = useMemo<PostFilter>(
+    () => ({ ...filter, creative: creativeFilter, copy: copyFilter, withCreative, withCopy }),
+    [filter, creativeFilter, copyFilter, withCreative, withCopy],
+  );
   const { data: thumbnailsByCreative } = useThumbnailsByCreative(creativeIds);
   // The VO's and Text on Image's versions (phase120), the team's.
   const { data: productionVersions } = useProjectProductionVersions(projectId, creativeIds, isStaff);
@@ -771,10 +798,10 @@ export function ProjectCalendarTable({
   const filtered = useMemo(() => {
     return creatives
       .filter((c) => c.scheduled_at)
-      .filter((c) => matchesFilter(c, filter))
+      .filter((c) => matchesFilter(c, shownFilter))
       .map((c) => ({ c, dt: new Date(c.scheduled_at as string) }))
       .sort((a, b) => a.dt.getTime() - b.dt.getTime());
-  }, [creatives, filter]);
+  }, [creatives, shownFilter]);
 
   const weeks = useMemo(() => {
     const dayChunks = viewMode === "week" ? [getWeekDays(anchor)] : getMonthWeeks(anchor.getFullYear(), anchor.getMonth());
@@ -790,7 +817,7 @@ export function ProjectCalendarTable({
   // Ideas (direct instruction): posts with no Publish Date yet, in their
   // own section under the weeks whatever the month, while Idea is among
   // the statuses shown. Only the team ever gets them (phase106).
-  const ideas = useMemo(() => creatives.filter((c) => isIdea(c) && matchesFilter(c, filter)), [creatives, filter]);
+  const ideas = useMemo(() => creatives.filter((c) => isIdea(c) && matchesFilter(c, shownFilter)), [creatives, shownFilter]);
   const sections = useMemo(
     () => [
       ...weeks.map((w) => ({ key: dateKey(w.days[0]), days: w.days as Date[] | null, items: w.items as { c: CreativeListRow; dt: Date | null }[] })),
@@ -850,7 +877,9 @@ export function ProjectCalendarTable({
     !sameStringArray(statusFilter, filtersOf(activeView).statuses) ||
     !sameStringArray(languageFilter, filtersOf(activeView).languages) ||
     platformFilter !== filtersOf(activeView).platform ||
-    typeFilter !== filtersOf(activeView).type;
+    typeFilter !== filtersOf(activeView).type ||
+    creativeFilter !== filtersOf(activeView).creative ||
+    copyFilter !== filtersOf(activeView).copy;
   const visibleOrderedKeys = resolvedOrder.filter((k) => columnVisibility[k] !== false);
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
@@ -1043,7 +1072,7 @@ export function ProjectCalendarTable({
             Filters button at every width (direct instruction, 3 Dec 2026:
             less clutter). */}
         <FiltersMenu
-            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== "all" || typeFilter !== "all" || showHidden || archiveMode !== "active"}
+            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== "all" || typeFilter !== "all" || creativeFilter !== "all" || copyFilter !== "all" || showHidden || archiveMode !== "active"}
           >
             <div className="filters-row">
               <span className="filters-k">Status</span>
@@ -1080,10 +1109,30 @@ export function ProjectCalendarTable({
             </div>
             {archiveSwitch && (
               <div className="filters-row">
-                <span className="filters-k">Showing</span>
+                <span className="filters-k">Posts</span>
                 {archiveSwitch}
               </div>
             )}
+            <div className="filters-row">
+              <span className="filters-k">Creatives</span>
+              <select className="sort" value={creativeFilter} aria-label="Creatives" onChange={(e) => setCreativeFilter(e.target.value as HasFilter)}>
+                {HAS_FILTERS.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filters-row">
+              <span className="filters-k">Copy</span>
+              <select className="sort" value={copyFilter} aria-label="Copy" onChange={(e) => setCopyFilter(e.target.value as HasFilter)}>
+                {HAS_FILTERS.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </FiltersMenu>
         {viewMode !== "calendar" && (
           <button
@@ -1186,7 +1235,7 @@ export function ProjectCalendarTable({
           </button>
           {/* Duplicate (phase187, decided directly): each ticked post copied,
               "(Copy)" on its name, nothing made for it carried over. */}
-          {archiveMode === "active" && (
+          {!anyArchived && (
             <button
               type="button"
               className="btn sm"
@@ -1203,20 +1252,16 @@ export function ProjectCalendarTable({
               {duplicateCreatives.isPending ? "Duplicating…" : "Duplicate"}
             </button>
           )}
-          <button
-            type="button"
-            className="btn sm"
-            disabled={archiveCreatives.isPending}
-            onClick={handleBulkArchive}
-          >
-            {archiveCreatives.isPending
-              ? archiveMode === "archived"
-                ? "Restoring…"
-                : "Archiving…"
-              : archiveMode === "archived"
-                ? "Restore"
-                : "Archive"}
-          </button>
+          {anyActive && (
+            <button type="button" className="btn sm" disabled={archiveCreatives.isPending} onClick={() => handleBulkArchive(true)}>
+              {archiveCreatives.isPending && archiveCreatives.variables?.archived ? "Archiving…" : "Archive"}
+            </button>
+          )}
+          {anyArchived && (
+            <button type="button" className="btn sm" disabled={archiveCreatives.isPending} onClick={() => handleBulkArchive(false)}>
+              {archiveCreatives.isPending && archiveCreatives.variables?.archived === false ? "Restoring…" : "Restore"}
+            </button>
+          )}
           <button
             type="button"
             className="btn sm danger"
@@ -1261,7 +1306,7 @@ export function ProjectCalendarTable({
           year={anchor.getFullYear()}
           month={anchor.getMonth()}
           creatives={creatives}
-          filter={filter}
+          filter={shownFilter}
         />
       ) : weeks.length === 0 && ideas.length === 0 && !draftRow ? (
         <div className="empty">
@@ -1386,6 +1431,8 @@ export function ProjectCalendarTable({
                     const rowClasses = [
                       band === "approved" ? "done" : "",
                       dt && dateKey(dt) === todayKey ? "istoday" : "",
+                      // Marked among the active, with All showing.
+                      archiveMode === "all" && c.archived_at ? "is-archived" : "",
                     ]
                       .filter(Boolean)
                       .join(" ");

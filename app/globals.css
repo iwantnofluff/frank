@@ -3415,6 +3415,12 @@ a.fd-ref:hover {
   font-size: 12.7px;
   color: var(--muted);
 }
+/* An archived post among the active, with All showing (direct
+   instruction, 3 Dec 2026): faded, so it reads apart from them; its tick
+   box whole, so a ticked one reads ticked. */
+.tbl tr.is-archived > td:not(.skchk) {
+  opacity: 0.55;
+}
 /* A post's formats by what they are (direct instruction, 3 Dec 2026), in
    Frank's own colours (the stage tokens above): green for video, rust for
    static, orange for a Story, which can be either. Words in the darker

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.135.0",
+    date: "2026-12-03",
+    title: "Posts, Creatives and Copy filters",
+    changes: [
+      "In the Filters menu, Posts picks All, Active or Archived (Active at first), in place of the Active and Archived buttons. With All, archived posts show faded among the rest, and a selection of both can Archive or Restore each.",
+      "Creatives and Copy filters show the posts with or without artwork, or copy. A saved view keeps them.",
+    ],
+  },
+  {
     version: "1.134.3",
     date: "2026-12-03",
     title: "Bigger Approve and Post on a phone",

@@ -38,7 +38,7 @@ test("on a narrower window the table and its header stay on one line", async ({ 
   const menu = page.getByRole("dialog", { name: "Filters" });
   await expect(menu.getByRole("button", { name: "Status", exact: true })).toBeVisible();
   await expect(menu.getByLabel("Platform")).toBeVisible();
-  await menu.getByRole("button", { name: "Archived" }).click();
+  await menu.getByLabel("Posts").selectOption("archived");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Filters, some on" })).toBeVisible();
 

@@ -65,6 +65,9 @@ export interface ViewFilters {
   platform?: string;
   // Video or Static (3 Dec 2026).
   type?: string;
+  // With or without artwork, and copy: "yes" or "no" (3 Dec 2026).
+  creative?: string;
+  copy?: string;
 }
 
 // calendar_views has no parent row to derive agency_id from via trigger

@@ -67,3 +67,51 @@ test("changing a filter asks to save the view or Cancel; a saved view keeps its 
   await expect(page.getByRole("button", { name: "Language", exact: true })).toHaveText("Hindi");
   await expect(page.locator(".split", { hasText: "Save" })).toHaveCount(0);
 });
+
+// Posts (All, Active, Archived), Creatives and Copy (All, Yes, No), in the
+// Filters menu (direct instruction, 3 Dec 2026). With All, an archived post
+// shows faded among the active, and a selection of both can Archive the
+// active and Restore the archived.
+test("Posts, Creatives and Copy filter the table; a mixed selection archives or restores its own", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const at = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
+  await admin.from("creatives").update({ name: "Art And Copy", scheduled_at: at(1) }).eq("id", frank.creativeId);
+  await frank.createArtworkVersion(frank.creativeId, 1, "a.png");
+  await frank.createCopyVersion(frank.creativeId, 1, { caption: "Hello" });
+  const art = await frank.createCreativeAtStage(2, "Art Only");
+  await frank.createArtworkVersion(art, 1, "b.png");
+  const bare = await frank.createCreativeAtStage(2, "Nothing Yet");
+  const gone = await frank.createCreativeAtStage(2, "Archived Post");
+  await admin.from("creatives").update({ scheduled_at: at(1) }).in("id", [art, bare, gone]);
+  await admin.from("creatives").update({ archived_at: new Date().toISOString() }).eq("id", gone);
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await page.waitForSelector(".tblwrap", { timeout: 20_000 });
+  const names = () => page.locator("tr[data-row] .pname").allTextContents().then((n) => n.sort());
+  await expect.poll(names).toEqual(["Art And Copy", "Art Only", "Nothing Yet"]);
+  const menu = await openFilters(page);
+  await expect(menu.getByLabel("Posts")).toHaveValue("active");
+  await menu.getByLabel("Creatives").selectOption("yes");
+  await expect.poll(names).toEqual(["Art And Copy", "Art Only"]);
+  await menu.getByLabel("Copy").selectOption("no");
+  await expect.poll(names).toEqual(["Art Only"]);
+  await menu.getByLabel("Creatives").selectOption("no");
+  await expect.poll(names).toEqual(["Nothing Yet"]);
+  await menu.getByLabel("Creatives").selectOption("all");
+  await menu.getByLabel("Copy").selectOption("all");
+
+  await menu.getByLabel("Posts").selectOption("all");
+  await expect.poll(names).toEqual(["Archived Post", "Art And Copy", "Art Only", "Nothing Yet"]);
+  await expect(page.locator("tr.is-archived")).toHaveText(/Archived Post/);
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Select Nothing Yet").check();
+  await page.getByLabel("Select Archived Post").check();
+  const bar = page.locator(".selectionbar");
+  await expect(bar.getByRole("button", { name: "Archive", exact: true })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Duplicate" })).toHaveCount(0);
+  await bar.getByRole("button", { name: "Restore", exact: true }).click();
+  const archivedAt = async (id: string) => (await admin.from("creatives").select("archived_at").eq("id", id).single()).data!.archived_at;
+  await expect.poll(() => archivedAt(gone)).toBeNull();
+  expect(await archivedAt(bare)).toBeNull();
+});

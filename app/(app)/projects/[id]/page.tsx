@@ -18,7 +18,7 @@ import { useMyMembership } from "@/hooks/use-my-membership";
 import { seesAllClients } from "@/lib/roles";
 import { SplitButton } from "@/components/ui/SplitButton";
 import { errorMessage } from "@/lib/errors";
-import { matchesFilter, parseMonthParam, parseStatusesParam, postMonths } from "@/lib/post-filters";
+import { matchesFilter, parseMonthParam, parseStatusesParam, POSTS_SHOWN, postMonths, type PostsShown } from "@/lib/post-filters";
 import { ProjectCalendarTable } from "@/components/project/ProjectCalendarTable";
 import { ContinuousCalendarTable } from "@/components/project/ContinuousCalendarTable";
 import { ProjectSettings } from "@/components/project/ProjectSettings";
@@ -35,7 +35,6 @@ const CreativeModal = lazyWindow(() => import("@/components/creative-review/Crea
 const ShareTableModal = lazyWindow(() => import("@/components/project/ShareTableModal").then((m) => m.ShareTableModal));
 const WINDOWS = [CreativeModal.preload];
 
-type ArchiveFilter = "active" | "archived";
 
 export default function ProjectPage({
   params,
@@ -83,7 +82,7 @@ export default function ProjectPage({
       }
     : null;
   const [calendarFocusDate, setCalendarFocusDate] = useState<string | null>(null);
-  const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>("active");
+  const [archiveFilter, setArchiveFilter] = useState<PostsShown>("active");
   // The project's profile (rename, details, people, folder, client,
   // archive, delete), from its "…" menu now its row's arrow on the client's
   // page has gone (direct instruction).
@@ -173,7 +172,7 @@ export default function ProjectPage({
   const visibleCreatives = useMemo(
     () =>
       (creatives ?? []).filter((c) =>
-        archiveFilter === "active" ? !c.archived_at : !!c.archived_at,
+        archiveFilter === "all" ? true : archiveFilter === "active" ? !c.archived_at : !!c.archived_at,
       ),
     [creatives, archiveFilter],
   );
@@ -222,17 +221,17 @@ export default function ProjectPage({
     );
   }
 
-  // Active and Archived (direct instruction: after the table's Columns pill,
-  // a separator between), for the team.
+  // All, Active or Archived, as a dropdown like the other filters (direct
+  // instruction, 3 Dec 2026), Active at first; for the team.
+  const word = itemWord(project?.delivery);
   const archiveSwitch = (
-    <div className="filters">
-      <button className="chip" type="button" aria-pressed={archiveFilter === "active"} onClick={() => setArchiveFilter("active")}>
-        Active
-      </button>
-      <button className="chip" type="button" aria-pressed={archiveFilter === "archived"} onClick={() => setArchiveFilter("archived")}>
-        Archived
-      </button>
-    </div>
+    <select className="sort" value={archiveFilter} aria-label={word.many} onChange={(e) => setArchiveFilter(e.target.value as PostsShown)}>
+      {POSTS_SHOWN.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
   );
   const tableShown =
     !isError && !!creatives && (project?.delivery === "scheduled" || (project?.delivery === "continuous" && (visibleCreatives.length > 0 || draftRowOpen)));
@@ -400,7 +399,7 @@ export default function ProjectPage({
         </div>
       )}
 
-      {!isError && !isLoading && project?.delivery === "continuous" && archiveFilter === "active" && activeCreatives.length === 0 && !draftRowOpen && (
+      {!isError && !isLoading && project?.delivery === "continuous" && archiveFilter !== "archived" && visibleCreatives.length === 0 && !draftRowOpen && (
         <div className="empty">
           <b>No assets yet</b>
           <span>

@@ -85,3 +85,16 @@ test("matchesFilter — Video or Static, a Story under both, a post with no form
   assert.equal(matchesFilter(post([]), only("video")), false);
   assert.equal(matchesFilter(post([]), { ...NO_FILTER, type: "all" }), true);
 });
+
+test("matchesFilter — with or without artwork and copy; every post until it's known which have them", () => {
+  const post = (id: string) => ({ id, stage: 1, format: "ig_feed", formats: ["ig_feed"], scheduled_at: "2026-12-03T10:00:00" });
+  const withCreative = new Set(["a"]);
+  const withCopy = new Set(["a", "b"]);
+  const f = (creative: "all" | "yes" | "no", copy: "all" | "yes" | "no") => ({ ...NO_FILTER, creative, copy, withCreative, withCopy });
+  assert.equal(matchesFilter(post("a"), f("yes", "all")), true);
+  assert.equal(matchesFilter(post("b"), f("yes", "all")), false);
+  assert.equal(matchesFilter(post("b"), f("no", "yes")), true);
+  assert.equal(matchesFilter(post("c"), f("no", "no")), true);
+  assert.equal(matchesFilter(post("a"), f("no", "all")), false);
+  assert.equal(matchesFilter(post("c"), { ...NO_FILTER, creative: "yes" }), true);
+});

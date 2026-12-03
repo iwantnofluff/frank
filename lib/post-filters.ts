@@ -12,6 +12,11 @@ export type PlatformFilter = "all" | "meta" | "linkedin" | "pinterest" | "youtub
 // Video or Static (direct instruction, 3 Dec 2026): a Story, which can be
 // either, shows under both.
 export type TypeFilter = "all" | "video" | "static";
+// Whether a post has artwork, or copy (direct instruction, 3 Dec 2026).
+export type HasFilter = "all" | "yes" | "no";
+// Which posts the table holds (direct instruction, 3 Dec 2026: All added
+// to Active and Archived), the team's.
+export type PostsShown = "active" | "archived" | "all";
 
 export const STATUS_OPTIONS: { value: StatusKey; label: string }[] = [
   { value: "idea", label: `0. ${IDEA.label}` },
@@ -79,6 +84,18 @@ export const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
   { value: "static", label: "Static" },
 ];
 
+export const HAS_FILTERS: { value: HasFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
+
+export const POSTS_SHOWN: { value: PostsShown; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "archived", label: "Archived" },
+];
+
 // Which platform a format belongs to: Meta covers Instagram, Facebook,
 // Meta's own placements and WhatsApp. Anything else (ads elsewhere, email,
 // print…) is under none of them, so shows only with All Platforms.
@@ -101,15 +118,22 @@ export interface PostFilter {
   languages?: LanguageKey[];
   // Video or Static; every post when not given.
   type?: TypeFilter;
+  // With or without artwork, or copy; every post when not given, or while
+  // which posts have them isn't known yet (withCreative, withCopy: the
+  // ids of those that do).
+  creative?: HasFilter;
+  copy?: HasFilter;
+  withCreative?: ReadonlySet<string>;
+  withCopy?: ReadonlySet<string>;
 }
 
 export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES, platform: "all" };
 
 // Whether a post shows: its status (Idea or stage), any of its formats on
-// the platform, and any of them of the type (a post with none is under
-// neither).
+// the platform, any of them of the type (a post with none is under
+// neither), and whether it has artwork and copy.
 export function matchesFilter(
-  post: { stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null },
+  post: { id?: string; stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null },
   filter: PostFilter,
 ): boolean {
   if (post.status_id && filter.hidden?.has(post.status_id)) return false;
@@ -117,5 +141,12 @@ export function matchesFilter(
   if (!filter.statuses.includes(statusKey(post))) return false;
   if (filter.platform !== "all" && !postFormats(post).some((f) => platformOf(f) === filter.platform)) return false;
   if (filter.type && filter.type !== "all" && !postFormats(post).some((f) => [filter.type, "both"].includes(formatKind(f)))) return false;
+  if (!hasMatches(filter.creative, filter.withCreative, post.id)) return false;
+  if (!hasMatches(filter.copy, filter.withCopy, post.id)) return false;
   return true;
+}
+
+function hasMatches(want: HasFilter | undefined, withIt: ReadonlySet<string> | undefined, id: string | undefined): boolean {
+  if (!want || want === "all" || !withIt || !id) return true;
+  return withIt.has(id) === (want === "yes");
 }
