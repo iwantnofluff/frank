@@ -197,7 +197,7 @@ export function VideoPlayer({
             scrolls under it (direct instruction), until the video's gone. */}
         {(expandable || quick) && (
           <div className="vexpand-stick">
-            {/* Comment, under Expand, or beside Collapse (QuickComment). */}
+            {/* Comment, under Expand or Collapse (QuickComment). */}
             <QuickCommentButton className={expandable ? "under-expand" : undefined} />
             {expandable && (
             <button

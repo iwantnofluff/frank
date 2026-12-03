@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.136.1",
+    date: "2026-12-03",
+    title: "Tidier buttons and notice on a phone",
+    changes: [
+      "On a phone, an expanded Reel's Collapse and Comment buttons sit one under the other, as on the page, further in from the screen's edge, on a half-black background that shows on any artwork.",
+      "The update notice's words fit on one line on a phone, its buttons beneath.",
+    ],
+  },
+  {
     version: "1.136.0",
     date: "2026-12-03",
     title: "Comment from the top on a phone",

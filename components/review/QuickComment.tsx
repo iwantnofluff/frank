@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useSyncExternalStore } from "reac
 
 // A comment without scrolling down to the box (direct instruction, 3 Dec
 // 2026): on a phone, a speech bubble over the artwork's top right (under a
-// Reel's Expand, beside its Collapse when expanded) brings the page's own
+// Reel's Expand, and its Collapse when expanded) brings the page's own
 // comment box to the top of the screen, with a Close above it; posting
 // puts it back. The same box, so what's typed, Private, On behalf and the
 // video's moment carry over. On the post's page in Frank and on a review

@@ -7341,3 +7341,15 @@ Comment (`components/review/QuickComment.tsx`): a speech bubble in Expand's look
 Not done: a post with no artwork showing (none uploaded, or no preview) has no bubble; the header's comment count still goes to the box. A comment can't be pinned to a spot from the floated box (Pin and Area are a computer's, as before).
 
 **Verified**: in the app at 390px, in a throwaway spec: on an image, signed in, the bubble 10px in from the artwork's top right; tapped, the box 8px under the top bar, focused; posted, the comment on the post and the box back; Close kept the words. On a Reel, expanded: Collapse at the screen's top right (344, 10), the bubble beside it (300, 10), the box at the very top over the video with At 0:00. On a review link, as a visitor: the box at the very top, back once posted. In the drawn phone on a computer, Collapse stays inside the phone. Looked at screenshots of all three. `mobile-post.spec.ts` now covers the image and the review link; `mobile-post`, `mobile-project`, `shared-review-public`, `shared-review-account`, `video-review`, `creative-review`, `review-back-expand`, `live-comments` and `comment-visibility` pass on the local test database.
+
+## Expand, Collapse and Comment the same on the page and expanded (1.136.1, 2026-12-03)
+
+Reported directly after 1.136.0, from a phone: expanded, Comment sat beside Collapse rather than under it as on the page; both were too near the screen's edge; and the two looked different, Expand darker than Comment. Now Comment is under Collapse expanded, as under Expand on the page, and expanded both are 16px in from the screen's top and right (10px was too near the edge). Both are black at 50% on any artwork. Expand looked darker because a phone keeps :hover after a tap, and its hover was darker; the darker hover is now for a mouse only (`@media (hover: hover)`), for Comment too.
+
+**Verified**: in the app at 390px with touch, in a throwaway spec on a light Reel: on the page Expand at (327, 246) and Comment under it at (327, 290); expanded, Collapse at (338, 16) and Comment at (338, 60), 16px from the right; both rgba(0, 0, 0, 0.5) after a tap. Looked at a screenshot. `video-review.spec.ts` now expects Collapse 16px in from the screen's top and right; it, `mobile-post`, `review-back-expand` and `shared-review-public` pass.
+
+## The update notice's words on one line on a phone (1.136.1, 2026-12-03)
+
+Reported directly: on a phone the "Frank 1.136.1 is ready. Reload to get it." notice wrapped its words. It already spanned the screen less 12px each side; the words shared their line with Later and Reload. Below 900px the words now take a line of their own, the buttons under them at the right. The review link's "This page has been updated" notice is laid out the same.
+
+**Verified**: at 390px with a newer version faked, in a throwaway spec: the words one line (20px tall, 336px wide) in a 366px notice, Later and Reload beneath at the right. Looked at a screenshot. `updates.spec.ts` passes.

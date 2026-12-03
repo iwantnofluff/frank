@@ -9835,11 +9835,16 @@ button.avatar {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(20, 22, 26, 0.55);
+  background: rgba(0, 0, 0, 0.5);
   color: #fff;
 }
-.vexpand:hover {
-  background: rgba(20, 22, 26, 0.8);
+/* Darker under a mouse only: a phone keeps :hover after a tap, which left
+   Expand darker than Comment beside it (reported directly). */
+@media (hover: hover) {
+  .vexpand:hover,
+  .qcmt-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
 }
 .vexpand svg {
   width: 18px;
@@ -9851,8 +9856,8 @@ button.avatar {
   stroke-linejoin: round;
 }
 /* Comment (QuickComment, direct instruction, 3 Dec 2026): Expand's look,
-   on a phone, over the artwork's top right; under Expand on a Reel, beside
-   Collapse once expanded. */
+   on a phone, over the artwork's top right; under Expand on a Reel, and
+   under Collapse once expanded. */
 .qcmt-btn {
   position: absolute;
   top: 10px;
@@ -9863,7 +9868,8 @@ button.avatar {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(20, 22, 26, 0.55);
+  /* Black at half, so it reads on any artwork (direct instruction). */
+  background: rgba(0, 0, 0, 0.5);
   color: #fff;
 }
 .qcmt-btn svg {
@@ -9878,8 +9884,8 @@ button.avatar {
   top: 54px;
 }
 .vplayer.full .qcmt-btn.under-expand {
-  top: 10px;
-  right: 54px;
+  top: 60px;
+  right: 16px;
 }
 /* Opened, the page's own comment box floats at the top of the screen,
    under Frank's top bar (--qc-top, set as it opens) or at the very top over
@@ -9904,6 +9910,12 @@ body.qcomment .rv-team aside > .composer {
    stays at the foot. */
 body.qcomment .m-bar .rv-account {
   display: none;
+/* Expanded, the same column as on the page, Comment under Collapse
+   (direct instruction), further in from the screen's edge. */
+.vplayer.full .vexpand {
+  top: 16px;
+  right: 16px;
+}
 }
 .qcmt-head {
   position: fixed;
@@ -14882,7 +14894,9 @@ textarea.bin.tallbox {
 .updready .btn {
   flex-shrink: 0;
 }
-/* On a phone, the screen's width, so its words have room. */
+/* On a phone, the screen's width, its words on a line of their own and
+   Later and Reload under them at the right (reported directly: beside the
+   buttons, the words wrapped). */
 @media (max-width: 899px) {
   .updready {
     width: calc(100% - 24px);
@@ -14913,6 +14927,12 @@ textarea.bin.tallbox {
   margin-left: 2px;
   color: var(--muted);
   flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 8px;
+  }
+  .updready span {
+    flex-basis: 100%;
   transition:
     background-color var(--dur-fast) var(--ease-std),
     color var(--dur-fast) var(--ease-std);
