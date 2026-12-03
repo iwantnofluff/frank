@@ -7309,3 +7309,13 @@ Asked directly: on a phone, the main sign-in and a client's review sign-in with 
 Not done: the inputs stay their height (only the buttons were asked for). At 15.67px the inputs are still under the 16px below which iOS Safari zooms in on focus, as they were before.
 
 **Verified**: measured in the app at 390px in a throwaway spec, before and after: Sign In's title 40 to 40.67px, its line, labels, inputs and button 15 to 15.67px, Forgot Password 14 to 14.67px, the button 48 to 60px tall; the passcode screen's heading 26.2 to 26.87px, its text and input 14.2 to 14.87px, its label 15.2 to 15.87px, Continue 35 to 44px. Looked at screenshots of both. `login` and `shared-review-public` specs pass (their screenshots are of the desktop sign-in and the review itself, unchanged).
+
+## A post's Approve and Post bigger on a phone, room above its comment box, and the update notice whole (1.134.3, 2026-12-03)
+
+Asked directly, after 1.134.2 (whose "client Review" turned out to mean the post's own page too, not only the review link's passcode screen): on a phone, the Approve and Post buttons 25% bigger, and some room between the comments' line and the comment box. Below 900px, Approve (or Approve Concept) and Post under a post's comments, signed in (`.mpost`) or on a review link (`.rv-team` and the link's own `.rv-acts`), go from 28px to 35px tall, their padding by a quarter and their words 0.5pt larger. The box sat on the line because the hidden Pin and Area row still comes before it, so `.cmt-tools + .composer` took its top padding away; on a phone it now has 12px.
+
+Seen in the same screenshot and fixed: the "Frank 1.134.2 is ready" notice cut its Reload button short on a phone, its words squeezing the buttons. It now never runs wider than the screen, its words wrap and the buttons stay whole; on a phone it spans the screen less 12px each side, as the review link's own notice does.
+
+Not done: the rest of the post page's text on a phone is its size as before (only the buttons were asked for).
+
+**Verified**: in the app at 390px, in a throwaway spec as the team on a post at Client Review: the box 13px under the line, Approve and Post 35px tall with 13.87px words; with a newer version faked, the notice within the screen, Reload inside it and its word whole. Looked at screenshots with and without the notice. The phone, review link and update specs (14 files, 70 tests) pass on the local test database; one phone test failed once under load and passed three times on its own.

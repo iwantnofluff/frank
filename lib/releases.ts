@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.134.3",
+    date: "2026-12-03",
+    title: "Bigger Approve and Post on a phone",
+    changes: [
+      "On a phone, a post's Approve and Post buttons are bigger, the comment box has room under the line above it, and the update notice no longer cuts its Reload button short.",
+    ],
+  },
+  {
     version: "1.134.2",
     date: "2026-12-03",
     title: "Easier sign-in on a phone",

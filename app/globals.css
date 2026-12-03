@@ -14765,12 +14765,23 @@ textarea.bin.tallbox {
   width: calc(100% - 24px);
   max-width: 480px;
 }
-.updready.on-link span {
+/* Never wider than the screen, the words taking what's left and wrapping,
+   the buttons whole (on a phone, Reload was cut short). */
+.updready {
+  max-width: calc(100% - 24px);
+}
+.updready span {
   flex: 1;
   min-width: 0;
 }
-.updready.on-link .btn {
+.updready .btn {
   flex-shrink: 0;
+}
+/* On a phone, the screen's width, so its words have room. */
+@media (max-width: 899px) {
+  .updready {
+    width: calc(100% - 24px);
+  }
 }
 @keyframes updready-in {
   from {
@@ -15989,6 +16000,15 @@ button.sortbtn:hover {
     min-height: 44px;
     font-size: calc(14.2px + 0.5pt);
   }
+  /* A post's Approve and Post on a phone, signed in or on a review link,
+     25% bigger (28px to 35px) and their words 0.5pt larger. */
+  .mpost .composer .cf-send .btn,
+  .m-body .rv-team .composer .cf-send .btn,
+  .rv-acts .btn {
+    min-height: 35px;
+    padding: 5px 12.5px;
+    font-size: calc(13.2px + 0.5pt);
+  }
 }
 
 /* A tip (direct instruction): top right under the header for 5 seconds,
@@ -16559,6 +16579,13 @@ a.asset-saved {
 .mpost .composer,
 .m-body .rv-team .composer {
   border-top: 1px solid var(--line);
+}
+/* Room between that line and the comment box (direct instruction, 3 Dec
+   2026): the hidden Pin and Area row still precedes the box, so
+   .cmt-tools + .composer had taken its top padding away. */
+.mpost .cmt-tools + .composer,
+.m-body .rv-team .cmt-tools + .composer {
+  padding-top: 12px;
 }
 /* On a computer, the link's comment column (phase150). */
 .dk-side > .rv-team {
