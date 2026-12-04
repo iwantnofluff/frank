@@ -660,7 +660,10 @@ test("project calendar — Table and Calendar only, never moving; Today only awa
   const today = bar.getByRole("button", { name: "Today", exact: true });
   const month = page.locator(".calmonth");
   const now = await month.textContent();
-  const at = () => bar.locator(".seg2").evaluate((e) => Math.round(e.getBoundingClientRect().left));
+  // From the bar's own left edge: the whole page can shift by a fraction
+  // of a pixel as the month changes (the same for every item in the bar).
+  const at = () =>
+    bar.locator(".seg2").evaluate((e) => Math.round(e.getBoundingClientRect().left - e.parentElement!.getBoundingClientRect().left));
   const x = await at();
   await expect(today).toBeHidden();
   await page.click('.calnav button[title="Next"]');

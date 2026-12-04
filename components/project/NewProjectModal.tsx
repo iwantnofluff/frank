@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { useCreateProject } from "@/hooks/use-create-project";
 import { PROJECT_TYPE_OPTS } from "@/lib/project-types";
+import { PAID_CAMPAIGN_TYPE, paidCampaignColumns } from "@/lib/paid-campaign-columns";
 import { errorMessage } from "@/lib/errors";
 import { useSetProjectColumns } from "@/hooks/use-set-project-columns";
 import { AddColumnForm, type ColumnSpec } from "@/components/project/AddColumnForm";
@@ -50,14 +51,38 @@ export function NewProjectModal({
   const [added, setAdded] = useState<Record<string, ColumnSpec>>({});
   const [nextNew, setNextNew] = useState(1);
 
+  // The columns to start from: each kind's own, and a Paid Campaign
+  // planner's (lib/paid-campaign-columns.ts, decided directly 4 Dec 2026).
+  // Changing either starts the Columns step over.
+  function startColumns(nextDelivery: Delivery, nextType: string) {
+    const builtInKeys = (nextDelivery === "scheduled" ? SCHEDULED_COLUMNS : CONTINUOUS_COLUMNS).map((c) => c.key);
+    if (nextDelivery === "scheduled" && nextType === PAID_CAMPAIGN_TYPE) {
+      const preset = paidCampaignColumns(builtInKeys);
+      setOrder(preset.order);
+      setHidden(new Set(preset.hidden));
+      setLabels(preset.labels);
+      setAdded(preset.added);
+      return;
+    }
+    setOrder(builtInKeys);
+    setHidden(new Set(nextDelivery === "scheduled" ? SCHEDULED_HIDDEN : CONTINUOUS_HIDDEN));
+    setLabels({});
+    setAdded({});
+  }
+
   function handleDeliveryChange(next: Delivery) {
     setDelivery(next);
     setType(PROJECT_TYPE_OPTS[next][0]);
     // The other kind of project has its own columns.
-    setOrder((next === "scheduled" ? SCHEDULED_COLUMNS : CONTINUOUS_COLUMNS).map((c) => c.key));
-    setHidden(new Set(next === "scheduled" ? SCHEDULED_HIDDEN : CONTINUOUS_HIDDEN));
-    setLabels({});
-    setAdded({});
+    startColumns(next, PROJECT_TYPE_OPTS[next][0]);
+  }
+
+  function handleTypeChange(next: string) {
+    // Only where the columns differ, so a type change elsewhere keeps any
+    // edits made in the Columns step.
+    const paid = (t: string) => delivery === "scheduled" && t === PAID_CAMPAIGN_TYPE;
+    if (paid(next) !== paid(type)) startColumns(delivery, next);
+    setType(next);
   }
 
   function next() {
@@ -190,7 +215,7 @@ export function NewProjectModal({
 
       <div className="field">
         <label htmlFor="newType">Type</label>
-        <select id="newType" value={type} onChange={(e) => setType(e.target.value)}>
+        <select id="newType" value={type} onChange={(e) => handleTypeChange(e.target.value)}>
           {PROJECT_TYPE_OPTS[delivery].map((o) => (
             <option key={o} value={o}>
               {o}

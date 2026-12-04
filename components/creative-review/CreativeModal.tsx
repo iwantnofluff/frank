@@ -1500,6 +1500,11 @@ export function CreativeModal(props: CreativeModalProps) {
   const delivery = isCreate ? props.delivery : (props.creative.projects?.delivery ?? "scheduled");
   // A Project's are assets, a Content Planner's posts (direct instruction).
   const word = itemWord(delivery);
+  // The project's own names for its name and copy columns, where renamed
+  // (a Paid Campaign planner's Ad Name and Ad Copy, decided directly 4 Dec
+  // 2026), so the window says what the table does.
+  const nameLabel = projectRow?.column_labels?.creative ?? `${word.one} Name`;
+  const copyHeading = projectRow?.column_labels?.postCopy ?? "Copy";
 
   const initialFocus = isCreate ? undefined : props.initialFocus;
   const [activeTab, setActiveTab] = useState<Tab>(
@@ -2663,7 +2668,7 @@ export function CreativeModal(props: CreativeModalProps) {
           <p className="msection-d">The basics — what this is, its format, when it&rsquo;s due, and who&rsquo;s on it.</p>
 
           <div className="field">
-            <label htmlFor="nbName">{word.one} Name</label>
+            <label htmlFor="nbName">{nameLabel}</label>
             <input
               id="nbName"
               className="bin one"
@@ -3400,7 +3405,7 @@ export function CreativeModal(props: CreativeModalProps) {
               instruction): their words are the Text on Image above. */}
           {includesCopy && (
           <>
-          <div className="msection-h">Copy</div>
+          <div className="msection-h">{copyHeading}</div>
           <p className="msection-d">
             The caption and on-post text, saved as versions.
           </p>

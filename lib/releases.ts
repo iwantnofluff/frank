@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.140.0",
+    date: "2026-12-04",
+    title: "Paid Campaign planners",
+    changes: [
+      "A new planner of type Paid Campaign starts with its own columns: Product, Ad Name, Principles, TG, Objective, Funnel, Headline and Ad Copy among them. You can still change them before creating it.",
+      "A post's window uses the planner's names for its name and copy, such as Ad Name and Ad Copy.",
+      "Paused is now a Live status.",
+    ],
+  },
+  {
     version: "1.139.1",
     date: "2026-12-04",
     title: "Added columns easier to spot",

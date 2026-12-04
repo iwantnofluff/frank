@@ -158,3 +158,86 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   expect(refused.error).not.toBeNull();
 });
 
+
+// A Paid Campaign planner starts from its own columns (decided directly,
+// 4 Dec 2026, lib/paid-campaign-columns.ts): Frank's own where they fit
+// (Post Name as Ad Name, Caption/Copy as Ad Copy), the rest its own;
+// switching the type back starts over from the Social Media ones.
+test("a Paid Campaign planner starts from its own columns", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const { createClient } = await import("@supabase/supabase-js");
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  await frank.loginAsStaff(page);
+  await page.goto(`/clients/${frank.clientId}`);
+  await page.waitForSelector(".clients, .empty");
+  await page.click('button:has-text("New Project")');
+  await page.click('.kopt:has-text("Content Planner")');
+  await page.fill("#newName", "Paid E2E");
+  await page.locator("#newType").selectOption("Paid Campaign");
+  await page.getByRole("button", { name: "Next" }).click();
+
+  const group = page.getByRole("group", { name: "Columns" });
+  const shown = async () =>
+    group.locator(".coled-row").evaluateAll((rows) =>
+      rows
+        .filter((r) => (r.querySelector("input[type=checkbox]") as HTMLInputElement | null)?.checked)
+        .map((r) => (r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? ""),
+    );
+  expect(await shown()).toEqual([
+    "Language", "Product", "Ad Name", "Principles", "TG", "Objective", "Funnel", "Format", "Status", "Headline",
+    "Ad Copy", "Text on Image", "Creative", "Concept", "VO", "Notes for Designer", "WIIFM Direction",
+  ]);
+  for (const off of ["Time", "Slides", "Internal Feedback", "Client Feedback", "Alt Text", "Team"]) await expect(page.getByLabel(`Show ${off}`)).not.toBeChecked();
+  await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Dropdown");
+  await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Large Text");
+
+  // Back to Social Media: its own columns again.
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.locator("#newType").selectOption("Social Media");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByLabel("Show Product")).toHaveCount(0);
+  await expect(page.getByLabel("Show Post Name")).toBeChecked();
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.locator("#newType").selectOption("Paid Campaign");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.waitForURL(/\/projects\/.+/);
+
+  const projectId = page.url().split("/projects/")[1].split(/[?#]/)[0];
+  const { data: cols } = await admin.from("custom_columns").select("id, label, type, options").eq("project_id", projectId).order("position");
+  expect(cols!.map((c) => [c.label, c.type])).toEqual([
+    ["Product", "text"], ["Principles", "dropdown"], ["TG", "long_text"], ["Objective", "dropdown"], ["Funnel", "dropdown"], ["Headline", "text"],
+  ]);
+  expect((cols!.find((c) => c.label === "Principles")!.options as unknown[]).length).toBe(19);
+  const { data: proj } = await admin.from("projects").select("type, column_labels").eq("id", projectId).single();
+  expect(proj).toEqual({ type: "Paid Campaign", column_labels: { creative: "Ad Name", postCopy: "Ad Copy" } });
+
+  // The table's headings, in that order after Week, Publish Date and Day.
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const { data: post } = await admin
+    .from("creatives")
+    .insert({ project_id: projectId, name: "Paid Post E2E", format: "meta_feed", formats: ["meta_feed"], scheduled_at: new Date().toISOString(), created_by: staffId })
+    .select("id")
+    .single();
+  await page.reload();
+  await page.waitForSelector(".tbl");
+  const heads = (await page.locator(".tbl thead th").allTextContents()).map((t) => t.trim()).filter(Boolean);
+  expect(heads.map((h) => h.split(/(?<=[a-z])(?=[A-Z])/)[0])).toEqual(expect.arrayContaining(["Product", "Principles", "TG", "Objective", "Funnel", "Headline"]));
+  const at = (name: string) => heads.findIndex((h) => h.startsWith(name));
+  expect(at("Language")).toBeLessThan(at("Product"));
+  expect(at("Product")).toBeLessThan(at("Ad Name"));
+  expect(at("Funnel")).toBeLessThan(at("Format"));
+  expect(at("Headline")).toBeLessThan(at("Ad Copy"));
+  // The post's window says what the table does: Ad Name, Ad Copy; the
+  // planner's own fields under Project Fields.
+  await page.goto(`/creatives/${post!.id}`);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await expect(page.locator('label[for="nbName"]')).toHaveText("Ad Name");
+  await expect(page.locator(".modal")).toContainText("Project Fields");
+  for (const field of ["Product", "Principles", "TG", "Objective", "Funnel", "Headline"]) {
+    await expect(page.locator(".modal").getByText(field, { exact: true }).first()).toBeVisible();
+  }
+  await page.getByRole("tab", { name: "Content" }).click();
+  await expect(page.locator(".modal .msection-h", { hasText: "Ad Copy" })).toBeVisible();
+});
