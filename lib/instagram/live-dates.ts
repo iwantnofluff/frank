@@ -41,10 +41,14 @@ export async function logLiveDates(admin: SupabaseClient, agencyId?: string): Pr
   for (const conn of conns ?? []) {
     run.accounts++;
     try {
-      const posts = await candidatePosts(admin, conn.client_id as string, since);
-      if (!posts.length) continue;
+      // The token first, renewed if it ends within a week (usableToken),
+      // for every account: a quiet client's, with nothing to look for,
+      // otherwise lapsed after its 60 days (found 4 Dec 2026: NuHabit's,
+      // unrenewed since October).
       const token = await usableToken(admin, conn.id as string);
       if (!token) continue;
+      const posts = await candidatePosts(admin, conn.client_id as string, since);
+      if (!posts.length) continue;
       const media = await recentMedia(token, since - LATEST_DAYS * DAY);
       const { data: taken } = await admin
         .from("post_live_dates")

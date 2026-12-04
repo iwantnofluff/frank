@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect } from "./fixtures";
 import { logLiveDates } from "@/lib/instagram/live-dates";
-import { encryptToken } from "@/lib/instagram/secrets";
+import { decryptToken, encryptToken } from "@/lib/instagram/secrets";
 
 // When a post really went live (phase98, decided directly): the nightly
 // run finds a scheduled post on its client's Instagram by its caption and
@@ -197,4 +197,47 @@ test("the team sets Live by hand; a post planned before 14 Oct 2026 counts as li
   await page.reload();
   await expect(liveDate).toHaveClass(/late/);
   await expect(liveDate).toHaveText("(22 Oct 26)");
+});
+
+// A quiet client's token is renewed too (found 4 Dec 2026: NuHabit's had
+// gone unrenewed since October, its client with nothing scheduled to look
+// for, so it would have lapsed after its 60 days): the nightly run renews
+// every account's within a week of its end.
+test("the nightly run renews a token near its end, for a client with nothing to look for", async ({ frank }) => {
+  test.setTimeout(60_000);
+  const { data: conn } = await admin
+    .from("instagram_connections")
+    .insert({ client_id: frank.clientId, ig_user_id: "17841400000000002", username: "e2e_quiet", connected_by_name: "E2E Staff" })
+    .select("id")
+    .single();
+  await admin.from("instagram_tokens").insert({
+    connection_id: conn!.id,
+    token_encrypted: encryptToken("e2e-old-token"),
+    expires_at: new Date(Date.now() + 3 * DAY).toISOString(),
+    refreshed_at: new Date(Date.now() - 57 * DAY).toISOString(),
+  });
+  const realFetch = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.startsWith("https://graph.instagram.com/refresh_access_token")) {
+      asked.push(new URL(url).searchParams.get("access_token") ?? "");
+      return new Response(JSON.stringify({ access_token: "e2e-new-token", token_type: "bearer", expires_in: 60 * 86_400 }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    if (url.startsWith("https://graph.instagram.com")) throw new Error(`Unexpected Instagram call: ${url}`);
+    return realFetch(input, init);
+  }) as typeof fetch;
+  try {
+    expect(await logLiveDates(admin, frank.agencyId)).toEqual({ accounts: 1, logged: 0, moved: 0, failed: 0 });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  expect(asked).toEqual(["e2e-old-token"]);
+  const { data: token } = await admin.from("instagram_tokens").select("token_encrypted, expires_at, refreshed_at").eq("connection_id", conn!.id).single();
+  expect(decryptToken(token!.token_encrypted)).toBe("e2e-new-token");
+  expect(Date.parse(token!.expires_at) - Date.now()).toBeGreaterThan(59 * DAY);
+  expect(Date.now() - Date.parse(token!.refreshed_at)).toBeLessThan(60_000);
 });

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.138.1",
+    date: "2026-12-04",
+    title: "Instagram stays connected",
+    changes: ["A connected Instagram account is now renewed before its access runs out, even for a client with nothing scheduled, so it no longer needs reconnecting after 60 days."],
+  },
+  {
     version: "1.138.0",
     date: "2026-12-03",
     title: "Table and Calendar views",

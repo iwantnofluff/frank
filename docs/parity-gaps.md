@@ -7399,3 +7399,11 @@ Decided directly: only a Table and a Calendar view, "easier". Week is gone from 
 Asked directly: Today after Calendar. It's now the switch's right-hand neighbour in both tables, shown only once moved off the current month, as before. Coming after the switch, its showing moves nothing, so it no longer keeps its room while hidden: the switch sits straight after the date.
 
 **Verified**: `project-calendar.spec.ts` also checks Today starts right of the switch, which still doesn't move. `project-calendar.png` changed only in the switch's place, looked at before updating it. `project-calendar` and `continuous-calendar` pass.
+
+## Every connected Instagram renewed before it lapses (1.138.1, 2026-12-04)
+
+Found while restarting the clients-connect-their-own-Instagram work: on live, NuHabit's token ended on 7 December and hadn't been renewed since it was connected on 8 October. A token is renewed when it's used within a week of its end, by the client's Feed Preview or by the nightly run; but the nightly run looked for a client's scheduled posts first and moved on when there were none, before ever touching the token. A quiet client's token so lapsed after its 60 days, and the client then needed reconnecting. The nightly run now takes every connected account's token first (renewing it within a week of its end), then looks for posts. A token Instagram has withdrawn is still marked Needs reconnecting, as before.
+
+Checked on live, read-only, 4 Dec: 11 accounts connected, all No Fluff's clients, none needing reconnecting; NuHabit's the only one within a week of its end. The next nightly run after this is live renews it.
+
+**Verified**: a new test in `live-dates.spec.ts`, Instagram stood in for: a connection with nothing scheduled and a token 3 days from its end, last renewed 57 days ago; the nightly run asks Instagram to renew that token once, stores the new one encrypted, 60 days on. Run against the code before the fix, it fails (nothing renewed). `live-dates`, `feed-preview-live` and `instagram-connections` pass on the local test database (13 tests).
