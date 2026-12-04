@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { commentPosted } from "./QuickComment";
+import { DictateButton } from "@/components/creative-review/DictateButton";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { formatVideoTime } from "@/lib/annotations";
 import { AnchorBadge } from "@/components/creative-review/CommentsPanel";
@@ -310,6 +311,9 @@ export function GuestComposer({
               {alreadyApproved ? "Approved" : "Approve"}
             </button>
           )}
+          {/* Speak it (decided directly, 4 Dec 2026): the words as heard, no
+              tidying, which would spend the agency's AI requests. */}
+          {!noOne && <DictateButton text={commentDraft} onText={setCommentDraft} />}
         </div>
       )}
 

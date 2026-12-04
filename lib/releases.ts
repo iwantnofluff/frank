@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.141.0",
+    date: "2026-12-04",
+    title: "Speak a comment",
+    changes: [
+      "Every comment and reply box has a Speak button: tap it, speak, and your words appear as you talk. Tap Stop when you're done, check it, then Post.",
+      "For your team, Frank then tidies the words (punctuation, capitals, the ums and repeats) without changing what you said, using one of your monthly AI requests. Undo puts back exactly what was heard.",
+      "Clients and review-link visitors can speak comments too, kept as heard. It works in Chrome and Safari, not Firefox.",
+    ],
+  },
+  {
     version: "1.140.1",
     date: "2026-12-04",
     title: "Paid Campaign fields in Details",

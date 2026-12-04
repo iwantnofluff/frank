@@ -1,6 +1,7 @@
 "use client";
 
 import { commentPosted } from "@/components/review/QuickComment";
+import { DictateButton } from "./DictateButton";
 import { canApproveConcept, useApproveConcept } from "@/hooks/use-approve-concept";
 import { canApprovePost, useApprovePost } from "@/hooks/use-approve-post";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
@@ -137,7 +138,11 @@ function Composer({
   clientName = null,
   slack = null,
   asked = false,
+  tidyFor,
 }: {
+  // The team's: the post, so a spoken comment is tidied by Frank
+  // (DictateButton); a client dictates without it.
+  tidyFor?: string;
   // Opened from the table's Add Feedback (direct instruction): the box
   // focused.
   asked?: boolean;
@@ -354,6 +359,8 @@ function Composer({
           >
             {submitting ? "Posting…" : submitLabel}
           </button>
+          {/* Speak it (decided directly, 4 Dec 2026). */}
+          <DictateButton text={body} onText={(t) => onChange(t, t.length)} tidyFor={tidyFor} />
         </span>
       </div>
       {error && <p className="autherr">{error}</p>}
@@ -414,6 +421,7 @@ function shownAs(c: CommentRow, fromName: (c: CommentRow) => string | null) {
 }
 
 function CommentCard({
+  creativeId,
   thread,
   replies,
   isStaff,
@@ -437,6 +445,8 @@ function CommentCard({
   team: TeamMember[];
   // The project's Slack, for a reply's tick (phase162).
   slack?: ComposerSlack | null;
+  // Its post, for a reply's spoken words tidied for the team.
+  creativeId: string;
   thread: CommentRow;
   replies: CommentRow[];
   isStaff: boolean;
@@ -644,6 +654,7 @@ function CommentCard({
             showInternalToggle={isStaff}
             lockedPrivate={thread.visibility === "private" || undefined}
             submitLabel="Reply"
+            tidyFor={isStaff ? creativeId : undefined}
             autoFocus
             team={team}
             clientName={isStaff ? clientName : null}
@@ -886,6 +897,7 @@ export function CommentsPanel({
         {filtered.map((thread) => (
           <CommentCard
             key={thread.id}
+            creativeId={creativeId}
             thread={thread}
             replies={repliesByParent.get(thread.id) ?? []}
             isStaff={isStaff}
@@ -955,6 +967,7 @@ export function CommentsPanel({
       <Composer
         placeholder="Add a comment…"
         asked={compose}
+        tidyFor={isStaff ? creativeId : undefined}
         showInternalToggle={isStaff}
         moment={videoMoment}
         team={team}

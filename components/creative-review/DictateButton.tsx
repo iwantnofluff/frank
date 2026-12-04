@@ -1,0 +1,152 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { recognitionCtor, speechError, type Recognition } from "./speech";
+
+type Phase = "idle" | "listening" | "tidying" | "tidied";
+
+const join = (before: string, spoken: string) => [before.trimEnd(), spoken.trim()].filter(Boolean).join(before.trim() ? " " : "");
+
+// Speaking a comment (decided directly, 4 Dec 2026): tap, speak, and the
+// words go into the comment box as they're heard, after whatever's there;
+// tap again to stop. For the team (`tidyFor`, the post), Frank then tidies
+// them (app/api/ai/tidy-comment, one monthly AI request), with Undo back to
+// what was heard; a client or a review link's visitor keeps the words as
+// heard. Nothing is posted: they check it, then Post. Hidden where the
+// browser can't turn speech into text (Firefox).
+export function DictateButton({
+  text,
+  onText,
+  tidyFor,
+}: {
+  // The comment box's words, and setting them.
+  text: string;
+  onText: (text: string) => void;
+  tidyFor?: string;
+}) {
+  const supported = useSyncExternalStore(
+    () => () => {},
+    () => !!recognitionCtor(),
+    () => false,
+  );
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const rec = useRef<Recognition | null>(null);
+  const before = useRef("");
+  const said = useRef("");
+  const heard = useRef("");
+  const stopped = useRef(false);
+  // The box's words as they last were set here, to tell when someone's
+  // typed since and Undo would undo their typing too.
+  const [tidiedText, setTidiedText] = useState<string | null>(null);
+
+  // Stop listening if the box goes (posted, closed).
+  useEffect(() => () => rec.current?.abort(), []);
+
+  if (!supported) return null;
+
+  async function tidy() {
+    setPhase("tidying");
+    try {
+      const res = await fetch("/api/ai/tidy-comment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ creativeId: tidyFor, text: said.current }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Frank couldn't tidy it");
+      const tidied = join(before.current, data.text as string);
+      onText(tidied);
+      setTidiedText(tidied);
+      setPhase("tidied");
+    } catch (e) {
+      setError(`${e instanceof Error ? e.message : "Frank couldn't tidy it"}. Your words are in the box as heard.`);
+      setPhase("idle");
+    }
+  }
+
+  function start() {
+    const Ctor = recognitionCtor();
+    if (!Ctor) return;
+    setError(null);
+    setTidiedText(null);
+    before.current = text;
+    said.current = "";
+    stopped.current = false;
+    const r = new Ctor();
+    r.lang = navigator.language || "en-GB";
+    r.continuous = true;
+    r.interimResults = true;
+    r.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const piece = e.results[i][0].transcript;
+        if (e.results[i].isFinal) said.current = `${said.current} ${piece}`.trim();
+        else interim += piece;
+      }
+      onText(join(before.current, `${said.current} ${interim}`));
+    };
+    r.onerror = (e) => {
+      if (e.error === "aborted") return;
+      stopped.current = true;
+      setError(speechError(e.error, "speak a comment"));
+    };
+    // Stopped, or the browser stopping on its own: the words as heard, then
+    // tidied for the team.
+    r.onend = () => {
+      rec.current = null;
+      heard.current = join(before.current, said.current);
+      onText(heard.current);
+      if (tidyFor && said.current.trim() && !stopped.current) void tidy();
+      else setPhase("idle");
+    };
+    rec.current = r;
+    setPhase("listening");
+    r.start();
+  }
+
+  function stop() {
+    rec.current?.stop();
+  }
+
+  function undo() {
+    onText(heard.current);
+    setTidiedText(null);
+    setPhase("idle");
+  }
+
+  const listening = phase === "listening";
+  return (
+    <>
+      <button
+        type="button"
+        className={`btn sm dictate${listening ? " on" : ""}`}
+        aria-pressed={listening}
+        aria-label={listening ? "Stop speaking" : "Speak a comment"}
+        title={listening ? "Stop" : tidyFor ? "Speak it, and Frank tidies the words" : "Speak it"}
+        disabled={phase === "tidying"}
+        onClick={listening ? stop : start}
+      >
+        {listening ? (
+          <span className="dictate-dot" aria-hidden="true" />
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+            <path d="M19 10v1a7 7 0 0 1-14 0v-1" />
+            <path d="M12 18v4" />
+          </svg>
+        )}
+        {listening ? "Stop" : phase === "tidying" ? "Tidying…" : "Speak"}
+      </button>
+      {phase === "tidied" && tidiedText === text && (
+        <span className="dictate-note">
+          Tidied by Frank.{" "}
+          <button type="button" className="linkish" onClick={undo}>
+            Undo
+          </button>
+        </span>
+      )}
+      {error && <span className="dictate-err">{error}</span>}
+    </>
+  );
+}

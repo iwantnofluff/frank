@@ -48,6 +48,8 @@ export type AiTask =
   // in of the posts there were before it (phase190), not counted.
   | "detect_language"
   | "detect_language_backfill"
+  // A spoken comment, tidied (phase192).
+  | "tidy_comment"
   // Ask Frank (phase147): logged, never counted towards the limit.
   | "ask_frank";
 

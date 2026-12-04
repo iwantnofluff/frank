@@ -3,25 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { itemWord } from "@/lib/item-word";
 import type { VoicePostCurrent, VoicePostFields } from "@/lib/ai/voice-post";
-
-// The browser's own speech-to-text (Chrome and Safari; not Firefox), not in
-// TypeScript's own types.
-type Recognition = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-};
-type RecognitionCtor = new () => Recognition;
-function recognitionCtor(): RecognitionCtor | null {
-  const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
+import { recognitionCtor, speechError, type Recognition } from "./speech";
 
 type Phase = "idle" | "listening" | "thinking" | "done";
 
@@ -85,20 +67,7 @@ export function VoicePost({
     r.onerror = (e) => {
       sendOnEnd.current = false;
       setPhase("idle");
-      // Each in plain words (reported directly: a browser that offers
-      // speech but can't reach its speech service, as an app's built-in
-      // browser, only said "Listening stopped").
-      setError(
-        e.error === "not-allowed"
-          ? "Frank can't hear you: allow the microphone for this site in your browser, then try again."
-          : e.error === "no-speech"
-            ? "Nothing was heard. Try again, a little closer to the mic."
-            : e.error === "audio-capture"
-              ? "No microphone was found. Plug one in or check your sound settings, then try again."
-              : e.error === "network" || e.error === "service-not-allowed" || e.error === "language-not-supported"
-                ? "This browser can't turn speech into text. Open Frank in Chrome or Safari to speak a post."
-                : `Listening stopped (${e.error}). Try again.`,
-      );
+      setError(speechError(e.error, "speak a post"));
     };
     // Ends when Done is pressed, or the browser stops on its own: either
     // way, what was said is sent.
