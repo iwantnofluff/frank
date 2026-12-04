@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.139.0",
+    date: "2026-12-04",
+    title: "Instagram privacy and client connecting",
+    changes: [
+      "A client who sees the Feed Preview without their Instagram connected is told their agency will connect it, rather than pointed at a Settings page they can't open.",
+      "When someone removes Frank from their Instagram, or asks Meta to delete their data, Frank also deletes the links and times of their posts it had matched to planned posts. The privacy policy now says what Frank keeps of those posts.",
+    ],
+  },
+  {
     version: "1.138.1",
     date: "2026-12-04",
     title: "Instagram stays connected",

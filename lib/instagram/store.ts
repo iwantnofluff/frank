@@ -233,7 +233,32 @@ export async function forgetInstagramUser(admin: SupabaseClient, userId: string)
     .select("client_id");
   if (error) throw new Error(error.message);
   for (const row of data ?? []) clearFeedCache(row.client_id as string);
+  await forgetLiveDates(admin, (data ?? []).map((r) => r.client_id as string));
   return (data ?? []).length;
+}
+
+// What Frank kept from the account's own posts (phase98): each planned post
+// found live on Instagram, its Instagram ID, link and time (decided directly,
+// 4 Dec 2026, as Meta's terms ask on a removal or deletion request). The
+// posts themselves, their stage and any date the team set by hand stay.
+async function forgetLiveDates(admin: SupabaseClient, clientIds: string[]) {
+  if (!clientIds.length) return;
+  const { data: projects, error: projectError } = await admin.from("projects").select("id").in("client_id", clientIds);
+  if (projectError) throw new Error(projectError.message);
+  const projectIds = (projects ?? []).map((p) => p.id as string);
+  for (let i = 0; i < projectIds.length; i += 100) {
+    const { data: posts, error: postError } = await admin.from("creatives").select("id").in("project_id", projectIds.slice(i, i + 100));
+    if (postError) throw new Error(postError.message);
+    const postIds = (posts ?? []).map((c) => c.id as string);
+    for (let j = 0; j < postIds.length; j += 200) {
+      const { error: deleteError } = await admin
+        .from("post_live_dates")
+        .delete()
+        .eq("source", "instagram")
+        .in("creative_id", postIds.slice(j, j + 200));
+      if (deleteError) throw new Error(deleteError.message);
+    }
+  }
 }
 
 function clearFeedCache(clientId: string) {

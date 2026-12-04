@@ -5,12 +5,14 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { authorizeUrl, instagramConfigured } from "@/lib/instagram/api";
 import { signState } from "@/lib/instagram/secrets";
 import { callbackUrl, requestOrigin } from "@/lib/instagram/store";
+import { clientConnectOn, isClientsOwn } from "@/lib/instagram/client-connect";
 
 const SETTINGS = "/settings/connections/instagram";
 
 // Sends someone to Instagram's sign-in to connect a client's account
 // (phase54): an Owner or Admin (?clientId=, signed in), or the client
-// through the link the agency sent (?link=, no session). Who and where to
+// through the link the agency sent (?link=, no session), or, once switched
+// on, one of the client's own people signed in (?clientId=, their own). Who and where to
 // come back to travel in a signed state, checked again on the way back.
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -43,14 +45,15 @@ export async function GET(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.redirect(new URL("/login", origin));
-    const { data: client } = await supabase.from("clients").select("id, agency_id").eq("id", clientIdParam ?? "").maybeSingle();
-    if (!client) return back(SETTINGS, "not_allowed");
-    const { data: isAdmin } = await supabase.rpc("is_agency_admin", { check_agency_id: client.agency_id });
-    if (!isAdmin) return back(SETTINGS, "not_allowed");
-    clientId = client.id as string;
-    userId = user.id;
     const asked = url.searchParams.get("return");
     if (asked && asked.startsWith("/") && !asked.startsWith("//")) returnPath = asked;
+    const { data: client } = await supabase.from("clients").select("id, agency_id").eq("id", clientIdParam ?? "").maybeSingle();
+    if (!client) return back(returnPath, "not_allowed");
+    const { data: isAdmin } = await supabase.rpc("is_agency_admin", { check_agency_id: client.agency_id });
+    const own = !isAdmin && clientConnectOn() && (await isClientsOwn(supabase, user.id, client.id as string));
+    if (!isAdmin && !own) return back(returnPath, "not_allowed");
+    clientId = client.id as string;
+    userId = user.id;
   }
 
   const redirectUri = callbackUrl(request);

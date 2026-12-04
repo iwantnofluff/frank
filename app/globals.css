@@ -11664,6 +11664,15 @@ a.profproject:hover .pp-t b {
   color: var(--muted);
   padding: 10px 12px 12px;
 }
+/* A client's own Connect (decided directly, 4 Dec 2026), after the note's
+   words; and what came of it, in red when it didn't. */
+.fp-note .fp-connect {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.fp-note.fp-err {
+  color: var(--rose);
+}
 /* A review link's Feed view (phase54). */
 .sharedfeed {
   margin: 10px;

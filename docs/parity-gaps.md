@@ -7407,3 +7407,28 @@ Found while restarting the clients-connect-their-own-Instagram work: on live, Nu
 Checked on live, read-only, 4 Dec: 11 accounts connected, all No Fluff's clients, none needing reconnecting; NuHabit's the only one within a week of its end. The next nightly run after this is live renews it.
 
 **Verified**: a new test in `live-dates.spec.ts`, Instagram stood in for: a connection with nothing scheduled and a token 3 days from its end, last renewed 57 days ago; the nightly run asks Instagram to renew that token once, stores the new one encrypted, 60 days on. Run against the code before the fix, it fails (nothing renewed). `live-dates`, `feed-preview-live` and `instagram-connections` pass on the local test database (13 tests).
+
+## A client's own people connect its Instagram, once switched on (1.139.0, 2026-12-04)
+
+Decided directly, restarting the clients-connect-their-own-Instagram work: beside the agency's Connect and Send Link, a client's own people, signed in to Frank, connect their client's Instagram themselves; built now, off until Meta grants Frank Advanced Access. Before that only tester accounts connect, so a client's button would fail for everyone else.
+- **The switch:** `INSTAGRAM_CLIENT_CONNECT=on` in an environment (`lib/instagram/client-connect.ts`), and Frank's Meta app set up there. Off everywhere now. `/api/connections/instagram/status` reports it (`clientConnect`).
+- **The permission:** the sign-in's start now also takes a signed-in member of that client (a membership on it, not removed, read as themselves), for that client only, while switched on. The callback and the encrypted token are as before; the account shows as connected by that person. Disconnecting stays with Owners and Admins.
+- **The feed's answer** also says who's looking (`viewer`: the agency's team or the client's own) and whether they may connect it (`canConnect`).
+- **The Feed Preview, for a client:** switched on, "Connect your Instagram to show your real posts here." with Connect Instagram (or Reconnect), back to the same page; off, "Your agency will connect your Instagram…" in place of pointing them at Settings → Connections, a page they can't open. Back from Instagram, what happened, in their words (connected, a personal account, cancelled…). The agency's team sees it as before.
+- **For Meta:** `docs/meta-app-review.md`, the submission pack (what to ask for, the settings, the usage text, the reviewer's steps, the screencast, and turning the switch on after approval). The reviewer's workspace (Frank Review, on live) was read-only since its trial ended on 6 November; its trial now ends 2 February 2027 (changed on live 4 Dec, one row, read-only confirmed false after).
+
+Not done: a review link's guest still connects only through the agency's link. A client can't disconnect. Meta's approval itself is the user's (Business Verification and App Review in Meta's dashboard).
+
+**Verified**: a new test in `instagram-connections.spec.ts`, run both ways on the local test database: off (as staging and live are), the client's feed answer says `viewer: client, canConnect: false`, the note says the agency will connect it, and the start sends them back `not_allowed`; on (the test app restarted with the switch), the note offers Connect Instagram and the start reaches Instagram's sign-in with the read-only scope. Either way another client's start is refused, the outcome shows in the client's words, and the team's answer is `viewer: staff, canConnect: false`. Looked at the client's Feed Preview switched on. Every Instagram and Feed Preview spec passes (39 tests).
+
+## The local test runner's --stop no longer stops itself (1.139.0, 2026-12-04)
+
+`npm run test:local -- --stop` read an emptied process file as 0, and `process.kill(-0)` signals the runner's own process group: it ended the shell that ran it (exit 144) and left the test app running. It now says the test app isn't running instead. **Verified**: stopped the test app with it, then ran it again with nothing running; the shell carried on.
+
+## On Meta's removal or deletion request, the live-date records go too, and the privacy policy says so (1.139.0, 2026-12-04)
+
+Found preparing Meta's App Review: the privacy policy said Frank keeps no posts, but since phase98 Frank keeps, for each planned post found published on the client's Instagram, that Instagram post's ID, link and time (`post_live_dates`, source `instagram`), and a removal or deletion request through Instagram didn't touch them. Meta's terms expect what came from Instagram to go on such a request. Decided directly: on Instagram's remove-app (deauthorize) or data deletion request, Frank now also deletes those records for the account's clients (`forgetLiveDates` in `lib/instagram/store.ts`); the planned posts, their stage and any date the team set by hand stay, as do other clients'. An agency's own Disconnect keeps them, as the agency's record of when its posts went live.
+- **The privacy policy** (last updated 4 December 2026): what's kept now names those post IDs, links and times; what's not kept is the posts' captions, images and videos; removal through Instagram deletes them too; and how long they're kept.
+- **The deletion confirmation page** Meta links to says the post links, IDs and times were deleted too.
+
+**Verified**: the deletion test in `instagram-connections.spec.ts` now also seeds an Instagram-found date on the client's post, a hand-set date, and another client's Instagram-found date: after a signed data deletion request, only the first is gone. Run against the code before the fix, it fails. The policy page shows the new wording on the dev server. `instagram-connections`, `live-dates` and `login` pass on the local test database.

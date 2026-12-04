@@ -212,15 +212,100 @@ test("Meta's deauthorize and data deletion callbacks remove the account, and nee
   expect(deauth.status()).toBe(200);
   expect((await admin.from("instagram_connections").select("id").eq("client_id", frank.clientId)).data).toEqual([]);
 
-  // Data deletion: deleted, with a page and code for Meta to show.
+  // Data deletion: deleted, with a page and code for Meta to show; and
+  // what Frank kept of the account's own posts found live (its Instagram
+  // ID, link and time), though not a date the team set by hand, nor
+  // another client's (decided directly, 4 Dec 2026).
   await seedConnection(frank);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const handSet = await frank.createCreativeAtStage(6, "Hand-set Live Date");
+  const { data: otherClient } = await admin.from("clients").insert({ agency_id: frank.agencyId, name: "E2E Other Brand" }).select("id").single();
+  const { data: otherProject } = await admin
+    .from("projects")
+    .insert({ client_id: otherClient!.id, name: "Other Planner", delivery: "scheduled" })
+    .select("id")
+    .single();
+  const { data: otherPost } = await admin
+    .from("creatives")
+    .insert({ project_id: otherProject!.id, name: "Other Brand Post", created_by: staffId })
+    .select("id")
+    .single();
+  const when = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const seeded = await admin.from("post_live_dates").insert([
+    { creative_id: frank.creativeId, instagram_media_id: "m-own", permalink: "https://www.instagram.com/p/OWN/", live_at: when, scheduled_at: when, source: "instagram" },
+    { creative_id: handSet, live_at: when, scheduled_at: when, source: "manual" },
+    { creative_id: otherPost!.id, instagram_media_id: "m-other", permalink: "https://www.instagram.com/p/OTHER/", live_at: when, scheduled_at: when, source: "instagram" },
+  ]);
+  expect(seeded.error).toBeNull();
   const del = await page.request.post(`${ROOT}/api/connections/instagram/data-deletion`, {
     form: { signed_request: signedRequest("17841400000000000") },
   });
   const body = await del.json();
   expect(body.confirmation_code).toMatch(/^[0-9a-f]{16}$/);
   expect((await admin.from("instagram_connections").select("id").eq("client_id", frank.clientId)).data).toEqual([]);
+  const left = (await admin.from("post_live_dates").select("creative_id").in("creative_id", [frank.creativeId, handSet, otherPost!.id])).data!.map((r) => r.creative_id);
+  expect(left.sort()).toEqual([handSet, otherPost!.id].sort());
   await page.goto(body.url);
   await expect(page.getByRole("heading", { name: "Your Instagram data is deleted" })).toBeVisible();
   await expect(page.getByText(`Confirmation code: ${body.confirmation_code}.`)).toBeVisible();
+});
+
+// A client's own people connect its Instagram from their own sign-in
+// (decided directly, 4 Dec 2026), once switched on for the environment
+// (INSTAGRAM_CLIENT_CONNECT=on, reported by the status route); until then
+// they're told their agency will. Only their own client's, ever.
+test("a client's own people connect it from the Feed Preview once switched on; otherwise they're told the agency will", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await frank.loginAsClient(page);
+  const status = await (await page.request.get(`${APP_URL}/api/connections/instagram/status`)).json();
+  const on = status.clientConnect === true;
+
+  // The feed says who's looking and what they may do.
+  const feed = await (await page.request.get(`${APP_URL}/api/clients/${frank.clientId}/instagram`)).json();
+  expect(feed).toMatchObject({ status: "not_connected", viewer: "client", canConnect: on });
+
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await page.getByRole("button", { name: "Feed", exact: true }).click();
+  const note = page.locator(".fp-note");
+  if (on) {
+    await expect(note).toContainText("Connect your Instagram to show your real posts here.");
+    await expect(note.getByRole("button", { name: "Connect Instagram" })).toBeVisible();
+    // Its start goes to Instagram's sign-in (not followed: no Instagram call).
+    const start = await page.request.get(
+      `${APP_URL}/api/connections/instagram/start?clientId=${frank.clientId}&return=${encodeURIComponent(`/creatives/${frank.creativeId}`)}`,
+      { maxRedirects: 0 },
+    );
+    expect(start.status()).toBe(307);
+    const to = new URL(start.headers()["location"]);
+    expect(to.origin + to.pathname).toBe("https://www.instagram.com/oauth/authorize");
+    expect(to.searchParams.get("scope")).toBe("instagram_business_basic");
+  } else {
+    await expect(note).toHaveText("Your agency will connect your Instagram to show your real posts here.");
+    await expect(note.getByRole("button")).toHaveCount(0);
+    const start = await page.request.get(
+      `${APP_URL}/api/connections/instagram/start?clientId=${frank.clientId}&return=${encodeURIComponent(`/creatives/${frank.creativeId}`)}`,
+      { maxRedirects: 0 },
+    );
+    expect(start.status()).toBe(307);
+    expect(start.headers()["location"]).toContain(`/creatives/${frank.creativeId}?instagram=not_allowed`);
+  }
+
+  // Never another client's, switched on or not.
+  const { data: other } = await admin
+    .from("clients")
+    .insert({ agency_id: frank.agencyId, name: "E2E Other Client" })
+    .select("id")
+    .single();
+  const refused = await page.request.get(`${APP_URL}/api/connections/instagram/start?clientId=${other!.id}`, { maxRedirects: 0 });
+  expect(refused.headers()["location"]).toContain("instagram=not_allowed");
+
+  // Back from Instagram, what happened, in the client's words.
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}?instagram=not_professional`);
+  await page.getByRole("button", { name: "Feed", exact: true }).click();
+  await expect(page.locator(".fp-note.fp-err")).toContainText("That's a personal Instagram account.");
+
+  // The agency's team is the agency's team.
+  await frank.loginAsStaff(page);
+  const staffFeed = await (await page.request.get(`${APP_URL}/api/clients/${frank.clientId}/instagram`)).json();
+  expect(staffFeed).toMatchObject({ viewer: "staff", canConnect: false });
 });

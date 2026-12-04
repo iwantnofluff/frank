@@ -32,6 +32,9 @@ const say = (s) => console.log(`· ${s}`);
 function stopApp() {
   if (!existsSync(PID_FILE)) return say("The test app isn't running.");
   const pid = Number(readFileSync(PID_FILE, "utf8"));
+  // An emptied file reads as 0, and process.kill(-0) is this very process
+  // group: the shell that ran --stop, not the app (found 4 Dec 2026).
+  if (!pid) return say("The test app isn't running.");
   try {
     process.kill(-pid);
     say("Stopped the test app.");

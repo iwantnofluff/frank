@@ -4,13 +4,14 @@ import { isIdea } from "@/lib/stage-labels";
 import { feedTileState, goLiveDay, isOverdue } from "@/lib/post-live";
 import { usePostLiveSources } from "@/hooks/use-post-live-date";
 import { useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useCreatives, type CreativeListRow } from "@/hooks/use-creatives";
 import { isHiddenPost, useHiddenStatusIds } from "@/hooks/use-stage-statuses";
 import { FeedTileArt, EmptyTileArt } from "@/components/creative-review/FeedTileArt";
 import { FeedStateLabel } from "@/components/creative-review/StagePill";
 import { FeedCaptionPopover } from "@/components/creative-review/FeedCaptionPopover";
 import { PhoneFrame } from "./PhoneFrame";
-import { useClientInstagramFeed } from "@/hooks/use-instagram";
+import { connectUrl, useClientInstagramFeed } from "@/hooks/use-instagram";
 import { LoadMore } from "@/components/creative-review/LoadMore";
 import { FeedProfile, FeedTabs, LiveTile, type FeedTab } from "@/components/creative-review/FeedChrome";
 import { LivePostView } from "@/components/creative-review/LivePostView";
@@ -37,6 +38,18 @@ const GRID_SLOTS = 9;
 // anything behind it here — Reels/Saved/Tagged are the prototype's own
 // tabs with no Frank feature backing them, so they're plain, non-clickable
 // chrome (not real buttons) rather than dead buttons that do nothing.
+// What came of a client's own connecting, as Settings → Connections says it
+// to the agency, worded for the client.
+const CLIENT_OUTCOMES: Record<string, string> = {
+  connected: "Your Instagram is connected. Your real posts now show here.",
+  cancelled: "The Instagram sign-in was cancelled. Nothing changed.",
+  not_professional:
+    "That's a personal Instagram account. Only Business or Creator accounts can be connected; switching is free in the Instagram app.",
+  not_allowed: "Your Instagram can't be connected from here. Ask your agency to send you a link.",
+  not_configured: "Instagram isn't set up on Frank yet. Ask your agency.",
+  failed: "Instagram didn't connect. Try again, or ask your agency to send you a link.",
+};
+
 export function FeedPreviewGrid({
   projectId,
   clientId,
@@ -81,6 +94,10 @@ export function FeedPreviewGrid({
     useClientInstagramFeed(clientId);
   const clientLogoUrl = useClientLogoUrl(clientId);
   const live = pages?.pages[0];
+  // Back from Instagram's sign-in, a client's own connecting (decided
+  // directly, 4 Dec 2026): what happened, in their words.
+  const outcome = useSearchParams().get("instagram");
+  const outcomeText = live?.viewer === "client" && outcome ? CLIENT_OUTCOMES[outcome] ?? CLIENT_OUTCOMES.failed : null;
   const feed = live?.status === "ok" ? live.feed : null;
   // Posts, or just the Reels (a Reel-format plan, or a real Reel).
   const [tab, setTab] = useState<FeedTab>("posts");
@@ -207,13 +224,36 @@ export function FeedPreviewGrid({
           <LoadMore hasMore={!!hasNextPage} loading={isFetchingNextPage} onMore={() => fetchNextPage()} />
         </div>
       )}
+      {outcomeText && <p className={`fp-note${outcome === "connected" ? "" : " fp-err"}`}>{outcomeText}</p>}
       {live && live.status !== "ok" && (
         <p className="fp-note">
-          {live.status === "not_connected"
-            ? `Connect ${brandName}'s Instagram in Settings → Connections to show its real posts here.`
-            : live.status === "needs_reconnect"
-              ? `@${live.username} needs reconnecting in Settings → Connections to show its real posts.`
-              : `Instagram didn't answer, so the real posts aren't showing: ${live.message}`}
+          {live.status === "error"
+            ? `Instagram didn't answer, so the real posts aren't showing: ${live.message}`
+            : live.viewer === "client"
+              ? // The client's own people (decided directly, 4 Dec 2026):
+                // they can't open Settings, so they connect it here, once
+                // switched on, or are told their agency will.
+                live.canConnect
+                ? live.status === "not_connected"
+                  ? "Connect your Instagram to show your real posts here."
+                  : `@${live.username} needs reconnecting to show your real posts.`
+                : live.status === "not_connected"
+                  ? "Your agency will connect your Instagram to show your real posts here."
+                  : `Your agency will reconnect @${live.username} to show your real posts here.`
+              : live.status === "not_connected"
+                ? `Connect ${brandName}'s Instagram in Settings → Connections to show its real posts here.`
+                : `@${live.username} needs reconnecting in Settings → Connections to show its real posts.`}
+          {live.status !== "error" && live.viewer === "client" && live.canConnect && clientId && (
+            <button
+              type="button"
+              className="btn primary sm fp-connect"
+              onClick={() => {
+                window.location.href = connectUrl(clientId, window.location.pathname + window.location.search);
+              }}
+            >
+              {live.status === "not_connected" ? "Connect Instagram" : "Reconnect Instagram"}
+            </button>
+          )}
         </p>
       )}
     </div>

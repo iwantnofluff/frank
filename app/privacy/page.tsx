@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className="authwrap">
-      <AuthPanel title="Privacy Policy" sub="Last updated 7 October 2026" wide>
+      <AuthPanel title="Privacy Policy" sub="Last updated 4 December 2026" wide>
       <article className="legal">
 
         <p>
@@ -69,19 +69,23 @@ export default function PrivacyPage() {
           <li>
             <b>What we keep:</b> the account&rsquo;s Instagram IDs, username, name, profile picture address, follower
             and post counts, and who connected it and when. The access token Instagram issues is encrypted (AES-256-GCM)
-            before it is stored, and only our servers can read it.
+            before it is stored, and only our servers can read it. When a post the agency planned in Frank is found
+            published on the account, we also keep that Instagram post&rsquo;s ID, its link and when it was published,
+            with the planned post, to show when it went live.
           </li>
           <li>
-            <b>What we don&rsquo;t keep:</b> posts. They are read from Instagram when someone opens the preview, held
-            in our server&rsquo;s memory for up to 10 minutes, then dropped. Images load from Instagram directly.
+            <b>What we don&rsquo;t keep:</b> the posts themselves: their captions, images and videos. They are read
+            from Instagram when someone opens the preview, held in our server&rsquo;s memory for up to 10 minutes,
+            then dropped. Images load from Instagram directly.
           </li>
           <li>
             <b>Who sees it:</b> only the agency that connected the account and that client, inside Frank.
           </li>
           <li>
-            <b>Removing it:</b> an agency Owner or Admin can disconnect the account in Frank at any time. You can also
-            remove Frank in Instagram&rsquo;s settings (Apps and websites); Instagram then tells us, and we delete the
-            account&rsquo;s data and token straight away. A deletion request made through Meta is confirmed at{" "}
+            <b>Removing it:</b> an agency Owner or Admin can disconnect the account in Frank at any time, which deletes
+            the account&rsquo;s data and token. You can also remove Frank in Instagram&rsquo;s settings (Apps and
+            websites); Instagram then tells us, and we delete the account&rsquo;s data and token, and the Instagram post
+            IDs, links and times kept with planned posts, straight away. A deletion request made through Meta is confirmed at{" "}
             <a href="/instagram-data-deletion">beingfrank.app/instagram-data-deletion</a>.
           </li>
         </ul>
@@ -124,7 +128,11 @@ export default function PrivacyPage() {
             An approved post&rsquo;s artwork: removed 7 to 28 days after its live date, as the agency sets for each client. Its comments and captions stay with
             the agency&rsquo;s records.
           </li>
-          <li>Instagram data: until the account is disconnected or a deletion request arrives, as above.</li>
+          <li>
+            Instagram data: the account&rsquo;s details and token until it is disconnected or a deletion request
+            arrives; the Instagram post IDs, links and times kept with planned posts until the planned post is deleted
+            or a deletion request arrives, as above.
+          </li>
         </ul>
 
         <h2>Security</h2>

@@ -48,17 +48,22 @@ export function useInstagramConfigured() {
   });
 }
 
+// The feed, with who's looking (the agency's team, or one of the client's
+// own) and whether they may connect it themselves (decided directly, 4 Dec
+// 2026, switched on per environment).
+export type FeedAnswer = FeedResult & { viewer?: "staff" | "client"; canConnect?: boolean };
+
 // A client's live feed, a page at a time as the grid scrolls (Instagram's
 // own cursor), to the account's first post.
 export function useClientInstagramFeed(clientId: string | null | undefined) {
   return useInfiniteQuery({
     queryKey: ["instagram-feed", clientId],
-    queryFn: async ({ pageParam }): Promise<FeedResult> => {
+    queryFn: async ({ pageParam }): Promise<FeedAnswer> => {
       const q = pageParam ? `?after=${encodeURIComponent(pageParam)}` : "";
       const res = await fetch(`/api/clients/${clientId}/instagram${q}`);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Couldn't load the live feed");
-      return data as FeedResult;
+      return data as FeedAnswer;
     },
     initialPageParam: null as string | null,
     getNextPageParam: (last) => (last.status === "ok" ? last.feed.next : null),

@@ -13,7 +13,7 @@ export default function InstagramDataDeletionPage({
   const { code } = use(searchParams);
   return (
     <div className="authwrap">
-      <AuthPanel title={<>Your Instagram data is deleted</>} sub={<>Frank has deleted what it held about your Instagram account: its username, profile picture, follower and post counts, and the access that let Frank read your posts. Frank never stored your posts themselves. {typeof code === "string" && ` Confirmation code: ${code}.`}</>} />
+      <AuthPanel title={<>Your Instagram data is deleted</>} sub={<>Frank has deleted what it held about your Instagram account: its username, profile picture, follower and post counts, and the access that let Frank read your posts. It has also deleted the links, IDs and times of your posts it had matched to planned posts. Frank never stored your posts&rsquo; captions, images or videos. {typeof code === "string" && ` Confirmation code: ${code}.`}</>} />
     </div>
   );
 }
