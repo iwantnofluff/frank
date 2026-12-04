@@ -3278,6 +3278,11 @@ a.fd-ref:hover {
 .review .cmts-h {
   border-bottom-color: var(--line-2);
 }
+/* The rule over the comment box the same shade as the header's (direct
+   instruction, 4 Dec 2026). */
+.review .cmt-tools {
+  border-top-color: var(--line-2);
+}
 /* The centre's buttons sit midway between the header bar and the rule
    (direct instruction): 16px of the page's own top space plus 1.6px above,
    17.6px below. Comments' header is laid out the same, so the two rules
@@ -5798,6 +5803,11 @@ select.sort:hover {
   flex: 1;
   overflow-y: auto;
   padding: 22px 14px 14px;
+}
+/* On a post's page, the first comment's top level with the Creative
+   version dropdown's (direct instruction, 4 Dec 2026). */
+.review .cmts-b {
+  padding-top: 16px;
 }
 
 /* The Brief panel — collapsible, sits above the artwork in the canvas */
@@ -17772,20 +17782,21 @@ button.help-link {
    the table cells' chips (direct instruction): Update's 10.4px semibold,
    2px by 6px, its corner, the 1px border taken out of the padding so
    the outside matches. */
+/* 10% bigger (direct instruction, 4 Dec 2026). */
 .composer .intog {
-  font-size: 10.4px;
+  font-size: 11.4px;
   font-weight: 600;
-  gap: 4px;
-  padding: 1px 5px;
-  border-radius: 3.4px;
+  gap: 4.4px;
+  padding: 1.1px 5.5px;
+  border-radius: 3.7px;
 }
 .composer .intog input {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 .composer .intog .lockic svg {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 /* The lock's room kept when Private is off, so ticking it moves nothing
    (direct instruction: the pills stayed put). */

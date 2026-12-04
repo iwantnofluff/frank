@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.141.4",
+    date: "2026-12-04",
+    title: "Comments panel tidied",
+    changes: [
+      "On a post's page, the first comment lines up with the Creative version dropdown, and the line above the comment box matches the one under Comments.",
+      "The Private, Slack and On behalf pills are 10% bigger.",
+    ],
+  },
+  {
     version: "1.141.3",
     date: "2026-12-04",
     title: "Phone comment box and carousel count",

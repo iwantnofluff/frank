@@ -7495,3 +7495,13 @@ Reported directly, with a screenshot: on a phone, the comment box the bubble ove
 - **The count**: the bubble and the count both sat 10px in from the top right. Where the bubble shows (a phone), the count steps to its left, level with its middle (`:has(.qcmt-btn) > .car-count`); on a computer, with no bubble, it stays in the corner.
 
 **Verified**: on a 390px phone with a three-slide carousel: the count 8px left of the bubble, their middles level; the bubble opened the box with Comment and the cross above it, the box, pills and buttons below. `mobile-post`, `carousel`, `stories`, `review-back-expand`, `video-review`, `text-on-image-comments`, `shared-review-public` and `mobile-project` pass on the local test database (56).
+
+## The comments' top, the composer's rule and its pills (1.141.4, 2026-12-04)
+
+Asked directly, with a screenshot of a post's page on a computer: the first comment's top in line with the version dropdown; the rule over the comment box the same colour as the one under Comments; Private, Slack and On behalf 10% bigger.
+
+- **Level with the dropdown**: the comments started 22px under the header's rule (matching the canvas under the stage pills), 6px below the Creative dropdown; on a post's page (`.review .cmts-b`) now 16px, both at the same height. The review link's comment column keeps its 22px.
+- **The rule**: the header's is `--line-2` on a post's page; the Pin, Region and mic row's top rule was `--line`, now `--line-2` there too.
+- **The pills**: words 10.4px to 11.4px, padding, gap, corner, tick and lock each 10% larger. On a phone they keep 1.141.2's sizes.
+
+**Verified**: measured on the post page at 1440px: the first comment's top and the Creative dropdown's both at 158.8px (was 164.8px); screenshotted the rules and pills. Baselines `creative-review.png`, `upload-artwork-modal.png`, `comment-cards.png`, `intog-checked-internal.png` and `intog-unchecked-public.png` regenerated after opening each (the last compared by hand: 75×20 to 82×22, the pill alone): the comments 6px higher, the pills bigger, the box 2px higher with the taller pill row. The comment, Speak, review link and phone specs pass on the local test database (`review-link-pins` failed once in the parallel run and passes alone, as before).
