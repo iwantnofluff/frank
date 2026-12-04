@@ -7486,3 +7486,12 @@ Reported directly, with a screenshot: on a phone the comment box looked small an
 Not done: a comment card's Reply, Edit, Resolve and Delete stay as they are; they weren't named, and bigger ones would lengthen every card.
 
 **Verified**: screenshotted the post page at 390px wide with a comment posted: Post 72×44, Approve 103×44, the mic 44×44, the box and pills as above. The phone, review link, approval, Speak and comment-card specs pass on the local test database (42); `review-link-pins` failed once in that parallel run, a computer-only test, and passes alone with and without the change.
+
+## The floated comment box and the carousel count on a phone (1.141.3, 2026-12-04)
+
+Reported directly, with a screenshot: on a phone, the comment box the bubble over the artwork floats to the top had its Comment title and cross over the box itself; and on a carousel the bubble covered the 1 / 7 count.
+
+- **The floated box**: its 44px top padding (room for the Comment and cross bar, `.qcmt-head`) was being overridden by the phone's 12px above the box (`.mpost .cmt-tools + .composer`, 1.134.3), a more specific rule, since 3 Dec. A rule for the floated case restores the 44px, on the post page and the review link's team panel.
+- **The count**: the bubble and the count both sat 10px in from the top right. Where the bubble shows (a phone), the count steps to its left, level with its middle (`:has(.qcmt-btn) > .car-count`); on a computer, with no bubble, it stays in the corner.
+
+**Verified**: on a 390px phone with a three-slide carousel: the count 8px left of the bubble, their middles level; the bubble opened the box with Comment and the cross above it, the box, pills and buttons below. `mobile-post`, `carousel`, `stories`, `review-back-expand`, `video-review`, `text-on-image-comments`, `shared-review-public` and `mobile-project` pass on the local test database (56).

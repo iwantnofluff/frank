@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.141.3",
+    date: "2026-12-04",
+    title: "Phone comment box and carousel count",
+    changes: [
+      "On a phone, the comment box that opens from the bubble over the artwork has its Comment title and close button above the box again.",
+      "On a phone, a carousel's count (such as 1 / 7) sits beside the comment bubble rather than under it.",
+    ],
+  },
+  {
     version: "1.141.2",
     date: "2026-12-04",
     title: "Roomier comment box on phones",

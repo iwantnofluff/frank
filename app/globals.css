@@ -9843,6 +9843,12 @@ button.avatar {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* With the phone's Comment bubble in the corner (reported directly, 4 Dec
+   2026), the count steps to its left, level with its middle. */
+:has(.qcmt-btn) > .car-count {
+  top: 18px;
+  right: 54px;
+}
 .car-count {
   position: absolute;
   top: 10px;
@@ -10063,6 +10069,13 @@ body.qcomment .rv-team aside > .composer {
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 14px 44px rgba(20, 22, 26, 0.28);
+}
+/* Room for the Close bar over the floated box (reported directly, 4 Dec
+   2026): the phone's 12px above the box (.cmt-tools + .composer) had
+   been taking the bar's 44px, the box under Comment and the cross. */
+body.qcomment .mpost .cmt-tools + .composer,
+body.qcomment .m-body .rv-team .cmt-tools + .composer {
+  padding-top: 44px;
 }
 /* Floated, a link's box keeps to commenting: its Optional account note
    stays at the foot. */
