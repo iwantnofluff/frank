@@ -52,7 +52,10 @@ test("the team speaks a comment into the box, Frank tidies it, and Undo puts bac
   await expect(box).toBeVisible({ timeout: 20_000 });
   await box.fill("Two things.");
 
+  // The mic is with Pin and Region above the box (direct instruction).
+  await expect(page.locator(".cmt-tools").getByRole("button", { name: "Speak a comment" })).toBeVisible();
   await page.getByRole("button", { name: "Speak a comment" }).click();
+  await expect(page.getByText("Listening. Tap the mic to stop.")).toBeVisible();
   // As it's heard, after what was there.
   await expect(box).toHaveValue(`Two things. ${HEARD}`);
   await page.getByRole("button", { name: "Stop speaking" }).click();

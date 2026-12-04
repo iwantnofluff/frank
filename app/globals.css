@@ -6325,23 +6325,33 @@ select.sort:hover {
   color: var(--muted);
   white-space: nowrap;
 }
-/* Speaking a comment (decided directly, 4 Dec 2026): the mic beside Post,
-   a red dot and Stop while it listens; Tidied by Frank, with Undo, after. */
-.btn.dictate {
-  gap: 5px;
-}
-.btn.dictate svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.btn.dictate.on {
+/* Speaking a comment (decided directly, 4 Dec 2026): the mic with Pin and
+   Region above the box (direct instruction), a red dot while it listens.
+   Beside Post where that row isn't: a reply, or a phone, which hides the
+   row; .dictate-phone is that second mic, shown only there. */
+.tool.dictate[aria-pressed="true"] {
+  background: var(--rose-bg);
   border-color: var(--rose);
   color: var(--rose);
+}
+/* Beside Post, outlined as a button, and a phone's 35px as Post is. */
+.cf-send .tool.dictate,
+.rv-acts .tool.dictate {
+  border-color: var(--line-2);
+}
+.mpost .cf-send .tool.dictate,
+.m-body .rv-team .cf-send .tool.dictate,
+.rv-acts .tool.dictate {
+  width: 35px;
+  height: 35px;
+}
+.dictate-phone {
+  display: none;
+}
+.mpost .dictate-phone,
+.m-body .rv-team .dictate-phone,
+body.qcomment .rv-team aside > .composer .dictate-phone {
+  display: grid;
 }
 .dictate-dot {
   width: 8px;
@@ -6363,6 +6373,7 @@ select.sort:hover {
 .dictate-note {
   font-size: 12.2px;
   color: var(--muted);
+  align-self: center;
 }
 .dictate-note .linkish {
   color: var(--action);

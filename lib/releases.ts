@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.141.1",
+    date: "2026-12-04",
+    title: "Mic beside Pin and Region",
+    changes: [
+      "Speak is now a mic icon beside Pin and Region, above the comment box. On a phone, and in a reply, it sits after Post.",
+      "Post now comes before Approve.",
+    ],
+  },
+  {
     version: "1.141.0",
     date: "2026-12-04",
     title: "Speak a comment",

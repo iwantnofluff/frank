@@ -1,7 +1,7 @@
 "use client";
 
 import { commentPosted } from "@/components/review/QuickComment";
-import { DictateButton } from "./DictateButton";
+import { useDictate } from "./use-dictate";
 import { canApproveConcept, useApproveConcept } from "@/hooks/use-approve-concept";
 import { canApprovePost, useApprovePost } from "@/hooks/use-approve-post";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
@@ -139,10 +139,17 @@ function Composer({
   slack = null,
   asked = false,
   tidyFor,
+  tools,
+  notices,
 }: {
   // The team's: the post, so a spoken comment is tidied by Frank
-  // (DictateButton); a client dictates without it.
+  // (useDictate); a client dictates without it.
   tidyFor?: string;
+  // Pin and Region, in the row above the box, with the mic after them
+  // (direct instruction, 4 Dec 2026). None for a reply: its mic is by Reply.
+  tools?: React.ReactNode;
+  // Shown between that row and the box (an Approve that failed).
+  notices?: React.ReactNode;
   // Opened from the table's Add Feedback (direct instruction): the box
   // focused.
   asked?: boolean;
@@ -188,6 +195,7 @@ function Composer({
   const [source, setSource] = useState("");
   // Sent to Slack, ticked as it starts (phase162).
   const [slackOn, setSlackOn] = useState(true);
+  const dictate = useDictate({ text: body, onText: (t) => onChange(t, t.length), tidyFor });
 
   // Asked for from the table: into the box once, ready to type.
   useEffect(() => {
@@ -248,6 +256,14 @@ function Composer({
   }
 
   return (
+    <>
+    {tools !== undefined && (
+      <div className="cmt-tools">
+        {tools}
+        {dictate.mic()}
+      </div>
+    )}
+    {notices}
     <div className="composer">
       {draft && (
         <div className="cdraft">
@@ -348,9 +364,9 @@ function Composer({
           </span>
         )}
         <div className="grow" />
-        {/* Approve Concept and Post together (direct instruction). */}
+        {/* Post, then Approve Concept or Approve (direct instruction, 4 Dec
+            2026: Post first). */}
         <span className="cf-send">
-          {beside}
           <button
             type="button"
             className="btn primary sm"
@@ -359,12 +375,16 @@ function Composer({
           >
             {submitting ? "Posting…" : submitLabel}
           </button>
-          {/* Speak it (decided directly, 4 Dec 2026). */}
-          <DictateButton text={body} onText={(t) => onChange(t, t.length)} tidyFor={tidyFor} />
+          {beside}
+          {/* The mic here where there's no row above the box: a reply, or
+              a phone, which hides that row (.dictate-phone). */}
+          {dictate.mic(tools !== undefined ? "dictate-phone" : "")}
+          {dictate.status}
         </span>
       </div>
       {error && <p className="autherr">{error}</p>}
     </div>
+    </>
   );
 }
 
@@ -934,39 +954,44 @@ export function CommentsPanel({
         ))}
       </div>
 
-      <div className="cmt-tools">
-        <button
-          type="button"
-          className="tool"
-          aria-pressed={toolMode === "pin"}
-          disabled={!canAnnotate}
-          title="Pin comment"
-          onClick={() => onToolModeChange(toolMode === "pin" ? null : "pin")}
-        >
-          <svg viewBox="0 0 24 24">
-            <path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z" />
-            <circle cx="12" cy="10" r="2.4" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="tool"
-          aria-pressed={toolMode === "region"}
-          disabled={!canAnnotate}
-          title="Region comment"
-          onClick={() => onToolModeChange(toolMode === "region" ? null : "region")}
-        >
-          <svg viewBox="0 0 24 24">
-            <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
-          </svg>
-        </button>
-      </div>
-
-      {approve.error && <p className="autherr">{errorMessage(approve.error, "Couldn't approve the concept")}</p>}
-      {approvePost.error && <p className="autherr">{errorMessage(approvePost.error, "Couldn't approve the post")}</p>}
       <Composer
         placeholder="Add a comment…"
         asked={compose}
+        tools={
+          <>
+            <button
+              type="button"
+              className="tool"
+              aria-pressed={toolMode === "pin"}
+              disabled={!canAnnotate}
+              title="Pin comment"
+              onClick={() => onToolModeChange(toolMode === "pin" ? null : "pin")}
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z" />
+                <circle cx="12" cy="10" r="2.4" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="tool"
+              aria-pressed={toolMode === "region"}
+              disabled={!canAnnotate}
+              title="Region comment"
+              onClick={() => onToolModeChange(toolMode === "region" ? null : "region")}
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
+              </svg>
+            </button>
+          </>
+        }
+        notices={
+          <>
+            {approve.error && <p className="autherr">{errorMessage(approve.error, "Couldn't approve the concept")}</p>}
+            {approvePost.error && <p className="autherr">{errorMessage(approvePost.error, "Couldn't approve the post")}</p>}
+          </>
+        }
         tidyFor={isStaff ? creativeId : undefined}
         showInternalToggle={isStaff}
         moment={videoMoment}

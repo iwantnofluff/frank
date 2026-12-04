@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { commentPosted } from "./QuickComment";
-import { DictateButton } from "@/components/creative-review/DictateButton";
+import { useDictate } from "@/components/creative-review/use-dictate";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { formatVideoTime } from "@/lib/annotations";
 import { AnchorBadge } from "@/components/creative-review/CommentsPanel";
@@ -124,6 +124,10 @@ export function GuestComposer({
     }
   }
 
+  // Speak it (decided directly, 4 Dec 2026): the words as heard, no
+  // tidying, which would spend the agency's AI requests. The mic is with
+  // Pin and Region on a computer, beside Post on a phone.
+  const dictate = useDictate({ text: commentDraft, onText: setCommentDraft });
   const barClass = variant === "mobile" ? "m-bar" : "dk-foot";
   const inputClass = variant === "mobile" ? "m-in" : "bin";
   // Where to do it, in order (direct instruction: make it easy to know what
@@ -244,7 +248,7 @@ export function GuestComposer({
         <>
           {/* Pin and Area (phase184), on a computer as on the post's page:
               placed on the artwork, then said here. */}
-          {variant === "desktop" && <MarkTools controller={controller} />}
+          {variant === "desktop" && <MarkTools controller={controller} mic={dictate.mic()} />}
           {controller.mark && (
             <div className="cdraft">
               <AnchorBadge anchor={controller.mark} />
@@ -311,9 +315,8 @@ export function GuestComposer({
               {alreadyApproved ? "Approved" : "Approve"}
             </button>
           )}
-          {/* Speak it (decided directly, 4 Dec 2026): the words as heard, no
-              tidying, which would spend the agency's AI requests. */}
-          {!noOne && <DictateButton text={commentDraft} onText={setCommentDraft} />}
+          {!noOne && variant === "mobile" && dictate.mic()}
+          {!noOne && dictate.status}
         </div>
       )}
 
@@ -324,7 +327,7 @@ export function GuestComposer({
 
 // Pin and Area, as in the comment box on the post's page (phase184). Off
 // while the post has no picture to place them on (a video takes a moment).
-function MarkTools({ controller }: { controller: ReviewController }) {
+function MarkTools({ controller, mic }: { controller: ReviewController; mic: React.ReactNode }) {
   const pictures = hasPictures(controller.active);
   const mode = controller.toolMode;
   return (
@@ -354,6 +357,7 @@ function MarkTools({ controller }: { controller: ReviewController }) {
           <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
         </svg>
       </button>
+      {mic}
     </div>
   );
 }
