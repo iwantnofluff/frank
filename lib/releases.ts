@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.140.1",
+    date: "2026-12-04",
+    title: "Paid Campaign fields in Details",
+    changes: ["In a Paid Campaign post's window, Product, Principles, TG, Objective, Funnel and Headline are now part of Details, after Ad Name, rather than Other Fields."],
+  },
+  {
     version: "1.140.0",
     date: "2026-12-04",
     title: "Paid Campaign planners",

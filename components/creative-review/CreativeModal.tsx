@@ -107,6 +107,7 @@ import { saveDirectionsForNewPost, type DesignDirectionRow } from "@/hooks/use-d
 import { useQueryClient } from "@tanstack/react-query";
 import type { VoicePostFields } from "@/lib/ai/voice-post";
 import { itemWord } from "@/lib/item-word";
+import { PAID_CAMPAIGN_TYPE, paidFieldPosition } from "@/lib/paid-campaign-columns";
 import { useAssetLink, useSaveAssetLink } from "@/hooks/use-asset-links";
 
 const KNOWLEDGE_SECTION_LABELS: Record<string, string> = Object.fromEntries(
@@ -1505,6 +1506,14 @@ export function CreativeModal(props: CreativeModalProps) {
   // 2026), so the window says what the table does.
   const nameLabel = projectRow?.column_labels?.creative ?? `${word.one} Name`;
   const copyHeading = projectRow?.column_labels?.postCopy ?? "Copy";
+  // A Paid Campaign planner's own fields (Product to Headline) are part of
+  // its Details, after the name, in its table's order (decided directly,
+  // 4 Dec 2026); a column added later stays under Other Fields.
+  const ownFields =
+    projectRow?.type === PAID_CAMPAIGN_TYPE
+      ? (customColumns ?? []).filter((c) => paidFieldPosition(c.key) >= 0).sort((a, b) => paidFieldPosition(a.key) - paidFieldPosition(b.key))
+      : [];
+  const otherFields = (customColumns ?? []).filter((c) => !ownFields.includes(c));
 
   const initialFocus = isCreate ? undefined : props.initialFocus;
   const [activeTab, setActiveTab] = useState<Tab>(
@@ -2682,6 +2691,13 @@ export function CreativeModal(props: CreativeModalProps) {
             {nameError && <p className="autherr">{nameError}</p>}
           </div>
 
+          {ownFields.map((col) => (
+            <div className="field" key={col.id} data-cx={col.key}>
+              <label>{col.label}</label>
+              <CxCell column={col} value={cx[col.key] ?? null} onSave={(value) => setCx((prev) => ({ ...prev, [col.key]: value }))} />
+            </div>
+          ))}
+
           <div className="field">
             <label htmlFor="nbFmt">
               Format <span className="hint">(optional for now: tick every format this goes out as)</span>
@@ -3094,7 +3110,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {/* Everything else the brief records (direct instruction: not
               under Concept or between the notes): Other Content's
               Principles, and the project's own fields. */}
-          {(delivery === "continuous" || !!customColumns?.length) && (
+          {(delivery === "continuous" || otherFields.length > 0) && (
             <>
               <div className="msection-h">Other Fields</div>
               <p className="msection-d">Saved with Update.</p>
@@ -3116,10 +3132,10 @@ export function CreativeModal(props: CreativeModalProps) {
               />
             </div>
           )}
-          {customColumns && customColumns.length > 0 && (
+          {otherFields.length > 0 && (
             <div className="field">
               <label>Project Fields</label>
-              {customColumns.map((col) => (
+              {otherFields.map((col) => (
                 <div className="brow" key={col.id} data-cx={col.key}>
                   <b>{col.label}</b>
                   <CxCell

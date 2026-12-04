@@ -97,3 +97,12 @@ export function paidCampaignColumns(builtInKeys: string[]): {
     added,
   };
 }
+
+// The planner's own fields, by the key each was made with (a column's key is
+// its first name, slugged, with a suffix, and stays as it's renamed): where
+// each sits in the post window's Details (decided directly, 4 Dec 2026), or
+// -1 for any other column, which stays under Other Fields.
+const OWN_FIELDS = ORDER.flatMap((item) => (typeof item === "string" ? [] : [item.column.label.toLowerCase().replace(/[^a-z0-9]+/g, "_")]));
+export function paidFieldPosition(columnKey: string): number {
+  return OWN_FIELDS.indexOf(columnKey.replace(/_[a-z0-9]+$/, ""));
+}

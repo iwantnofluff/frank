@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PRINCIPLES, paidCampaignColumns } from "./paid-campaign-columns.ts";
+import { PRINCIPLES, paidCampaignColumns, paidFieldPosition } from "./paid-campaign-columns.ts";
 
 const PLANNER = ["time", "language", "creative", "type", "slides", "status", "postCopy", "imageOnText", "artwork", "concept", "voiceover", "notes", "approach", "internalFeedback", "clientFeedback", "altText", "lead"];
 
@@ -41,4 +41,13 @@ test("paidCampaignColumns — a column Frank adds later follows, unticked", () =
   const p = paidCampaignColumns([...PLANNER, "brandNew"]);
   assert.equal(p.order[p.order.length - 1], "brandNew");
   assert.ok(p.hidden.includes("brandNew"));
+});
+
+test("paidFieldPosition — the planner's own fields by their made key, in order; any other column -1", () => {
+  assert.equal(paidFieldPosition("product_m3x9a"), 0);
+  assert.equal(paidFieldPosition("principles_m3x9b"), 1);
+  assert.equal(paidFieldPosition("tg_m3x9c"), 2);
+  assert.equal(paidFieldPosition("headline_m3x9f"), 5);
+  assert.equal(paidFieldPosition("shoot_notes_m3x9g"), -1);
+  assert.equal(paidFieldPosition("product_name_m3x9h"), -1);
 });

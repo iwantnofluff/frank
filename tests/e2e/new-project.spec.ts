@@ -229,15 +229,17 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   expect(at("Funnel")).toBeLessThan(at("Format"));
   expect(at("Headline")).toBeLessThan(at("Ad Copy"));
   // The post's window says what the table does: Ad Name, Ad Copy; the
-  // planner's own fields under Project Fields.
+  // planner's own fields in its Details, after the name, in the table's
+  // order (decided directly), and no Other Fields left.
   await page.goto(`/creatives/${post!.id}`);
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByRole("tab", { name: "Brief" }).click();
   await expect(page.locator('label[for="nbName"]')).toHaveText("Ad Name");
-  await expect(page.locator(".modal")).toContainText("Project Fields");
-  for (const field of ["Product", "Principles", "TG", "Objective", "Funnel", "Headline"]) {
-    await expect(page.locator(".modal").getByText(field, { exact: true }).first()).toBeVisible();
-  }
+  const labels = (await page.locator(".modal .mtabbody .field > label").allTextContents()).map((t) => t.trim());
+  const from = labels.indexOf("Ad Name");
+  expect(labels.slice(from, from + 8).map((l) => l.split(" (")[0])).toEqual(["Ad Name", "Product", "Principles", "TG", "Objective", "Funnel", "Headline", "Format"]);
+  await expect(page.locator(".modal")).not.toContainText("Other Fields");
+  await expect(page.locator(".modal")).not.toContainText("Project Fields");
   await page.getByRole("tab", { name: "Content" }).click();
   await expect(page.locator(".modal .msection-h", { hasText: "Ad Copy" })).toBeVisible();
 });
