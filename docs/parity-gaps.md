@@ -7478,3 +7478,11 @@ Asked directly: Post should come before Approve; and whether Speak belonged in t
 - **The comment box floated to the top** (QuickComment) on a computer's review link shows the second mic too, the row above not floating with it.
 
 **Verified**: `dictate-comment.spec.ts` now also checks the mic is in the Pin and Region row and the Listening line. Screenshotted desktop (idle, listening, tidied) and a phone (the mic beside Post and Approve, 35px). The baselines `creative-review.png`, `upload-artwork-modal.png` and `comment-cards.png` regenerated after opening each diff: only the mic in the row and Post and Approve swapping. Affected specs on the local test database: dictate, post and concept approval, mobile post and project, the review link's accounts, pins, public link and brief, every comment spec but mentions, live comments, video review, voiceover, month review, stage statuses: all pass (one review-link pin test failed once in the full parallel run and passes alone).
+
+## A roomier comment box on a phone (1.141.2, 2026-12-04)
+
+Reported directly, with a screenshot: on a phone the comment box looked small and cramped; the buttons, the box and the pills should all be bigger. On a phone (the post page, and the review link signed in or not), under 900px: Post, Approve and the mic go from 35px to 44px (a touch target's size), their words 15.5px, 10px apart; the box from 56px to 104px tall, its words 16px (iOS also stops zooming in on a box under 16px); Private, Slack, On behalf and the video's moment chip from 10.4px to 13.5px words with 6px by 11px padding, and their ticks 15px. The review link's own box (`.m-in`) goes to 64px and 16px words, being a bar at the foot of the screen. The comment cards themselves are unchanged.
+
+Not done: a comment card's Reply, Edit, Resolve and Delete stay as they are; they weren't named, and bigger ones would lengthen every card.
+
+**Verified**: screenshotted the post page at 390px wide with a comment posted: Post 72×44, Approve 103×44, the mic 44×44, the box and pills as above. The phone, review link, approval, Speak and comment-card specs pass on the local test database (42); `review-link-pins` failed once in that parallel run, a computer-only test, and passes alone with and without the change.

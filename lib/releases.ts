@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.141.2",
+    date: "2026-12-04",
+    title: "Roomier comment box on phones",
+    changes: ["On a phone, the comment box is taller with larger words, Post, Approve and the mic are bigger, and the Private, Slack and On behalf pills are easier to tap."],
+  },
+  {
     version: "1.141.1",
     date: "2026-12-04",
     title: "Mic beside Pin and Region",

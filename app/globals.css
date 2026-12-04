@@ -6334,7 +6334,7 @@ select.sort:hover {
   border-color: var(--rose);
   color: var(--rose);
 }
-/* Beside Post, outlined as a button, and a phone's 35px as Post is. */
+/* Beside Post, outlined as a button, and on a phone the 44px Post is. */
 .cf-send .tool.dictate,
 .rv-acts .tool.dictate {
   border-color: var(--line-2);
@@ -6342,8 +6342,15 @@ select.sort:hover {
 .mpost .cf-send .tool.dictate,
 .m-body .rv-team .cf-send .tool.dictate,
 .rv-acts .tool.dictate {
-  width: 35px;
-  height: 35px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+}
+.mpost .cf-send .tool.dictate svg,
+.m-body .rv-team .cf-send .tool.dictate svg,
+.rv-acts .tool.dictate svg {
+  width: 19px;
+  height: 19px;
 }
 .dictate-phone {
   display: none;
@@ -16279,14 +16286,67 @@ button.sortbtn:hover {
     min-height: 44px;
     font-size: calc(14.2px + 0.5pt);
   }
-  /* A post's Approve and Post on a phone, signed in or on a review link,
-     25% bigger (28px to 35px) and their words 0.5pt larger. */
+  /* A post's comment box on a phone, signed in or on a review link,
+     roomier for a thumb (direct instruction, 4 Dec 2026): Post, Approve
+     and the mic 44px, a touch target's size; the box taller, its words
+     16px (which also stops iOS zooming in on it); the pills bigger. */
   .mpost .composer .cf-send .btn,
   .m-body .rv-team .composer .cf-send .btn,
   .rv-acts .btn {
-    min-height: 35px;
-    padding: 5px 12.5px;
-    font-size: calc(13.2px + 0.5pt);
+    min-height: 44px;
+    padding: 6px 20px;
+    border-radius: 9px;
+    font-size: 15.5px;
+  }
+  .mpost .composer .cf-send,
+  .m-body .rv-team .composer .cf-send,
+  .rv-acts {
+    gap: 10px;
+  }
+  .mpost .composer textarea,
+  .m-body .rv-team .composer textarea {
+    min-height: 104px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .m-bar .m-in {
+    min-height: 64px;
+    font-size: 16px;
+  }
+  .mpost .composer .cf.opts,
+  .m-body .rv-team .composer .cf.opts {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .mpost .composer .intog,
+  .m-body .rv-team .composer .intog {
+    font-size: 13.5px;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 7px;
+  }
+  .mpost .composer .intog input,
+  .m-body .rv-team .composer .intog input {
+    width: 15px;
+    height: 15px;
+  }
+  .mpost .composer .intog .lockic svg,
+  .m-body .rv-team .composer .intog .lockic svg {
+    width: 13px;
+    height: 13px;
+    margin-top: 0;
+  }
+  .mpost .composer .atchip,
+  .m-body .rv-team .composer .atchip {
+    font-size: 13.5px;
+    padding: 6px 11px;
+  }
+  .mpost .dictate-note,
+  .m-body .rv-team .dictate-note,
+  .m-bar .dictate-note {
+    font-size: 13.5px;
   }
 }
 
