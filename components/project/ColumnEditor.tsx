@@ -107,7 +107,11 @@ export function ColumnEditor({
           <span className="coled-type">{c.typeLabel}</span>
           {onRemove && canRemove(c.key) && (
             <button type="button" className="coled-x" aria-label={`Remove ${c.label}`} onClick={() => onRemove(c.key)}>
-              ×
+              {/* Drawn, not the × character, so it sits in the middle of
+                  its square (direct instruction). */}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 7l10 10M17 7L7 17" />
+              </svg>
             </button>
           )}
         </div>

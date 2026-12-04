@@ -7432,3 +7432,13 @@ Found preparing Meta's App Review: the privacy policy said Frank keeps no posts,
 - **The deletion confirmation page** Meta links to says the post links, IDs and times were deleted too.
 
 **Verified**: the deletion test in `instagram-connections.spec.ts` now also seeds an Instagram-found date on the client's post, a hand-set date, and another client's Instagram-found date: after a signed data deletion request, only the first is gone. Run against the code before the fix, it fails. The policy page shows the new wording on the dev server. `instagram-connections`, `live-dates` and `login` pass on the local test database.
+
+## The Columns list's Added tag in blue (1.139.1, 2026-12-04)
+
+Asked directly: added columns weren't easy to tell from Frank's own in the Columns list. The "Added" tag (1.132.1) was small grey text in a grey outline, easy to miss. It's now Frank's blue on its light blue, the size and shape of the other small pills (10.4px semibold). Separate sections for Frank's and added columns were offered and passed over: the list is the table's column order, and an added column can sit among Frank's. The same in the New Project window's Columns step.
+
+**Verified**: looked at the table's Columns list with an added column, in a throwaway spec. `table-columns` and `new-project` pass.
+
+Then, asked directly: the remove × on a small rounded square, centred. It's now a drawn cross (12px, not the × character, which sits on the font's baseline) in the middle of a 20px square on the page's grey, red on light red on hover.
+
+**Verified**: measured in the app: the square 20 by 20px, the cross's centre on the square's to the pixel both ways. Looked at it, and at its hover. `table-columns` and `new-project` pass.

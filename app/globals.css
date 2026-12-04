@@ -6307,14 +6307,17 @@ select.sort:hover {
   background: var(--surface);
   cursor: text;
 }
+/* An added column's tag in Frank's blue, the other pills' size and shape
+   (direct instruction, 4 Dec 2026: the grey one was easy to miss). */
 .coled-added {
   flex: none;
-  padding: 0 5px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  font-size: 10.5px;
-  line-height: 16px;
-  color: var(--muted);
+  padding: 1px 6px;
+  border-radius: 3.4px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  font-size: 10.4px;
+  font-weight: 600;
+  line-height: 15px;
 }
 .coled-type {
   flex: none;
@@ -6322,12 +6325,31 @@ select.sort:hover {
   color: var(--muted);
   white-space: nowrap;
 }
+/* Remove, on a small rounded square, its cross in the middle (direct
+   instruction, 4 Dec 2026); red on hover. */
 .coled-x {
-  font-size: 16px;
-  line-height: 1;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--canvas);
   color: var(--muted);
+  transition:
+    background-color var(--dur-fast) var(--ease-std),
+    color var(--dur-fast) var(--ease-std);
+}
+.coled-x svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 .coled-x:hover {
+  background: var(--rose-bg);
   color: var(--rose);
 }
 .modal .coled {
