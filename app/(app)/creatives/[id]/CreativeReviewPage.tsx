@@ -120,7 +120,6 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const [feedCropOn, setFeedCropOn] = useState(false);
   // The comments beside the phone in Fullscreen (direct instruction: to
   // write them there too), shown until hidden, kept while the post is open.
-  const [fsCommentsOn, setFsCommentsOn] = useState(true);
   // Another of the post's formats picked to show it as (FormatSwitch).
   const [viewFormat, setViewFormat] = useState<string | null>(null);
   useEffect(() => {
@@ -283,8 +282,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // Folded away on a computer (CommentsToggle), to the open count; never
   // on a phone, where they're under the post.
   const commentsHidden = useCommentsHidden();
-  // Fullscreen keeps its own Hide Comments.
-  const canHideComments = showComments && !phone && !expanded;
+  // Fullscreen too, the same button and tab, the same choice (direct
+  // instruction, 5 Dec 2026), in place of its own Hide Comments.
+  const canHideComments = showComments && !phone;
   const cmtsHidden = canHideComments && commentsHidden;
   const openComments = (allComments ?? []).filter((c) => !c.parent_id && !c.resolved_at).length;
   useCommentsShortcut(canHideComments);
@@ -823,7 +823,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
   }
 
   return (
-    <div className={`review${showComments ? "" : " nocomments"}${cmtsHidden ? " cmtshidden" : ""}${expanded && showComments && fsCommentsOn ? " fscmts" : ""}`}>
+    <div className={`review${showComments ? "" : " nocomments"}${cmtsHidden ? " cmtshidden" : ""}${expanded && showComments && !cmtsHidden ? " fscmts" : ""}${expanded && cmtsHidden ? " fsrail" : ""}`}>
 
       {/* Laid out, but not shown, until what decides its size is known —
           who's looking (the staff controls can add a header row, which
@@ -1124,17 +1124,6 @@ export function CreativeReviewPage({ id }: { id: string }) {
                         <path d="M21 15l-5-5L5 21" />
                       </svg>
                       Use as Thumbnail
-                    </button>
-                  )}
-                  {/* The comments beside it (direct instruction), last
-                      before close. */}
-                  {showComments && (
-                    <button
-                      type="button"
-                      className="pexpand-zones"
-                      onClick={() => setFsCommentsOn((on) => !on)}
-                    >
-                      {fsCommentsOn ? "Hide Comments" : "Show Comments"}
                     </button>
                   )}
                   <button

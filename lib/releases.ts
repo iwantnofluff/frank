@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.142.1",
+    date: "2026-12-05",
+    title: "Fullscreen comments",
+    changes: [
+      "In Fullscreen, the comments hide and show as they do on the page: the icon in their header, then the tab with the open count, or C. Hiding them on the page hides them in Fullscreen too.",
+      "Fullscreen's comments no longer touch the panel's edge.",
+    ],
+  },
+  {
     version: "1.142.0",
     date: "2026-12-05",
     title: "Hide the comments",

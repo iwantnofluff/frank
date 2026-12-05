@@ -120,7 +120,9 @@ test("the phone opens full size over the page, on the same slide, and closes wit
 
 // Comments in Fullscreen (direct instruction: to write them there): the
 // page's own panel at the right, the phone centred in what's left; Esc
-// while writing stays; Hide Comments gives the phone the whole window.
+// while writing stays; the panel's Hide comments, the page's own (direct
+// instruction, 5 Dec 2026), gives the phone the whole window, its tab
+// over the dark bringing them back.
 test("Fullscreen has the comments beside the phone, to write in, hidden and shown again", async ({ page, frank }) => {
   test.setTimeout(120_000);
   await seedCarousel(page, frank);
@@ -157,7 +159,7 @@ test("Fullscreen has the comments beside the phone, to write in, hidden and show
 
   // Hidden, it's back in its place on the page, under the dark.
   const onTop = () => page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("aside.cmts"), [1440 - 100, 400]);
-  await page.getByRole("button", { name: "Hide Comments" }).click();
+  await panel.getByRole("button", { name: "Hide comments" }).click();
   await expect.poll(onTop).toBe(false);
   await expect(dialog).toBeVisible();
   await expect
@@ -166,7 +168,12 @@ test("Fullscreen has the comments beside the phone, to write in, hidden and show
       return Math.round(g.x + g.width / 2);
     })
     .toBeCloseTo(720, -1);
-  await page.getByRole("button", { name: "Show Comments" }).click();
+  // The tab, under Fullscreen's tools, clear of them.
+  const tab = page.getByRole("button", { name: /^Show comments/ });
+  const tb = (await tab.boundingBox())!;
+  const cb = (await page.getByRole("button", { name: "Close the full-size view" }).boundingBox())!;
+  expect(tb.y).toBeGreaterThan(cb.y + cb.height);
+  await tab.click();
   await expect.poll(onTop).toBe(true);
 
   // Closed, the panel's back beside the post as before.

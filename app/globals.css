@@ -5819,6 +5819,16 @@ select.sort:hover {
   padding-left: 0;
   padding-right: 0;
 }
+/* Fullscreen's comments, at the screen's edge with nothing outside them,
+   keep 16px inside each side (reported directly, 5 Dec 2026: their
+   contents touched the edge), all lined up with each other. */
+.review.fscmts > .cmts .cmts-h,
+.review.fscmts > .cmts .cmts-b,
+.review.fscmts > .cmts .composer,
+.review.fscmts > .cmts .cmt-tools {
+  padding-left: 16px;
+  padding-right: 16px;
+}
 /* Pin, Area and Speak 5px up, the first icon 5px in from the box's edge. */
 .review .cmt-tools {
   padding: 5px 0 5px;
@@ -18036,4 +18046,12 @@ button.help-link {
 /* At the right of a visitor's header, before Help. */
 .dk-sh .cmts-hide {
   margin-left: auto;
+}
+/* In Fullscreen, hidden, the tab over the dark under its tools at the top
+   right (direct instruction, 5 Dec 2026: the same as the page's). */
+.review.fsrail > .cmts-rail {
+  position: fixed;
+  top: 74px;
+  right: 24px;
+  z-index: 952;
 }
