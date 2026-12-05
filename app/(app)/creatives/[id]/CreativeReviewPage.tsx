@@ -282,12 +282,21 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // Folded away on a computer (CommentsToggle), to the open count; never
   // on a phone, where they're under the post.
   const commentsHidden = useCommentsHidden();
-  // Fullscreen too, the same button and tab, the same choice (direct
-  // instruction, 5 Dec 2026), in place of its own Hide Comments.
+  // Fullscreen too, the same button and tab (direct instruction, 5 Dec
+  // 2026), in place of its own Hide Comments; but it opens with them
+  // hidden every time (direct instruction), showing them there for that
+  // visit only, the page keeping its own choice.
   const canHideComments = showComments && !phone;
-  const cmtsHidden = canHideComments && commentsHidden;
+  const [fsShown, setFsShown] = useState(false);
+  const [wasExpanded, setWasExpanded] = useState(expanded);
+  if (wasExpanded !== expanded) {
+    setWasExpanded(expanded);
+    setFsShown(false);
+  }
+  const cmtsHidden = canHideComments && (expanded ? !fsShown : commentsHidden);
   const openComments = (allComments ?? []).filter((c) => !c.parent_id && !c.resolved_at).length;
-  useCommentsShortcut(canHideComments);
+  const toggleFs = () => setFsShown((on) => !on);
+  useCommentsShortcut(canHideComments, expanded ? toggleFs : undefined);
   const clientLogoUrl = useClientLogoUrl(creative?.projects?.client_id);
   // A comment made anywhere, on any device, shows here at once (direct
   // instruction): the panel, the pins and the counts all read this.
@@ -356,7 +365,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
   function highlightComment(commentId: string | null) {
     setHighlightedCommentId(commentId);
     // A pin picked with the comments folded away brings them back.
-    if (commentId && cmtsHidden) setCommentsHidden(false);
+    if (commentId && cmtsHidden) {
+      if (expanded) setFsShown(true);
+      else setCommentsHidden(false);
+    }
     const picked = (allComments ?? []).find((c) => c.id === commentId);
     // Made on another version: that version shows, its picker lit up for a
     // moment (direct instruction). Not for a client, who sees only the
@@ -764,6 +776,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
       highlightedCommentId={highlightedCommentId}
       onHighlight={highlightComment}
       hideable={canHideComments}
+      onHide={expanded ? () => setFsShown(false) : undefined}
       toolMode={toolMode}
       onToolModeChange={setToolMode}
       // Not in Fullscreen, where the artwork's pins aren't drawn.
@@ -1264,7 +1277,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
       {showComments && <div className="review-sep" aria-hidden="true" />}
 
       {comments}
-      {cmtsHidden && <CommentsRail open={openComments} />}
+      {cmtsHidden && <CommentsRail open={openComments} onShow={expanded ? () => setFsShown(true) : undefined} />}
 
       {shareOpen && (
         <ShareModal

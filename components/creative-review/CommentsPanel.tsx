@@ -709,11 +709,14 @@ export function CommentsPanel({
   onClearDraft,
   compose = false,
   hideable = false,
+  onHide,
 }: {
   creativeId: string;
   // On a computer: a button in the header folds the comments away
   // (CommentsToggle).
   hideable?: boolean;
+  // In place of the remembered choice (Fullscreen's own).
+  onHide?: () => void;
   // From the table's Add Feedback: straight into the comment box.
   compose?: boolean;
   // A pin, area or words placed on the post, to be commented on here.
@@ -903,7 +906,7 @@ export function CommentsPanel({
             ))}
           </select>
         </span>
-        {hideable && <HideCommentsButton />}
+        {hideable && <HideCommentsButton onHide={onHide} />}
       </div>
 
       <div className="cmts-b" ref={list}>

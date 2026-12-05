@@ -120,9 +120,9 @@ test("the phone opens full size over the page, on the same slide, and closes wit
 
 // Comments in Fullscreen (direct instruction: to write them there): the
 // page's own panel at the right, the phone centred in what's left; Esc
-// while writing stays; the panel's Hide comments, the page's own (direct
-// instruction, 5 Dec 2026), gives the phone the whole window, its tab
-// over the dark bringing them back.
+// while writing stays; it opens with them hidden, and the panel's Hide
+// comments, the page's own (direct instruction, 5 Dec 2026), gives the
+// phone the whole window, its tab over the dark bringing them back.
 test("Fullscreen has the comments beside the phone, to write in, hidden and shown again", async ({ page, frank }) => {
   test.setTimeout(120_000);
   await seedCarousel(page, frank);
@@ -134,7 +134,11 @@ test("Fullscreen has the comments beside the phone, to write in, hidden and show
   const dialog = page.getByRole("dialog", { name: "The post full size" });
   await expect(dialog).toBeVisible();
 
+  // Opened with the comments hidden (direct instruction, 5 Dec 2026), the
+  // tab bringing them.
   const panel = page.locator("aside.cmts");
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: /^Show comments/ }).click();
   await expect(panel).toBeVisible();
   const p = (await panel.boundingBox())!;
   expect(p.x + p.width).toBeCloseTo(1440, 0);

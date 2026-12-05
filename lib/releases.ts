@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.142.2",
+    date: "2026-12-05",
+    title: "Fullscreen opens without comments",
+    changes: ["Fullscreen now opens with the comments hidden, just the tab with the open count. Show them there with the tab or C; the page keeps its own choice."],
+  },
+  {
     version: "1.142.1",
     date: "2026-12-05",
     title: "Fullscreen comments",

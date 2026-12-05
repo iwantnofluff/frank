@@ -33,15 +33,26 @@ test("the comments fold into a tab with the open count, stay hidden, and come ba
   await expect(page.getByText("Second comment.")).toBeVisible();
   await page.getByPlaceholder("Add a comment…").fill("Half written");
   await page.getByRole("button", { name: "Hide comments" }).click();
-  // Fullscreen takes the same choice: hidden there too, its tab bringing
-  // them back for both.
+  // Fullscreen opens with them hidden whatever the page's choice (direct
+  // instruction, 5 Dec 2026); shown there, the page keeps its own.
   await page.getByRole("button", { name: "See the phone full size" }).click();
   await expect(page.getByRole("dialog", { name: "The post full size" })).toBeVisible();
   await expect(page.locator("aside.cmts")).toBeHidden();
   await page.getByRole("button", { name: "Show comments, 2 open" }).click();
   await expect(page.locator("aside.cmts")).toBeVisible();
+  // Closed, the page still has them hidden, as it was left.
   await page.getByRole("button", { name: "Close the full-size view" }).click();
+  await expect(page.locator("aside.cmts")).toBeHidden();
+  await page.getByRole("button", { name: "Show comments, 2 open" }).click();
   await expect(page.getByPlaceholder("Add a comment…")).toHaveValue("Half written");
+  // Shown on the page, Fullscreen still opens with them hidden.
+  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await expect(page.locator("aside.cmts")).toBeHidden();
+  // C shows them there too.
+  await page.keyboard.press("c");
+  await expect(page.locator("aside.cmts")).toBeVisible();
+  await page.getByRole("button", { name: "Close the full-size view" }).click();
+  await expect(page.locator("aside.cmts")).toBeVisible();
 
   // The review link, as a visitor.
   await frank.createClientContact("Casey Client", "casey@example.com");

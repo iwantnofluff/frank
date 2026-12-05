@@ -49,8 +49,9 @@ export function useCommentsHidden(): boolean {
 }
 
 // C hides or shows them, but not while typing (or with a modifier, or in a
-// window over the page).
-export function useCommentsShortcut(on: boolean) {
+// window over the page). `toggle` in place of the remembered choice
+// (Fullscreen's own).
+export function useCommentsShortcut(on: boolean, toggle?: () => void) {
   useEffect(() => {
     if (!on) return;
     function onKey(e: KeyboardEvent) {
@@ -58,24 +59,26 @@ export function useCommentsShortcut(on: boolean) {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      if (document.querySelector(".scrim, [role='dialog']")) return;
+      if (!toggle && document.querySelector(".scrim, [role='dialog']")) return;
       e.preventDefault();
-      setCommentsHidden(!readHidden());
+      if (toggle) toggle();
+      else setCommentsHidden(!readHidden());
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [on]);
+  }, [on, toggle]);
 }
 
-// In the comments' header, after the filter.
-export function HideCommentsButton() {
+// In the comments' header, after the filter. `onHide` in place of the
+// remembered choice (Fullscreen's own).
+export function HideCommentsButton({ onHide }: { onHide?: () => void }) {
   return (
     <button
       type="button"
       className="cmts-hide"
       aria-label="Hide comments"
       title="Hide comments (C)"
-      onClick={() => setCommentsHidden(true)}
+      onClick={() => (onHide ? onHide() : setCommentsHidden(true))}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -88,7 +91,7 @@ export function HideCommentsButton() {
 
 // What's left of them: the comment icon and how many are open, which
 // pulses when one arrives while they're hidden.
-export function CommentsRail({ open }: { open: number }) {
+export function CommentsRail({ open, onShow }: { open: number; onShow?: () => void }) {
   const [first] = useState(open);
   return (
     <button
@@ -96,7 +99,7 @@ export function CommentsRail({ open }: { open: number }) {
       className="cmts-rail"
       aria-label={`Show comments, ${open} open`}
       title="Show comments (C)"
-      onClick={() => setCommentsHidden(false)}
+      onClick={() => (onShow ? onShow() : setCommentsHidden(false))}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
