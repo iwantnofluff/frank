@@ -18799,3 +18799,14 @@ a.ref-name {
     font-size: 14px;
   }
 }
+
+/* No page titles on a phone's bar pages (direct instruction, 5 Dec 2026):
+   the bar says where you are. */
+@media (max-width: 899px) {
+  .phone-hide {
+    display: none;
+  }
+  .activity-page .activity-pills {
+    margin-top: 0;
+  }
+}

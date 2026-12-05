@@ -108,17 +108,9 @@ export function ClientIcon() {
   );
 }
 
-// The phone's bar (decided directly, 5 Dec 2026): Home and Activity. Not in
-// the prototype, which has no phone bar: drawn to match the others (24px
-// grid, the same stroke).
-export function HomeIcon() {
-  return (
-    <svg viewBox="0 0 24 24">
-      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
-    </svg>
-  );
-}
-
+// The phone's bar's Activity (decided directly, 5 Dec 2026). Not in the
+// prototype, which has no phone bar: drawn to match the others (24px grid,
+// the same stroke).
 export function ActivityIcon() {
   return (
     <svg viewBox="0 0 24 24">

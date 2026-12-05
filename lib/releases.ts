@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.2",
+    date: "2026-12-05",
+    title: "Phone bar, refined",
+    changes: [
+      "On a phone, the first tab is now Clients, and moving to another tab closes Notifications or Search.",
+      "Activity's pills are your clients: pick one to see just theirs. Each line names its client and project.",
+      "Phone pages no longer repeat their title under the bar's.",
+    ],
+  },
+  {
     version: "1.145.1",
     date: "2026-12-05",
     title: "Bigger header on phones",

@@ -115,11 +115,13 @@ export default function DashboardPage() {
 
   return (
     <div className="pad">
-      <h1 className="h1">Clients</h1>
+      {/* No title on a phone (direct instruction, 5 Dec 2026): its bar says
+          where you are. */}
+      <h1 className="h1 phone-hide">Clients</h1>
       {/* Per direct instruction: a greeting by first name, a different one
           each sign-in, in place of the active-client count (which the stat
           below already shows). */}
-      <p className="sub greeting">{greeting ?? "\u00a0"}</p>
+      <p className="sub greeting phone-hide">{greeting ?? "\u00a0"}</p>
 
       <div className="stats">
         <div className="stat">

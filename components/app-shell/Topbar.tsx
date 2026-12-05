@@ -376,6 +376,10 @@ export function Topbar({
           setNotifOpen(false);
           setHelpOpen(false);
         }}
+        onLeave={() => {
+          setNotifOpen(false);
+          setSearchOpen(false);
+        }}
       />
     </header>
   );

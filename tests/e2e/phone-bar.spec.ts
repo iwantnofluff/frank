@@ -1,18 +1,26 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL } from "./fixtures";
 
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 const anon = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
-// The phone's bar (decided directly, 5 Dec 2026): Home, Notifications,
+// The phone's bar (decided directly, 5 Dec 2026): Clients, Notifications,
 // Activity and Search along the foot, under 900px; the bell and search
-// leave the top bar for it. Activity is everything across the projects
-// you're part of (phase194), All or one project's; the team's only.
-test("the team's phone bar: Home, Notifications, Activity and Search", async ({ browser, frank }) => {
+// leave the top bar for it; no page titles there. Activity is everything
+// across the projects you're part of (phase194), All or one client's
+// (phase195); the team's only.
+test("the team's phone bar: Clients, Notifications, Activity and Search", async ({ browser, frank }) => {
   test.setTimeout(120_000);
   await frank.insertCommentAsStaff("Can we make the logo bigger?", "public");
-  const other = await frank.createContinuousProject();
-  await frank.createContinuousCreative(other, { name: "Other Project Post" });
+  // A second client, with a project and a post.
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const { data: other } = await admin.from("clients").insert({ agency_id: frank.agencyId, name: "Other Client" }).select("id").single();
+  const { data: otherProject, error: projectError } = await admin.from("projects").insert({ client_id: other!.id, name: "Other Planner", delivery: "scheduled" }).select("id").single();
+  expect(projectError).toBeNull();
+  await admin.from("creatives").insert({ project_id: otherProject!.id, name: "Other Client Post", format: "ig_feed", stage: 1, created_by: staffId });
 
   const ctx = await browser.newContext(phone);
   try {
@@ -21,8 +29,10 @@ test("the team's phone bar: Home, Notifications, Activity and Search", async ({ 
     await page.goto(`${APP_URL}/dashboard`);
     const bar = page.getByRole("navigation", { name: "Phone" });
     await expect(bar).toBeVisible({ timeout: 20_000 });
-    await expect(bar.locator(".tab")).toHaveText(["Home", "Notifications", "Activity", "Search"]);
-    await expect(bar.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    await expect(bar.locator(".tab")).toHaveText(["Clients", "Notifications", "Activity", "Search"]);
+    await expect(bar.getByRole("link", { name: "Clients" })).toHaveAttribute("aria-current", "page");
+    // No title on a phone.
+    await expect(page.getByRole("heading", { name: "Clients", level: 1 })).toBeHidden();
     // The bell's left the top bar.
     await expect(page.locator(".topbar > .bell[aria-label^='Notifications']")).toBeHidden();
     // The page ends above the bar.
@@ -37,6 +47,17 @@ test("the team's phone bar: Home, Notifications, Activity and Search", async ({ 
     await expect(bar.getByRole("button", { name: "Notifications" })).toHaveAttribute("aria-pressed", "true");
     await bar.getByRole("button", { name: "Notifications" }).click();
     await expect(notif).toBeHidden();
+    // Open, then another tab: it closes, and that one opens.
+    await bar.getByRole("button", { name: "Notifications" }).click();
+    await expect(notif).toBeVisible();
+    await bar.getByRole("link", { name: "Activity" }).click();
+    await expect(notif).toBeHidden();
+    await page.waitForURL("**/activity");
+    await bar.getByRole("button", { name: "Notifications" }).click();
+    await expect(notif).toBeVisible();
+    await bar.getByRole("link", { name: "Clients" }).click();
+    await expect(notif).toBeHidden();
+    await page.waitForURL("**/dashboard");
 
     // Search, ready to type; a result goes there and closes it.
     await bar.getByRole("button", { name: "Search" }).click();
@@ -47,20 +68,22 @@ test("the team's phone bar: Home, Notifications, Activity and Search", async ({ 
     await page.waitForURL(`**/projects/${frank.projectId}**`);
     await expect(box).toBeHidden();
 
-    // Activity: All, then a pill a project, each line saying which.
+    // Activity: All, then a pill a client, each line saying which client
+    // and project; no title on a phone.
     await bar.getByRole("link", { name: "Activity" }).click();
-    await expect(page.getByRole("heading", { name: "Activity", level: 1 })).toBeVisible({ timeout: 20_000 });
+    const pills = page.getByRole("group", { name: "Clients" });
+    await expect(pills.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Activity", level: 1 })).toBeHidden();
     await expect(bar.getByRole("link", { name: "Activity" })).toHaveAttribute("aria-current", "page");
-    const pills = page.getByRole("group", { name: "Projects" });
-    await expect(pills.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    await expect(pills.getByRole("button")).toHaveText(["All", "E2E Test Client", "Other Client"]);
     const comment = page.locator(".pj-act", { hasText: "Can we make the logo bigger?" });
-    await expect(comment).toContainText("E2E Test Project");
-    await expect(page.locator(".pj-act", { hasText: "Other Project Post" })).toBeVisible();
-    await pills.getByRole("button", { name: "E2E Test Project" }).click();
+    await expect(comment.locator(".activity-project")).toHaveText("E2E Test Client · E2E Test Project");
+    await expect(page.locator(".pj-act", { hasText: "Other Client Post" })).toBeVisible();
+    await pills.getByRole("button", { name: "E2E Test Client" }).click();
     await expect(comment).toBeVisible();
-    await expect(page.locator(".pj-act", { hasText: "Other Project Post" })).toHaveCount(0);
-    // One project's lines don't repeat its name.
-    await expect(comment.locator(".activity-project")).toHaveCount(0);
+    await expect(page.locator(".pj-act", { hasText: "Other Client Post" })).toHaveCount(0);
+    // One client's lines name just the project.
+    await expect(comment.locator(".activity-project")).toHaveText("E2E Test Project");
     await comment.getByRole("link", { name: "E2E Test Creative" }).click();
     await page.waitForURL(`**/creatives/${frank.creativeId}`);
   } finally {
@@ -77,7 +100,7 @@ test("a client's phone bar has no Activity, and the feed gives them nothing", as
     await frank.loginAsClient(cp);
     await cp.goto(`${APP_URL}/dashboard`);
     const bar = cp.getByRole("navigation", { name: "Phone" });
-    await expect(bar.locator(".tab")).toHaveText(["Home", "Notifications", "Search"], { timeout: 20_000 });
+    await expect(bar.locator(".tab")).toHaveText(["Clients", "Notifications", "Search"], { timeout: 20_000 });
     await cp.goto(`${APP_URL}/activity`);
     await expect(cp.getByText("Activity is your agency’s")).toBeVisible({ timeout: 20_000 });
   } finally {
@@ -100,4 +123,6 @@ test("a client's phone bar has no Activity, and the feed gives them nothing", as
   await expect(page.locator(".topbar > .bell[aria-label^='Notifications']")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("combobox", { name: "Search pages, clients, projects and posts" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Phone" })).toBeHidden();
+  // Titles stay on a computer.
+  await expect(page.getByRole("heading", { name: "Clients", level: 1 })).toBeVisible();
 });

@@ -3,14 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useIsStaff } from "@/hooks/use-is-staff";
-import { useMyActivity, useMyActivityProjects, type MyActivityRow } from "@/hooks/use-my-activity";
+import { useMyActivity, useMyActivityClients, type MyActivityRow } from "@/hooks/use-my-activity";
 import { activityLine, namesPost } from "@/lib/project-activity";
 import { errorMessage } from "@/lib/errors";
 
 // Activity (decided directly, 5 Dec 2026), from the phone's bar: everything
 // happening across the projects I'm part of, newest first, a card a day as
-// a project's own Activity log has them, each line saying which project.
-// All, then a pill a project to see just that one. The team's only.
+// a project's own Activity log has them, each line saying which client and
+// project. All, then a pill a client (decided directly, 5 Dec 2026: clients,
+// not projects) to see just theirs. The team's only.
 function dayLabel(iso: string): string {
   const d = new Date(iso);
   const today = new Date();
@@ -24,9 +25,9 @@ const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour
 
 export default function ActivityPage() {
   const { isStaff, isPending } = useIsStaff();
-  const [project, setProject] = useState<string | null>(null);
-  const projects = useMyActivityProjects(isStaff);
-  const q = useMyActivity(project, isStaff);
+  const [client, setClient] = useState<string | null>(null);
+  const clients = useMyActivityClients(isStaff);
+  const q = useMyActivity(client, isStaff);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
   // More as the foot of the list comes into view.
   const foot = useRef<HTMLDivElement>(null);
@@ -61,17 +62,18 @@ export default function ActivityPage() {
 
   return (
     <div className="pad activity-page">
-      <div className="pageh">
+      {/* No title on a phone (direct instruction, 5 Dec 2026). */}
+      <div className="pageh phone-hide">
         <h1 className="h1">Activity</h1>
         <p className="sub">What&rsquo;s happening across the projects you&rsquo;re part of.</p>
       </div>
-      <div className="chips activity-pills" role="group" aria-label="Projects">
-        <button type="button" className="chip" aria-pressed={project === null} onClick={() => setProject(null)}>
+      <div className="chips activity-pills" role="group" aria-label="Clients">
+        <button type="button" className="chip" aria-pressed={client === null} onClick={() => setClient(null)}>
           All
         </button>
-        {(projects.data ?? []).map((p) => (
-          <button key={p.id} type="button" className="chip" aria-pressed={project === p.id} onClick={() => setProject(p.id)}>
-            {p.name}
+        {(clients.data ?? []).map((c) => (
+          <button key={c.id} type="button" className="chip" aria-pressed={client === c.id} onClick={() => setClient(c.id)}>
+            {c.name}
           </button>
         ))}
       </div>
@@ -80,7 +82,7 @@ export default function ActivityPage() {
       ) : q.isError ? (
         <p className="pj-err">{errorMessage(q.error, "Couldn't load the activity")}</p>
       ) : !rows.length ? (
-        <p className="pj-empty">Nothing has happened {project ? "in this project" : "in your projects"} yet.</p>
+        <p className="pj-empty">Nothing has happened {client ? "for this client" : "in your projects"} yet.</p>
       ) : (
         <div className="pj-activity">
           {days.map((d) => (
@@ -90,7 +92,7 @@ export default function ActivityPage() {
                 <span className="sync">{d.rows.length}</span>
               </div>
               {d.rows.map((r, i) => (
-                <ActivityItem row={r} showProject={project === null} key={`${r.at}-${r.kind}-${i}`} />
+                <ActivityItem row={r} showClient={client === null} key={`${r.at}-${r.kind}-${i}`} />
               ))}
             </section>
           ))}
@@ -103,9 +105,9 @@ export default function ActivityPage() {
   );
 }
 
-// A line as the project's own log words it, then its project, tapping
-// through to the post or the project.
-function ActivityItem({ row, showProject }: { row: MyActivityRow; showProject: boolean }) {
+// A line as the project's own log words it, then its client (under All)
+// and project, tapping through to the post or the project.
+function ActivityItem({ row, showClient }: { row: MyActivityRow; showClient: boolean }) {
   const line = activityLine(row);
   const post = namesPost(row.kind, row.creative_name) ? row.creative_name : null;
   return (
@@ -122,11 +124,9 @@ function ActivityItem({ row, showProject }: { row: MyActivityRow; showProject: b
             <span className="pj-post">{post}</span>
           ))}
         {line.after}
-        {showProject && (
-          <Link href={`/projects/${row.project_id}`} className="activity-project">
-            {row.project_name}
-          </Link>
-        )}
+        <Link href={`/projects/${row.project_id}`} className="activity-project">
+          {showClient ? `${row.client_name} · ${row.project_name}` : row.project_name}
+        </Link>
       </p>
       <span className="pj-time">{timeOf(row.at)}</span>
     </div>
