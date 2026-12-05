@@ -41,6 +41,10 @@ export interface ConceptContext {
   approvedPosts: { name: string; text: string }[];
   clientFeedback: { post: string; body: string }[];
   idea: string | null;
+  // Something to build on (phase193): Frank's note, written when planning,
+  // of what the request's uploads and the client's Knowledge files show
+  // and what matters in them. Every later step reads it, not the files.
+  reference?: string | null;
   // The team's recent verdicts on this client's concepts (phase178): lean
   // towards what was liked or added, away from what was disliked.
   teamFeedback?: { title: string; verdict: string; tags: string[]; note: string | null; levers: string }[];
@@ -135,6 +139,14 @@ export function brandBlock(c: ConceptContext): string {
     ...(c.clientFeedback.length
       ? ["", "## What the client has asked for in comments", ...c.clientFeedback.map((f) => `- On "${f.post}": ${cut(f.body, 300)}`)]
       : []),
+    ...(c.reference
+      ? [
+          "",
+          "## What the account manager gave you to build on (your own note of the files, made when planning)",
+          "Build the concepts around what these show and match their look (subject, colour, type, mood), unless the rough idea says to do otherwise, such as to improve on a competitor's ad. Facts here from the client's files are the brand's own; claims still need the Proof Bank.",
+          cut(c.reference, 4000),
+        ]
+      : []),
     ...(c.teamFeedback?.length
       ? [
           "",
@@ -158,7 +170,11 @@ export function planPrompt(
   // More Ideas (phase179): ideas already in this set, and those dismissed
   // with their reasons; new ones must differ from both.
   avoid?: { kept: string[]; dismissed: string[] },
+  // Files attached to this call (phase193): the request's uploads, then the
+  // client's Knowledge files, by name. Frank notes what matters in them.
+  files?: { uploads: string[]; knowledge: string[] },
 ): string {
+  const attached = !!files && files.uploads.length + files.knowledge.length > 0;
   return [
     "You are a senior social strategist at an agency, planning post concepts for a client brand, aimed at visibility and awareness.",
     `Plan exactly ${quantity} concept slot${quantity === 1 ? "" : "s"} for ${c.when}.`,
@@ -191,8 +207,23 @@ export function planPrompt(
     "",
     brandBlock(c),
     "",
+    ...(attached
+      ? [
+          "",
+          "## Files attached",
+          ...(files!.uploads.length
+            ? [
+                `The account manager uploaded these to build on: ${files!.uploads.join(", ")}. Build every slot around what they show and match their look (subject, colour, type, mood), unless the rough idea says to do otherwise, such as to improve on a competitor's ad.`,
+              ]
+            : []),
+          ...(files!.knowledge.length
+            ? [`From the client's Knowledge: ${files!.knowledge.join(", ")}. Use what's relevant to this period and these platforms.`]
+            : []),
+          "Then write referenceNote: plain sentences, at most 150 words, that a copywriter who can't see the files needs to write these concepts. What each upload shows (subject, colours, type, mood, any words on it), what to keep from it, and the facts from the Knowledge files that matter here.",
+        ]
+      : []),
     "Reply with one JSON object and nothing else:",
-    '{"dates":[{"name":"","date":"YYYY-MM-DD","why":"","use":true}],"slots":[{"title":"","date":"YYYY-MM-DD","time":"HH:MM","platform":"instagram","format":"ig_reel","feature":"","wiifm":"","bucket":"","levers":["primary","supporting"],"funnel":"awareness","dateHook":null,"angle":"the idea in one or two sentences"}]}',
+    `{${attached ? '"referenceNote":"",' : ""}"dates":[{"name":"","date":"YYYY-MM-DD","why":"","use":true}],"slots":[{"title":"","date":"YYYY-MM-DD","time":"HH:MM","platform":"instagram","format":"ig_reel","feature":"","wiifm":"","bucket":"","levers":["primary","supporting"],"funnel":"awareness","dateHook":null,"angle":"the idea in one or two sentences"}]}`,
   ]
     .filter((l) => l !== "")
     .join("\n");
@@ -265,7 +296,7 @@ function jsonObject(text: string): Record<string, unknown> | null {
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const strs = (v: unknown, max: number) => (Array.isArray(v) ? v.map(str).filter(Boolean).slice(0, max) : []);
 
-export function parsePlan(text: string, c: ConceptContext): { slots: PlanSlot[]; dates: PlanDate[] } | null {
+export function parsePlan(text: string, c: ConceptContext): { slots: PlanSlot[]; dates: PlanDate[]; referenceNote: string | null } | null {
   const raw = jsonObject(text);
   if (!raw || !Array.isArray(raw.slots)) return null;
   const formats = new Map(c.platforms.flatMap((p) => p.formats.map((f) => [f.id, p.key] as const)));
@@ -297,7 +328,7 @@ export function parsePlan(text: string, c: ConceptContext): { slots: PlanSlot[];
         .map((d) => ({ name: str(d.name), date: str(d.date), why: str(d.why), use: d.use !== false }))
         .filter((d) => d.name)
     : [];
-  return { slots, dates };
+  return { slots, dates, referenceNote: str(raw.referenceNote).slice(0, 4000) || null };
 }
 
 export function parseWritten(text: string, count: number): WrittenConcept[] | null {

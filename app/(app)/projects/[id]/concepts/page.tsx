@@ -20,6 +20,13 @@ import {
   useSavedIdeas,
   useWriteUpIdeas,
   useWritingIdeas,
+  useConceptReferenceFiles,
+  uploadConceptReferences,
+  discardConceptReferences,
+  referenceFileProblem,
+  REFERENCE_FILE_TYPES,
+  REFERENCE_FILES_MAX,
+  type ReferenceUpload,
   type ConceptRequestRow,
   type ConceptRow,
 } from "@/hooks/use-concepts";
@@ -93,6 +100,8 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   const canDelete = !!me && !me.client_id && seesAllClients(me.role);
   const [showHidden, setShowHidden] = useState(false);
   const [asking, setAsking] = useState(false);
+  // Files Frank couldn't read for the last request (too large or long).
+  const [skipped, setSkipped] = useState<string[]>([]);
   // The stage picked; until then, where there's something to do, or the
   // one asked for (back from a post opened from In the Table).
   const asked = useSearchParams().get("stage");
@@ -191,9 +200,10 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
           projectId={projectId}
           clientId={clientId}
           onClose={() => setAsking(false)}
-          onDone={() => {
+          onDone={(left) => {
             setAsking(false);
             setPicked("ideas");
+            setSkipped(left);
           }}
         />
       )}
@@ -227,6 +237,11 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
       </div>
 
       {requests.isError && <p className="autherr">{errorMessage(requests.error, "Couldn't load the concepts")}</p>}
+      {skipped.length > 0 && (
+        <p className="concept-hint stage-lead" role="status">
+          Frank couldn&rsquo;t read {skipped.join(", ")} (too large, too long, or past the 10-file limit), so the ideas were made without {skipped.length === 1 ? "it" : "them"}.
+        </p>
+      )}
 
       {stage === "ideas" && <IdeasStage projectId={projectId} sets={shown} canDelete={canDelete} onAsk={missing.length ? null : () => setAsking(true)} />}
       {stage === "concepts" && <ConceptsStage projectId={projectId} concepts={concepts} teamUserIds={teamUserIds} />}
@@ -237,8 +252,52 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
 }
 
 // Asking for ideas: when, how many, where and around what (the brief).
-function NewIdeas({ projectId, clientId, onClose, onDone }: { projectId: string; clientId: string; onClose: () => void; onDone: () => void }) {
+function NewIdeas({
+  projectId,
+  clientId,
+  onClose,
+  onDone,
+}: {
+  projectId: string;
+  clientId: string;
+  onClose: () => void;
+  onDone: (skipped: string[]) => void;
+}) {
   const generate = useGenerateConcepts(projectId);
+  const { data: agency } = useMyAgency();
+  // Something to build on (phase193): uploaded as they're picked, each with
+  // a preview; taken back out if the window's cancelled.
+  const [uploads, setUploads] = useState<(ReferenceUpload & { preview: string | null })[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const addFiles = async (picked: File[]) => {
+    setUploadError(null);
+    const room = REFERENCE_FILES_MAX - uploads.length;
+    const problem = picked.map(referenceFileProblem).find(Boolean);
+    if (problem) return setUploadError(problem);
+    if (picked.length > room) return setUploadError(`Up to ${REFERENCE_FILES_MAX} files to build on.`);
+    if (!agency) return;
+    setUploading(true);
+    try {
+      const saved = await uploadConceptReferences(agency.agencyId, picked);
+      setUploads((list) => [
+        ...list,
+        ...saved.map((u, i) => ({ ...u, preview: picked[i].type.startsWith("image/") ? URL.createObjectURL(picked[i]) : null })),
+      ]);
+    } catch (e) {
+      setUploadError(errorMessage(e, "Couldn't upload that"));
+    } finally {
+      setUploading(false);
+    }
+  };
+  const remove = (id: string) => {
+    discardConceptReferences([id]);
+    setUploads((list) => list.filter((u) => u.id !== id));
+  };
+  const cancel = () => {
+    discardConceptReferences(uploads.map((u) => u.id));
+    onClose();
+  };
   const { data: prefs } = useClientPreferences(clientId || null);
   const { data: plannerPosts } = useCreatives(projectId);
   const months = useMemo(() => monthOptions(), []);
@@ -255,19 +314,19 @@ function NewIdeas({ projectId, clientId, onClose, onDone }: { projectId: string;
   const contracted = prefs?.contracted_posts_per_month ?? null;
   const suggested = contracted ? Math.max(0, contracted - planned) : null;
   const canGenerate =
-    platforms.length > 0 && quantity >= 1 && quantity <= (timing === "date" ? 3 : MAX_CONCEPTS) && (timing === "month" || !!date) && !generate.isPending;
+    platforms.length > 0 && quantity >= 1 && quantity <= (timing === "date" ? 3 : MAX_CONCEPTS) && (timing === "month" || !!date) && !generate.isPending && !uploading;
 
   return (
     <Modal
       title="New Ideas"
       onClose={() => {
-        if (!generate.isPending) onClose();
+        if (!generate.isPending) cancel();
       }}
       hideCloseButton
       footer={
         <>
           {generate.isPending && <span className="concept-hint ai-working">Planning them. This can take half a minute.</span>}
-          <button type="button" className="btn" disabled={generate.isPending} onClick={onClose}>
+          <button type="button" className="btn" disabled={generate.isPending} onClick={cancel}>
             Cancel
           </button>
           <button type="submit" form="concept-form" className="btn primary" disabled={!canGenerate}>
@@ -283,8 +342,16 @@ function NewIdeas({ projectId, clientId, onClose, onDone }: { projectId: string;
           e.preventDefault();
           if (!canGenerate) return;
           generate.mutate(
-            { projectId, month: timing === "month" ? month : null, date: timing === "date" ? date : null, quantity, platforms, idea },
-            { onSuccess: onDone },
+            {
+              projectId,
+              month: timing === "month" ? month : null,
+              date: timing === "date" ? date : null,
+              quantity,
+              platforms,
+              idea,
+              referenceAssetIds: uploads.map((u) => u.id),
+            },
+            { onSuccess: (r) => onDone(r.skipped ?? []) },
           );
         }}
       >
@@ -361,6 +428,54 @@ function NewIdeas({ projectId, clientId, onClose, onDone }: { projectId: string;
             onChange={(e) => setIdea(e.target.value)}
             placeholder="A theme, product or moment to build on, such as a new launch or a festive offer"
           />
+        </div>
+        <div className="field">
+          <label htmlFor="cFiles">
+            Something to Build On <span className="hint">(optional: a product shot, key visual, moodboard, past ad or brand deck)</span>
+          </label>
+          <label
+            className={`ref-drop${uploading ? " busy" : ""}`}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              void addFiles([...e.dataTransfer.files]);
+            }}
+          >
+            <input
+              id="cFiles"
+              type="file"
+              multiple
+              accept={REFERENCE_FILE_TYPES.join(",")}
+              disabled={uploading || uploads.length >= REFERENCE_FILES_MAX}
+              onChange={(e) => {
+                void addFiles([...(e.target.files ?? [])]);
+                e.target.value = "";
+              }}
+            />
+            {uploading
+              ? "Uploading…"
+              : uploads.length >= REFERENCE_FILES_MAX
+                ? `${REFERENCE_FILES_MAX} files, the most there can be`
+                : "Drop images or PDFs here, or click to choose, up to 5, 8MB each"}
+          </label>
+          {uploads.length > 0 && (
+            <ul className="ref-files">
+              {uploads.map((u) => (
+                <li key={u.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the file just picked */}
+                  {u.preview ? <img src={u.preview} alt="" /> : <span className="ref-pdf">PDF</span>}
+                  <span className="ref-name">{u.filename}</span>
+                  <button type="button" className="ref-x" aria-label={`Remove ${u.filename}`} onClick={() => remove(u.id)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {uploadError && <p className="autherr">{uploadError}</p>}
+          <p className="concept-hint">Frank also reads the client&rsquo;s Knowledge files. It notes what matters in them all, and that note guides every step after.</p>
         </div>
         {generate.error && <p className="autherr">{errorMessage(generate.error, "Couldn't suggest ideas")}</p>}
       </form>
@@ -460,6 +575,8 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
   const more = useMoreIdeas(projectId);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [datesOpen, setDatesOpen] = useState(false);
+  const [givenOpen, setGivenOpen] = useState(false);
+  const given = !!request.reference_note || request.reference_asset_ids.length > 0;
   const { ideas, dismissed, concepts, added } = partsOf(request);
   const savedCount = request.concepts.filter((c) => c.saved_at && !c.creative_id).length;
   const platforms = request.platforms.map((k) => CONCEPT_PLATFORMS.find((p) => p.key === k)?.label ?? k).join(", ");
@@ -470,6 +587,7 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
     savedCount ? `${savedCount} saved` : null,
   ].filter(Boolean);
   const items = [
+    ...(given ? [{ label: givenOpen ? "Hide What Frank Was Given" : "What Frank Was Given", onClick: () => setGivenOpen((v) => !v) }] : []),
     ...(request.dates.length ? [{ label: datesOpen ? "Hide Dates" : "Dates Frank Considered", onClick: () => setDatesOpen((v) => !v) }] : []),
     { label: request.hidden_at ? "Show Request" : "Hide Request", onClick: () => hide.mutate({ requestId: request.id, hidden: !request.hidden_at }) },
     ...(canDelete ? [{ label: "Delete Request", onClick: () => setConfirmDelete(true), tone: "danger" as const }] : []),
@@ -500,6 +618,7 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
         </span>
       </div>
       {(hide.error || more.error) && <p className="autherr">{errorMessage(hide.error ?? more.error, "Couldn't do that")}</p>}
+      {givenOpen && <ReferenceGiven request={request} />}
       {datesOpen && (
         <ul className="concept-dates">
           {request.dates.map((d, i) => (
@@ -538,6 +657,38 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
         </details>
       )}
     </section>
+  );
+}
+
+// What a request was given to build on (phase193): its uploads, and
+// Frank's note of them and the client's Knowledge files, which every step
+// after planning reads.
+function ReferenceGiven({ request }: { request: ConceptRequestRow }) {
+  const files = useConceptReferenceFiles(request.reference_asset_ids.length ? request.reference_asset_ids : null);
+  return (
+    <div className="ref-given">
+      {(files.data ?? []).length > 0 && (
+        <ul className="ref-files">
+          {(files.data ?? []).map((f) => (
+            <li key={f.id}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed storage URL */}
+              {f.mimeType.startsWith("image/") && f.url ? <img src={f.url} alt="" /> : <span className="ref-pdf">PDF</span>}
+              {f.url ? (
+                <a className="ref-name" href={f.url} target="_blank" rel="noreferrer">
+                  {f.filename}
+                </a>
+              ) : (
+                <span className="ref-name">{f.filename}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="ref-note">
+        <b>Frank&rsquo;s note</b>
+        {request.reference_note ?? "None was written."}
+      </p>
+    </div>
   );
 }
 

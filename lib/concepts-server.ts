@@ -27,7 +27,15 @@ const NIL = "00000000-0000-0000-0000-000000000000";
 
 export type ConceptSetup =
   | { error: string; status: number; missing?: string[] }
-  | { ctx: ConceptContext; client: { id: string; name: string; agency_id: string }; projectId: string; proofIds: string[]; proof: ConceptContext["proof"] };
+  | {
+      ctx: ConceptContext;
+      client: { id: string; name: string; agency_id: string };
+      projectId: string;
+      proofIds: string[];
+      proof: ConceptContext["proof"];
+      // The client's Knowledge files (phase193), for planning to read.
+      knowledgeFiles: Record<string, unknown>[];
+    };
 
 // Everything a concept is written from (phase176), read as the caller: the
 // planner and its client, who may (the team, on Agency and Enterprise), the
@@ -36,7 +44,7 @@ export type ConceptSetup =
 export async function conceptSetup(
   supabase: SupabaseClient,
   userId: string,
-  input: { projectId: string; month: string | null; date: string | null; platforms: string[]; idea: string | null },
+  input: { projectId: string; month: string | null; date: string | null; platforms: string[]; idea: string | null; reference?: string | null },
 ): Promise<ConceptSetup> {
   // A Content Planner's concepts (decided directly); its client's brand.
   const { data: project } = await supabase
@@ -58,7 +66,7 @@ export async function conceptSetup(
   const days = month ? monthDaysOf(month) : [date!];
   const strategyMonth = month ?? `${date!.slice(0, 8)}01`;
   const [knowledge, settings, ruleRows, levers, strategy, projects, rated] = await Promise.all([
-    supabase.from("knowledge_entries").select("section, kind, title, body").eq("client_id", client.id).order("created_at"),
+    supabase.from("knowledge_entries").select("section, kind, title, body, asset_id").eq("client_id", client.id).order("created_at"),
     supabase.from("agency_settings").select("house_style").eq("agency_id", client.agency_id).maybeSingle(),
     supabase.from("proofread_rules").select("id, kind, rule_key, body, from_word, to_word, enabled, options, created_at").eq("agency_id", client.agency_id),
     // The workspace's own (phase177); a person can be on more than one.
@@ -124,6 +132,7 @@ export async function conceptSetup(
     approvedPosts: otherPosts.map((p) => ({ name: p.name, text: p.copy.map((c) => `${c.label}: ${c.text}`).join(" | ") })),
     clientFeedback: clientFeedback.map((f) => ({ post: f.post, body: f.body })),
     idea: input.idea,
+    reference: input.reference ?? null,
     teamFeedback: (rated.data ?? []).map((r) => ({
       title: r.title as string,
       verdict: r.creative_id
@@ -140,7 +149,14 @@ export async function conceptSetup(
       levers: ((r.chain as { levers?: string[] } | null)?.levers ?? []).join(" + "),
     })),
   };
-  return { ctx, client, projectId: project.id as string, proofIds: proof.map((p) => p.id), proof };
+  return {
+    ctx,
+    client,
+    projectId: project.id as string,
+    proofIds: proof.map((p) => p.id),
+    proof,
+    knowledgeFiles: entries.filter((e) => e.kind === "file" && e.asset_id),
+  };
 }
 
 function monthDaysOf(month: string): string[] {

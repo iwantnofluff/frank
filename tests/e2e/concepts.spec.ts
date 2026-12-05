@@ -510,3 +510,122 @@ test("a request with every idea dealt with moves to Past Requests", async ({ pag
   await expect(head).toContainText("1 saved");
   await expect(head).not.toContainText("to decide");
 });
+
+// Something to build on (phase193, decided directly): files uploaded in New
+// Ideas go with the request; cancelling or removing one clears it away; a
+// request shows what Frank was given and its note; deleting a request
+// deletes its uploads. Frank's answer stood in for (the route), never a
+// live one; a file that isn't an image or PDF is refused before any AI call.
+test("files to build on: uploaded, sent, shown with Frank's note, and cleared away", async ({ page, browser, frank }) => {
+  test.setTimeout(120_000);
+  await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
+  await fillGate(frank);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  const pdf = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 10 10]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF");
+  const assetIdsNamed = async (name: string) => ((await admin.from("assets").select("id").eq("agency_id", frank.agencyId).eq("filename", name)).data ?? []).map((a) => a.id as string);
+
+  const sent: { referenceAssetIds?: string[] }[] = [];
+  await page.route("**/api/ai/concepts", async (r) => {
+    sent.push(r.request().postDataJSON());
+    await r.fulfill({ json: { requestId: "x", count: 0, skipped: ["Long deck"] } });
+  });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  await page.getByRole("button", { name: "+ New Ideas" }).click({ timeout: 20_000 });
+  const ask = page.getByRole("dialog", { name: "New Ideas" });
+
+  // Cancelled: the upload is cleared away.
+  await ask.locator("#cFiles").setInputFiles({ name: "cancelled.png", mimeType: "image/png", buffer: png });
+  await expect(ask.locator(".ref-files li", { hasText: "cancelled.png" })).toBeVisible();
+  await expect.poll(() => assetIdsNamed("cancelled.png")).toHaveLength(1);
+  await ask.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect.poll(() => assetIdsNamed("cancelled.png")).toHaveLength(0);
+
+  // Two uploaded, one removed: the other goes with the request.
+  await page.getByRole("button", { name: "+ New Ideas" }).click();
+  await ask.locator("#cFiles").setInputFiles([
+    { name: "gift-box.png", mimeType: "image/png", buffer: png },
+    { name: "brand-deck.pdf", mimeType: "application/pdf", buffer: pdf },
+  ]);
+  await expect(ask.locator(".ref-files li")).toHaveCount(2);
+  await expect(ask.locator(".ref-files li", { hasText: "gift-box.png" }).locator("img")).toBeVisible();
+  await expect(ask.locator(".ref-files li", { hasText: "brand-deck.pdf" }).locator(".ref-pdf")).toHaveText("PDF");
+  await ask.getByRole("button", { name: "Remove brand-deck.pdf" }).click();
+  await expect(ask.locator(".ref-files li")).toHaveCount(1);
+  await expect.poll(() => assetIdsNamed("brand-deck.pdf")).toHaveLength(0);
+  // A file that isn't an image or PDF is refused on the page.
+  await ask.locator("#cFiles").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hi") });
+  await expect(ask.getByText("notes.txt: files to build on can be images (JPG, PNG, GIF, WebP) or PDFs.")).toBeVisible();
+  await ask.getByRole("button", { name: /^Suggest 8 Ideas/ }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  const [gift] = await assetIdsNamed("gift-box.png");
+  expect(sent[0].referenceAssetIds).toEqual([gift]);
+  // What Frank couldn't read is named.
+  await expect(page.getByText("Frank couldn’t read Long deck")).toBeVisible();
+
+  // The route refuses an upload that isn't an image or PDF, before any AI.
+  const { data: txt } = await admin
+    .from("assets")
+    .insert({
+      agency_id: frank.agencyId,
+      storage_key: `${frank.agencyId}/concept-references/x-notes.txt`,
+      filename: "notes.txt",
+      mime_type: "text/plain",
+      bytes: 2,
+      created_by: (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id,
+    })
+    .select("id")
+    .single();
+  await page.unroute("**/api/ai/concepts");
+  const refused = await page.request.post(`${APP_URL}/api/ai/concepts`, {
+    data: { projectId: frank.projectId, month: "2026-12-01", quantity: 1, platforms: ["instagram"], referenceAssetIds: [txt!.id] },
+  });
+  expect(refused.status()).toBe(400);
+
+  // A request as planning keeps it: the upload and Frank's note.
+  const s = anon();
+  await s.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: req, error } = await s
+    .from("concept_requests")
+    .insert({ client_id: frank.clientId, project_id: frank.projectId, month: "2026-12-01", quantity: 1, platforms: ["instagram"], idea: "Gifts", reference_note: "A red kraft gift box, hand-lettered type, warm daylight.", reference_asset_ids: [gift] })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  await s.from("concepts").insert({ request_id: req!.id, client_id: frank.clientId, title: "Gift Idea", state: "idea", chain: { angle: "A gift." } });
+  // A client can't see the request, or clear its upload away.
+  const c = anon();
+  await c.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
+  expect((await c.from("concept_requests").select("reference_asset_ids").eq("id", req!.id)).data).toEqual([]);
+
+  await page.reload();
+  const set = page.locator(".idea-set", { hasText: "Dec 2026 · Gifts" });
+  await set.getByTitle("Request options").click({ timeout: 20_000 });
+  await set.getByRole("button", { name: "What Frank Was Given" }).click();
+  await expect(set.locator(".ref-given .ref-name")).toHaveText("gift-box.png");
+  await expect(set.locator(".ref-given img")).toBeVisible();
+  await expect(set.locator(".ref-note")).toContainText("A red kraft gift box, hand-lettered type, warm daylight.");
+
+  // Someone else (a client, signed in) can't clear it away.
+  const other = await browser.newContext();
+  try {
+    const cp = await other.newPage();
+    await frank.loginAsClient(cp);
+    const tried = await cp.request.post(`${APP_URL}/api/concepts/files`, { data: { discardAssetIds: [gift] } });
+    expect(await tried.json()).toEqual({ removed: 0 });
+    expect(await assetIdsNamed("gift-box.png")).toEqual([gift]);
+  } finally {
+    await other.close();
+  }
+  // Listed by a request, it can't be discarded as unused, even by its uploader.
+  const kept = await page.request.post(`${APP_URL}/api/concepts/files`, { data: { discardAssetIds: [gift] } });
+  expect(kept.status()).toBe(409);
+  // Deleted (an Admin), its upload and file go with it.
+  const key = (await admin.from("assets").select("storage_key").eq("id", gift).single()).data!.storage_key as string;
+  await set.getByTitle("Request options").click();
+  await set.getByRole("button", { name: "Delete Request" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(set).toHaveCount(0, { timeout: 20_000 });
+  await expect.poll(() => assetIdsNamed("gift-box.png")).toHaveLength(0);
+  expect((await admin.storage.from("assets").list(key.split("/").slice(0, -1).join("/"), { search: key.split("/").pop() })).data).toEqual([]);
+  await admin.from("assets").delete().eq("id", txt!.id);
+});

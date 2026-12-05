@@ -84,3 +84,29 @@ test("ideas carry a short title; More Ideas names what to avoid", () => {
   assert.match(p, /dismissed these; avoid what made them wrong:\n- Ground Poll: a poll \(Doesn't fit the date\)/);
   assert.match(planPrompt(ctx(), 1), /Give each slot a short title/);
 });
+
+// Something to build on (phase193): with files attached, the plan is told
+// what they are and asked for a note of them; the note comes back from the
+// plan, and every prompt after carries it in place of the files.
+test("files to build on: named in the plan, a note asked for and read back, then carried by every step", () => {
+  const withFiles = planPrompt(ctx({ idea: "Beat this competitor ad" }), 2, undefined, { uploads: ["gift-box.png"], knowledge: ["Brand deck"] });
+  assert.match(withFiles, /uploaded these to build on: gift-box\.png\. Build every slot around what they show and match their look/);
+  assert.match(withFiles, /unless the rough idea says to do otherwise/);
+  assert.match(withFiles, /From the client's Knowledge: Brand deck\./);
+  assert.match(withFiles, /\{"referenceNote":"","dates"/);
+  // Without files, no note is asked for.
+  const plain = planPrompt(ctx(), 2);
+  assert.doesNotMatch(plain, /referenceNote/);
+  assert.doesNotMatch(plain, /Files attached/);
+
+  const plan = parsePlan('{"referenceNote":"A red kraft gift box, hand-lettered type.","slots":[{"title":"Gift","date":"2026-11-03","angle":"A gift."}]}', ctx())!;
+  assert.equal(plan.referenceNote, "A red kraft gift box, hand-lettered type.");
+  assert.equal(parsePlan('{"slots":[{"title":"Gift","date":"2026-11-03","angle":"A gift."}]}', ctx())!.referenceNote, null);
+
+  const later = ctx({ reference: "A red kraft gift box, hand-lettered type." });
+  for (const p of [writePrompt(later, plan.slots), planPrompt(later, 1, { kept: [], dismissed: [] })]) {
+    assert.match(p, /## What the account manager gave you to build on/);
+    assert.match(p, /A red kraft gift box, hand-lettered type\./);
+  }
+  assert.doesNotMatch(writePrompt(ctx(), plan.slots), /gave you to build on/);
+});

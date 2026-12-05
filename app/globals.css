@@ -18411,3 +18411,114 @@ button.help-link {
 .modal .concept-row {
   grid-template-columns: auto minmax(0, 1fr) 110px;
 }
+/* Something to build on (phase193): a drop area, then each file with its
+   preview and a remove; the same row of them, and Frank's note, under a
+   request's What Frank Was Given. */
+.ref-drop {
+  display: block;
+  padding: 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: 9px;
+  background: var(--canvas);
+  font-size: 13.2px;
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+}
+.ref-drop:hover {
+  border-color: var(--action);
+  color: var(--ink);
+}
+.ref-drop.busy {
+  cursor: progress;
+}
+.ref-drop input {
+  display: none;
+}
+.ref-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ref-files li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  padding: 5px 6px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.ref-files img,
+.ref-pdf {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.ref-pdf {
+  display: grid;
+  place-items: center;
+  background: var(--rose-bg);
+  color: var(--rose);
+  font-size: 11.2px;
+  font-weight: 700;
+}
+.ref-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.7px;
+}
+a.ref-name {
+  color: var(--action);
+}
+.ref-x {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.ref-x:hover {
+  background: var(--rose-bg);
+  color: var(--rose);
+}
+.ref-x svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ref-given {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.ref-given .ref-files {
+  margin: 0 0 10px;
+}
+.ref-note {
+  margin: 0;
+  font-size: 13.2px;
+  line-height: 1.55;
+}
+.ref-note b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.2px;
+  font-weight: 600;
+  color: var(--muted);
+}

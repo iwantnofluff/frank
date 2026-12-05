@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import type { QueryClient } from "@tanstack/react-query";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 import { useCreateCreative } from "@/hooks/use-create-creative";
+import { assertCanUpload } from "@/lib/upload-guard";
+import { friendlyUploadError } from "@/lib/upload-limits";
 import { COPY_FIELD_LABELS, copyFieldsFor } from "@/lib/formats";
 
 // The concept generator (phase176): a Content Planner's requests, newest
@@ -85,6 +87,10 @@ export interface ConceptRequestRow {
   created_at: string;
   // Hidden (phase181): folded out of sight, kept.
   hidden_at: string | null;
+  // Something to build on (phase193): the uploads, and Frank's note of
+  // what they and the client's Knowledge files show.
+  reference_note: string | null;
+  reference_asset_ids: string[];
   concepts: ConceptRow[];
 }
 
@@ -99,7 +105,7 @@ export function useConceptRequests(projectId: string | null | undefined) {
       const supabase = createClient();
       const { data: requests, error } = await supabase
         .from("concept_requests")
-        .select("id, project_id, month, on_date, quantity, platforms, idea, dates, created_by, created_at, hidden_at")
+        .select("id, project_id, month, on_date, quantity, platforms, idea, dates, created_by, created_at, hidden_at, reference_note, reference_asset_ids")
         .eq("project_id", projectId!)
         .order("created_at", { ascending: false })
         .limit(20);
@@ -137,6 +143,8 @@ export interface GenerateInput {
   quantity: number;
   platforms: string[];
   idea: string;
+  // Uploaded to build on (phase193), in order.
+  referenceAssetIds: string[];
 }
 
 export function useGenerateConcepts(projectId: string | null | undefined) {
@@ -150,7 +158,7 @@ export function useGenerateConcepts(projectId: string | null | undefined) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Couldn't suggest concepts");
-      return data as { requestId: string; count: number };
+      return data as { requestId: string; count: number; skipped: string[] };
     },
     onSuccess: async () => {
       await refreshIdeas(queryClient, projectId);
@@ -355,11 +363,9 @@ export function useHideConceptSet(projectId: string | null | undefined) {
 export function useDeleteConceptSet(projectId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (requestId: string) => {
-      const { data, error } = await createClient().from("concept_requests").delete().eq("id", requestId).select("id");
-      if (error) throw error;
-      if (!data?.length) throw new Error("Only Owners and Admins can delete a set of ideas.");
-    },
+    // Through the server (phase193), so its uploads go with it; the delete
+    // itself is still the caller's, Owners' and Admins' by the database.
+    mutationFn: (requestId: string) => post<{ deleted: boolean }>("/api/concepts/files", { deleteRequestId: requestId }, "Couldn't delete it"),
     onSuccess: () => refreshIdeas(queryClient, projectId),
   });
 }
@@ -394,6 +400,88 @@ export function useSavedIdeas(projectId: string | null | undefined) {
       const { data: users } = people.length ? await supabase.from("users").select("id, name").in("id", people) : { data: [] };
       const names: Record<string, string> = Object.fromEntries((users ?? []).map((u) => [u.id as string, (u.name as string) || "Someone"]));
       return rows.map((c) => ({ ...c, names }));
+    },
+  });
+}
+
+// Something to build on (phase193, decided directly): up to 5 images or
+// PDFs for a request, 8MB each, the types Frank reads. Uploaded before
+// asking (the request is made once Frank has planned), each as an asset in
+// the workspace's concept-references folder, the storage limit applying.
+export const REFERENCE_FILE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"];
+export const REFERENCE_FILE_MAX_BYTES = 8 * 1024 * 1024;
+export const REFERENCE_FILES_MAX = 5;
+
+export function referenceFileProblem(file: File): string | null {
+  if (!REFERENCE_FILE_TYPES.includes(file.type)) return `${file.name}: files to build on can be images (JPG, PNG, GIF, WebP) or PDFs.`;
+  if (file.size > REFERENCE_FILE_MAX_BYTES) return `${file.name} is over 8MB.`;
+  return null;
+}
+
+export interface ReferenceUpload {
+  id: string;
+  filename: string;
+  mimeType: string;
+}
+
+export async function uploadConceptReferences(agencyId: string, files: File[]): Promise<ReferenceUpload[]> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await signedInUser(supabase);
+  if (!user) throw new Error("Not signed in");
+  for (const file of files) {
+    const problem = referenceFileProblem(file);
+    if (problem) throw new Error(problem);
+  }
+  await assertCanUpload(agencyId, files.reduce((n, f) => n + f.size, 0));
+  const saved: ReferenceUpload[] = [];
+  for (const file of files) {
+    const safeName = (file.name || "file").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${agencyId}/concept-references/${crypto.randomUUID()}-${safeName}`;
+    const { error: uploadError } = await supabase.storage.from("assets").upload(path, file, { contentType: file.type });
+    if (uploadError) throw new Error(friendlyUploadError(uploadError.message));
+    const { data: asset, error: assetError } = await supabase
+      .from("assets")
+      .insert({ agency_id: agencyId, storage_key: path, filename: file.name || "File", mime_type: file.type, bytes: file.size, created_by: user.id })
+      .select("id")
+      .single();
+    if (assetError || !asset) {
+      await supabase.storage.from("assets").remove([path]);
+      throw assetError ?? new Error("Couldn't keep the file");
+    }
+    saved.push({ id: asset.id as string, filename: file.name || "File", mimeType: file.type });
+  }
+  return saved;
+}
+
+// Uploads for a request that never happened (the window cancelled):
+// cleared on the server, best effort.
+export function discardConceptReferences(ids: string[]) {
+  if (!ids.length) return;
+  void fetch("/api/concepts/files", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ discardAssetIds: ids }) }).catch(() => {});
+}
+
+// A request's uploads, with links to show them for an hour.
+export function useConceptReferenceFiles(assetIds: string[] | null) {
+  return useQuery({
+    queryKey: ["concept-reference-files", assetIds],
+    enabled: !!assetIds?.length,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: assets, error } = await supabase.from("assets").select("id, storage_key, filename, mime_type").in("id", assetIds!);
+      if (error) throw error;
+      const keys = (assets ?? []).map((a) => a.storage_key as string);
+      const { data: signed } = keys.length ? await supabase.storage.from("assets").createSignedUrls(keys, 3600) : { data: [] };
+      return assetIds!
+        .map((id) => (assets ?? []).find((a) => a.id === id))
+        .filter((a): a is NonNullable<typeof a> => !!a)
+        .map((a) => ({
+          id: a.id as string,
+          filename: a.filename as string,
+          mimeType: a.mime_type as string,
+          url: signed?.find((x) => x.path === a.storage_key && !x.error)?.signedUrl ?? null,
+        }));
     },
   });
 }

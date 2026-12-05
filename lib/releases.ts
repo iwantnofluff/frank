@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.144.0",
+    date: "2026-12-05",
+    title: "Something to build on",
+    changes: [
+      "New Ideas takes up to 5 images or PDFs to build on, such as a product shot, key visual, moodboard, past ad or brand deck. Frank builds the ideas around them and matches their look, unless your rough idea says otherwise.",
+      "Frank now also reads the client's Knowledge files when suggesting ideas.",
+      "Frank writes a short note of what the files show, and that note guides writing up, More Ideas and Regenerate. What Frank Was Given, in a request's ⋯ menu, shows the files and the note.",
+    ],
+  },
+  {
     version: "1.143.2",
     date: "2026-12-05",
     title: "Requests and Past Requests",

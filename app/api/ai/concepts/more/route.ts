@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
   if (!body.requestId) return NextResponse.json({ error: "Pick a set of ideas" }, { status: 400 });
-  const { data: req } = await supabase.from("concept_requests").select("id, client_id, project_id, month, on_date, platforms, idea").eq("id", body.requestId).maybeSingle();
+  const { data: req } = await supabase.from("concept_requests").select("id, client_id, project_id, month, on_date, platforms, idea, reference_note").eq("id", body.requestId).maybeSingle();
   if (!req?.project_id) return NextResponse.json({ error: "These ideas' planner isn't available" }, { status: 404 });
   const { data: rows } = await supabase
     .from("concepts")
@@ -42,6 +42,8 @@ export async function POST(request: Request) {
     date: (req.on_date as string | null) ?? null,
     platforms: (req.platforms as string[]) ?? [],
     idea: (req.idea as string | null) ?? null,
+    // The note of what the request was given to build on (phase193).
+    reference: (req.reference_note as string | null) ?? null,
   });
   if ("error" in setup) return NextResponse.json({ error: setup.error }, { status: setup.status });
   const line = (r: Record<string, unknown>) => `${r.title}: ${(r.chain as { angle?: string } | null)?.angle ?? ""}`;

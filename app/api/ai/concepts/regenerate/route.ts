@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   // An idea is OK'd and written up, or dismissed (phase179), not regenerated.
   if (old.state !== "written") return NextResponse.json({ error: "Write this idea up first" }, { status: 409 });
   const { data: req } = old.request_id
-    ? await supabase.from("concept_requests").select("project_id, month, on_date, platforms, idea").eq("id", old.request_id).maybeSingle()
+    ? await supabase.from("concept_requests").select("project_id, month, on_date, platforms, idea, reference_note").eq("id", old.request_id).maybeSingle()
     : { data: null };
   // A saved idea whose set was deleted (phase182) is read from itself.
   const projectId = (req?.project_id as string | undefined) ?? (old.project_id as string | null);
@@ -48,6 +48,8 @@ export async function POST(request: Request) {
     date: req ? ((req.on_date as string | null) ?? null) : null,
     platforms: req ? ((req.platforms as string[]) ?? []) : [(old.platform as string) ?? "instagram"],
     idea: req ? ((req.idea as string | null) ?? null) : null,
+    // The note of what the request was given to build on (phase193).
+    reference: req ? ((req.reference_note as string | null) ?? null) : null,
   });
   if ("error" in setup) return NextResponse.json({ error: setup.error }, { status: setup.status });
   const { ctx, client, proof, proofIds } = setup;

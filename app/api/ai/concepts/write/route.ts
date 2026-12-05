@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const first = group[0];
     const { data: req } = key.startsWith("orphan:")
       ? { data: null }
-      : await supabase.from("concept_requests").select("project_id, month, on_date, platforms, idea").eq("id", first.request_id).maybeSingle();
+      : await supabase.from("concept_requests").select("project_id, month, on_date, platforms, idea, reference_note").eq("id", first.request_id).maybeSingle();
     const projectId = (req?.project_id as string | undefined) ?? (first.project_id as string | null);
     if (!projectId) return NextResponse.json({ error: "These ideas' planner isn't available" }, { status: 404 });
     const day = (first.slot_date as string | null) ?? null;
@@ -55,6 +55,8 @@ export async function POST(request: Request) {
       date: req ? ((req.on_date as string | null) ?? null) : null,
       platforms: req ? ((req.platforms as string[]) ?? []) : [(first.platform as string) ?? "instagram"],
       idea: req ? ((req.idea as string | null) ?? null) : null,
+      // The note of what the request was given to build on (phase193).
+      reference: req ? ((req.reference_note as string | null) ?? null) : null,
     });
     if ("error" in setup) return NextResponse.json({ error: setup.error }, { status: setup.status });
     const out = await writeSlots(supabase, user.id, setup.client.agency_id, setup.ctx, setup.proof, group.map((r) => slotOf(r, setup.ctx)));
