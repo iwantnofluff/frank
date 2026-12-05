@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.4",
+    date: "2026-12-05",
+    title: "Top bar, tidied",
+    changes: [
+      "Notifications is wider, so its row of All, Unread, Read and Mark All Read stays on one line.",
+      "The Notifications and Help icons stay highlighted while they're open, and your picture's menu closes when you click your picture again.",
+    ],
+  },
+  {
     version: "1.145.3",
     date: "2026-12-05",
     title: "What's New, and a calmer bell",

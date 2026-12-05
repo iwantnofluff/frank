@@ -47,6 +47,9 @@ export function AccountMenu({
   const pop = usePresence(anchor);
   const [signingOut, setSigningOut] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // The picture itself: a press on it is its own toggle, not "outside"
+  // (reported directly, 5 Dec 2026: clicking it again closed and reopened).
+  const trigger = useRef<HTMLButtonElement>(null);
   // Frank Tour (phase144): for anyone with a tour, on a computer.
   const { data: agency } = useMyAgency();
   const { data: membership } = useMyMembership(agency?.agencyId);
@@ -63,7 +66,9 @@ export function AccountMenu({
   useEffect(() => {
     if (!anchor) return;
     function onMouseDown(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setAnchor(null);
+      const t = e.target as Node;
+      if (trigger.current?.contains(t)) return;
+      if (ref.current && !ref.current.contains(t)) setAnchor(null);
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setAnchor(null);
@@ -90,6 +95,7 @@ export function AccountMenu({
     <>
       <span className="topavatar-wrap">
       <button
+        ref={trigger}
         type="button"
         className="avatar topavatar"
         title="Your account"

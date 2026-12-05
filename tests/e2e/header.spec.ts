@@ -168,3 +168,32 @@ test("Ask Frank's client-view article is the team's, and signed in or link the c
   await expect(chelp.getByRole("button", { name: /What Your Clients See When They Sign In/ })).toHaveCount(0);
   await ctx.close();
 });
+
+// The top bar's icons (direct instruction, 5 Dec 2026): each keeps its
+// background while its panel is open, mouse or not; your picture's menu
+// closes on a second click, as the others do.
+test("open top-bar panels keep their icon lit, and the picture's menu closes on a second click", async ({ page, frank }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/dashboard`);
+  const bg = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundColor);
+  const bell = page.getByRole("button", { name: "Notifications", exact: true });
+  await bell.click({ timeout: 20_000 });
+  await page.mouse.move(700, 600);
+  await expect.poll(() => bg(".topbar > .bell[aria-label^='Notifications']")).toBe("rgba(255, 255, 255, 0.14)");
+  await bell.click();
+  await page.mouse.move(700, 600);
+  await expect.poll(() => bg(".topbar > .bell[aria-label^='Notifications']")).toBe("rgba(0, 0, 0, 0)");
+  await page.locator(".topbar .helpbtn").click();
+  await page.mouse.move(700, 600);
+  await expect.poll(() => bg(".topbar .helpbtn")).toBe("rgba(255, 255, 255, 0.14)");
+  await page.locator(".topbar .helpbtn").click();
+
+  const me = page.getByRole("button", { name: /^Your account/ });
+  await me.click();
+  await expect(page.getByRole("menu", { name: "Your account" })).toBeVisible();
+  await expect(me).toHaveAttribute("aria-expanded", "true");
+  await me.click();
+  await expect(page.getByRole("menu", { name: "Your account" })).toHaveCount(0);
+  await expect(me).toHaveAttribute("aria-expanded", "false");
+});

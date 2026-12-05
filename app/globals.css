@@ -13201,8 +13201,10 @@ button.feedgrid-live {
   position: fixed;
   top: 76px;
   right: 16px;
-  /* 25% wider than the prototype's 340px (direct instruction). */
-  width: 425px;
+  /* Wide enough for All, Unread and Read with three-figure counts, Mark All
+     Read and the filter on one row (direct instruction, 5 Dec 2026; was
+     425px, 25% wider than the prototype's 340px). */
+  width: 470px;
   max-width: calc(100vw - 32px);
   max-height: 70vh;
   background: var(--surface);
@@ -18851,4 +18853,28 @@ a.ref-name {
   margin: 0;
   box-shadow: 0 0 0 2px var(--rail);
   pointer-events: none;
+}
+/* The pills on one line each, never squeezed (direct instruction, 5 Dec
+   2026: they went to two lines). */
+.notif-tabs .chip,
+.notif-tabs .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* A top-bar icon keeps its background while its panel is open (direct
+   instruction, 5 Dec 2026): Notifications, Help, the ☰ Menu, and your
+   picture's ring while its menu is. */
+.bell[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+body.lightrail .bell[aria-expanded="true"] {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+}
+.avatar.topavatar[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+}
+body.lightrail .avatar.topavatar[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
 }

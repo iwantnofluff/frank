@@ -7688,3 +7688,15 @@ Asked directly: in Notifications, lose the filter and the settings icon, move Ma
 - **The phone's pages**: the first thing 16px under the header on each, measured: Clients (was 42px; `.dash-page`, its stats no longer pushed down), Activity (was 20px), Search (was 14px) and Notifications (was 11px; 15px of padding, its pills centring 1px lower beside the taller Mark All Read).
 
 **Verified**: measured on a 390px phone: Clients, Notifications, Activity and Search each 16px below the header. Screenshotted the panel on a phone and a computer. `notifications-purge.spec.ts` now checks, on a computer, the title, no settings button, Mark All Read on the pills' row with the filter after it, the filter listing two clients (a second seeded) and filtering to one and back, and deleting a read one; `phone-bar.spec.ts` that a phone has no title or filter; it and the updates, nav rail, phone bar, client notification, artwork removal, header and shell specs pass on the local test database (but `comment-mentions`' local-only pops up live, and `dashboard.png`'s daily date).
+
+## Notifications wide enough for one row (1.145.4, 2026-12-05)
+
+Asked directly: the panel wider so its pills don't go to two lines. The pills and Mark All Read no longer shrink or wrap, and the panel goes from 425px to 470px on a computer: measured, All, Unread and Read with three-figure counts, Mark All Read and the filter need 449px and now have 461px inside. A phone's spans the screen, as before.
+
+**Verified**: measured at 1440px with the counts set to 999 (449px needed, 461px there) and screenshotted on one line. `notifications-purge`, `phone-bar`, `client-notifications` and `updates` pass on the local test database.
+
+## Top-bar icons lit while open; the picture's menu toggles (1.145.4, 2026-12-05)
+
+Asked directly: while Notifications or Help is open, its icon should keep its background; and your picture should close its menu when clicked again, as they do. A top-bar icon whose panel is open (`aria-expanded`) now keeps the hover background, whatever the mouse does (the ☰ Menu too); your picture gets a soft ring while its menu is open; both on the light rail as well. The picture's menu closed on the press (its outside-click) and the click reopened it; a press on the picture is now its own toggle, not "outside" (Help already toggled, having no outside-click; the bell already left its own button out).
+
+**Verified**: new test in `header.spec.ts`: the bell's and Help's backgrounds held open with the mouse away and gone when closed; the picture's menu open, then closed by a second click. Screenshotted the picture's ring. `header`, `nav-rail`, `notifications-purge`, `phone-bar` and `updates` pass on the local test database (18).
