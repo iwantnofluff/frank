@@ -69,7 +69,7 @@ test("a client places a pin and an area on the link; each is saved where it was 
 
   // An area, dragged from the middle to three quarters (measured again:
   // posting moves the phone's scroll).
-  await page.getByRole("button", { name: "Region comment" }).click();
+  await page.getByRole("button", { name: "Area comment" }).click();
   await art.scrollIntoViewIfNeeded();
   box = (await art.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
@@ -77,7 +77,7 @@ test("a client places a pin and an area on the link; each is saved where it was 
   await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6);
   await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.75);
   await page.mouse.up();
-  await expect(page.locator(".dk-side .cdraft")).toContainText("Region 2");
+  await expect(page.locator(".dk-side .cdraft")).toContainText("Area 2");
   await page.locator(".dk-side textarea").fill("This area is too busy.");
   await page.getByRole("button", { name: "Post", exact: true }).click();
   await expect.poll(() => saved("This area is too busy."), { timeout: 15_000 }).not.toBeNull();
@@ -91,7 +91,7 @@ test("a client places a pin and an area on the link; each is saved where it was 
   await page.reload();
   await expect(art.locator(".annot-pin")).toHaveText("1", { timeout: 20_000 });
   await expect(art.locator(".annot-region .annot-n")).toHaveText("2");
-  await page.locator(".dk-cmts").getByRole("button", { name: "Show Region 2" }).click();
+  await page.locator(".dk-cmts").getByRole("button", { name: "Show Area 2" }).click();
   await expect(art.locator(".annot-region")).toHaveClass(/act/);
 
   // The database checks the mark itself: outside the artwork is refused.

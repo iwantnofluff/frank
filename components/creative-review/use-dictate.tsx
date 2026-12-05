@@ -17,7 +17,9 @@ const join = (before: string, spoken: string) => [before.trimEnd(), spoken.trim(
 //
 // The mic is an icon among Pin and Region, above the box (direct
 // instruction, 4 Dec 2026), or beside Post where there's no such row (a
-// reply, a phone); `mic` may be placed in both, one of them hidden, as
+// reply, a phone), there a button; named in both, Speak or Stop (direct
+// instruction, 5 Dec 2026). `mic` may be placed in both, one of them
+// hidden, as
 // they share this state. `status` (listening, tidying, Undo, a failure)
 // goes by Post.
 export function useDictate({
@@ -29,7 +31,7 @@ export function useDictate({
   text: string;
   onText: (text: string) => void;
   tidyFor?: string;
-}): { mic: (className?: string) => React.ReactNode; status: React.ReactNode } {
+}): { mic: (className?: string, kind?: "tool" | "button") => React.ReactNode; status: React.ReactNode } {
   const supported = useSyncExternalStore(
     () => () => {},
     () => !!recognitionCtor(),
@@ -96,10 +98,15 @@ export function useDictate({
       if (e.error === "aborted") return;
       stopped.current = true;
       setError(speechError(e.error, "speak a comment"));
+      // Off at once: a refusal (Chrome on an iPhone) may never end, and
+      // the red dot stayed on (reported directly, 5 Dec 2026).
+      rec.current = null;
+      setPhase("idle");
     };
     // Stopped, or the browser stopping on its own: the words as heard, then
     // tidied for the team.
     r.onend = () => {
+      if (stopped.current) return;
       rec.current = null;
       heard.current = join(before.current, said.current);
       onText(heard.current);
@@ -122,10 +129,10 @@ export function useDictate({
   }
 
   const listening = phase === "listening";
-  const mic = (className = "") => (
+  const mic = (className = "", kind: "tool" | "button" = "tool") => (
     <button
       type="button"
-      className={`tool dictate ${className}`.trim()}
+      className={`${kind === "button" ? "btn sm" : "tool"} dictate ${className}`.trim()}
       aria-pressed={listening}
       aria-label={listening ? "Stop speaking" : "Speak a comment"}
       title={listening ? "Stop" : tidyFor ? "Speak it, and Frank tidies the words" : "Speak it"}
@@ -141,12 +148,13 @@ export function useDictate({
           <path d="M12 18v4" />
         </svg>
       )}
+      {listening ? "Stop" : "Speak"}
     </button>
   );
   const status = error ? (
     <span className="dictate-err">{error}</span>
   ) : listening ? (
-    <span className="dictate-note">Listening. Tap the mic to stop.</span>
+    <span className="dictate-note">Listening…</span>
   ) : phase === "tidying" ? (
     <span className="dictate-note">Tidying…</span>
   ) : phase === "tidied" && tidiedText === text ? (

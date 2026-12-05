@@ -55,7 +55,7 @@ test("the team speaks a comment into the box, Frank tidies it, and Undo puts bac
   // The mic is with Pin and Region above the box (direct instruction).
   await expect(page.locator(".cmt-tools").getByRole("button", { name: "Speak a comment" })).toBeVisible();
   await page.getByRole("button", { name: "Speak a comment" }).click();
-  await expect(page.getByText("Listening. Tap the mic to stop.")).toBeVisible();
+  await expect(page.getByText("Listening…")).toBeVisible();
   // As it's heard, after what was there.
   await expect(box).toHaveValue(`Two things. ${HEARD}`);
   await page.getByRole("button", { name: "Stop speaking" }).click();
@@ -118,4 +118,49 @@ test("only the team can have a comment tidied", async ({ page, frank }) => {
   await frank.loginAsClient(page);
   const res = await page.request.post(`${APP_URL}/api/ai/tidy-comment`, { data: { creativeId: frank.creativeId, text: HEARD } });
   expect(res.status()).toBe(403);
+});
+
+// Chrome on an iPhone (reported directly, 5 Dec 2026): it offers speech,
+// then refuses it; the button goes back to Speak, and says to use the
+// keyboard's mic or Safari.
+test("on an iPhone's Chrome a refused mic says what to do and turns off", async ({ browser, frank }) => {
+  test.setTimeout(90_000);
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+  });
+  try {
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      class Refused {
+        lang = "";
+        continuous = false;
+        interimResults = false;
+        onresult = null;
+        onerror: ((e: unknown) => void) | null = null;
+        onend = null;
+        start() {
+          setTimeout(() => this.onerror?.({ error: "service-not-allowed" }), 30);
+        }
+        stop() {}
+        abort() {}
+      }
+      const w = window as unknown as { SpeechRecognition: unknown; webkitSpeechRecognition: unknown };
+      w.SpeechRecognition = Refused;
+      w.webkitSpeechRecognition = Refused;
+    });
+    await frank.loginAsStaff(page);
+    await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+    const send = page.locator(".mpost .composer .cf-send");
+    const speak = send.getByRole("button", { name: "Speak a comment" });
+    await expect(speak).toHaveText("Speak", { timeout: 20_000 });
+    await speak.click();
+    await expect(send.getByText(/only Safari lets a website turn speech into text\. Tap the mic on your keyboard/)).toBeVisible();
+    await expect(speak).toHaveAttribute("aria-pressed", "false");
+    await expect(speak).toHaveText("Speak");
+  } finally {
+    await ctx.close();
+  }
 });

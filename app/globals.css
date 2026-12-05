@@ -6129,6 +6129,19 @@ select.sort:hover {
 .cmt-tools + .composer {
   padding-top: 0;
 }
+/* Each named after its icon (direct instruction, 5 Dec 2026): Pin, Area,
+   Speak. */
+.cmt-tools .tool {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 6px;
+  font-size: 12.7px;
+}
+.cmt-tools .tool .dictate-dot {
+  margin: 0 3px;
+}
 .composer textarea {
   width: 100%;
   border: 1px solid var(--line-2);
@@ -6337,38 +6350,50 @@ select.sort:hover {
 }
 /* Speaking a comment (decided directly, 4 Dec 2026): the mic with Pin and
    Region above the box (direct instruction), a red dot while it listens.
-   Beside Post where that row isn't: a reply, or a phone, which hides the
-   row; .dictate-phone is that second mic, shown only there. */
-.tool.dictate[aria-pressed="true"] {
+   Beside Post where that row isn't (a reply, or a phone, which hides the
+   row) a button, the mic and Speak (direct instruction, 5 Dec 2026), Stop
+   while it listens; .dictate-phone is that second mic, shown only there. */
+.tool.dictate[aria-pressed="true"],
+.btn.dictate[aria-pressed="true"] {
   background: var(--rose-bg);
   border-color: var(--rose);
   color: var(--rose);
 }
-/* Beside Post, outlined as a button, and on a phone the 44px Post is. */
-.cf-send .tool.dictate,
-.rv-acts .tool.dictate {
-  border-color: var(--line-2);
+.btn.dictate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-.mpost .cf-send .tool.dictate,
-.m-body .rv-team .cf-send .tool.dictate,
-.rv-acts .tool.dictate {
-  width: 44px;
-  height: 44px;
-  border-radius: 9px;
+.btn.dictate svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.mpost .cf-send .tool.dictate svg,
-.m-body .rv-team .cf-send .tool.dictate svg,
-.rv-acts .tool.dictate svg {
-  width: 19px;
-  height: 19px;
+.mpost .cf-send .btn.dictate svg,
+.m-body .rv-team .cf-send .btn.dictate svg,
+.rv-acts .btn.dictate svg {
+  width: 18px;
+  height: 18px;
 }
-.dictate-phone {
+.btn.dictate .dictate-dot {
+  margin: 0 3px;
+}
+.btn.dictate.dictate-phone {
   display: none;
 }
-.mpost .dictate-phone,
-.m-body .rv-team .dictate-phone,
-body.qcomment .rv-team aside > .composer .dictate-phone {
-  display: grid;
+.mpost .btn.dictate.dictate-phone,
+.m-body .rv-team .btn.dictate.dictate-phone,
+body.qcomment .rv-team aside > .composer .btn.dictate.dictate-phone {
+  display: inline-flex;
+}
+/* A failure or a note under the buttons, not squeezed beside them. */
+.composer .cf-send,
+.rv-acts {
+  flex-wrap: wrap;
 }
 .dictate-dot {
   width: 8px;
@@ -6387,10 +6412,12 @@ body.qcomment .rv-team aside > .composer .dictate-phone {
     animation: none;
   }
 }
+/* Under the buttons, on a line of its own, as a failure is (direct
+   instruction, 5 Dec 2026): the buttons never squeezed. */
 .dictate-note {
+  flex-basis: 100%;
   font-size: 12.2px;
   color: var(--muted);
-  align-self: center;
 }
 .dictate-note .linkish {
   color: var(--action);

@@ -51,7 +51,7 @@ export const LINK_HELP: LinkHelpArticle[] = [
           "It's numbered and waits above the comment box. Say what it's about, then press Post. To start again, remove it with the ×.",
         ],
       },
-      { kind: "p", text: "A comment with a pin or area says so (Pin 1, Region 2); click that to see it on the artwork again. On a video, pause where you mean and comment: the comment is tied to that moment, and clicking its time goes back to it." },
+      { kind: "p", text: "A comment with a pin or area says so (Pin 1, Area 2); click that to see it on the artwork again. On a video, pause where you mean and comment: the comment is tied to that moment, and clicking its time goes back to it." },
     ],
   },
   {

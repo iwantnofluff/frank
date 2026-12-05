@@ -315,7 +315,7 @@ export function GuestComposer({
               {alreadyApproved ? "Approved" : "Approve"}
             </button>
           )}
-          {!noOne && variant === "mobile" && dictate.mic()}
+          {!noOne && variant === "mobile" && dictate.mic("", "button")}
           {!noOne && dictate.status}
         </div>
       )}
@@ -338,24 +338,28 @@ function MarkTools({ controller, mic }: { controller: ReviewController; mic: Rea
         aria-pressed={mode === "pin"}
         disabled={!pictures}
         title="Pin comment"
+        aria-label="Pin comment"
         onClick={() => controller.setToolMode(mode === "pin" ? null : "pin")}
       >
         <svg viewBox="0 0 24 24">
           <path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z" />
           <circle cx="12" cy="10" r="2.4" />
         </svg>
+        Pin
       </button>
       <button
         type="button"
         className="tool"
         aria-pressed={mode === "region"}
         disabled={!pictures}
-        title="Region comment"
+        title="Area comment"
+        aria-label="Area comment"
         onClick={() => controller.setToolMode(mode === "region" ? null : "region")}
       >
         <svg viewBox="0 0 24 24">
           <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
         </svg>
+        Area
       </button>
       {mic}
     </div>

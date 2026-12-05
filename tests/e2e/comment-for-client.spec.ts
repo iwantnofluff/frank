@@ -156,16 +156,16 @@ test("a pin or an area goes straight to the comment box", async ({ page, frank }
   await expect(layer.locator(".annot-pin")).toHaveCount(0);
 
   // An area, posted.
-  await page.getByTitle("Region comment").click();
+  await page.getByTitle("Area comment").click();
   await page.mouse.move(f.x + f.width * 0.2, f.y + f.height * 0.2);
   await page.mouse.down();
   await page.mouse.move(f.x + f.width * 0.6, f.y + f.height * 0.5, { steps: 6 });
   await page.mouse.up();
-  await expect(box.locator(".cdraft")).toHaveText("Region 1");
+  await expect(box.locator(".cdraft")).toHaveText("Area 1");
   await expect(box.locator("textarea")).toBeFocused();
   await page.keyboard.type("Too busy here");
   await box.getByRole("button", { name: "Post", exact: true }).click();
-  await expect(page.locator(".cmt:not(.pending)", { hasText: "Too busy here" }).locator(".anchor")).toHaveText("Region 1", { timeout: 15_000 });
+  await expect(page.locator(".cmt:not(.pending)", { hasText: "Too busy here" }).locator(".anchor")).toHaveText("Area 1", { timeout: 15_000 });
   await expect(box.locator(".cdraft")).toHaveCount(0);
   await expect(layer.locator(".annot-region")).toHaveCount(1);
   const { data: row } = await admin.from("comments").select("anchor, creative_version_id").eq("body", "Too busy here").single();

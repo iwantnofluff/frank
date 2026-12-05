@@ -17,7 +17,7 @@ export function MomentBadge({
   // A pin or area on the artwork (phase184): "Pin 2", which picks it out
   // there and goes to its slide; one on an earlier version isn't drawn.
   if (isPinAnchor(anchor) || isRegionAnchor(anchor)) {
-    const label = `${anchor.type === "pin" ? "Pin" : "Region"} ${anchor.n}`;
+    const label = `${anchor.type === "pin" ? "Pin" : "Area"} ${anchor.n}`;
     const icon =
       anchor.type === "pin" ? (
         <svg viewBox="0 0 24 24">

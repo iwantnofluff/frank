@@ -31,6 +31,15 @@ export function speechError(error: string, what: string): string {
       : error === "audio-capture"
         ? "No microphone was found. Plug one in or check your sound settings, then try again."
         : error === "network" || error === "service-not-allowed" || error === "language-not-supported"
-          ? `This browser can't turn speech into text. Open Frank in Chrome or Safari to ${what}.`
+          ? iphoneNotSafari()
+            ? `On an iPhone, only Safari lets a website turn speech into text. Tap the mic on your keyboard to speak instead, or open Frank in Safari to ${what}.`
+            : `This browser can't turn speech into text. Open Frank in Chrome or Safari to ${what}.`
           : `Listening stopped (${error}). Try again.`;
+}
+
+// Chrome, Firefox, Edge or Opera on an iPhone or iPad (reported directly,
+// 5 Dec 2026: Chrome on an iPhone offers speech, then refuses it, Apple
+// keeping it to Safari). Its keyboard's own mic still works.
+function iphoneNotSafari(): boolean {
+  return typeof navigator !== "undefined" && /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 }

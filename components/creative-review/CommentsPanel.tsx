@@ -77,7 +77,7 @@ export function AnchorBadge({ anchor }: { anchor: CommentRow["anchor"] }) {
         <svg viewBox="0 0 24 24">
           <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
         </svg>
-        Region {anchor.n}
+        Area {anchor.n}
         {commentTime(anchor) !== null && <> · {formatVideoTime(commentTime(anchor)!)}</>}
       </span>
     );
@@ -378,7 +378,7 @@ function Composer({
           {beside}
           {/* The mic here where there's no row above the box: a reply, or
               a phone, which hides that row (.dictate-phone). */}
-          {dictate.mic(tools !== undefined ? "dictate-phone" : "")}
+          {dictate.mic(tools !== undefined ? "dictate-phone" : "", "button")}
           {dictate.status}
         </span>
       </div>
@@ -965,24 +965,28 @@ export function CommentsPanel({
               aria-pressed={toolMode === "pin"}
               disabled={!canAnnotate}
               title="Pin comment"
+              aria-label="Pin comment"
               onClick={() => onToolModeChange(toolMode === "pin" ? null : "pin")}
             >
               <svg viewBox="0 0 24 24">
                 <path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z" />
                 <circle cx="12" cy="10" r="2.4" />
               </svg>
+              Pin
             </button>
             <button
               type="button"
               className="tool"
               aria-pressed={toolMode === "region"}
               disabled={!canAnnotate}
-              title="Region comment"
+              title="Area comment"
+              aria-label="Area comment"
               onClick={() => onToolModeChange(toolMode === "region" ? null : "region")}
             >
               <svg viewBox="0 0 24 24">
                 <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
               </svg>
+              Area
             </button>
           </>
         }

@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.141.5",
+    date: "2026-12-05",
+    title: "Pin, Area and Speak named",
+    changes: [
+      "Above the comment box on a computer, each tool has its name after its icon: Pin, Area and Speak. Region is now called Area, on comments too.",
+      "On a phone, the button beside Post shows the mic and Speak, and Stop while it listens.",
+      "On an iPhone, Chrome can't turn speech into text for websites (only Safari can). Frank now says so, and suggests the keyboard's mic or Safari, rather than staying stuck on the red dot.",
+      "Messages from speaking a comment sit under the buttons, so the buttons keep their size.",
+    ],
+  },
+  {
     version: "1.141.4",
     date: "2026-12-04",
     title: "Comments panel tidied",
