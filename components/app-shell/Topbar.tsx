@@ -17,6 +17,7 @@ import { HeaderBrand } from "./HeaderBrand";
 import { AccountMenu } from "./AccountMenu";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { ArtworkDecisionModal } from "./ArtworkDecisionModal";
+import { PhoneTabBar } from "./PhoneTabBar";
 
 const STATIC_CRUMBS: Record<string, string> = {
   "/dashboard": "All Clients",
@@ -25,6 +26,7 @@ const STATIC_CRUMBS: Record<string, string> = {
   "/visibility": "Client visibility",
   "/settings": "Workspace Settings",
   "/profile": "My Profile",
+  "/activity": "Activity",
 };
 
 function AllClientsCrumbLink() {
@@ -233,6 +235,13 @@ export function Topbar({
   }, [menuOpen]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  // Search full screen from the phone's bar (the top bar's own is hidden).
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchPath, setSearchPath] = useState(pathname);
+  if (pathname !== searchPath) {
+    setSearchPath(pathname);
+    setSearchOpen(false);
+  }
   // Help asked for at one article from elsewhere (openHelpArticle).
   const [helpStartAt, setHelpStartAt] = useState<{ id: string; at: number } | null>(null);
   useEffect(() => {
@@ -281,7 +290,7 @@ export function Topbar({
         <Crumb pathname={pathname} />
       </div>
       <div className="grow" />
-      <GlobalSearch />
+      <GlobalSearch phoneOpen={searchOpen} onPhoneClose={() => setSearchOpen(false)} />
       <button
         ref={bell}
         className="bell"
@@ -352,6 +361,22 @@ export function Topbar({
       <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} startAt={helpStartAt} />
       <span className="tsep" aria-hidden="true" />
       <AccountMenu initials={userInitials} name={userName} email={userEmail} showSettings={isStaff && !staffPending} />
+      <PhoneTabBar
+        team={team}
+        unread={unread}
+        notifOpen={notifOpen}
+        searchOpen={searchOpen}
+        onNotifications={() => {
+          setNotifOpen((o) => !o);
+          setSearchOpen(false);
+          setHelpOpen(false);
+        }}
+        onSearch={() => {
+          setSearchOpen((o) => !o);
+          setNotifOpen(false);
+          setHelpOpen(false);
+        }}
+      />
     </header>
   );
 }

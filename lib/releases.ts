@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.0",
+    date: "2026-12-05",
+    title: "A bar for your phone, and Activity",
+    changes: [
+      "On a phone, a bar along the foot of the screen takes you around: Home, Notifications, Activity and Search. Notifications and Search open full screen.",
+      "Activity shows everything happening across the projects you're part of, newest first, each line naming its project. All shows them all; tap a project to see just its own.",
+      "Clients get Home, Notifications and Search on their phones.",
+    ],
+  },
+  {
     version: "1.144.0",
     date: "2026-12-05",
     title: "Something to build on",

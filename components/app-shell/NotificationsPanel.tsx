@@ -91,6 +91,8 @@ export function NotificationsPanel({
     if (!open) return;
     function onDown(e: MouseEvent) {
       const t = e.target as Node;
+      // The phone's bar opens and closes it itself (PhoneTabBar).
+      if ((t as Element).closest?.(".tabbar")) return;
       if (!panel.current?.contains(t) && !anchor.current?.contains(t)) onClose();
     }
     function onKey(e: KeyboardEvent) {

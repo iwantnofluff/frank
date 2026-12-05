@@ -18522,3 +18522,191 @@ a.ref-name {
   font-weight: 600;
   color: var(--muted);
 }
+
+/* The phone's bar (decided directly, 5 Dec 2026): Home, Notifications,
+   Activity (the team's) and Search along the foot, under 900px, the phone
+   layout's width; the page ends above it, the iPhone's home bar below it.
+   The bell and search leave the top bar for it; Notifications and Search
+   open full screen between the two. A computer has none of this. */
+:root {
+  --tabbar-h: 58px;
+}
+.tabbar,
+.gsearch-close {
+  display: none;
+}
+@media (max-width: 899px) {
+  .app {
+    height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom, 0px));
+  }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--surface);
+    border-top: 1px solid var(--line-2);
+  }
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11.7px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .tab svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tab[aria-current="page"],
+  .tab[aria-pressed="true"] {
+    color: var(--action);
+  }
+  .tab-ic {
+    position: relative;
+    display: grid;
+  }
+  .tab .cnt {
+    position: absolute;
+    top: -5px;
+    left: 14px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--rose);
+    color: #fff;
+    font-size: 10.7px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+  }
+  /* Off the top bar: the bell (the menu and Help stay). */
+  .topbar > .bell:not(.menubtn):not(.helpbtn) {
+    display: none;
+  }
+  /* Notifications, full screen between the bars. */
+  .notif {
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* Search, the same: its box, Close, and the results under it. */
+  .topbar .gsearch.phone-open {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    z-index: 34;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+  .topbar .gsearch.phone-open .search {
+    flex: 1;
+    height: 42px;
+    background: var(--canvas);
+    border: 1px solid var(--line-2);
+    color: var(--muted);
+  }
+  .topbar .gsearch.phone-open .search input {
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .topbar .gsearch.phone-open .search input::placeholder {
+    color: var(--muted);
+  }
+  .topbar .gsearch.phone-open .kbd {
+    display: none;
+  }
+  .gsearch.phone-open .gsearch-close {
+    display: block;
+    height: 42px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--action);
+    font: inherit;
+    font-size: 15.2px;
+  }
+  .gsearch.phone-open .colpop.gsearch-pop {
+    position: fixed;
+    top: 126px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+  /* Above the bar: the mention pop-up and the update notice; the menu's
+     panel ends at it. */
+  .mentionpop,
+  .updready {
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+  .rail {
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Activity: the projects as pills, sideways on a phone; each line's
+   project after it. */
+.activity-pills {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.activity-pills::-webkit-scrollbar {
+  display: none;
+}
+.activity-pills .chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.activity-project {
+  margin-left: 6px;
+  font-size: 12.2px;
+  color: var(--muted);
+}
+.activity-project::before {
+  content: "· ";
+}
+.activity-foot {
+  padding: 14px 0 8px;
+  text-align: center;
+  font-size: 12.7px;
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .activity-pills {
+    flex-wrap: wrap;
+  }
+}

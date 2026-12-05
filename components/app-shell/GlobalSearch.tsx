@@ -34,7 +34,9 @@ const APP_PAGES: { name: string; href: string; words: string[] }[] = [
 // and project. Arrow keys and Enter, or a click, open one; ⌘K /
 // Ctrl K jumps here from anywhere. What's listed is what RLS lets you
 // read, archived clients and projects left out.
-export function GlobalSearch() {
+// On a phone (decided directly, 5 Dec 2026) it's opened from the bar at
+// the foot, full screen, ready to type (phoneOpen), with Close.
+export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: boolean; onPhoneClose?: () => void } = {}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -144,15 +146,21 @@ export function GlobalSearch() {
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
+  // Opened from the phone's bar: into the box.
+  useEffect(() => {
+    if (phoneOpen) input.current?.focus();
+  }, [phoneOpen]);
+
   function go(hit: Hit) {
     setOpen(false);
     setQuery("");
     input.current?.blur();
+    onPhoneClose?.();
     router.push(hit.href);
   }
 
   return (
-    <div className="gsearch" ref={box}>
+    <div className={`gsearch${phoneOpen ? " phone-open" : ""}`} ref={box}>
       <label className="search">
         <SearchIcon />
         <input
@@ -174,6 +182,7 @@ export function GlobalSearch() {
             if (e.key === "Escape") {
               setOpen(false);
               input.current?.blur();
+              onPhoneClose?.();
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
               setActive((i) => Math.min(i + 1, Math.max(hits.length - 1, 0)));
@@ -188,6 +197,19 @@ export function GlobalSearch() {
         />
         <span className="kbd">⌘K</span>
       </label>
+      {phoneOpen && (
+        <button
+          type="button"
+          className="gsearch-close"
+          onClick={() => {
+            setOpen(false);
+            setQuery("");
+            onPhoneClose?.();
+          }}
+        >
+          Close
+        </button>
+      )}
       {pop.shown && (
         <div
           id="gsearch-results"

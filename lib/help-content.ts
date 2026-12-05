@@ -181,6 +181,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
     blocks: [
       {
         kind: "p",
+        text: "Along the foot of the screen, a bar takes you around: Home (your clients, or a client's projects), Notifications (the same list as the bell on a computer, with a count of unread), Activity and Search (pages, clients, projects and posts). Activity is your team's: everything happening across the projects you're part of, newest first, a day at a time, each line naming its project. All shows every project; tap a project's pill to see just that one. Clients have Home, Notifications and Search.",
+      },
+      {
+        kind: "p",
         text: "On a phone, the menu button at the top left slides out the links that sit down the left on a computer: Clients, and the client and project you're in. Tap beside it to close it. Your clients and a client's projects show as simple lists.",
       },
       {
