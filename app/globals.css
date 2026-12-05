@@ -6782,19 +6782,22 @@ textarea.cxin {
 /* What folds on the Concepts page (direct instruction): a plus while closed,
    a minus while open, in place of the browser's own triangle. */
 .concept-dates summary,
-.idea-dismissed-list summary {
+.idea-dismissed-list summary,
+.past-requests > summary {
   display: flex;
   align-items: center;
   gap: 7px;
   list-style: none;
 }
 .concept-dates summary::-webkit-details-marker,
-.idea-dismissed-list summary::-webkit-details-marker {
+.idea-dismissed-list summary::-webkit-details-marker,
+.past-requests > summary::-webkit-details-marker {
   display: none;
 }
 .concept-req-h::before,
 .concept-dates summary::before,
-.idea-dismissed-list summary::before {
+.idea-dismissed-list summary::before,
+.past-requests > summary::before {
   content: "+";
   flex-shrink: 0;
   width: 16px;
@@ -6815,7 +6818,8 @@ textarea.cxin {
 }
 .concept-req-h[aria-expanded="true"]::before,
 .concept-dates[open] summary::before,
-.idea-dismissed-list[open] summary::before {
+.idea-dismissed-list[open] summary::before,
+.past-requests[open] > summary::before {
   content: "−";
 }
 .concept-dates ul {
@@ -18080,8 +18084,8 @@ button.help-link {
 
 /* The concept generator by stage (decided directly, 5 Dec 2026): Ideas →
    Concepts → In the Table, and Saved apart, as tabs; New Ideas a window.
-   An idea is a short, warm note; a concept a full page with a blue edge,
-   so the two are never mistaken for each other. */
+   An idea is a short, warm note; a concept a full white page with its
+   Concept label, so the two are never mistaken for each other. */
 .concept-title .concept-new {
   margin-left: auto;
 }
@@ -18203,9 +18207,24 @@ button.help-link {
 .idea-set.done .idea-set-t b {
   font-size: 14.2px;
 }
-.stage-earlier {
+/* Past Requests: folded at the foot of Ideas. */
+.past-requests {
   margin-top: 30px;
+}
+.past-requests > summary {
+  cursor: pointer;
+  font-size: 14.2px;
+  font-weight: 600;
   color: var(--muted);
+}
+.past-requests > summary:hover {
+  color: var(--ink);
+}
+.past-requests[open] > summary {
+  margin-bottom: 6px;
+}
+.past-requests > .concept-hint {
+  margin: 0 0 14px;
 }
 .idea-set .concept-dates {
   margin: 0 0 12px;
@@ -18262,10 +18281,8 @@ button.help-link {
   margin-top: auto;
   border-top-color: #f1e4c4;
 }
-/* A concept in full: a blue edge and its label. */
-.concept-full {
-  border-left: 4px solid var(--action);
-}
+/* A concept in full: its label (no coloured edge, decided directly, 5 Dec
+   2026: used nowhere else). */
 .concept-label {
   padding: 1px 7px;
   border-radius: 4px;
@@ -18305,13 +18322,11 @@ button.help-link {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  border-left: 3px solid transparent;
 }
 .concept-li + .concept-li {
   border-top: 1px solid var(--line);
 }
 .concept-li.on {
-  border-left-color: var(--action);
   background: var(--action-soft);
 }
 .concept-li input {

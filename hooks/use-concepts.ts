@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import type { QueryClient } from "@tanstack/react-query";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
@@ -298,13 +298,26 @@ async function post<T>(path: string, body: unknown, fallback: string): Promise<T
   return data as T;
 }
 
-// Write Up OK'd (phase179): the OK'd ideas written in full, with the critic.
+// Write Up (phase179): the ticked (OK'd) ideas written in full, with the
+// critic.
 export function useWriteUpIdeas(projectId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: ["concept-write", projectId],
     mutationFn: (conceptIds: string[]) => post<{ written: number }>("/api/ai/concepts/write", { conceptIds }, "Couldn't write them up"),
     onSettled: () => refreshIdeas(queryClient, projectId),
   });
+}
+
+// The ideas being written up now, from any Write Up on the page (a card's
+// own or Write Up Ticked; reported directly, 5 Dec 2026: one could be sent
+// again while the other was still writing it).
+export function useWritingIdeas(projectId: string | null | undefined): Set<string> {
+  const pending = useMutationState({
+    filters: { mutationKey: ["concept-write", projectId], status: "pending" },
+    select: (m) => (m.state.variables as string[] | undefined) ?? [],
+  });
+  return new Set(pending.flat());
 }
 
 // More Ideas (phase179): one new idea for each dismissed one.

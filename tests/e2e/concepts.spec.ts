@@ -103,13 +103,16 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
   // 5 Dec 2026), the page opening there with no ideas waiting.
   await expect(card.locator(".concept-label")).toHaveText("Concept");
   await expect(page.getByRole("tab", { name: /Concepts/ })).toHaveAttribute("aria-selected", "true");
-  // Its set, with nothing left to decide, under Ideas' Earlier Sets; the
-  // dates Frank considered in its menu.
+  // Its request, with every idea dealt with, under Ideas' Past Requests,
+  // folded (decided directly, 5 Dec 2026); the dates Frank considered in its
+  // menu.
   await page.getByRole("tab", { name: /Ideas/ }).click();
   const set = page.locator(".idea-set", { hasText: "Nov 2026" });
-  await expect(set).toContainText("Nothing left to decide");
+  await expect(set).toBeHidden();
+  await page.getByText("Past Requests (1)").click();
   await expect(set).toContainText("1 in Concepts");
-  await set.getByTitle("Set options").click();
+  await expect(set).not.toContainText("to decide");
+  await set.getByTitle("Request options").click();
   await set.getByRole("button", { name: "Dates Frank Considered" }).click();
   await expect(set.locator(".concept-dates li")).toHaveText("Diwali · 2026-11-08 · used: Big");
   // Its title, and a link straight to the client's Knowledge (direct instruction).
@@ -326,10 +329,27 @@ test("ideas are ticked, saved or dismissed, and only the ticked are written up",
   expect((await call("more", { requestId: req!.id })).status()).toBe(409);
   expect((await call("regenerate", { conceptId: id("Ground Poll") })).status()).toBe(409);
 
-  // Write Up on a card: ticked, then sent on its own.
+  // Write Up on a card: ticked, then sent on its own. While it's writing
+  // (slowed here), nothing can send it again (reported directly, 5 Dec
+  // 2026): Write Up Ticked waits, and the card's own buttons are off.
+  await page.unroute("**/api/ai/concepts/write");
+  let release = () => {};
+  await page.route("**/api/ai/concepts/write", async (r) => {
+    sent.push(r.request().postDataJSON());
+    await new Promise<void>((done) => (release = done));
+    await r.fulfill({ json: { written: 1 } });
+  });
   await card("Ground Poll").getByRole("button", { name: "Write Up" }).click();
   await expect.poll(() => sent.length).toBe(2);
   expect(sent[1]).toEqual({ conceptIds: [id("Ground Poll")] });
+  await expect(card("Ground Poll").getByRole("button", { name: "Writing it up…" })).toBeDisabled();
+  await expect(card("Ground Poll").getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await expect(card("Ground Poll").getByLabel("Tick Ground Poll")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Writing them up…" })).toBeDisabled();
+  await expect(page.getByText("Writing and checking it.")).toBeVisible();
+  release();
+  await expect(card("Ground Poll").getByRole("button", { name: "Write Up" })).toBeEnabled();
+  expect(sent).toHaveLength(2);
   await expect.poll(async () => (await states())["Ground Poll"]).toEqual(["ok", []]);
 });
 
@@ -359,22 +379,22 @@ test("a set is hidden and shown again, or deleted by an Admin; a User can't dele
   const block = (t: string) => page.locator(".idea-set", { hasText: t });
   // Hide, Show and Delete are in each set's menu (decided directly, 5 Dec 2026).
   const menu = async (t: string, item: string) => {
-    await block(t).getByTitle("Set options").click();
+    await block(t).getByTitle("Request options").click();
     await block(t).getByRole("button", { name: item }).click();
   };
   await expect(block("Jan 2027")).toBeVisible({ timeout: 20_000 });
 
   // Hide: gone from view, kept, and back on asking.
-  await menu("Dec 2026", "Hide Set");
+  await menu("Dec 2026", "Hide Request");
   await expect(block("Dec 2026")).toHaveCount(0);
   expect((await admin.from("concept_requests").select("hidden_at").eq("id", dec).single()).data!.hidden_at).not.toBeNull();
-  await page.getByRole("button", { name: "Show hidden sets (1)" }).click();
+  await page.getByRole("button", { name: "Show hidden requests (1)" }).click();
   await expect(block("Dec 2026").locator(".tag", { hasText: "Hidden" })).toBeVisible();
-  await menu("Dec 2026", "Show Set");
+  await menu("Dec 2026", "Show Request");
   await expect.poll(async () => (await admin.from("concept_requests").select("hidden_at").eq("id", dec).single()).data!.hidden_at).toBeNull();
 
   // Delete, confirmed: the set and its ideas are gone.
-  await menu("Jan 2027", "Delete Set");
+  await menu("Jan 2027", "Delete Request");
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(block("Jan 2027")).toHaveCount(0);
   expect((await admin.from("concept_requests").select("id").eq("id", jan)).data).toEqual([]);
@@ -385,9 +405,9 @@ test("a set is hidden and shown again, or deleted by an Admin; a User can't dele
   const { data: m } = await admin.from("memberships").update({ role: "user" }).eq("user_id", staffId).eq("agency_id", frank.agencyId).select("id").single();
   await admin.from("staff_client_access").insert({ membership_id: m!.id, client_id: frank.clientId });
   await page.reload();
-  await block("Dec 2026").getByTitle("Set options").click({ timeout: 20_000 });
-  await expect(block("Dec 2026").getByRole("button", { name: "Hide Set" })).toBeVisible();
-  await expect(block("Dec 2026").getByRole("button", { name: "Delete Set" })).toHaveCount(0);
+  await block("Dec 2026").getByTitle("Request options").click({ timeout: 20_000 });
+  await expect(block("Dec 2026").getByRole("button", { name: "Hide Request" })).toBeVisible();
+  await expect(block("Dec 2026").getByRole("button", { name: "Delete Request" })).toHaveCount(0);
   const u = anon();
   await u.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
   expect((await u.from("concept_requests").delete().eq("id", dec).select("id")).data ?? []).toEqual([]);
@@ -460,10 +480,10 @@ test("folders: saved ideas outlive their set; only the owner or an Admin unsaves
   await expect.poll(async () => (await admin.from("concepts").select("saved_at").eq("id", id("Mine To Keep")).single()).data!.saved_at).toBeNull();
 });
 
-// A set with nothing left to decide (its ideas saved, written up or
-// dismissed) moves under Earlier Sets, its heading saying so (decided
-// directly, 5 Dec 2026, in place of folding it).
-test("a set with nothing left to decide moves to Earlier Sets", async ({ page, frank }) => {
+// A request with every idea dealt with (saved, written up, added or
+// dismissed) moves into Past Requests, folded at the foot of Ideas
+// (decided directly, 5 Dec 2026).
+test("a request with every idea dealt with moves to Past Requests", async ({ page, frank }) => {
   test.setTimeout(90_000);
   await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
   await fillGate(frank);
@@ -481,10 +501,12 @@ test("a set with nothing left to decide moves to Earlier Sets", async ({ page, f
   const head = page.locator(".idea-set-h");
   await expect(head).toContainText("Dec 2026 · Christmas", { timeout: 20_000 });
   await expect(head).toContainText("1 idea to decide");
-  await expect(page.locator(".stage-earlier")).toHaveCount(0);
+  await expect(page.locator(".past-requests")).toHaveCount(0);
   await page.locator(".idea-set .idea-card", { hasText: "Only Idea" }).getByRole("button", { name: "Save", exact: true }).click();
-  await expect(head).toContainText("Nothing left to decide");
-  await expect(head).toContainText("1 saved");
-  await expect(page.locator(".stage-earlier")).toHaveText("Earlier Sets");
   await expect(page.getByText("No ideas waiting")).toBeVisible();
+  await expect(head).toBeHidden();
+  await page.getByText("Past Requests (1)").click();
+  await expect(head).toContainText("Dec 2026 · Christmas");
+  await expect(head).toContainText("1 saved");
+  await expect(head).not.toContainText("to decide");
 });

@@ -7604,3 +7604,26 @@ Asked directly: opening a post from the Concept Generator's In the Table, there 
 Also asked: whether Saved shows other people's saved. It does, and did: a folder a person on the project, everyone's open to all; only the owner, or an Owner or Admin, unsaves.
 
 **Verified**: `concepts.spec.ts` opens a post from In the Table, finds the back link reading Concept Generator, follows it to In the Table, and finds the project's name on the same post opened directly. `concepts`, `review-back-expand` and `mobile-post` pass on the local test database; the build passes.
+
+## Nothing sent twice while Frank writes up (1.143.2, 2026-12-05)
+
+Reported directly, with a screenshot: an idea's own Write Up was writing ("Writing it up…") while Write Up 1 Ticked above could still be pressed, which would have sent the same idea again and spent its AI requests twice. Each Write Up knew only of its own request. Now every write-up shares one key (`concept-write`), and `useWritingIdeas` reads which ideas are being written from all of them: while any are, Write Up Ticked is off and reads Writing them up… ("Writing and checking it." or "… 3 ideas."), and leaves those ideas out of its count; an idea being written shows Writing it up… whichever button started it, its tick, Save and Dismiss off.
+
+Not done: two people, in two browsers, pressing Write Up on the same idea at the same moment could still both send it; the page can't see another person's request in progress. Rare, and left.
+
+**Verified**: `concepts.spec.ts` holds a card's write-up open: the card's button reads Writing it up… and is off, as are its Save and tick; Write Up Ticked reads Writing them up… and is off, with "Writing and checking it."; nothing more is sent; released, Write Up comes back. All 7 concepts tests pass on the local test database.
+
+## No blue edges in the Concept Generator (1.143.2, 2026-12-05)
+
+Asked directly: lose the blue side borders on the Concept Generator, used nowhere else in Frank. The concept in full loses its 4px blue left edge (`.concept-full`), and the picked concept in the list its 3px one (`.concept-li.on`), keeping its light blue background. A concept still reads as one by its white card and Concept label, an idea by its warm card.
+
+**Verified**: screenshotted Concepts at 1440px: no coloured edges, the picked one lit by its background. All 7 concepts tests pass on the local test database.
+
+## Requests, and Past Requests (1.143.2, 2026-12-05)
+
+Reported directly, with a screenshot: Earlier Sets, under Ideas, was confusing ("were they rejected?"). They weren't: each was an earlier ask whose every idea had been written up, saved, added or dismissed, listed only for its ⋯ menu. Agreed (option 2 of two): fold them into a Past Requests (n) link at the foot of Ideas, and, as asked, call them requests rather than sets, since each is a prompt to Frank (its month or date, how many, platforms and rough idea).
+
+- **Past Requests**: folded until opened, with a line saying every idea in them has been dealt with; each shows what was asked, when, by whom, and where its ideas went ("1 in Concepts · 2 in the Table · 1 saved"), no longer "Nothing left to decide". Frank's own square + marker, as the page's other folds.
+- **Requests everywhere**: the ⋯ menu's Hide Request, Show Request and Delete Request (titled Request options), Show hidden requests (n), Delete This Request?, and the Help section.
+
+**Verified**: `concepts.spec.ts` finds a request with nothing to decide hidden until Past Requests (1) is opened, showing where its ideas went and no "to decide"; hides, shows and deletes by the renamed menu items; all 7 pass on the local test database, with the unit tests. Screenshotted Past Requests open.

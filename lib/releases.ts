@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.143.2",
+    date: "2026-12-05",
+    title: "Requests and Past Requests",
+    changes: [
+      "Each time you ask Frank for ideas is now called a request. Once every idea in one has been written up, saved, added or dismissed, it moves to Past Requests at the foot of Ideas, showing where its ideas went.",
+      "While Frank is writing an idea up, Write Up Ticked and that idea's buttons wait, so nothing is written up twice.",
+      "The concepts lose their blue side edges.",
+    ],
+  },
+  {
     version: "1.143.1",
     date: "2026-12-05",
     title: "Back to the Concept Generator",

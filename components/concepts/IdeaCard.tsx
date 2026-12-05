@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useUpdateConcept, useWriteUpIdeas, type ConceptRow } from "@/hooks/use-concepts";
+import { useUpdateConcept, useWriteUpIdeas, useWritingIdeas, type ConceptRow } from "@/hooks/use-concepts";
 import { DOWN_TAGS } from "@/lib/concepts";
 import { conceptWhen } from "./ConceptCard";
 import { errorMessage } from "@/lib/errors";
@@ -28,6 +28,10 @@ export function IdeaCard({
 }) {
   const update = useUpdateConcept(projectId);
   const writeUp = useWriteUpIdeas(projectId);
+  // Being written up, by this card's Write Up or Write Up Ticked: nothing
+  // on it to press meanwhile.
+  const writing = useWritingIdeas(projectId).has(c.id);
+  const busy = writing || update.isPending;
   const set = (change: Parameters<typeof update.mutate>[0]["change"]) => update.mutate({ concept: c, change });
   const by = c.decided_by ? (c.names[c.decided_by] ?? null) : null;
   const when = conceptWhen(c);
@@ -89,6 +93,7 @@ export function IdeaCard({
             type="checkbox"
             aria-label={`Tick ${c.title}`}
             checked={ticked}
+            disabled={writing}
             onChange={(e) => {
               setTickNow(e.target.checked);
               update.mutate({ concept: c, change: { state: e.target.checked ? "ok" : "idea" } }, { onSettled: () => setTickNow(null) });
@@ -113,21 +118,21 @@ export function IdeaCard({
         </details>
       )}
       <div className="idea-acts" role="group" aria-label={`Decide on ${c.title}`}>
-        <button type="button" className="btn primary sm" disabled={writeUp.isPending || update.isPending} onClick={() => void writeNow()}>
-          {writeUp.isPending ? "Writing it up…" : "Write Up"}
+        <button type="button" className="btn primary sm" disabled={busy} onClick={() => void writeNow()}>
+          {writing ? "Writing it up…" : "Write Up"}
         </button>
         {inFolder ? (
           canUnsave && (
-            <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: false })}>
+            <button type="button" className="btn sm" disabled={busy} onClick={() => set({ save: false })}>
               Unsave
             </button>
           )
         ) : (
           <>
-            <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: true, state: "idea" })}>
+            <button type="button" className="btn sm" disabled={busy} onClick={() => set({ save: true, state: "idea" })}>
               Save
             </button>
-            <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ state: "dismissed", rating: -1 })}>
+            <button type="button" className="btn sm" disabled={busy} onClick={() => set({ state: "dismissed", rating: -1 })}>
               Dismiss
             </button>
           </>

@@ -19,6 +19,7 @@ import {
   useRegenerateConcept,
   useSavedIdeas,
   useWriteUpIdeas,
+  useWritingIdeas,
   type ConceptRequestRow,
   type ConceptRow,
 } from "@/hooks/use-concepts";
@@ -87,7 +88,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   const { data: entries, isPending: entriesPending } = useKnowledgeEntries(clientId);
   const requests = useConceptRequests(isStaff ? projectId : null);
   const saved = useSavedIdeas(isStaff ? projectId : null);
-  // Delete is Owners' and Admins' (phase181); hidden sets show on asking.
+  // Delete is Owners' and Admins' (phase181); hidden requests show on asking.
   const { data: me } = useMyMembership(agency?.agencyId);
   const canDelete = !!me && !me.client_id && seesAllClients(me.role);
   const [showHidden, setShowHidden] = useState(false);
@@ -219,7 +220,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
           </button>
           {hiddenCount > 0 && (
             <button type="button" className="badd" onClick={() => setShowHidden((v) => !v)}>
-              {showHidden ? "Leave out hidden sets" : `Show hidden sets (${hiddenCount})`}
+              {showHidden ? "Leave out hidden requests" : `Show hidden requests (${hiddenCount})`}
             </button>
           )}
         </div>
@@ -368,7 +369,7 @@ function NewIdeas({ projectId, clientId, onClose, onDone }: { projectId: string;
 }
 
 // Ideas: every set's still to decide, under its set. Tick the ones to
-// write up (the tick is the shared OK, phase179), then Write Up. Sets with
+// write up (the tick is the shared OK, phase179), then Write Up. Requests with
 // nothing left to decide follow, folded to their heading.
 function IdeasStage({
   projectId,
@@ -382,18 +383,21 @@ function IdeasStage({
   onAsk: (() => void) | null;
 }) {
   const writeUp = useWriteUpIdeas(projectId);
+  // Anything being written up, from here or a card's own Write Up: the
+  // button waits for it, rather than sending an idea twice.
+  const writing = useWritingIdeas(projectId);
   const [note, setNote] = useState<string | null>(null);
   const open = sets.filter((r) => partsOf(r).ideas.length > 0 || partsOf(r).dismissed.length > 0);
   const done = sets.filter((r) => !open.includes(r));
-  const ticked = open.flatMap((r) => partsOf(r).ideas.filter((c) => c.state === "ok"));
+  const ticked = open.flatMap((r) => partsOf(r).ideas.filter((c) => c.state === "ok" && !writing.has(c.id)));
   return (
     <section className="stage-panel" role="tabpanel" aria-label="Ideas">
-      {ticked.length > 0 || writeUp.isPending || note ? (
+      {ticked.length > 0 || writing.size > 0 || note ? (
         <div className="concept-bar stage-bar">
           <button
             type="button"
             className="btn primary sm"
-            disabled={!ticked.length || writeUp.isPending}
+            disabled={!ticked.length || writing.size > 0}
             onClick={() =>
               writeUp.mutate(
                 ticked.map((c) => c.id),
@@ -401,10 +405,10 @@ function IdeasStage({
               )
             }
           >
-            {writeUp.isPending ? "Writing them up…" : `Write Up ${ticked.length} Ticked`}
+            {writing.size > 0 ? "Writing them up…" : `Write Up ${ticked.length} Ticked`}
           </button>
-          {writeUp.isPending && <span className="concept-hint ai-working">Writing and checking them. This can take a minute.</span>}
-          {!writeUp.isPending && note && <span className="concept-hint">{note}</span>}
+          {writing.size > 0 && <span className="concept-hint ai-working">{writing.size === 1 ? "Writing and checking it." : `Writing and checking ${writing.size} ideas.`} This can take a minute.</span>}
+          {writing.size === 0 && note && <span className="concept-hint">{note}</span>}
         </div>
       ) : (
         open.length > 0 && <p className="concept-hint stage-lead">Tick the ideas you like and write them up together, or write one up on its own.</p>
@@ -432,10 +436,17 @@ function IdeasStage({
       ))}
       {done.length > 0 && (
         <>
-          <h2 className="concept-sub stage-earlier">Earlier Sets</h2>
-          {done.map((r) => (
-            <IdeaSet key={r.id} projectId={projectId} request={r} canDelete={canDelete} />
-          ))}
+          {/* Each request is a prompt to Frank (decided directly, 5 Dec 2026:
+              "set" read as something else, and finished ones under Ideas as
+              ideas gone nowhere); once all its ideas are dealt with, it
+              waits here, folded, a record and its menu. */}
+          <details className="past-requests">
+            <summary>Past Requests ({done.length})</summary>
+            <p className="concept-hint">Every idea in these has been written up, saved, added or dismissed. Each shows where they went.</p>
+            {done.map((r) => (
+              <IdeaSet key={r.id} projectId={projectId} request={r} canDelete={canDelete} />
+            ))}
+          </details>
         </>
       )}
     </section>
@@ -460,8 +471,8 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
   ].filter(Boolean);
   const items = [
     ...(request.dates.length ? [{ label: datesOpen ? "Hide Dates" : "Dates Frank Considered", onClick: () => setDatesOpen((v) => !v) }] : []),
-    { label: request.hidden_at ? "Show Set" : "Hide Set", onClick: () => hide.mutate({ requestId: request.id, hidden: !request.hidden_at }) },
-    ...(canDelete ? [{ label: "Delete Set", onClick: () => setConfirmDelete(true), tone: "danger" as const }] : []),
+    { label: request.hidden_at ? "Show Request" : "Hide Request", onClick: () => hide.mutate({ requestId: request.id, hidden: !request.hidden_at }) },
+    ...(canDelete ? [{ label: "Delete Request", onClick: () => setConfirmDelete(true), tone: "danger" as const }] : []),
   ];
   return (
     <section className={`idea-set${ideas.length || dismissed.length ? "" : " done"}`} aria-label={`Ideas for ${setWhen(request)}`}>
@@ -472,7 +483,8 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
             {request.idea ? <span className="idea-set-idea"> · {request.idea}</span> : null}
           </b>
           <span>
-            {ideas.length ? `${ideas.length} idea${ideas.length === 1 ? "" : "s"} to decide` : "Nothing left to decide"} · {platforms} · asked {asked}
+            {ideas.length ? `${ideas.length} idea${ideas.length === 1 ? "" : "s"} to decide · ` : ""}
+            {platforms} · asked {asked}
             {request.created_by_name ? ` by ${request.created_by_name}` : ""}
             {after.length ? ` · ${after.join(" · ")}` : ""}
           </span>
@@ -484,7 +496,7 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
               {more.isPending ? "Thinking…" : `More Ideas (${dismissed.length})`}
             </button>
           )}
-          <RowActionsMenu title="Set options" items={items} />
+          <RowActionsMenu title="Request options" items={items} />
         </span>
       </div>
       {(hide.error || more.error) && <p className="autherr">{errorMessage(hide.error ?? more.error, "Couldn't do that")}</p>}
@@ -499,8 +511,8 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
       )}
       {confirmDelete && (
         <ConfirmDialog
-          title="Delete This Set?"
-          message={`This deletes its ${ideas.length + dismissed.length + concepts.length} ideas and concepts for everyone, for good.${savedCount ? ` The ${savedCount} saved stay in their folders.` : ""} Posts already in the Table stay. Their ratings and notes stop teaching Frank; to keep those, Hide the set instead.`}
+          title="Delete This Request?"
+          message={`This deletes its ${ideas.length + dismissed.length + concepts.length} ideas and concepts for everyone, for good.${savedCount ? ` The ${savedCount} saved stay in their folders.` : ""} Posts already in the Table stay. Their ratings and notes stop teaching Frank; to keep those, Hide the request instead.`}
           confirmLabel="Delete"
           pendingLabel="Deleting…"
           isPending={remove.isPending}
