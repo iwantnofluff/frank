@@ -18025,6 +18025,23 @@ button.help-link {
   font-weight: 600;
   text-align: center;
 }
+/* An open comment mentions the person looking (direct instruction, 5 Dec
+   2026): the count's ring glows, coming and going. */
+.cmts-rail-n.mentioned {
+  animation: cmts-mention 1.6s var(--ease-std) infinite;
+}
+@keyframes cmts-mention {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.35), 0 0 4px 2px rgba(0, 123, 255, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.7), 0 0 12px 5px rgba(0, 123, 255, 0.45);
+  }
+}
+.cmts-rail-n.mentioned.bump {
+  animation: cmts-bump 0.6s var(--ease-std) 2, cmts-mention 1.6s var(--ease-std) infinite;
+}
 /* A comment arrived while they're folded away. */
 .cmts-rail-n.bump {
   animation: cmts-bump 0.6s var(--ease-std) 2;
@@ -18039,8 +18056,13 @@ button.help-link {
   .br-screen {
     transition: none;
   }
-  .cmts-rail-n.bump {
+  .cmts-rail-n.bump,
+  .cmts-rail-n.mentioned {
     animation: none;
+  }
+  /* Still marked, without moving. */
+  .cmts-rail-n.mentioned {
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.55);
   }
 }
 /* At the right of a visitor's header, before Help. */

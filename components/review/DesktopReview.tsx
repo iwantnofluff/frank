@@ -264,7 +264,7 @@ export function DesktopReview({
               {active && <GuestComposer controller={controller} variant="desktop" />}
             </>
           )}
-          {commentsHidden && <CommentsRail open={openComments} />}
+          {commentsHidden && <CommentsRail open={openComments} comments={team ? (teamComments ?? []) : []} />}
         </div>
       </div>
     </div>

@@ -1277,7 +1277,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
       {showComments && <div className="review-sep" aria-hidden="true" />}
 
       {comments}
-      {cmtsHidden && <CommentsRail open={openComments} onShow={expanded ? () => setFsShown(true) : undefined} />}
+      {cmtsHidden && <CommentsRail open={openComments} comments={allComments ?? []} onShow={expanded ? () => setFsShown(true) : undefined} />}
 
       {shareOpen && (
         <ShareModal

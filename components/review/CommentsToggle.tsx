@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 // Hiding the comments (decided directly, 5 Dec 2026): on a computer, the
 // post's page and the review link fold the comments into a slim tab on the
@@ -89,15 +90,27 @@ export function HideCommentsButton({ onHide }: { onHide?: () => void }) {
   );
 }
 
+// Whether an open thread @mentions this person, in its comment or a reply.
+type Mentioning = { id: string; parent_id: string | null; resolved_at: string | null; mentions: string[] };
+export function mentionsMe(comments: Mentioning[], userId: string | undefined): boolean {
+  if (!userId) return false;
+  const open = new Set(comments.filter((c) => !c.parent_id && !c.resolved_at).map((c) => c.id));
+  return comments.some((c) => c.mentions.includes(userId) && open.has(c.parent_id ?? c.id));
+}
+
 // What's left of them: the comment icon and how many are open, which
-// pulses when one arrives while they're hidden.
-export function CommentsRail({ open, onShow }: { open: number; onShow?: () => void }) {
+// pulses when one arrives while they're hidden. The count's ring glows
+// while an open comment mentions the person looking (direct instruction,
+// 5 Dec 2026).
+export function CommentsRail({ open, onShow, comments }: { open: number; onShow?: () => void; comments?: Mentioning[] }) {
   const [first] = useState(open);
+  const { data: user } = useCurrentUser();
+  const mentioned = mentionsMe(comments ?? [], user?.id);
   return (
     <button
       type="button"
       className="cmts-rail"
-      aria-label={`Show comments, ${open} open`}
+      aria-label={`Show comments, ${open} open${mentioned ? ", you're mentioned" : ""}`}
       title="Show comments (C)"
       onClick={() => (onShow ? onShow() : setCommentsHidden(false))}
     >
@@ -105,7 +118,7 @@ export function CommentsRail({ open, onShow }: { open: number; onShow?: () => vo
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
       </svg>
       {open > 0 && (
-        <span key={open} className={`cmts-rail-n${open !== first ? " bump" : ""}`}>
+        <span key={open} className={`cmts-rail-n${open !== first ? " bump" : ""}${mentioned ? " mentioned" : ""}`}>
           {open}
         </span>
       )}

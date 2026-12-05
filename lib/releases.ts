@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.142.4",
+    date: "2026-12-05",
+    title: "A glow when you're mentioned",
+    changes: ["With the comments hidden, the count on their tab glows while an open comment mentions you, and stops once it's resolved."],
+  },
+  {
     version: "1.142.3",
     date: "2026-12-05",
     title: "Speech messages clear themselves",

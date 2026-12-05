@@ -1,4 +1,9 @@
+import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL } from "./fixtures";
+
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 // Hiding the comments (decided directly, 5 Dec 2026): on a computer, the
 // header's button folds them into a slim tab with the open count, which
@@ -68,5 +73,60 @@ test("the comments fold into a tab with the open count, stay hidden, and come ba
     await expect(guest.getByText("Second comment.")).toBeVisible();
   } finally {
     await ctx.close();
+  }
+});
+
+// Folded away, the count's ring glows while an open comment mentions the
+// person looking (direct instruction, 5 Dec 2026), and stops once it's
+// resolved.
+test("the tab's count glows while an open comment mentions you", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await frank.insertCommentAsStaff("A comment for nobody.", "public");
+  const { data: me } = await admin.from("users").select("id").eq("email", frank.staffEmail).single();
+
+  // A teammate (an Admin, so on the project's team) mentions them, through
+  // their own session: the database keeps mentions to the author's.
+  const email = "e2e-glow-" + Date.now() + "-" + Math.round(Math.random() * 1e6) + "@example.invalid";
+  const password = "E2e-Glow-Test-1234!";
+  const { data: u } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const mateId = u.user!.id;
+  await admin.from("users").insert({ id: mateId, email, name: "Glow Mate" });
+  const { data: m } = await admin
+    .from("memberships")
+    .insert({ agency_id: frank.agencyId, user_id: mateId, role: "admin", accepted_at: new Date().toISOString() })
+    .select("id")
+    .single();
+  const mate = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await mate.auth.signInWithPassword({ email, password });
+  const { data: named, error } = await mate
+    .from("comments")
+    .insert({ creative_id: frank.creativeId, author_id: mateId, body: "A comment naming you.", visibility: "public", mentions: [me!.id] })
+    .select("id, mentions")
+    .single();
+  expect(error).toBeNull();
+  expect(named!.mentions).toEqual([me!.id]);
+  try {
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await expect(page.locator(".cmts .cmt", { hasText: "A comment naming you." })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Hide comments" }).click();
+  const tab = page.getByRole("button", { name: "Show comments, 2 open, you're mentioned" });
+  await expect(tab).toBeVisible();
+  await expect(tab.locator(".cmts-rail-n")).toHaveCSS("animation-name", "cmts-mention");
+
+  // Resolved, no glow.
+  await admin.from("comments").update({ resolved_at: new Date().toISOString() }).eq("id", named!.id);
+  await page.reload();
+  const plain = page.getByRole("button", { name: "Show comments, 1 open" });
+  await expect(plain).toBeVisible({ timeout: 20_000 });
+  await expect(plain.locator(".cmts-rail-n")).not.toHaveClass(/mentioned/);
+  } finally {
+    await admin.from("comments").delete().eq("id", named!.id);
+    await admin.from("notifications").delete().eq("user_id", me!.id);
+    await admin.from("memberships").delete().eq("id", m!.id);
+    await admin.from("users").delete().eq("id", mateId);
+    await admin.auth.admin.deleteUser(mateId);
   }
 });
