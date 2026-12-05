@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.141.6",
+    date: "2026-12-05",
+    title: "Comments panel lined up",
+    changes: ["On a post's page, the comments, the comment box, its pills and buttons line up with the panel's lines, the filter ends where they end, and Pin, Area and Speak sit a little higher."],
+  },
+  {
     version: "1.141.5",
     date: "2026-12-05",
     title: "Pin, Area and Speak named",
