@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.5",
+    date: "2026-12-05",
+    title: "Mentions in Notifications",
+    changes: [
+      "Notifications has a Mentions pill: every time someone mentioned you, in a post's comments or a project's Discussion.",
+      "On a phone, Mark All Read sits under the pills.",
+    ],
+  },
+  {
     version: "1.145.4",
     date: "2026-12-05",
     title: "Top bar, tidied",

@@ -24,12 +24,17 @@ function clientOf(n: NotificationRow): string {
   return n.creative?.project?.client?.name ?? n.mention?.project.client ?? "";
 }
 
-type Tab = "all" | "unread" | "read";
+type Tab = "all" | "unread" | "read" | "mentions";
+
+// Someone @mentioning you, in a post's comment or a project's Discussion.
+const isMention = (n: NotificationRow) => n.kind === "comment_mention" || n.kind === "discussion_mention";
 
 // The prototype's #notif: a panel under the bell, newest first, unread on
 // a blue wash, with Mark All Read. Opening one marks it read and opens its
 // window. Opens and closes with the menus' motion (hooks/use-presence.ts).
-// All, Unread and Read with their counts, Mark All Read on their row; read
+// All, Unread, Read and Mentions (decided directly, 5 Dec 2026: every
+// mention of you, read or not) with their counts, Mark All Read on their
+// row (under them on a phone); read
 // ones selectable and deletable. On a computer (decided directly, 5 Dec
 // 2026) its title above, and after Mark All Read a filter by client; a
 // phone has neither, its bar naming it. No settings (My Profile →
@@ -95,7 +100,11 @@ export function NotificationsPanel({
     unread: unreadItems.length,
     read: readItems.length,
     all: unreadItems.length + readItems.length,
+    mentions: shown.filter(isMention).length,
   };
+  // What the list shows: Mentions as All, just the mentions.
+  const listUnread = tab === "mentions" ? unreadItems.filter(isMention) : unreadItems;
+  const listRead = tab === "mentions" ? readItems.filter(isMention) : readItems;
   // Only what's selected and still in view counts.
   const chosen = readItems.filter((n) => selected.has(n.id)).map((n) => n.id);
   const allChosen = readItems.length > 0 && chosen.length === readItems.length;
@@ -184,7 +193,7 @@ export function NotificationsPanel({
       {/* The pills and Mark All Read on one row (decided directly, 5 Dec
           2026), then on a computer the filter. */}
       <div className="notif-tabs" role="group" aria-label="Show">
-        {(["all", "unread", "read"] as const).map((t) => (
+        {(["all", "unread", "read", "mentions"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -195,7 +204,7 @@ export function NotificationsPanel({
               setSelected(new Set());
             }}
           >
-            {t === "all" ? "All" : t === "unread" ? "Unread" : "Read"} ({counts[t]})
+            {t === "all" ? "All" : t === "unread" ? "Unread" : t === "read" ? "Read" : "Mentions"} ({counts[t]})
           </button>
         ))}
         <div className="grow" />
@@ -243,14 +252,20 @@ export function NotificationsPanel({
       <div className="notif-b">
         {counts[tab] === 0 && (
           <p className="notif-empty">
-            {filtering ? "Nothing matches the filter." : tab === "read" ? "Nothing read yet." : "You're all caught up."}
+            {filtering
+              ? "Nothing matches the filter."
+              : tab === "read"
+                ? "Nothing read yet."
+                : tab === "mentions"
+                  ? "No one has mentioned you."
+                  : "You're all caught up."}
           </p>
         )}
-        {tab !== "read" && counts.unread > 0 && <div className="notif-sec">Unread</div>}
+        {tab !== "read" && listUnread.length > 0 && <div className="notif-sec">Unread</div>}
         {/* Unread, then Read (direct instruction): a read one stays in
             the bell until the workspace's keep time passes (phase90). */}
-        {tab !== "read" && unreadItems.map(row)}
-        {tab === "all" && readItems.length > 0 && <div className="notif-sec">Read</div>}
+        {tab !== "read" && listUnread.map(row)}
+        {(tab === "all" || tab === "mentions") && listRead.length > 0 && <div className="notif-sec">Read</div>}
         {tab === "read" && readItems.length > 0 && (
           <div className="notif-sec notif-readh">
             <label className="notif-all">
@@ -284,7 +299,7 @@ export function NotificationsPanel({
               : "Couldn\u2019t delete these. Please try again, or contact support if it keeps happening."}
           </p>
         )}
-        {tab !== "unread" && readItems.map(row)}
+        {tab !== "unread" && listRead.map(row)}
       </div>
     </div>
   );
