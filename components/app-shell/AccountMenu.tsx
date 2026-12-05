@@ -28,12 +28,17 @@ export function AccountMenu({
   name,
   email,
   showSettings,
+  hasNews = false,
 }: {
   initials: string;
   name: string | null;
   email: string;
   // Settings is the agency's team's, not a client's people's.
   showSettings: boolean;
+  // A version of Frank not yet seen (decided directly, 5 Dec 2026, in place
+  // of a card in the bell): a dot on the picture and by What's New, which
+  // opens Updates (that page marks it seen).
+  hasNews?: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -83,11 +88,12 @@ export function AccountMenu({
 
   return (
     <>
+      <span className="topavatar-wrap">
       <button
         type="button"
         className="avatar topavatar"
         title="Your account"
-        aria-label="Your account"
+        aria-label={hasNews ? "Your account, what's new in Frank" : "Your account"}
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         style={photoUrl ? { overflow: "hidden" } : undefined}
@@ -105,6 +111,9 @@ export function AccountMenu({
           initials
         )}
       </button>
+      {/* Outside the picture, which clips what's in it. */}
+      {hasNews && <span className="news-dot on-avatar" aria-hidden="true" />}
+      </span>
       {pop.shown && (
         <div className={`colpop on motion acctmenu${pop.isOpen ? " is-open" : ""}`} ref={ref} role="menu" aria-label="Your account">
           <div className="cp-b" style={{ padding: "4px 4px" }}>
@@ -139,6 +148,14 @@ export function AccountMenu({
             <Link href="/profile" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
               <span className="cn">My Profile</span>
             </Link>
+            {/* What's changed in Frank, the team's (Settings → General →
+                Updates), a dot while there's something not yet seen. */}
+            {showSettings && (
+              <Link href="/settings/general/updates" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
+                <span className="cn">What&rsquo;s New</span>
+                {hasNews && <span className="news-dot" aria-label="Not yet seen" />}
+              </Link>
+            )}
             {showSettings && (
               <Link href="/settings" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
                 <span className="cn">Workspace Settings</span>

@@ -45,6 +45,9 @@ test("the team's phone bar: Clients, Notifications, Activity and Search", async 
     const notif = page.getByRole("dialog", { name: "Notifications" });
     await expect(notif).toBeVisible();
     await expect(bar.getByRole("button", { name: "Notifications" })).toHaveAttribute("aria-pressed", "true");
+    // On a phone, no title or filter (the bar names it).
+    await expect(notif.locator(".notif-h")).toHaveCount(0);
+    await expect(notif.getByRole("button", { name: "Filter by client" })).toHaveCount(0);
     await bar.getByRole("button", { name: "Notifications" }).click();
     await expect(notif).toBeHidden();
     // Open, then another tab: it closes, and that one opens.

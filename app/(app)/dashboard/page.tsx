@@ -114,7 +114,7 @@ export default function DashboardPage() {
   const { data: logoUrls } = useAvatarUrls((clients ?? []).map((c) => c.logo_asset_id));
 
   return (
-    <div className="pad">
+    <div className="pad dash-page">
       {/* No title on a phone (direct instruction, 5 Dec 2026): its bar says
           where you are. */}
       <h1 className="h1 phone-hide">Clients</h1>

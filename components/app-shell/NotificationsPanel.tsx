@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
+import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { useDeleteNotifications, useMarkNotificationsRead, type NotificationRow } from "@/hooks/use-notifications";
 import { errorMessage } from "@/lib/errors";
 import { avatarColour } from "@/lib/avatar-colour";
 import { initials } from "@/lib/initials";
-import { BRAND } from "@/lib/brand";
-import { displayVersion } from "@/lib/release-version";
-import type { Release } from "@/lib/releases";
 
 function ago(iso: string): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -21,15 +19,7 @@ function ago(iso: string): string {
   return `${days} days ago`;
 }
 
-// Who a notification is from (direct instruction: filter by person): the
-// commenter, the mentioner, the approver, or Frank for its own reminders.
-function personOf(n: NotificationRow): string {
-  if (n.kind === "discussion_mention") return n.mention?.who ?? "Someone";
-  if (n.kind === "client_comment") return n.comment?.who ?? "The client";
-  if (n.kind === "comment_mention") return n.comment?.who ?? "Someone";
-  if (n.kind === "client_approval") return n.creative?.approved_by_name ?? "The client";
-  return "Frank";
-}
+// Which client a notification is about, for the computer's filter.
 function clientOf(n: NotificationRow): string {
   return n.creative?.project?.client?.name ?? n.mention?.project.client ?? "";
 }
@@ -39,30 +29,25 @@ type Tab = "all" | "unread" | "read";
 // The prototype's #notif: a panel under the bell, newest first, unread on
 // a blue wash, with Mark All Read. Opening one marks it read and opens its
 // window. Opens and closes with the menus' motion (hooks/use-presence.ts).
-// All, Unread and Read with their counts; read ones selectable and
-// deletable; a filter by person and client (direct instruction).
+// All, Unread and Read with their counts, Mark All Read on their row; read
+// ones selectable and deletable. On a computer (decided directly, 5 Dec
+// 2026) its title above, and after Mark All Read a filter by client; a
+// phone has neither, its bar naming it. No settings (My Profile →
+// Notifications).
 export function NotificationsPanel({
   open,
   items,
   anchor,
   onClose,
   onOpenItem,
-  releases = [],
-  onOpenRelease,
-  onReadReleases,
-  onOpenSettings,
 }: {
   open: boolean;
   items: NotificationRow[];
   anchor: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onOpenItem: (n: NotificationRow) => void;
-  // New versions of Frank not yet seen (direct instruction), above the rest.
-  releases?: Release[];
-  onOpenRelease?: (r: Release) => void;
-  onReadReleases?: () => void;
-  // Your own Notifications settings (tips, phase116); the team only.
-  onOpenSettings?: () => void;
+  // New versions of Frank are no longer here (decided directly, 5 Dec 2026):
+  // What's New, in your picture's menu (AccountMenu).
 }) {
   const pop = usePresence(open);
   const panel = useRef<HTMLDivElement>(null);
@@ -71,15 +56,13 @@ export function NotificationsPanel({
   const unread = items.filter((n) => !n.read_at);
   const [tab, setTab] = useState<Tab>("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const phone = usePhoneScreen();
   const [filterOpen, setFilterOpen] = useState(false);
-  const [people, setPeople] = useState<Set<string>>(new Set());
   const [clients, setClients] = useState<Set<string>>(new Set());
-  const filtering = people.size > 0 || clients.size > 0;
-  const allPeople = useMemo(() => [...new Set(items.map(personOf))].sort(), [items]);
-  const allClients = useMemo(() => [...new Set(items.map(clientOf).filter(Boolean))].sort(), [items]);
-  const shown = items.filter(
-    (n) => (!people.size || people.has(personOf(n))) && (!clients.size || clients.has(clientOf(n))),
-  );
+  // A computer's only: a phone shows everything, as it has no filter.
+  const filtering = !phone && clients.size > 0;
+  const allClients = [...new Set(items.map(clientOf).filter(Boolean))].sort();
+  const shown = filtering ? items.filter((n) => clients.has(clientOf(n))) : items;
   const toggle = (set: Set<string>, value: string) => {
     const next = new Set(set);
     if (next.has(value)) next.delete(value);
@@ -108,12 +91,10 @@ export function NotificationsPanel({
 
   const unreadItems = shown.filter((n) => !n.read_at);
   const readItems = shown.filter((n) => n.read_at);
-  // New versions of Frank are unread, but have no person or client.
-  const shownReleases = filtering ? [] : releases;
   const counts = {
-    unread: unreadItems.length + shownReleases.length,
+    unread: unreadItems.length,
     read: readItems.length,
-    all: unreadItems.length + shownReleases.length + readItems.length,
+    all: unreadItems.length + readItems.length,
   };
   // Only what's selected and still in view counts.
   const chosen = readItems.filter((n) => selected.has(n.id)).map((n) => n.id);
@@ -195,47 +176,13 @@ export function NotificationsPanel({
 
   return (
     <div className={`notif${pop.isOpen ? " is-open" : ""}`} ref={panel} role="dialog" aria-label="Notifications">
-      <div className="notif-h">
-        <b>Notifications</b>
-        <div className="grow" />
-        {onOpenSettings && (
-          <button
-            type="button"
-            className="notif-filter"
-            aria-label="Notification settings"
-            title="Notification settings"
-            onClick={onOpenSettings}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-3-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H2.5a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V2.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 3 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-            </svg>
-          </button>
-        )}
-        <button
-          type="button"
-          className={`notif-filter${filtering ? " on" : ""}`}
-          aria-label="Filter by person or client"
-          aria-expanded={filterOpen}
-          title="Filter by person or client"
-          onClick={() => setFilterOpen((o) => !o)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 5h16l-6 7.5V19l-4-2v-4.5L4 5z" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="btn ghost sm"
-          disabled={(!unread.length && !releases.length) || markRead.isPending}
-          onClick={() => {
-            if (unread.length) markRead.mutate(undefined);
-            if (releases.length) onReadReleases?.();
-          }}
-        >
-          Mark All Read
-        </button>
-      </div>
+      {!phone && (
+        <div className="notif-h">
+          <b>Notifications</b>
+        </div>
+      )}
+      {/* The pills and Mark All Read on one row (decided directly, 5 Dec
+          2026), then on a computer the filter. */}
       <div className="notif-tabs" role="group" aria-label="Show">
         {(["all", "unread", "read"] as const).map((t) => (
           <button
@@ -251,37 +198,43 @@ export function NotificationsPanel({
             {t === "all" ? "All" : t === "unread" ? "Unread" : "Read"} ({counts[t]})
           </button>
         ))}
+        <div className="grow" />
+        <button
+          type="button"
+          className="btn ghost sm"
+          disabled={!unread.length || markRead.isPending}
+          onClick={() => {
+            if (unread.length) markRead.mutate(undefined);
+          }}
+        >
+          Mark All Read
+        </button>
+        {!phone && (
+          <button
+            type="button"
+            className={`notif-filter${filtering ? " on" : ""}`}
+            aria-label="Filter by client"
+            aria-expanded={filterOpen}
+            title="Filter by client"
+            onClick={() => setFilterOpen((o) => !o)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5h16l-6 7.5V19l-4-2v-4.5L4 5z" />
+            </svg>
+          </button>
+        )}
       </div>
-      {filterOpen && (
+      {!phone && filterOpen && (
         <div className="notif-filters">
-          <div className="notif-fgroup">
-            <div className="notif-sec">People</div>
-            {allPeople.map((p) => (
-              <label key={p} className="notif-fopt">
-                <input type="checkbox" checked={people.has(p)} onChange={() => setPeople((s) => toggle(s, p))} />
-                {p}
-              </label>
-            ))}
-          </div>
-          <div className="notif-fgroup">
-            <div className="notif-sec">Clients</div>
-            {allClients.length === 0 && <span className="notif-fnone">None</span>}
-            {allClients.map((c) => (
-              <label key={c} className="notif-fopt">
-                <input type="checkbox" checked={clients.has(c)} onChange={() => setClients((s) => toggle(s, c))} />
-                {c}
-              </label>
-            ))}
-          </div>
+          {allClients.length === 0 && <span className="notif-fnone">None</span>}
+          {allClients.map((c) => (
+            <label key={c} className="notif-fopt">
+              <input type="checkbox" checked={clients.has(c)} onChange={() => setClients((s) => toggle(s, c))} />
+              {c}
+            </label>
+          ))}
           {filtering && (
-            <button
-              type="button"
-              className="linkbtn notif-fclear"
-              onClick={() => {
-                setPeople(new Set());
-                setClients(new Set());
-              }}
-            >
+            <button type="button" className="linkbtn notif-fclear" onClick={() => setClients(new Set())}>
               Clear
             </button>
           )}
@@ -294,20 +247,6 @@ export function NotificationsPanel({
           </p>
         )}
         {tab !== "read" && counts.unread > 0 && <div className="notif-sec">Unread</div>}
-        {tab !== "read" && shownReleases.map((r) => (
-          <button key={r.version} type="button" className="nrow unread" onClick={() => onOpenRelease?.(r)}>
-            <span className="ni ni-frank" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
-              <img src={BRAND.logomark} alt="" />
-            </span>
-            <span>
-              <span className="nt">
-                <b>Frank {displayVersion(r.version)} is here</b>: {r.title}
-              </span>
-              <time dateTime={r.date}>See what&apos;s new</time>
-            </span>
-          </button>
-        ))}
         {/* Unread, then Read (direct instruction): a read one stays in
             the bell until the workspace's keep time passes (phase90). */}
         {tab !== "read" && unreadItems.map(row)}

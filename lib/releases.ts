@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.3",
+    date: "2026-12-05",
+    title: "What's New, and a calmer bell",
+    changes: [
+      "New versions of Frank are no longer in Notifications: a small dot on your picture shows when there's something new, and What's New in its menu opens Updates.",
+      "Notifications has Mark All Read on the same row as All, Unread and Read. On a computer, a filter by client follows it; the filter by person and the settings button are gone (settings are in My Profile → Notifications).",
+      "On a phone, Notifications has no title, and each page starts the same distance under the header.",
+    ],
+  },
+  {
     version: "1.145.2",
     date: "2026-12-05",
     title: "Phone bar, refined",

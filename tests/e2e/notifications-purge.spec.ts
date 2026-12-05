@@ -4,8 +4,8 @@ import { test, expect, APP_URL } from "./fixtures";
 // The bell in Unread and Read (direct instruction), and read notifications
 // leaving after the workspace's keep time (phase90): set in Settings →
 // General → Notifications, removed by the daily run. Its All / Unread /
-// Read counts, filter by person and client, and deleting read ones
-// (phase91).
+// Read counts and deleting read ones (phase91); the filter by person and
+// client went on 5 Dec 2026 (decided directly).
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -56,7 +56,7 @@ test("the bell splits Unread and Read, and read ones go after the workspace's ke
   expect(denied).not.toBeNull();
 });
 
-test("the bell counts, filters by person, and deletes selected read ones", async ({ page, frank }) => {
+test("the bell counts, and deletes selected read ones", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const a = await frank.createCreativeAtStage(5, "Asha's post");
@@ -73,24 +73,42 @@ test("the bell counts, filters by person, and deletes selected read ones", async
     { agency_id: frank.agencyId, user_id: staffId, kind: "client_approval", creative_id: c, created_at: now, read_at: now },
   ]);
   if (error) throw new Error(error.message);
+  // Another client's, for the filter.
+  const { data: other } = await admin.from("clients").insert({ agency_id: frank.agencyId, name: "Other Client" }).select("id").single();
+  const { data: op } = await admin.from("projects").insert({ client_id: other!.id, name: "Other Planner", delivery: "scheduled" }).select("id").single();
+  const { data: oc } = await admin.from("creatives").insert({ project_id: op!.id, name: "Other Client's post", format: "ig_feed", stage: 5, created_by: staffId, approved_by_name: "Olu Client" }).select("id").single();
+  await admin.from("notifications").insert({ agency_id: frank.agencyId, user_id: staffId, kind: "client_approval", creative_id: oc!.id, created_at: now, read_at: now });
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/dashboard`);
   await page.getByRole("button", { name: /Notifications/ }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
   const chips = panel.locator(".notif-tabs .chip");
-  await expect(chips).toHaveText(["All (4)", "Unread (1)", "Read (3)"]);
+  await expect(chips).toHaveText(["All (5)", "Unread (1)", "Read (4)"]);
   await panel.getByRole("button", { name: "Unread (1)", exact: true }).click();
   await expect(panel.locator(".nrow")).toHaveCount(1);
-  await panel.getByRole("button", { name: "Read (3)", exact: true }).click();
-  await expect(panel.locator(".nrow")).toHaveCount(3);
+  await panel.getByRole("button", { name: "Read (4)", exact: true }).click();
+  await expect(panel.locator(".nrow")).toHaveCount(4);
 
-  // By person: Asha's two.
-  await panel.getByRole("button", { name: "Filter by person or client" }).click();
-  await panel.getByLabel("Asha Client").check();
-  await expect(chips).toHaveText(["All (2)", "Unread (0)", "Read (2)"]);
+  // On a computer (decided directly, 5 Dec 2026): its title, Mark All Read
+  // on the pills' row, then a filter by client; no settings button.
+  await expect(panel.locator(".notif-h")).toHaveText("Notifications");
+  await expect(panel.getByRole("button", { name: "Notification settings" })).toHaveCount(0);
+  const row = panel.locator(".notif-tabs");
+  await expect(row.locator("button").last()).toHaveAttribute("aria-label", "Filter by client");
+  await expect(row.getByRole("button", { name: "Mark All Read" })).toBeVisible();
+  await row.getByRole("button", { name: "Filter by client" }).click();
+  await expect(panel.locator(".notif-fopt")).toHaveText(["E2E Test Client", "Other Client"]);
+  await panel.getByLabel("Other Client", { exact: true }).check();
+  await expect(chips).toHaveText(["All (1)", "Unread (0)", "Read (1)"]);
   await panel.getByRole("button", { name: "Clear" }).click();
+  await expect(chips).toHaveText(["All (5)", "Unread (1)", "Read (4)"]);
+  await panel.getByRole("button", { name: "Read (4)", exact: true }).click();
+  await panel.getByLabel("Select Other Client's post").check();
+  await panel.getByRole("button", { name: "Delete (1)" }).click();
   await expect(chips).toHaveText(["All (4)", "Unread (1)", "Read (3)"]);
+  await row.getByRole("button", { name: "Filter by client" }).click();
 
   // Ticks only on the Read tab (direct instruction).
   await panel.getByRole("button", { name: "All (4)", exact: true }).click();

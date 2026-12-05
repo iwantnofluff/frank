@@ -10,7 +10,7 @@ import { BellIcon, HelpIcon, MenuIcon } from "./icons";
 import { GlobalSearch } from "./GlobalSearch";
 import { HELP_OPEN_EVENT, HelpPanel } from "./HelpPanel";
 import { NotificationsPanel } from "./NotificationsPanel";
-import { useMarkReleasesSeen, useReleasesSeen } from "@/hooks/use-releases-seen";
+import { useReleasesSeen } from "@/hooks/use-releases-seen";
 import { CURRENT_RELEASE, RELEASES } from "@/lib/releases";
 import { compareVersions } from "@/lib/release-version";
 import { HeaderBrand } from "./HeaderBrand";
@@ -263,13 +263,14 @@ export function Topbar({
   // than the last seen, or just the newest for someone who's seen none.
   const team = isStaff && !staffPending;
   const { data: seen } = useReleasesSeen(team);
-  const markReleasesSeen = useMarkReleasesSeen();
   const newReleases = !team || !seen
     ? []
     : seen.seen
       ? RELEASES.filter((r) => compareVersions(r.version, seen.seen!) < 0)
       : [CURRENT_RELEASE];
-  const unread = (notifications ?? []).filter((n) => !n.read_at).length + newReleases.length;
+  // The bell counts only what needs you; a new version is a dot on your
+  // picture, What's New in its menu (decided directly, 5 Dec 2026).
+  const unread = (notifications ?? []).filter((n) => !n.read_at).length;
 
   return (
     <header className="topbar">
@@ -311,21 +312,6 @@ export function Topbar({
         items={notifications ?? []}
         anchor={bell}
         onClose={() => setNotifOpen(false)}
-        releases={newReleases}
-        onReadReleases={() => markReleasesSeen.mutate(CURRENT_RELEASE.version)}
-        onOpenSettings={
-          team
-            ? () => {
-                setNotifOpen(false);
-                router.push("/profile/notifications");
-              }
-            : undefined
-        }
-        onOpenRelease={(r) => {
-          setNotifOpen(false);
-          markReleasesSeen.mutate(CURRENT_RELEASE.version);
-          router.push(`/settings/general/updates#v${r.version.replace(/\./g, "-")}`);
-        }}
         onOpenItem={(n) => {
           setNotifOpen(false);
           // A mention: the project, its Discussion open (phase84).
@@ -360,7 +346,7 @@ export function Topbar({
       </button>
       <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} startAt={helpStartAt} />
       <span className="tsep" aria-hidden="true" />
-      <AccountMenu initials={userInitials} name={userName} email={userEmail} showSettings={isStaff && !staffPending} />
+      <AccountMenu initials={userInitials} name={userName} email={userEmail} showSettings={isStaff && !staffPending} hasNews={newReleases.length > 0} />
       <PhoneTabBar
         team={team}
         unread={unread}

@@ -13228,16 +13228,6 @@ button.feedgrid-live {
   transition-duration: var(--dur-open);
   transition-timing-function: var(--ease-open);
 }
-.notif-h {
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-}
-.notif-h b {
-  font-size: 14.7px;
-  font-weight: 600;
-}
 .notif-b {
   overflow-y: auto;
   flex: 1;
@@ -13252,23 +13242,38 @@ button.feedgrid-live {
   text-transform: uppercase;
   color: var(--muted);
 }
-/* All, Unread, Read with counts; a filter by person and client; read
-   ones selectable and deletable (direct instruction). */
+/* All, Unread, Read with counts, and Mark All Read at the row's end (no
+   header, filter or settings, decided directly, 5 Dec 2026); read ones
+   selectable and deletable. */
 .notif-tabs {
   display: flex;
+  align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--line);
+}
+.notif-tabs .grow {
+  flex: 1;
+}
+/* A computer's (decided directly, 5 Dec 2026): the title above, and the
+   filter by client after Mark All Read. */
+.notif-h {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.notif-h b {
+  font-size: 14.7px;
+  font-weight: 600;
 }
 .notif-filter {
   position: relative;
+  flex-shrink: 0;
   width: 26px;
   height: 26px;
   border-radius: 6px;
   display: grid;
   place-items: center;
   color: var(--muted);
-  margin-right: 4px;
 }
 .notif-filter:hover,
 .notif-filter[aria-expanded="true"] {
@@ -13294,18 +13299,12 @@ button.feedgrid-live {
   background: var(--action);
 }
 .notif-filters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 12px;
-  padding: 2px 0 10px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0 10px;
   border-bottom: 1px solid var(--line);
   max-height: 220px;
   overflow-y: auto;
-}
-.notif-fgroup {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 .notif-fopt {
   display: flex;
@@ -13321,9 +13320,8 @@ button.feedgrid-live {
   color: var(--muted);
 }
 .notif-fclear {
-  grid-column: 1 / -1;
-  justify-self: start;
-  margin: 2px 14px 0;
+  align-self: flex-start;
+  margin: 4px 14px 0;
   font-size: 12.7px;
 }
 .notif-readh {
@@ -18809,4 +18807,48 @@ a.ref-name {
   .activity-page .activity-pills {
     margin-top: 0;
   }
+  /* The same 16px under the header on each of the bar's pages (direct
+     instruction, 5 Dec 2026: Clients had 42px, Activity 20px, Search 14px,
+     Notifications 11px). */
+  .dash-page,
+  .activity-page {
+    padding-top: 16px;
+  }
+  .dash-page .stats {
+    margin-top: 0;
+  }
+  .notif-tabs {
+    /* 15px: Mark All Read, a little taller, centres the pills 1px lower. */
+    padding-top: 15px;
+  }
+  .topbar .gsearch.phone-open {
+    padding-top: 16px;
+  }
+}
+
+/* What's New (decided directly, 5 Dec 2026): a version of Frank not yet
+   seen is a small dot on your picture and by What's New in its menu,
+   rather than a card in the bell. */
+.topavatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-grid;
+}
+.news-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rose);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.news-dot.on-avatar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  box-shadow: 0 0 0 2px var(--rail);
+  pointer-events: none;
 }
