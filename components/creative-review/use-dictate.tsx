@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { recognitionCtor, speechError, type Recognition } from "./speech";
+import { QUICK_COMMENT_OPENED } from "@/components/review/QuickComment";
 
 type Phase = "idle" | "listening" | "tidying" | "tidied";
 
@@ -50,6 +51,19 @@ export function useDictate({
 
   // Stop listening if the box goes (posted, closed).
   useEffect(() => () => rec.current?.abort(), []);
+
+  // A message goes after 5 seconds, or at once when the box is brought up
+  // from the bubble over the artwork (direct instruction, 5 Dec 2026).
+  useEffect(() => {
+    if (!error) return;
+    const t = window.setTimeout(() => setError(null), 5000);
+    const clear = () => setError(null);
+    window.addEventListener(QUICK_COMMENT_OPENED, clear);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener(QUICK_COMMENT_OPENED, clear);
+    };
+  }, [error]);
 
   if (!supported) return { mic: () => null, status: null };
 

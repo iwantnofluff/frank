@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.142.3",
+    date: "2026-12-05",
+    title: "Speech messages clear themselves",
+    changes: ["A message from speaking a comment (such as the iPhone one) now goes after 5 seconds, or as soon as you open the comment box from the bubble over the artwork."],
+  },
+  {
     version: "1.142.2",
     date: "2026-12-05",
     title: "Fullscreen opens without comments",

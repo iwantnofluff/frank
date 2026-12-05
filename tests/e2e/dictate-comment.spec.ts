@@ -160,6 +160,17 @@ test("on an iPhone's Chrome a refused mic says what to do and turns off", async 
     await expect(send.getByText(/only Safari lets a website turn speech into text\. Tap the mic on your keyboard/)).toBeVisible();
     await expect(speak).toHaveAttribute("aria-pressed", "false");
     await expect(speak).toHaveText("Speak");
+    // Gone after 5 seconds (direct instruction, 5 Dec 2026)…
+    const message = send.locator(".dictate-err");
+    await page.waitForTimeout(4000);
+    await expect(message).toBeVisible();
+    await expect(message).toBeHidden({ timeout: 2_500 });
+    // …or at once when the box is brought up from the bubble (its event,
+    // the post here having no artwork for the bubble to sit on).
+    await speak.click();
+    await expect(message).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event("frank:quick-comment-opened")));
+    await expect(message).toBeHidden({ timeout: 500 });
   } finally {
     await ctx.close();
   }

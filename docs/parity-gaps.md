@@ -7567,3 +7567,9 @@ Asked directly whether Fullscreen should hide and show the comments as the page 
 Asked directly: Fullscreen opens with the comments hidden, by default. So it no longer shares the page's choice (1.142.1): every time it opens they're folded to the tab, and the tab, the header's icon or C show and hide them there for that visit only (`fsShown`, reset as Fullscreen opens or closes). The page keeps its own remembered choice, untouched by Fullscreen, and is as it was left on closing. A comment picked in Fullscreen with them hidden shows them there.
 
 **Verified**: `hide-comments` checks Fullscreen opening hidden both with the page's comments hidden and shown, the tab and C showing them there, and the page as it was left after closing, the half-written comment still in the box. `review-back-expand`'s Fullscreen test opens with them hidden and shows them by the tab before writing. Fullscreen, thumbnail, comment, video, phone and safe-zone specs pass on the local test database (23).
+
+## A speech message goes after 5 seconds (1.142.3, 2026-12-05)
+
+Asked directly, with a screenshot of the iPhone message under Speak: the message should go after 5 seconds, and as soon as the comment box is opened from the bubble. `useDictate` clears its failure message 5 seconds after showing it, or at once on `frank:quick-comment-opened`, which the bubble (`openQuickComment`) now sends as it brings the box up. The notes (Listening…, Tidying…, Tidied by Frank. Undo) are unchanged: Undo has to stay to be used.
+
+**Verified**: `dictate-comment`'s iPhone test: the message still there at 4 seconds, gone by 6.5; shown again, gone at once on the bubble's event (sent by hand, the test's post having no artwork for the bubble). `mobile-post`'s bubble test, which opens the box from the real bubble, passes.

@@ -23,6 +23,9 @@ export function commentPosted() {
   window.dispatchEvent(new Event(COMMENT_POSTED));
 }
 
+// Opened from the bubble: a message left by the box goes (use-dictate).
+export const QUICK_COMMENT_OPENED = "frank:quick-comment-opened";
+
 let open = false;
 const listeners = new Set<() => void>();
 function setOpen(next: boolean) {
@@ -49,6 +52,7 @@ function openQuickComment() {
   const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
   document.body.style.setProperty("--qc-top", `${Math.round(top)}px`);
   setOpen(true);
+  window.dispatchEvent(new Event(QUICK_COMMENT_OPENED));
   box.focus({ preventScroll: true });
 }
 
