@@ -18710,3 +18710,92 @@ a.ref-name {
     flex-wrap: wrap;
   }
 }
+
+/* The account menu's width and its name and email (were set inline). */
+.colpop.acctmenu {
+  width: 240px;
+}
+.acct-who {
+  padding: 8px 8px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.acct-name {
+  font-size: 14.2px;
+  font-weight: 600;
+}
+.acct-sub {
+  margin-top: 1px;
+  font-size: 13.2px;
+}
+.acct-email {
+  margin-top: 2px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+/* A phone's header 10% bigger and the menus it opens 20% (direct
+   instruction, 5 Dec 2026: all too small, the account menu's links most):
+   the menu, Help and your picture 32px to 35px, their icons with them; the
+   account menu 240px to 288px, its links 14.2px to 17px; the ☰ menu's
+   panel 84px to 101px, its icons and labels with it. */
+@media (max-width: 899px) {
+  .topbar .bell {
+    width: 35px;
+    height: 35px;
+  }
+  .topbar .bell svg {
+    width: 18.7px;
+    height: 18.7px;
+  }
+  .topbar .menubtn svg {
+    width: 22px;
+    height: 22px;
+  }
+  .topbar .avatar.topavatar {
+    width: 35px;
+    height: 35px;
+    font-size: 13.4px;
+  }
+  .colpop.acctmenu {
+    width: 288px;
+  }
+  .acctmenu .cpr {
+    gap: 12px;
+    padding: 8.4px 9.6px;
+  }
+  .acctmenu .cpr .cn {
+    font-size: 17px;
+  }
+  .acctmenu .acct-who {
+    padding: 9.6px 9.6px 12px;
+  }
+  .acctmenu .acct-name {
+    font-size: 17px;
+  }
+  .acctmenu .acct-sub {
+    font-size: 15.8px;
+  }
+  .acctmenu .ws-h {
+    padding: 7px 9.6px 5px;
+    font-size: 13.4px;
+  }
+  .acctmenu .ws-tick {
+    width: 19px;
+    height: 19px;
+  }
+  .rail {
+    width: 101px;
+  }
+  .rail .rbtn .ric {
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+  }
+  .rail .rbtn svg {
+    width: 27.6px;
+    height: 27.6px;
+  }
+  .rail .rbtn .rlab {
+    font-size: 14px;
+  }
+}

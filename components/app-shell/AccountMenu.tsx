@@ -106,18 +106,12 @@ export function AccountMenu({
         )}
       </button>
       {pop.shown && (
-        <div className={`colpop on motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="menu" aria-label="Your account" style={{ width: 240 }}>
+        <div className={`colpop on motion acctmenu${pop.isOpen ? " is-open" : ""}`} ref={ref} role="menu" aria-label="Your account">
           <div className="cp-b" style={{ padding: "4px 4px" }}>
-            <div style={{ padding: "8px 8px 10px", borderBottom: "1px solid var(--line)", marginBottom: 4 }}>
-              {(profile?.name ?? name) && (
-                <div style={{ fontSize: 14.2, fontWeight: 600 }}>{profile?.name ?? name}</div>
-              )}
-              {profile?.designation && (
-                <div style={{ fontSize: 13.2, marginTop: 1 }}>{profile.designation}</div>
-              )}
-              <div style={{ fontSize: 13.2, color: "var(--muted)", overflowWrap: "anywhere", marginTop: 2 }}>
-                {email}
-              </div>
+            <div className="acct-who">
+              {(profile?.name ?? name) && <div className="acct-name">{profile?.name ?? name}</div>}
+              {profile?.designation && <div className="acct-sub">{profile.designation}</div>}
+              <div className="acct-sub acct-email">{email}</div>
             </div>
             {workspaces.length > 0 && (
               <>
