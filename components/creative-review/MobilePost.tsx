@@ -15,9 +15,8 @@ import { PlatformPost } from "./PlatformPost";
 // versions and drawing on the artwork stay on a computer. The card is the
 // review link's phone card (.m-card).
 export function MobilePost({
-  projectId,
-  postId,
-  projectName,
+  backHref,
+  backLabel,
   stageText,
   stageColor,
   date,
@@ -35,9 +34,10 @@ export function MobilePost({
   comments,
   commentJump,
 }: {
-  projectId: string;
-  postId: string;
-  projectName: string;
+  // Back to the project's table on this post's row, or to where it was
+  // opened from (the Concept Generator's In the Table).
+  backHref: string;
+  backLabel: string;
   // Its stage, or its status within it for the team ("3b. Internal QC").
   stageText: string;
   stageColor: string;
@@ -66,11 +66,11 @@ export function MobilePost({
     <div className="mpost">
       <div className="mpost-h">
         {commentJump && <div className="mpost-cmts">{commentJump}</div>}
-        <Link className="mpost-back" href={`/projects/${projectId}?post=${postId}`}>
+        <Link className="mpost-back" href={backHref}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />
           </svg>
-          {projectName}
+          {backLabel}
         </Link>
         <span className="stg mpost-stage" style={{ background: stageColor }}>
           {stageText}

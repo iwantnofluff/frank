@@ -2,6 +2,7 @@
 
 import { use, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useProject } from "@/hooks/use-project";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -91,8 +92,10 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
   const canDelete = !!me && !me.client_id && seesAllClients(me.role);
   const [showHidden, setShowHidden] = useState(false);
   const [asking, setAsking] = useState(false);
-  // The stage picked; until then, where there's something to do.
-  const [picked, setPicked] = useState<Stage | null>(null);
+  // The stage picked; until then, where there's something to do, or the
+  // one asked for (back from a post opened from In the Table).
+  const asked = useSearchParams().get("stage");
+  const [picked, setPicked] = useState<Stage | null>(asked === "ideas" || asked === "concepts" || asked === "table" || asked === "saved" ? asked : null);
 
   if (staffPending || !agency || !project) return <div className="pad" />;
   if (!isStaff) {
@@ -651,7 +654,7 @@ function TableStage({ added }: { added: ConceptRow[] }) {
                 Added{by ? ` by ${by}` : ""}
                 {on ? ` on ${on}` : ""}
               </span>
-              <Link href={`/creatives/${c.creative_id}`}>Open the post</Link>
+              <Link href={`/creatives/${c.creative_id}?from=concepts`}>Open the post</Link>
             </li>
           );
         })}

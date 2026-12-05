@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.143.1",
+    date: "2026-12-05",
+    title: "Back to the Concept Generator",
+    changes: ["A post opened from the Concept Generator's In the Table has Concept Generator as its back link, returning to In the Table."],
+  },
+  {
     version: "1.143.0",
     date: "2026-12-05",
     title: "Concept Generator by stage",

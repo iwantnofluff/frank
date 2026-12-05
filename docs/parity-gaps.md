@@ -7596,3 +7596,11 @@ Asked directly: the page wasn't clearly organised, with no real distinction betw
 Unchanged: how Frank plans, writes up, regenerates and learns, the AI requests each step uses, the gate and plans, permissions, and the database (no migration).
 
 **Verified**: `concepts.spec.ts` rewritten for the stages, the same ground: the gate and plan (New Ideas disabled); asking from the window, its choices sent, the window closing; a concept's chain, claims and critic, its Concept label, the page opening on Concepts, the set under Earlier Sets with its dates in the menu; rating, picking, editing, Add to Table on the concept and by ticking in the list, In the Table's lines and links; ticking, saving and dismissing ideas, Why This, Write Up Ticked sending only the ticked, Write Up on one card ticking it and sending it alone, the routes refusing what they can't use; hiding, showing and deleting a set from its menu, a User without Delete; folders; a set moving to Earlier Sets. All 7 pass, with `brand-brain`, `narrow-window`, `review-link-help` and the unit tests. Screenshotted every tab, the window, editing, and Concepts at 1024px.
+
+## Back to the Concept Generator from a post (1.143.1, 2026-12-05)
+
+Asked directly: opening a post from the Concept Generator's In the Table, there should be a way back to the generator, from that journey only. Its Open the post links carry `?from=concepts`; the post's back link (top left of the centre on a computer, `.revback`; the header on a phone, `.mpost-back`) then reads Concept Generator and goes to `/projects/{id}/concepts?stage=table`, which opens on In the Table (the generator now takes `?stage=` for its first tab). Opened any other way, the back link is the project's, as before.
+
+Also asked: whether Saved shows other people's saved. It does, and did: a folder a person on the project, everyone's open to all; only the owner, or an Owner or Admin, unsaves.
+
+**Verified**: `concepts.spec.ts` opens a post from In the Table, finds the back link reading Concept Generator, follows it to In the Table, and finds the project's name on the same post opened directly. `concepts`, `review-back-expand` and `mobile-post` pass on the local test database; the build passes.

@@ -219,8 +219,17 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   await page.getByRole("tab", { name: /In the Table/ }).click();
   const line = page.locator(".added-list li", { hasText: "Rain can't stop our coaches" });
   await expect(line).toContainText("Added by E2E Staff");
-  await expect(line.getByRole("link", { name: "Open the post" })).toHaveAttribute("href", `/creatives/${post!.id}`);
+  await expect(line.getByRole("link", { name: "Open the post" })).toHaveAttribute("href", `/creatives/${post!.id}?from=concepts`);
   await expect(page.locator(".added-list li")).toHaveCount(2);
+  // Opened from here, the post's way back is to here (direct instruction,
+  // 5 Dec 2026), back on In the Table; opened otherwise, to the project.
+  await line.getByRole("link", { name: "Open the post" }).click();
+  const backLink = page.locator(".revback");
+  await expect(backLink).toHaveText("Concept Generator", { timeout: 20_000 });
+  await backLink.click();
+  await expect(page.getByRole("tab", { name: /In the Table/ })).toHaveAttribute("aria-selected", "true", { timeout: 20_000 });
+  await page.goto(`${APP_URL}/creatives/${post!.id}`);
+  await expect(backLink).toHaveText("E2E Test Project", { timeout: 20_000 });
 
   // Already added: no Regenerate, and the route refuses before calling a model.
   const refused = await page.request.post(`${APP_URL}/api/ai/concepts/regenerate`, { data: { conceptId: concept!.id } });

@@ -202,6 +202,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // window at Content, for the team, once. ?edit=checks&check=… (a check
   // shared to Slack, phase174) opens it at Checks on the saved check.
   const params = useSearchParams();
+  // Opened from the Concept Generator's In the Table (direct instruction,
+  // 5 Dec 2026): the way back is there, on that journey only.
+  const fromConcepts = params.get("from") === "concepts";
   const askedEdit = params.get("edit");
   const askedCheck = params.get("check");
   const askedMonth = params.get("month");
@@ -549,6 +552,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
   }
 
   const clientName = creative.projects?.clients?.name ?? "This client";
+  const back = fromConcepts
+    ? { href: `/projects/${creative.project_id}/concepts?stage=table`, label: "Concept Generator" }
+    : { href: `/projects/${creative.project_id}?post=${creative.id}`, label: creative.projects?.name ?? "Project" };
   const isVideoPost = hasVideoFormat(postFormats(creative));
   const accountName = igProfile?.username ?? clientName;
   const caption = activeCopyVersion?.fields?.caption;
@@ -803,9 +809,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
       <QuickCommentContext.Provider value={true}>
       <QuickCommentBar />
       <MobilePost
-        projectId={creative.project_id}
-        postId={creative.id}
-        projectName={creative.projects?.name ?? "Project"}
+        backHref={back.href}
+        backLabel={back.label}
         stageText={creative.exception ? exceptionLabel(creative.exception) : (status?.text ?? `${creative.stage}. ${stageLabel(creative.stage, "scheduled")}`)}
         stageColor={stageColor(creative.stage, creative.exception ?? null)}
         date={publishDate(creative.projects?.delivery, creative.scheduled_at, creative.due_on)}
@@ -922,13 +927,14 @@ export function CreativeReviewPage({ id }: { id: string }) {
             (direct instruction: in place of the left column). */}
         <div className="canvas-wrap">
         {/* Back to the project's table, on this post's row (direct
-            instruction), above the sections. */}
+            instruction), above the sections; or to the Concept Generator's
+            In the Table, when opened from there. */}
         {creative.projects && (
-          <Link className="revback" href={`/projects/${creative.project_id}?post=${creative.id}`} title={`Back to ${creative.projects.name}`}>
+          <Link className="revback" href={back.href} title={`Back to ${back.label}`}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 18l-6-6 6-6" />
             </svg>
-            <span>{creative.projects.name}</span>
+            <span>{back.label}</span>
           </Link>
         )}
         {/* The Creative and Copy versions in the centre panel's top-right
