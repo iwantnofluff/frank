@@ -42,6 +42,7 @@ import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { PNAV_CURRENT_H, PostNeighbours } from "@/components/creative-review/PostNeighbours";
 import { useClientInstagramFeed } from "@/hooks/use-instagram";
 import { CommentsPanel } from "@/components/creative-review/CommentsPanel";
+import { CommentsRail, useCommentsHidden, useCommentsShortcut, setCommentsHidden } from "@/components/review/CommentsToggle";
 import { AnnotationLayer, type ToolMode } from "@/components/creative-review/AnnotationLayer";
 import { NoArtwork } from "@/components/creative-review/NoArtwork";
 import { CarouselNav } from "@/components/creative-review/CarouselNav";
@@ -279,6 +280,14 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const showComments =
     !!membership && (membership.client_id === null || creative?.stage === STAGE.concept || creative?.stage === STAGE.review);
   const allComments = showComments ? fetchedComments : [];
+  // Folded away on a computer (CommentsToggle), to the open count; never
+  // on a phone, where they're under the post.
+  const commentsHidden = useCommentsHidden();
+  // Fullscreen keeps its own Hide Comments.
+  const canHideComments = showComments && !phone && !expanded;
+  const cmtsHidden = canHideComments && commentsHidden;
+  const openComments = (allComments ?? []).filter((c) => !c.parent_id && !c.resolved_at).length;
+  useCommentsShortcut(canHideComments);
   const clientLogoUrl = useClientLogoUrl(creative?.projects?.client_id);
   // A comment made anywhere, on any device, shows here at once (direct
   // instruction): the panel, the pins and the counts all read this.
@@ -346,6 +355,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // at a moment in a video goes to that moment.
   function highlightComment(commentId: string | null) {
     setHighlightedCommentId(commentId);
+    // A pin picked with the comments folded away brings them back.
+    if (commentId && cmtsHidden) setCommentsHidden(false);
     const picked = (allComments ?? []).find((c) => c.id === commentId);
     // Made on another version: that version shows, its picker lit up for a
     // moment (direct instruction). Not for a client, who sees only the
@@ -752,6 +763,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
       creativeId={id}
       highlightedCommentId={highlightedCommentId}
       onHighlight={highlightComment}
+      hideable={canHideComments}
       toolMode={toolMode}
       onToolModeChange={setToolMode}
       // Not in Fullscreen, where the artwork's pins aren't drawn.
@@ -811,7 +823,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
   }
 
   return (
-    <div className={`review${showComments ? "" : " nocomments"}${expanded && showComments && fsCommentsOn ? " fscmts" : ""}`}>
+    <div className={`review${showComments ? "" : " nocomments"}${cmtsHidden ? " cmtshidden" : ""}${expanded && showComments && fsCommentsOn ? " fscmts" : ""}`}>
 
       {/* Laid out, but not shown, until what decides its size is known —
           who's looking (the staff controls can add a header row, which
@@ -1263,6 +1275,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
       {showComments && <div className="review-sep" aria-hidden="true" />}
 
       {comments}
+      {cmtsHidden && <CommentsRail open={openComments} />}
 
       {shareOpen && (
         <ShareModal

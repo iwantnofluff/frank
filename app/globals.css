@@ -17928,3 +17928,112 @@ button.help-link {
 .ai-working .cchat-dots i {
   color: var(--rose);
 }
+
+/* Hiding the comments (decided directly, 5 Dec 2026; CommentsToggle): on
+   a computer, a button after the filter folds them into a slim tab on the
+   right, the comment icon and the open count, the post taking the room;
+   the column slides at the Help panel's speed. Hidden rather than taken
+   out, so a comment half written is still there when they come back. */
+.review,
+.br-screen {
+  transition: grid-template-columns var(--dur-open) var(--ease-open);
+}
+.review.cmtshidden {
+  grid-template-columns: minmax(0, 1fr) 1px 40px;
+}
+.review.cmtshidden > .cmts {
+  display: none;
+}
+.br-screen.cmtshidden {
+  grid-template-columns: 340px minmax(0, 1fr) 73px;
+}
+@media (max-width: 1250px) {
+  .br-screen.cmtshidden {
+    grid-template-columns: 280px minmax(0, 1fr) 73px;
+  }
+}
+.br-screen.cmtshidden .dk-side {
+  padding: 16px;
+}
+.br-screen.cmtshidden .dk-side > :not(.cmts-rail):not(.rv-help) {
+  display: none;
+}
+/* Under the link's Help. */
+.br-screen.cmtshidden .dk-side > .rv-help {
+  right: 22px;
+}
+.br-screen.cmtshidden .dk-side > .cmts-rail {
+  margin-top: 44px;
+}
+.cmts-hide {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.cmts-hide:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.cmts-hide svg,
+.cmts-rail svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cmts-rail {
+  align-self: start;
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  border-radius: 9px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--muted);
+}
+.cmts-rail:hover {
+  color: var(--ink);
+  border-color: var(--action);
+}
+.cmts-rail-n {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--action);
+  color: #fff;
+  font-size: 11.7px;
+  font-weight: 600;
+  text-align: center;
+}
+/* A comment arrived while they're folded away. */
+.cmts-rail-n.bump {
+  animation: cmts-bump 0.6s var(--ease-std) 2;
+}
+@keyframes cmts-bump {
+  50% {
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review,
+  .br-screen {
+    transition: none;
+  }
+  .cmts-rail-n.bump {
+    animation: none;
+  }
+}
+/* At the right of a visitor's header, before Help. */
+.dk-sh .cmts-hide {
+  margin-left: auto;
+}

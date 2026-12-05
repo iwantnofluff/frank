@@ -2,6 +2,8 @@
 
 import { commentPosted } from "@/components/review/QuickComment";
 import { useDictate } from "./use-dictate";
+import { useOpenAtNewest } from "./open-at-newest";
+import { HideCommentsButton } from "@/components/review/CommentsToggle";
 import { canApproveConcept, useApproveConcept } from "@/hooks/use-approve-concept";
 import { canApprovePost, useApprovePost } from "@/hooks/use-approve-post";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
@@ -706,8 +708,12 @@ export function CommentsPanel({
   draft = null,
   onClearDraft,
   compose = false,
+  hideable = false,
 }: {
   creativeId: string;
+  // On a computer: a button in the header folds the comments away
+  // (CommentsToggle).
+  hideable?: boolean;
   // From the table's Add Feedback: straight into the comment box.
   compose?: boolean;
   // A pin, area or words placed on the post, to be commented on here.
@@ -810,6 +816,7 @@ export function CommentsPanel({
   const [deleting, setDeleting] = useState<{ comment: CommentRow; replies: number } | null>(null);
 
   const [filter, setFilter] = useState<Filter>("all");
+  const list = useOpenAtNewest(creativeId, !!comments);
 
   useEffect(() => {
     if (!highlightedCommentId) return;
@@ -896,9 +903,10 @@ export function CommentsPanel({
             ))}
           </select>
         </span>
+        {hideable && <HideCommentsButton />}
       </div>
 
-      <div className="cmts-b">
+      <div className="cmts-b" ref={list}>
         {isError && (
           <div className="empty">
             <b>Couldn&rsquo;t load comments</b>

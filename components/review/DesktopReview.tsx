@@ -1,6 +1,9 @@
 "use client";
 
 import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPreview";
+import { CommentsRail, HideCommentsButton, commentsHiddenNow, setCommentsHidden, useCommentsHidden, useCommentsShortcut } from "./CommentsToggle";
+import { useComments } from "@/hooks/use-comments";
+import { useOpenAtNewest } from "@/components/creative-review/open-at-newest";
 import { useEffect, useRef } from "react";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { SharedFeedGrid } from "./SharedFeedGrid";
@@ -74,10 +77,22 @@ export function DesktopReview({
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0;
   }, [active?.id, controller.view]);
+  // Its comments open at the newest.
+  const cmtsList = useOpenAtNewest(active?.id, !!active);
+  // Folded away (CommentsToggle), to the open count: the team's unresolved
+  // threads, a visitor's every comment (all they see is open).
+  const commentsHidden = useCommentsHidden();
+  useCommentsShortcut(!!active);
+  const { data: teamComments } = useComments(team && active ? active.id : "");
+  const openComments = team ? (teamComments ?? []).filter((c) => !c.parent_id && !c.resolved_at).length : (active?.comments.length ?? 0);
+  // A pin picked on the artwork brings them back.
+  useEffect(() => {
+    if (controller.highlightedCommentId && commentsHiddenNow()) setCommentsHidden(false);
+  }, [controller.highlightedCommentId]);
 
   return (
     <div className="browser">
-      <div className="br-screen">
+      <div className={`br-screen${commentsHidden ? " cmtshidden" : ""}`}>
         <div className="dk-list">
           <div className="dk-lh">
             <ReviewBrandHeader
@@ -224,14 +239,15 @@ export function DesktopReview({
           <LinkHelp />
           {/* The team, signed in: the post's own comments (phase150). */}
           {active && team ? (
-            <TeamComments creativeId={active.id} controller={controller} canAnnotate={hasPictures(active)} />
+            <TeamComments creativeId={active.id} controller={controller} canAnnotate={hasPictures(active)} hideable />
           ) : (
             <>
               <div className="dk-sh">
                 <b>Comments</b>
                 <span className="n">{active?.comments.length ?? 0}</span>
+                <HideCommentsButton />
               </div>
-              <div className="dk-cmts">
+              <div className="dk-cmts" ref={cmtsList}>
                 {active?.comments.length === 0 && (
                   <p className="sub">No comments yet.</p>
                 )}
@@ -248,6 +264,7 @@ export function DesktopReview({
               {active && <GuestComposer controller={controller} variant="desktop" />}
             </>
           )}
+          {commentsHidden && <CommentsRail open={openComments} />}
         </div>
       </div>
     </div>

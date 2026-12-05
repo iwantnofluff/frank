@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.142.0",
+    date: "2026-12-05",
+    title: "Hide the comments",
+    changes: [
+      "On a computer, the button at the right of the Comments header folds them into a slim tab showing how many are open, so the post has the room. Click the tab, or press C, to bring them back. It stays the way you left it.",
+      "A post's comments now open at the newest, by the comment box, with the older ones above.",
+    ],
+  },
+  {
     version: "1.141.6",
     date: "2026-12-05",
     title: "Comments panel lined up",

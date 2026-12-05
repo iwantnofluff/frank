@@ -42,9 +42,12 @@ export function TeamComments({
   creativeId,
   controller,
   canAnnotate = false,
+  hideable = false,
 }: {
   creativeId: string;
   controller: ReviewController;
+  // A button to fold the comments away (CommentsToggle).
+  hideable?: boolean;
   // Pin and Area, on a computer with a picture to place them on (phase184).
   canAnnotate?: boolean;
 }) {
@@ -64,6 +67,7 @@ export function TeamComments({
         creativeVersionId={latestVersionId}
         draft={controller.mark ? { anchor: controller.mark, creativeVersionId: latestVersionId } : null}
         onClearDraft={() => controller.setMark(null)}
+        hideable={hideable}
       />
     </div>
   );
