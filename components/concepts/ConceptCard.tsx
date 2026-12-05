@@ -7,24 +7,31 @@ import { DOWN_TAGS, UP_TAGS } from "@/lib/concepts";
 import { formatById } from "@/lib/formats";
 import { errorMessage } from "@/lib/errors";
 
-// A written-up idea (phase176; an idea until it's in the Table, phase182),
-// and reviewing it (phase178, the brief): thumbs up or
-// down with one-tap reason tags and a note, none required; pick one Text on
-// Image and one caption; edit it in place (Frank's version is kept);
-// Regenerate a replacement with that feedback; select it to add to the
-// planner. Once added, it says so and links to the post.
+// Its day, time and format: "Sat 2 Jan · 18:00 · Instagram Post".
+export function conceptWhen(c: ConceptRow): string {
+  const day = c.slot_date ? new Date(`${c.slot_date}T00:00:00Z`) : null;
+  return `${day ? day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "No date"}${c.slot_time ? ` · ${c.slot_time}` : ""}${c.format ? ` · ${formatById(c.format)?.label ?? c.format}` : ""}`;
+}
+
+// A concept, an idea written up (phase176), and reviewing it (phase178,
+// the brief): thumbs up or down with one-tap reason tags and a note, none
+// required; pick one Text on Image and one caption; edit it in place
+// (Frank's version is kept); Regenerate a replacement with that feedback;
+// Add to Table makes it a post (decided directly, 5 Dec 2026: on the
+// concept, as well as ticking several in the list). Once added, it says so
+// and links to the post.
 export function ConceptCard({
   concept: c,
   projectId,
-  selected,
-  onSelect,
+  adding = false,
+  onAdd,
   inFolder = false,
   canUnsave = false,
 }: {
   concept: ConceptRow;
   projectId: string;
-  selected: boolean;
-  onSelect: (on: boolean) => void;
+  adding?: boolean;
+  onAdd?: () => void;
   // In a Saved Ideas folder (phase182): Unsave, for its owner or an Owner
   // or Admin, in place of Save for Later.
   inFolder?: boolean;
@@ -35,7 +42,6 @@ export function ConceptCard({
   const [editing, setEditing] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const added = !!c.creative_id;
-  const day = c.slot_date ? new Date(`${c.slot_date}T00:00:00Z`) : null;
   const score = c.critic.score ?? null;
   const tags = c.rating === -1 ? DOWN_TAGS : c.rating === 1 ? UP_TAGS : [];
   const chain: [string, string | undefined | null][] = [
@@ -55,18 +61,12 @@ export function ConceptCard({
   ].filter(Boolean);
 
   return (
-    <article className={`concept-card${selected ? " selected" : ""}${added ? " added" : ""}`} aria-label={c.title}>
+    <article className={`concept-card concept-full${added ? " added" : ""}`} aria-label={c.title}>
       <div className="concept-top">
-        <label className="concept-pick">
-          {!added && (
-            <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} aria-label={`Select ${c.title}`} />
-          )}
-          <span className="concept-when">
-            {day ? day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "No date"}
-            {c.slot_time ? ` · ${c.slot_time}` : ""}
-            {c.format ? ` · ${formatById(c.format)?.label ?? c.format}` : ""}
-          </span>
-        </label>
+        <span className="concept-pick">
+          <span className="concept-label">Concept</span>
+          <span className="concept-when">{conceptWhen(c)}</span>
+        </span>
         <span className="concept-badges">
           {c.edited_at && <span className="tag blue">Edited</span>}
           {c.regenerated_from && <span className="tag blue">Regenerated</span>}
@@ -163,15 +163,23 @@ export function ConceptCard({
               <span className="concept-down">{THUMB}</span>
             </button>
             <span className="concept-spacer" />
+            {onAdd && !editing && (
+              <button type="button" className="btn primary sm" disabled={adding} onClick={onAdd}>
+                {adding ? "Adding…" : "Add to Table"}
+              </button>
+            )}
             {!editing && (
               <button type="button" className="btn sm" onClick={() => setEditing(true)}>
                 Edit
               </button>
             )}
-            <button type="button" className="btn sm" disabled={regenerate.isPending} onClick={() => regenerate.mutate({ conceptId: c.id })}>
-              {regenerate.isPending ? "Regenerating…" : "Regenerate"}
-            </button>
-            {inFolder ? (
+            {/* While editing, only the editor's own Save and Cancel. */}
+            {!editing && (
+              <button type="button" className="btn sm" disabled={regenerate.isPending} onClick={() => regenerate.mutate({ conceptId: c.id })}>
+                {regenerate.isPending ? "Regenerating…" : "Regenerate"}
+              </button>
+            )}
+            {editing ? null : inFolder ? (
               canUnsave && (
                 <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: false })}>
                   Unsave
@@ -179,7 +187,7 @@ export function ConceptCard({
               )
             ) : (
               <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: true })}>
-                Save for Later
+                Save
               </button>
             )}
           </div>

@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.143.0",
+    date: "2026-12-05",
+    title: "Concept Generator by stage",
+    changes: [
+      "The Concept Generator is laid out by stage: Ideas, then Concepts, then In the Table, with Saved apart, each tab showing how many are waiting.",
+      "New Ideas, at the top, asks Frank for more in a window.",
+      "Ideas are short cards under the set they came from: Write Up, Save or Dismiss each, or tick several and write them up together. Why This shows Frank's reasoning; a set's ⋯ menu has its dates, Hide and Delete.",
+      "Concepts show as a list beside the one you pick in full. Add to Table on a concept, or tick several and add them together. In the Table lists what's been added, with a link to each post.",
+      "Save for Later is now Save, and your own folder opens in Saved.",
+    ],
+  },
+  {
     version: "1.142.4",
     date: "2026-12-05",
     title: "A glow when you're mentioned",

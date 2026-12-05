@@ -18077,3 +18077,322 @@ button.help-link {
   right: 24px;
   z-index: 952;
 }
+
+/* The concept generator by stage (decided directly, 5 Dec 2026): Ideas →
+   Concepts → In the Table, and Saved apart, as tabs; New Ideas a window.
+   An idea is a short, warm note; a concept a full page with a blue edge,
+   so the two are never mistaken for each other. */
+.concept-title .concept-new {
+  margin-left: auto;
+}
+.stage-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 22px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-2);
+}
+.stage-flow,
+.stage-side,
+.stage-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stage-arrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stage-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 14.2px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.stage-tab:hover {
+  border-color: var(--action);
+}
+.stage-tab[aria-selected="true"] {
+  border-color: var(--action);
+  background: var(--action-soft);
+  color: var(--action);
+}
+.stage-n {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--canvas);
+  font-size: 12.2px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+.stage-tab[aria-selected="true"] .stage-n {
+  background: var(--action);
+  color: #fff;
+}
+.stage-bar {
+  min-height: 30px;
+}
+.stage-lead {
+  margin: 0 0 14px;
+}
+.stage-empty {
+  padding: 40px 0;
+}
+.stage-empty .linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  cursor: pointer;
+}
+/* A set's heading: what was asked, then More Ideas and its menu. */
+.idea-set {
+  margin: 0 0 26px;
+}
+.idea-set-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+.idea-set-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.idea-set-t b {
+  font-size: 15.2px;
+  font-weight: 600;
+}
+.idea-set-idea {
+  font-weight: 500;
+  color: var(--muted);
+}
+.idea-set-t > span {
+  font-size: 12.7px;
+  color: var(--muted);
+}
+.idea-set-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.idea-set.done {
+  margin-bottom: 12px;
+}
+.idea-set.done .idea-set-t b {
+  font-size: 14.2px;
+}
+.stage-earlier {
+  margin-top: 30px;
+  color: var(--muted);
+}
+.idea-set .concept-dates {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 13.2px;
+}
+.idea-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.idea-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+  background: var(--hl);
+  border: 1px solid #f1e4c4;
+  border-radius: 10px;
+}
+.idea-card.ticked {
+  border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action);
+}
+.idea-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.idea-top input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--action);
+}
+.idea-card h3 {
+  margin: 0;
+  font-size: 14.7px;
+  font-weight: 600;
+}
+.idea-why summary {
+  cursor: pointer;
+  font-size: 12.7px;
+  color: var(--action);
+  list-style: none;
+}
+.idea-why summary::-webkit-details-marker {
+  display: none;
+}
+.idea-why[open] summary {
+  margin-bottom: 6px;
+}
+.idea-card .idea-acts {
+  margin-top: auto;
+  border-top-color: #f1e4c4;
+}
+/* A concept in full: a blue edge and its label. */
+.concept-full {
+  border-left: 4px solid var(--action);
+}
+.concept-label {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--blue-bg);
+  color: var(--action);
+  font-size: 11.7px;
+  font-weight: 600;
+}
+.concept-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Concepts: the list beside the one picked in full; above it, narrower. */
+.concept-split {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .concept-split {
+    grid-template-columns: 1fr;
+  }
+}
+.concept-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.concept-li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+}
+.concept-li + .concept-li {
+  border-top: 1px solid var(--line);
+}
+.concept-li.on {
+  border-left-color: var(--action);
+  background: var(--action-soft);
+}
+.concept-li input {
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  accent-color: var(--action);
+}
+.concept-li-b {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.concept-li-b b {
+  font-size: 14.2px;
+  font-weight: 600;
+}
+.concept-li-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+/* In the Table: a record, a line each. */
+.added-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.added-list li {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+}
+.added-list li + li {
+  border-top: 1px solid var(--line);
+}
+.added-list b {
+  font-weight: 600;
+}
+.added-by {
+  font-size: 12.7px;
+  color: var(--muted);
+}
+.added-list a {
+  font-size: 13.2px;
+  color: var(--action);
+}
+.saved-ideas .saved-folders {
+  margin: 0 0 14px;
+}
+.saved-ideas .concept-sub:first-of-type {
+  margin-top: 0;
+}
+.modal .concept-form {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal .concept-form .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* In the window: When's two choices on one line. */
+.modal .concept-row {
+  grid-template-columns: auto minmax(0, 1fr) 110px;
+}

@@ -45,7 +45,7 @@ test("the gate and the plan keep the generator closed until it can run", async (
   await page.getByRole("link", { name: "Concept Generator", exact: true }).click();
   await page.waitForURL(url);
   await expect(page.locator(".kb-gate")).toContainText("Before Frank can suggest concepts", { timeout: 20_000 });
-  await expect(page.getByRole("button", { name: /^Suggest 8 Ideas/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "+ New Ideas" })).toBeDisabled();
   const refused = await page.request.post(`${APP_URL}/api/ai/concepts`, {
     data: { projectId: frank.projectId, month: "2026-11-01", quantity: 2, platforms: ["instagram"] },
   });
@@ -99,16 +99,32 @@ test("asking for concepts sends the choices; the cards show the chain, claims an
   await expect(card.locator(".concept-chain")).toContainText("Lever Liking");
   await expect(card).toContainText("Proof Bank: Certificates");
   await expect(card.locator(".concept-flag")).toHaveText("Not in the Proof Bank: small squads");
-  await expect(page.locator(".concept-dates summary")).toHaveText("Dates Frank considered (1 used)");
+  // A written-up concept is a Concept, on its own tab (decided directly,
+  // 5 Dec 2026), the page opening there with no ideas waiting.
+  await expect(card.locator(".concept-label")).toHaveText("Concept");
+  await expect(page.getByRole("tab", { name: /Concepts/ })).toHaveAttribute("aria-selected", "true");
+  // Its set, with nothing left to decide, under Ideas' Earlier Sets; the
+  // dates Frank considered in its menu.
+  await page.getByRole("tab", { name: /Ideas/ }).click();
+  const set = page.locator(".idea-set", { hasText: "Nov 2026" });
+  await expect(set).toContainText("Nothing left to decide");
+  await expect(set).toContainText("1 in Concepts");
+  await set.getByTitle("Set options").click();
+  await set.getByRole("button", { name: "Dates Frank Considered" }).click();
+  await expect(set.locator(".concept-dates li")).toHaveText("Diwali · 2026-11-08 · used: Big");
   // Its title, and a link straight to the client's Knowledge (direct instruction).
   await expect(page.getByRole("heading", { name: "Concept Generator", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Knowledge", exact: true })).toHaveAttribute("href", `/clients/${frank.clientId}/settings/knowledge`);
 
-  await page.getByRole("button", { name: "Facebook" }).click();
-  await page.getByLabel("How Many").fill("3");
-  await page.getByLabel(/A Rough Idea/).fill("Coaches for Diwali");
-  await page.getByRole("button", { name: /^Suggest 3 Ideas/ }).click();
+  // Asked from New Ideas, a window; it closes once they're on their way.
+  await page.getByRole("button", { name: "+ New Ideas" }).click();
+  const ask = page.getByRole("dialog", { name: "New Ideas" });
+  await ask.getByRole("button", { name: "Facebook" }).click();
+  await ask.getByLabel("How Many").fill("3");
+  await ask.getByLabel(/A Rough Idea/).fill("Coaches for Diwali");
+  await ask.getByRole("button", { name: /^Suggest 3 Ideas/ }).click();
   await expect.poll(() => sent.length).toBe(1);
+  await expect(ask).toHaveCount(0);
   expect(sent[0]).toMatchObject({ projectId: frank.projectId, quantity: 3, platforms: ["instagram", "facebook"], idea: "Coaches for Diwali", date: null });
 
   // A client can't read them.
@@ -154,11 +170,15 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
     .single();
   const row = async () =>
     (await admin.from("concepts").select("rating, tags, note, picked_toi, picked_copy, title, original, creative_id, added_at").eq("id", concept!.id).single()).data!;
+  // A second, later, added by ticking it in the list.
+  await s.from("concepts").insert({ request_id: req!.id, client_id: frank.clientId, slot_date: "2026-12-20", title: "Second Concept", text_on_image: [], copy_options: [], chain: {}, critic: { score: 8, verdict: "keep" } });
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  // The list beside the one open in full, the earliest first.
+  await expect(page.locator(".concept-li b")).toHaveText(["Rain can't stop us", "Second Concept"], { timeout: 20_000 });
   const card = page.locator(".concept-card").first();
-  await expect(card).toContainText("Rain can't stop us", { timeout: 20_000 });
+  await expect(card).toContainText("Rain can't stop us");
   await card.getByRole("button", { name: "Thumbs down" }).click();
   await card.getByRole("button", { name: "Weak hook" }).click();
   await card.getByLabel("Note").fill("Lean on the coaches");
@@ -181,13 +201,26 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   await expect(card.locator(".concept-by")).toHaveText("Thumbs up from E2E Staff · Edited by E2E Staff");
   await expect.poll(async () => (await row()).original?.title).toBe("Rain can't stop us");
 
-  await card.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Add Selected to Table (1)" }).click();
-  await expect(card).toContainText("In the Table, added by E2E Staff.", { timeout: 20_000 });
+  // Add to Table on the concept: it moves to In the Table, the next one open.
+  await card.getByRole("button", { name: "Add to Table" }).click();
+  await expect(page.getByText("1 added to the Table at Concept.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".concept-li b")).toHaveText(["Second Concept"]);
+  await expect(page.getByRole("tab", { name: /In the Table/ })).toContainText("1");
   const { data: post } = await admin.from("creatives").select("id, stage, format, concept, slide_text, scheduled_at").eq("id", (await row()).creative_id!).single();
   expect(post).toMatchObject({ stage: 1, format: "ig_reel", slide_text: ["Never miss a session"] });
   expect(post!.concept).toBe("Kids on indoor turf in the rain.\n\nCaption: Caption two.\n\nApproach: Uninterrupted training.");
   expect((await admin.from("copy_versions").select("id").eq("creative_id", post!.id)).data).toEqual([]);
+
+  // Ticked in the list, then added together.
+  await page.getByLabel("Tick Second Concept").check();
+  await page.getByRole("button", { name: "Add Ticked to Table (1)" }).click();
+  await expect(page.getByText("No concepts waiting")).toBeVisible({ timeout: 20_000 });
+  // In the Table: a line each, who added it, and the way to the post.
+  await page.getByRole("tab", { name: /In the Table/ }).click();
+  const line = page.locator(".added-list li", { hasText: "Rain can't stop our coaches" });
+  await expect(line).toContainText("Added by E2E Staff");
+  await expect(line.getByRole("link", { name: "Open the post" })).toHaveAttribute("href", `/creatives/${post!.id}`);
+  await expect(page.locator(".added-list li")).toHaveCount(2);
 
   // Already added: no Regenerate, and the route refuses before calling a model.
   const refused = await page.request.post(`${APP_URL}/api/ai/concepts/regenerate`, { data: { conceptId: concept!.id } });
@@ -195,10 +228,11 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   expect((await refused.json()).error).toBe("This concept is already in the planner");
 });
 
-// Ideas before concepts (phase179, decided directly): OK, Hold or Dismiss
-// each; Write Up OK'd sends only the OK'd; More Ideas replaces dismissed
-// ones; the routes refuse what they can't use before any AI call.
-test("ideas are OK'd, held or dismissed, and only the OK'd are written up", async ({ page, frank }) => {
+// Ideas before concepts (phase179, decided directly): tick, Save or Dismiss
+// each; Write Up Ticked sends only the ticked (the tick is the stored OK);
+// Write Up on one card ticks it and sends it alone; More Ideas replaces
+// dismissed ones; the routes refuse what they can't use before any AI call.
+test("ideas are ticked, saved or dismissed, and only the ticked are written up", async ({ page, frank }) => {
   test.setTimeout(120_000);
   await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
   await fillGate(frank);
@@ -242,22 +276,25 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
   const card = (t: string) => page.locator(".idea-card", { hasText: t });
   await expect(card("Coach Drills")).toContainText("Coach Drills, in a line.", { timeout: 20_000 });
-  await expect(page.getByRole("button", { name: /^Write Up OK.d$/ })).toBeDisabled();
-  await expect(page.locator(".concept-req-h")).toContainText("by E2E Staff");
-  await card("Coach Drills").getByRole("button", { name: "OK", exact: true }).click();
-  // Save for Later (phase182, in place of Hold): into my folder, out of the set.
-  await card("Parent Questions").getByRole("button", { name: "Save for Later" }).click();
+  await expect(page.getByRole("button", { name: /^Write Up \d+ Ticked/ })).toHaveCount(0);
+  await expect(page.locator(".idea-set-h")).toContainText("by E2E Staff");
+  // Why This folds the chain away until asked.
+  await expect(card("Coach Drills").locator(".concept-chain")).toBeHidden();
+  await card("Coach Drills").getByText("Why This").click();
+  await expect(card("Coach Drills").locator(".concept-chain")).toContainText("WIIFM Better coaching");
+  await card("Coach Drills").getByLabel("Tick Coach Drills").check();
+  // Save (phase182): into my folder, out of the set.
+  await card("Parent Questions").getByRole("button", { name: "Save", exact: true }).click();
   await card("Ground Poll").getByRole("button", { name: "Dismiss" }).click();
-  await expect(card("Coach Drills").locator(".tag")).toHaveText("OK’d");
-  await expect(card("Coach Drills").locator(".concept-by")).toHaveText("OK’d by E2E Staff");
+  await expect(card("Coach Drills").locator(".concept-by")).toHaveText("Ticked by E2E Staff");
+  await expect(page.locator(".idea-set .idea-card", { hasText: "Parent Questions" })).toHaveCount(0);
+  await expect(page.locator(".idea-set-h")).toContainText("1 saved");
+  // In Saved, my folder, open.
+  await page.getByRole("tab", { name: /Saved/ }).click();
   const folder = page.locator(".saved-ideas");
-  // Named in full in the heading, closed until picked (direct instruction).
-  await expect(folder.getByRole("button", { name: "E2E Staff · 1" })).toHaveAttribute("aria-pressed", "false");
-  await expect(folder.locator(".idea-card")).toHaveCount(0);
-  await folder.getByRole("button", { name: "E2E Staff · 1" }).click();
+  await expect(folder.getByRole("button", { name: "E2E Staff · 1" })).toHaveAttribute("aria-pressed", "true");
   await expect(folder.locator(".idea-card", { hasText: "Parent Questions" })).toBeVisible();
-  await expect(page.locator(".concept-req .idea-card", { hasText: "Parent Questions" })).toHaveCount(0);
-  await expect(page.locator(".concept-req-h")).toContainText("1 saved for later");
+  await page.getByRole("tab", { name: /Ideas/ }).click();
   await page.locator(".idea-dismissed-list summary").click();
   await page.locator(".idea-dismissed").getByRole("button", { name: "Doesn't fit the date" }).click();
   await expect.poll(states).toEqual({ "Coach Drills": ["ok", []], "Parent Questions": ["idea", []], "Ground Poll": ["dismissed", ["Doesn't fit the date"]] });
@@ -265,7 +302,7 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   expect((await admin.from("concepts").select("saved_by").eq("id", id("Parent Questions")).single()).data!.saved_by).toBe(staffId);
   await expect(page.getByRole("button", { name: /^More Ideas \(1\)/ })).toBeEnabled();
 
-  await page.getByRole("button", { name: /^Write Up OK.d \(1\)/ }).click();
+  await page.getByRole("button", { name: "Write Up 1 Ticked" }).click();
   await expect.poll(() => sent).toEqual([{ conceptIds: [id("Coach Drills")] }]);
 
   // Undo brings a dismissed idea back.
@@ -273,12 +310,18 @@ test("ideas are OK'd, held or dismissed, and only the OK'd are written up", asyn
   await expect(card("Ground Poll")).toBeVisible();
   await expect.poll(async () => (await states())["Ground Poll"]).toEqual(["idea", []]);
 
-  // Refused before any AI call: an idea neither OK'd nor saved isn't written
-  // up; More Ideas with nothing dismissed; Regenerate on an idea.
+  // Refused before any AI call: an idea neither ticked nor saved isn't
+  // written up; More Ideas with nothing dismissed; Regenerate on an idea.
   const call = (path: string, data: unknown) => page.request.post(`${APP_URL}/api/ai/concepts/${path}`, { data });
   expect((await call("write", { conceptIds: [id("Ground Poll")] })).status()).toBe(409);
   expect((await call("more", { requestId: req!.id })).status()).toBe(409);
   expect((await call("regenerate", { conceptId: id("Ground Poll") })).status()).toBe(409);
+
+  // Write Up on a card: ticked, then sent on its own.
+  await card("Ground Poll").getByRole("button", { name: "Write Up" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual({ conceptIds: [id("Ground Poll")] });
+  await expect.poll(async () => (await states())["Ground Poll"]).toEqual(["ok", []]);
 });
 
 // Hide and Delete a set (phase181, decided directly: both). Hide is anyone
@@ -304,20 +347,25 @@ test("a set is hidden and shown again, or deleted by an Admin; a User can't dele
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
-  const block = (t: string) => page.locator(".concept-req", { hasText: t });
+  const block = (t: string) => page.locator(".idea-set", { hasText: t });
+  // Hide, Show and Delete are in each set's menu (decided directly, 5 Dec 2026).
+  const menu = async (t: string, item: string) => {
+    await block(t).getByTitle("Set options").click();
+    await block(t).getByRole("button", { name: item }).click();
+  };
   await expect(block("Jan 2027")).toBeVisible({ timeout: 20_000 });
 
   // Hide: gone from view, kept, and back on asking.
-  await block("Dec 2026").getByRole("button", { name: "Hide" }).click();
+  await menu("Dec 2026", "Hide Set");
   await expect(block("Dec 2026")).toHaveCount(0);
   expect((await admin.from("concept_requests").select("hidden_at").eq("id", dec).single()).data!.hidden_at).not.toBeNull();
   await page.getByRole("button", { name: "Show hidden sets (1)" }).click();
   await expect(block("Dec 2026").locator(".tag", { hasText: "Hidden" })).toBeVisible();
-  await block("Dec 2026").getByRole("button", { name: "Show", exact: true }).click();
+  await menu("Dec 2026", "Show Set");
   await expect.poll(async () => (await admin.from("concept_requests").select("hidden_at").eq("id", dec).single()).data!.hidden_at).toBeNull();
 
   // Delete, confirmed: the set and its ideas are gone.
-  await block("Jan 2027").getByRole("button", { name: "Delete" }).click();
+  await menu("Jan 2027", "Delete Set");
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(block("Jan 2027")).toHaveCount(0);
   expect((await admin.from("concept_requests").select("id").eq("id", jan)).data).toEqual([]);
@@ -328,8 +376,9 @@ test("a set is hidden and shown again, or deleted by an Admin; a User can't dele
   const { data: m } = await admin.from("memberships").update({ role: "user" }).eq("user_id", staffId).eq("agency_id", frank.agencyId).select("id").single();
   await admin.from("staff_client_access").insert({ membership_id: m!.id, client_id: frank.clientId });
   await page.reload();
-  await expect(block("Dec 2026").getByRole("button", { name: "Hide" })).toBeVisible({ timeout: 20_000 });
-  await expect(block("Dec 2026").getByRole("button", { name: "Delete" })).toHaveCount(0);
+  await block("Dec 2026").getByTitle("Set options").click({ timeout: 20_000 });
+  await expect(block("Dec 2026").getByRole("button", { name: "Hide Set" })).toBeVisible();
+  await expect(block("Dec 2026").getByRole("button", { name: "Delete Set" })).toHaveCount(0);
   const u = anon();
   await u.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
   expect((await u.from("concept_requests").delete().eq("id", dec).select("id")).data ?? []).toEqual([]);
@@ -374,6 +423,7 @@ test("folders: saved ideas outlive their set; only the owner or an Admin unsaves
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+  await page.getByRole("tab", { name: /Saved/ }).click({ timeout: 20_000 });
   const saved = page.locator(".saved-ideas");
   await expect(saved.getByRole("button", { name: "E2E Staff · 1" })).toBeVisible({ timeout: 20_000 });
   await saved.getByRole("button", { name: "E2E Staff · 1" }).click();
@@ -387,6 +437,7 @@ test("folders: saved ideas outlive their set; only the owner or an Admin unsaves
   const { data: m } = await admin.from("memberships").update({ role: "user" }).eq("user_id", staffId).eq("agency_id", frank.agencyId).select("id").single();
   await admin.from("staff_client_access").insert({ membership_id: m!.id, client_id: frank.clientId });
   await page.reload();
+  await page.getByRole("tab", { name: /Saved/ }).click({ timeout: 20_000 });
   await saved.getByRole("button", { name: /· 1$/ }).nth(1).click({ timeout: 20_000 });
   await expect(saved.locator(".idea-card", { hasText: "Someone Else's" })).toBeVisible();
   await expect(saved.locator(".idea-card", { hasText: "Someone Else's" }).getByRole("button", { name: "Unsave" })).toHaveCount(0);
@@ -400,10 +451,10 @@ test("folders: saved ideas outlive their set; only the owner or an Admin unsaves
   await expect.poll(async () => (await admin.from("concepts").select("saved_at").eq("id", id("Mine To Keep")).single()).data!.saved_at).toBeNull();
 });
 
-// The newest set opens on arriving only while something in it needs
-// deciding (direct instruction): once its ideas are all saved, it stays
-// folded and says so.
-test("a set with nothing left to decide stays folded", async ({ page, frank }) => {
+// A set with nothing left to decide (its ideas saved, written up or
+// dismissed) moves under Earlier Sets, its heading saying so (decided
+// directly, 5 Dec 2026, in place of folding it).
+test("a set with nothing left to decide moves to Earlier Sets", async ({ page, frank }) => {
   test.setTimeout(90_000);
   await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
   await fillGate(frank);
@@ -418,14 +469,13 @@ test("a set with nothing left to decide stays folded", async ({ page, frank }) =
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
-  const head = page.locator(".concept-req-h");
-  await expect(head).toHaveAttribute("aria-expanded", "true", { timeout: 20_000 });
-  await page.locator(".concept-req .idea-card", { hasText: "Only Idea" }).getByRole("button", { name: "Save for Later" }).click();
-  await expect(head).toContainText("No ideas left for Dec 2026");
-  await expect(head).toContainText("1 saved for later");
-  await page.reload();
-  await expect(head).toHaveAttribute("aria-expanded", "false", { timeout: 20_000 });
-  await expect(page.locator(".concept-idea")).toHaveCount(0);
-  await head.click();
-  await expect(page.locator(".concept-idea")).toHaveText("Rough idea: Christmas");
+  const head = page.locator(".idea-set-h");
+  await expect(head).toContainText("Dec 2026 · Christmas", { timeout: 20_000 });
+  await expect(head).toContainText("1 idea to decide");
+  await expect(page.locator(".stage-earlier")).toHaveCount(0);
+  await page.locator(".idea-set .idea-card", { hasText: "Only Idea" }).getByRole("button", { name: "Save", exact: true }).click();
+  await expect(head).toContainText("Nothing left to decide");
+  await expect(head).toContainText("1 saved");
+  await expect(page.locator(".stage-earlier")).toHaveText("Earlier Sets");
+  await expect(page.getByText("No ideas waiting")).toBeVisible();
 });
