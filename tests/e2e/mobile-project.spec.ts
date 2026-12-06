@@ -63,10 +63,26 @@ test("on a phone the team sees the month's posts as cards: copy, Final Asset, ap
   await page.getByRole("button", { name: "Previous month" }).click();
   await expect(cards).toHaveCount(2);
 
-  // A platform with none of them.
-  await page.getByLabel("Platform").selectOption("linkedin");
+  // The table's Filters (direct instruction, 6 Dec 2026), all but
+  // Active/Archived: a platform with none of them, then only those with copy.
+  const filters = page.getByRole("button", { name: "Filters", exact: true });
+  await filters.click();
+  const menu = page.getByRole("dialog", { name: "Filters" });
+  for (const k of ["Status", "Language", "Platform", "Type", "Creatives", "Copy"]) await expect(menu.locator(".filters-k", { hasText: k })).toBeVisible();
+  await expect(menu.locator(".filters-k", { hasText: "Posts" })).toHaveCount(0);
+  expect((await menu.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+  await menu.getByLabel("Platform").selectOption("linkedin");
   await expect(cards).toHaveCount(0);
-  await page.getByLabel("Platform").selectOption("all");
+  await expect(page.getByText("Change the filters, or use the arrows to see another month.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Filters, some on" })).toBeVisible();
+  await menu.getByLabel("Platform").selectOption("all");
+  await menu.getByLabel("Copy").selectOption("yes");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("E2E Test Creative");
+  await menu.getByLabel("Copy").selectOption("all");
+  await expect(cards).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
 
   // See Post opens it.
   await first.getByRole("link", { name: "See Post" }).click();

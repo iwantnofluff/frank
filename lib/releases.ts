@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.9",
+    date: "2026-12-06",
+    title: "Filters on a phone",
+    changes: [
+      "On a phone, a project has the table's Filters button: Status, Language, Platform, Type, Creatives and Copy.",
+    ],
+  },
+  {
     version: "1.145.8",
     date: "2026-12-06",
     title: "No dead ends on a phone",

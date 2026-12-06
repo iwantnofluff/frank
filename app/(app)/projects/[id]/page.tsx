@@ -213,6 +213,7 @@ export default function ProjectPage({
             delivery={project.delivery}
             isStaff={confirmedStaff}
             projectId={id}
+            clientId={project.client_id ?? null}
             focusPostId={focusPost}
             initialMonth={askedMonth}
           />

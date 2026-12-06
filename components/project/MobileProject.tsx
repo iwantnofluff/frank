@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import { useCopyVersionsByCreative } from "@/hooks/use-copy-versions-by-creative";
+import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
 import { useHiddenStatusIds, useProjectStatuses, type StageStatus } from "@/hooks/use-stage-statuses";
 import { canApproveConcept } from "@/hooks/use-approve-concept";
@@ -12,7 +13,11 @@ import { exceptionLabel, isIdea, stageColor, stageLabel } from "@/lib/stage-labe
 import { publishDate } from "@/lib/publish-date";
 import { formatsLabel, postFormats } from "@/lib/formats";
 import { itemWord } from "@/lib/item-word";
-import { matchesFilter, ALL_STATUSES, PLATFORM_FILTERS, type PlatformFilter } from "@/lib/post-filters";
+import { matchesFilter, ALL_STATUSES, HAS_FILTERS, PLATFORM_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type StatusKey, type TypeFilter } from "@/lib/post-filters";
+import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
+import { FiltersMenu } from "@/components/project/FiltersMenu";
+import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
+import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { CopyCaptionChip } from "@/components/project/CopyCaptionChip";
 import { OpenAsset } from "@/components/project/OpenAsset";
 import { ApproveConceptButton } from "@/components/project/ApproveConceptButton";
@@ -33,12 +38,16 @@ const MONTH_NAMES = [
 // instruction). Today (direct instruction) goes to today's posts, else the
 // latest day before with one. No comments here (direct instruction): they're
 // on the post. The table's columns, views, Week and Calendar and selecting
-// stay on a computer, and so do Ideas (no date to file them under).
+// stay on a computer, and so do Ideas (no date to file them under). The
+// table's Filters button (direct instruction, 6 Dec 2026), with all of its
+// filters but Active/Archived (decided directly: archived posts stay on a
+// computer).
 export function MobileProject({
   creatives,
   delivery,
   isStaff,
   projectId,
+  clientId,
   focusPostId,
   initialMonth,
 }: {
@@ -47,6 +56,8 @@ export function MobileProject({
   delivery: "scheduled" | "continuous";
   isStaff: boolean;
   projectId: string;
+  // For the Language filter's starred languages.
+  clientId: string | null;
   // The post just come back from (?post=): its month, its card in view.
   focusPostId?: string | null;
   // A shared link's month (?month=, direct instruction).
@@ -56,21 +67,64 @@ export function MobileProject({
     const d = initialMonth ? new Date(initialMonth) : new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
+  const [statusFilter, setStatusFilter] = useState<StatusKey[]>(ALL_STATUSES);
+  const [showHidden, setShowHidden] = useState(false);
+  const [languageFilter, setLanguageFilter] = useState<LanguageKey[]>(ALL_LANGUAGE_KEYS);
   const [platform, setPlatform] = useState<PlatformFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
+  const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
+  const filtersOn =
+    statusFilter.length !== ALL_STATUSES.length ||
+    languageFilter.length !== ALL_LANGUAGE_KEYS.length ||
+    platform !== "all" ||
+    typeFilter !== "all" ||
+    creativeFilter !== "all" ||
+    copyFilter !== "all" ||
+    showHidden;
   const dateOf = (c: CreativeListRow) => (delivery === "continuous" ? c.due_on : c.scheduled_at);
 
-  // Posts on a status that hides them (phase143) aren't listed.
+  // Posts on a status that hides them (phase143) aren't listed, unless
+  // Show Hidden is ticked.
   const { data: hiddenStatuses } = useHiddenStatusIds();
-  // Every dated post the platform shows, in date order.
+  // Which posts have artwork and copy, looked up only while Creatives or
+  // Copy is filtering; every post shows until it's known.
+  const allIds = useMemo(() => creatives.map((c) => c.id), [creatives]);
+  const { data: artwork } = useArtworkByCreative(creativeFilter !== "all" ? allIds : []);
+  const { data: allCopies } = useCopyVersionsByCreative(copyFilter !== "all" ? allIds : []);
+  const withCreative = useMemo(
+    () => (creativeFilter !== "all" && artwork ? new Set(Object.keys(artwork).filter((id) => artwork[id])) : undefined),
+    [creativeFilter, artwork],
+  );
+  const withCopy = useMemo(
+    () => (copyFilter !== "all" && allCopies ? new Set(Object.keys(allCopies).filter((id) => allCopies[id]?.length)) : undefined),
+    [copyFilter, allCopies],
+  );
+  // Every dated post the filters show, in date order.
   const dated = useMemo(
     () =>
       creatives
-        .filter((c) => !isIdea(c) && dateOf(c) && matchesFilter(c, { statuses: ALL_STATUSES, platform, hidden: hiddenStatuses }))
+        .filter(
+          (c) =>
+            !isIdea(c) &&
+            dateOf(c) &&
+            matchesFilter(c, {
+              statuses: statusFilter,
+              platform,
+              hidden: showHidden ? undefined : hiddenStatuses,
+              languages: languageFilter,
+              type: typeFilter,
+              creative: creativeFilter,
+              copy: copyFilter,
+              withCreative,
+              withCopy,
+            }),
+        )
         .map((c) => ({ c, dt: new Date(delivery === "continuous" ? `${c.due_on}T00:00:00` : (c.scheduled_at as string)) }))
         .sort((a, b) => a.dt.getTime() - b.dt.getTime()),
     // dateOf reads only delivery.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [creatives, delivery, platform, hiddenStatuses],
+    [creatives, delivery, statusFilter, platform, showHidden, hiddenStatuses, languageFilter, typeFilter, creativeFilter, copyFilter, withCreative, withCopy],
   );
   // Back from a post's page (direct instruction): its month, its card
   // brought into view and lit (useFocusRow).
@@ -137,24 +191,62 @@ export function MobileProject({
             Today
           </button>
         </div>
-        <select
-          className="mproj-platform"
-          aria-label="Platform"
-          value={platform}
-          onChange={(e) => setPlatform(e.target.value as PlatformFilter)}
-        >
-          {PLATFORM_FILTERS.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </select>
+        <FiltersMenu active={filtersOn}>
+          <div className="filters-row">
+            <span className="filters-k">Status</span>
+            <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+          </div>
+          <div className="filters-row">
+            <span className="filters-k">Language</span>
+            <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={clientId} />
+          </div>
+          <div className="filters-row">
+            <span className="filters-k">Platform</span>
+            <select className="sort" value={platform} aria-label="Platform" onChange={(e) => setPlatform(e.target.value as PlatformFilter)}>
+              {PLATFORM_FILTERS.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="filters-row">
+            <span className="filters-k">Type</span>
+            <select className="sort" value={typeFilter} aria-label="Type" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>
+              {TYPE_FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="filters-row">
+            <span className="filters-k">Creatives</span>
+            <select className="sort" value={creativeFilter} aria-label="Creatives" onChange={(e) => setCreativeFilter(e.target.value as HasFilter)}>
+              {HAS_FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="filters-row">
+            <span className="filters-k">Copy</span>
+            <select className="sort" value={copyFilter} aria-label="Copy" onChange={(e) => setCopyFilter(e.target.value as HasFilter)}>
+              {HAS_FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </FiltersMenu>
       </div>
 
       {posts.length === 0 && (
         <div className="empty">
           <b>No {itemWord(delivery).manyLower} in {MONTH_NAMES[anchor.getMonth()].slice(0, 3)}</b>
-          <span>Use the arrows to see another month.</span>
+          <span>{filtersOn ? "Change the filters, or use the arrows to see another month." : "Use the arrows to see another month."}</span>
         </div>
       )}
 
