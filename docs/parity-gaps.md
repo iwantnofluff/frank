@@ -7754,3 +7754,15 @@ Asked directly: with Mentions added, All, Unread, Read and Mentions no longer ma
 Deleting read ones was the Read pill's. It now sits on the list's Read heading: **Select** brings up tick boxes on the read ones, with a tick-all box on the heading, Delete (n) and Done. Without Select the list has no tick boxes, as All never had them. Closing the panel ends selecting. The one-tap "only unread" view is gone; unread always heads the list.
 
 **Verified**: `notifications-purge.spec.ts` rewritten for it: pills "All (2)" and "Mentions (1)" with an unread mention and four read approvals, Unread then Read, Mentions showing just the mention, the client filter's counts and list, no tick boxes until Select, then deleting one, another, and the rest with tick-all, the counts unchanged by deleting read ones. Looked at on a computer, with Select on, and on a 390px phone. `notifications-purge`, `client-notifications`, `phone-bar`, `updates`, `artwork-removal` and `tips` pass on the local test database (`client-notifications` failed once beside the others and passed on rerun).
+
+## Notifications: Mark All Read on the pills' row on a phone (1.145.11)
+
+Asked directly: with only All and Mentions (1.145.10), Mark All Read fits beside them on a phone, so it's back at the row's right end, as on a computer, rather than on its own line under the pills (5 Dec 2026). The pills stay 16px under the header.
+
+**Verified**: `phone-bar.spec.ts` now checks, on a 390px phone, that Mark All Read is centred on the pills' row and inside the screen. Looked at on a 390px phone. `phone-bar` and `notifications-purge` pass on the local test database.
+
+## A phone's header: a bigger menu icon, the logo further right (1.145.11)
+
+Asked directly: on a phone the ☰ menu icon is a little bigger, 22px to 26px (its button stays 35px), and Frank's logo moves a little right, from 48px to 56px from the edge, giving it more room from the icon.
+
+**Verified**: looked at on a 390px phone: the menu button at 8px, 35px square, the logo at 56px. `nav-rail`, `mobile-shell`, `phone-bar` and `header` pass on the local test database.

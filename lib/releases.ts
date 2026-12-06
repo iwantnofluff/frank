@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.11",
+    date: "2026-12-06",
+    title: "A tidier phone header",
+    changes: [
+      "On a phone, Mark All Read sits on the same row as the All and Mentions pills.",
+      "On a phone, the menu icon is a little bigger, with more room before Frank's logo.",
+    ],
+  },
+  {
     version: "1.145.10",
     date: "2026-12-06",
     title: "Simpler Notifications",
