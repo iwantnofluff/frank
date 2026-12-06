@@ -24,7 +24,7 @@ function clientOf(n: NotificationRow): string {
   return n.creative?.project?.client?.name ?? n.mention?.project.client ?? "";
 }
 
-type Tab = "all" | "unread" | "read" | "mentions";
+type Tab = "all" | "mentions";
 
 // Someone @mentioning you, in a post's comment or a project's Discussion.
 const isMention = (n: NotificationRow) => n.kind === "comment_mention" || n.kind === "discussion_mention";
@@ -32,10 +32,11 @@ const isMention = (n: NotificationRow) => n.kind === "comment_mention" || n.kind
 // The prototype's #notif: a panel under the bell, newest first, unread on
 // a blue wash, with Mark All Read. Opening one marks it read and opens its
 // window. Opens and closes with the menus' motion (hooks/use-presence.ts).
-// All, Unread, Read and Mentions (decided directly, 5 Dec 2026: every
-// mention of you, read or not) with their counts, Mark All Read on their
-// row (under them on a phone); read
-// ones selectable and deletable. On a computer (decided directly, 5 Dec
+// All and Mentions (decided directly, 6 Dec 2026, in place of All,
+// Unread, Read and Mentions, which mixed read or not with what kind): each
+// counting what's unread, its list Unread then Read. Mark All Read on their
+// row (under them on a phone); read ones selectable and deletable from
+// Select on the Read heading. On a computer (decided directly, 5 Dec
 // 2026) its title above, and after Mark All Read a filter by client; a
 // phone has neither, its bar naming it. No settings (My Profile →
 // Notifications).
@@ -61,6 +62,9 @@ export function NotificationsPanel({
   const unread = items.filter((n) => !n.read_at);
   const [tab, setTab] = useState<Tab>("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Tick boxes on the read ones only once Select is pressed, so the list
+  // stays plain (direct instruction: tick boxes were the Read tab's).
+  const [selecting, setSelecting] = useState(false);
   const phone = usePhoneScreen();
   const [filterOpen, setFilterOpen] = useState(false);
   const [clients, setClients] = useState<Set<string>>(new Set());
@@ -96,18 +100,26 @@ export function NotificationsPanel({
 
   const unreadItems = shown.filter((n) => !n.read_at);
   const readItems = shown.filter((n) => n.read_at);
+  // Each pill counts what's unread in it.
   const counts = {
-    unread: unreadItems.length,
-    read: readItems.length,
-    all: unreadItems.length + readItems.length,
-    mentions: shown.filter(isMention).length,
+    all: unreadItems.length,
+    mentions: unreadItems.filter(isMention).length,
   };
   // What the list shows: Mentions as All, just the mentions.
   const listUnread = tab === "mentions" ? unreadItems.filter(isMention) : unreadItems;
   const listRead = tab === "mentions" ? readItems.filter(isMention) : readItems;
   // Only what's selected and still in view counts.
-  const chosen = readItems.filter((n) => selected.has(n.id)).map((n) => n.id);
-  const allChosen = readItems.length > 0 && chosen.length === readItems.length;
+  const chosen = listRead.filter((n) => selected.has(n.id)).map((n) => n.id);
+  const allChosen = listRead.length > 0 && chosen.length === listRead.length;
+  // Closing the panel ends selecting.
+  if (!open && selecting) {
+    setSelecting(false);
+    setSelected(new Set());
+  }
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected(new Set());
+  };
   const row = (n: NotificationRow) => {
     const post = n.creative;
     const client = post?.project?.client?.name ?? n.mention?.project.client ?? "";
@@ -166,8 +178,8 @@ export function NotificationsPanel({
         </span>
       </button>
     );
-    // Tick boxes only on the Read tab (direct instruction).
-    if (!n.read_at || tab !== "read") return button;
+    // Tick boxes only while selecting the read ones.
+    if (!n.read_at || !selecting) return button;
     return (
       <div className="nrow-sel" key={n.id}>
         <input
@@ -193,18 +205,19 @@ export function NotificationsPanel({
       {/* The pills and Mark All Read on one row (decided directly, 5 Dec
           2026), then on a computer the filter. */}
       <div className="notif-tabs" role="group" aria-label="Show">
-        {(["all", "unread", "read", "mentions"] as const).map((t) => (
+        {(["all", "mentions"] as const).map((t) => (
           <button
             key={t}
             type="button"
             className="chip"
             aria-pressed={tab === t}
+            aria-label={`${t === "all" ? "All" : "Mentions"}, ${counts[t]} unread`}
             onClick={() => {
               setTab(t);
               setSelected(new Set());
             }}
           >
-            {t === "all" ? "All" : t === "unread" ? "Unread" : t === "read" ? "Read" : "Mentions"} ({counts[t]})
+            {t === "all" ? "All" : "Mentions"} ({counts[t]})
           </button>
         ))}
         <div className="grow" />
@@ -250,43 +263,51 @@ export function NotificationsPanel({
         </div>
       )}
       <div className="notif-b">
-        {counts[tab] === 0 && (
+        {listUnread.length + listRead.length === 0 && (
           <p className="notif-empty">
-            {filtering
-              ? "Nothing matches the filter."
-              : tab === "read"
-                ? "Nothing read yet."
-                : tab === "mentions"
-                  ? "No one has mentioned you."
-                  : "You're all caught up."}
+            {filtering ? "Nothing matches the filter." : tab === "mentions" ? "No one has mentioned you." : "You're all caught up."}
           </p>
         )}
-        {tab !== "read" && listUnread.length > 0 && <div className="notif-sec">Unread</div>}
+        {listUnread.length > 0 && <div className="notif-sec">Unread</div>}
         {/* Unread, then Read (direct instruction): a read one stays in
             the bell until the workspace's keep time passes (phase90). */}
-        {tab !== "read" && listUnread.map(row)}
-        {(tab === "all" || tab === "mentions") && listRead.length > 0 && <div className="notif-sec">Read</div>}
-        {tab === "read" && readItems.length > 0 && (
+        {listUnread.map(row)}
+        {listRead.length > 0 && (
           <div className="notif-sec notif-readh">
-            <label className="notif-all">
-              <input
-                type="checkbox"
-                aria-label="Select all read"
-                checked={allChosen}
-                onChange={() => setSelected(allChosen ? new Set() : new Set(readItems.map((n) => n.id)))}
-              />
-              All
-            </label>
-            <div className="grow" />
-            {chosen.length > 0 && (
-              <button
-                type="button"
-                className="linkbtn danger"
-                disabled={remove.isPending}
-                onClick={() => remove.mutate(chosen, { onSuccess: () => setSelected(new Set()) })}
-              >
-                {remove.isPending ? "Deleting…" : `Delete (${chosen.length})`}
-              </button>
+            {selecting ? (
+              <>
+                <label className="notif-all">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all read"
+                    checked={allChosen}
+                    onChange={() => setSelected(allChosen ? new Set() : new Set(listRead.map((n) => n.id)))}
+                  />
+                  Read
+                </label>
+                <div className="grow" />
+                {chosen.length > 0 && (
+                  <button
+                    type="button"
+                    className="linkbtn danger"
+                    disabled={remove.isPending}
+                    onClick={() => remove.mutate(chosen, { onSuccess: () => setSelected(new Set()) })}
+                  >
+                    {remove.isPending ? "Deleting…" : `Delete (${chosen.length})`}
+                  </button>
+                )}
+                <button type="button" className="linkbtn" onClick={stopSelecting}>
+                  Done
+                </button>
+              </>
+            ) : (
+              <>
+                Read
+                <div className="grow" />
+                <button type="button" className="linkbtn" onClick={() => setSelecting(true)}>
+                  Select
+                </button>
+              </>
             )}
           </div>
         )}
@@ -299,7 +320,7 @@ export function NotificationsPanel({
               : "Couldn\u2019t delete these. Please try again, or contact support if it keeps happening."}
           </p>
         )}
-        {tab !== "unread" && listRead.map(row)}
+        {listRead.map(row)}
       </div>
     </div>
   );

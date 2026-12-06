@@ -5,7 +5,8 @@ import { test, expect, APP_URL } from "./fixtures";
 // leaving after the workspace's keep time (phase90): set in Settings →
 // General → Notifications, removed by the daily run. Its All / Unread /
 // Read counts and deleting read ones (phase91); the filter by person and
-// client went on 5 Dec 2026 (decided directly).
+// client went on 5 Dec 2026 (decided directly). All and Mentions only, each
+// counting what's unread (decided directly, 6 Dec 2026).
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -28,8 +29,8 @@ test("the bell splits Unread and Read, and read ones go after the workspace's ke
   await page.goto(`${APP_URL}/dashboard`);
   await page.getByRole("button", { name: /Notifications/ }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
-  await expect(panel.locator(".notif-sec")).toHaveText(["Unread", "Read"]);
-  await expect(panel.locator(".notif-tabs .chip")).toHaveText(["All (3)", "Unread (1)", "Read (2)", "Mentions (0)"]);
+  await expect(panel.locator(".notif-sec")).toHaveText(["Unread", /^Read/]);
+  await expect(panel.locator(".notif-tabs .chip")).toHaveText(["All (1)", "Mentions (0)"]);
   await expect(panel.locator(".nrow.unread")).toHaveCount(1);
   await expect(panel.locator(".nrow:not(.unread)")).toHaveCount(2);
 
@@ -79,9 +80,9 @@ test("the bell counts, and deletes selected read ones", async ({ page, frank }) 
   const { data: oc } = await admin.from("creatives").insert({ project_id: op!.id, name: "Other Client's post", format: "ig_feed", stage: 5, created_by: staffId, approved_by_name: "Olu Client" }).select("id").single();
   await admin.from("notifications").insert({ agency_id: frank.agencyId, user_id: staffId, kind: "client_approval", creative_id: oc!.id, created_at: now, read_at: now });
 
-  // A mention of them, read (decided directly, 5 Dec 2026: Mentions).
+  // A mention of them, unread (decided directly, 5 Dec 2026: Mentions).
   const mentionComment = await frank.insertCommentAsStaff("A note for you.", "public");
-  await admin.from("notifications").insert({ agency_id: frank.agencyId, user_id: staffId, kind: "comment_mention", creative_id: frank.creativeId, comment_id: mentionComment, created_at: now, read_at: now });
+  await admin.from("notifications").insert({ agency_id: frank.agencyId, user_id: staffId, kind: "comment_mention", creative_id: frank.creativeId, comment_id: mentionComment, created_at: now, read_at: null });
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await frank.loginAsStaff(page);
@@ -89,15 +90,18 @@ test("the bell counts, and deletes selected read ones", async ({ page, frank }) 
   await page.getByRole("button", { name: /Notifications/ }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
   const chips = panel.locator(".notif-tabs .chip");
-  await expect(chips).toHaveText(["All (6)", "Unread (1)", "Read (5)", "Mentions (1)"]);
-  await panel.getByRole("button", { name: "Unread (1)", exact: true }).click();
-  await expect(panel.locator(".nrow")).toHaveCount(1);
-  await panel.getByRole("button", { name: "Read (5)", exact: true }).click();
-  await expect(panel.locator(".nrow")).toHaveCount(5);
+  // All and Mentions (decided directly, 6 Dec 2026), each counting what's
+  // unread; the list Unread then Read.
+  await expect(chips).toHaveText(["All (2)", "Mentions (1)"]);
+  await expect(panel.getByRole("button", { name: "Mentions, 1 unread" })).toBeVisible();
+  await expect(panel.locator(".notif-sec")).toHaveText(["Unread", /^Read/]);
+  await expect(panel.locator(".nrow.unread")).toHaveCount(2);
+  await expect(panel.locator(".nrow:not(.unread)")).toHaveCount(4);
   // Mentions: just the mention, read or not.
-  await panel.getByRole("button", { name: "Mentions (1)", exact: true }).click();
+  await panel.getByRole("button", { name: "Mentions, 1 unread" }).click();
   await expect(panel.locator(".nrow")).toHaveCount(1);
-  await expect(panel.locator(".nrow")).toContainText("mentioned you");
+  await expect(panel.locator(".nrow.unread")).toContainText("mentioned you");
+  await panel.getByRole("button", { name: "All, 2 unread" }).click();
 
   // On a computer (decided directly, 5 Dec 2026): its title, Mark All Read
   // on the pills' row, then a filter by client; no settings button.
@@ -109,30 +113,31 @@ test("the bell counts, and deletes selected read ones", async ({ page, frank }) 
   await row.getByRole("button", { name: "Filter by client" }).click();
   await expect(panel.locator(".notif-fopt")).toHaveText(["E2E Test Client", "Other Client"]);
   await panel.getByLabel("Other Client", { exact: true }).check();
-  await expect(chips).toHaveText(["All (1)", "Unread (0)", "Read (1)", "Mentions (0)"]);
+  await expect(chips).toHaveText(["All (0)", "Mentions (0)"]);
+  await expect(panel.locator(".nrow")).toHaveCount(1);
   await panel.getByRole("button", { name: "Clear" }).click();
-  await expect(chips).toHaveText(["All (6)", "Unread (1)", "Read (5)", "Mentions (1)"]);
-  await panel.getByRole("button", { name: "Read (5)", exact: true }).click();
-  await panel.getByLabel("Select Other Client's post").check();
-  await panel.getByRole("button", { name: "Delete (1)" }).click();
-  await expect(chips).toHaveText(["All (5)", "Unread (1)", "Read (4)", "Mentions (1)"]);
+  await expect(panel.locator(".nrow")).toHaveCount(6);
   await row.getByRole("button", { name: "Filter by client" }).click();
 
-  // Ticks only on the Read tab (direct instruction).
-  await panel.getByRole("button", { name: "All (5)", exact: true }).click();
+  // No tick boxes until Select on the Read heading.
   await expect(panel.locator(".nrow-sel")).toHaveCount(0);
   await expect(panel.getByLabel("Select all read")).toHaveCount(0);
-  await panel.getByRole("button", { name: "Read (4)", exact: true }).click();
-  await expect(panel.locator(".notif-all")).toHaveText("All");
+  await panel.locator(".notif-readh").getByRole("button", { name: "Select" }).click();
+  await expect(panel.locator(".nrow-sel")).toHaveCount(4);
   // One selected and deleted, then the rest with select all.
+  await panel.getByLabel("Select Other Client's post").check();
+  await panel.getByRole("button", { name: "Delete (1)" }).click();
+  await expect(panel.locator(".nrow:not(.unread)")).toHaveCount(3);
   await panel.getByLabel("Select Ben's post").check();
   await panel.getByRole("button", { name: "Delete (1)" }).click();
-  await expect(chips).toHaveText(["All (4)", "Unread (1)", "Read (3)", "Mentions (1)"]);
+  await expect(panel.locator(".nrow:not(.unread)")).toHaveCount(2);
   await panel.getByLabel("Select all read").check();
-  await panel.getByRole("button", { name: "Delete (3)" }).click();
-  await expect(chips).toHaveText(["All (1)", "Unread (1)", "Read (0)", "Mentions (0)"]);
+  await panel.getByRole("button", { name: "Delete (2)" }).click();
+  await expect(panel.locator(".nrow:not(.unread)")).toHaveCount(0);
+  await expect(panel.locator(".notif-readh")).toHaveCount(0);
+  await expect(chips).toHaveText(["All (2)", "Mentions (1)"]);
   const { data: left } = await admin.from("notifications").select("creative_id").eq("user_id", staffId);
-  expect((left ?? []).map((n) => n.creative_id)).toEqual([frank.creativeId]);
+  expect((left ?? []).map((n) => n.creative_id)).toEqual([frank.creativeId, frank.creativeId]);
 
   // In the database: an unread one can't be deleted, even your own.
   const me = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);

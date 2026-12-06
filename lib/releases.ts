@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.10",
+    date: "2026-12-06",
+    title: "Simpler Notifications",
+    changes: [
+      "Notifications has two pills, All and Mentions, each counting what you haven't read. Both list unread first, then read.",
+      "To delete read notifications, press Select on the Read heading.",
+    ],
+  },
+  {
     version: "1.145.9",
     date: "2026-12-06",
     title: "Filters on a phone",
