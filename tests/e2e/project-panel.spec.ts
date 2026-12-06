@@ -288,3 +288,36 @@ test("a post's Team holds several people, picked in its window and listed in the
     await second.remove();
   }
 });
+
+// The project's Discussion and Activity Log icons (direct instruction, 6 Dec
+// 2026): no separator before them; each stays lit while its panel is open,
+// and a second press closes it; pressing the other switches.
+test("Discussion and Activity Log stay lit while open and close on a second press", async ({ page, frank }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const log = page.getByRole("button", { name: "Activity Log", exact: true });
+  const talk = page.getByRole("button", { name: "Discussion", exact: true });
+  await expect(log).toBeVisible({ timeout: 20_000 });
+  // Nothing between the presence and the project's icons.
+  expect(await page.locator(".hdr-acts .pjlink").first().evaluate((e) => e.previousElementSibling?.classList.contains("toolsep") ?? false)).toBe(false);
+
+  await log.click();
+  await page.mouse.move(400, 700);
+  await expect(page.getByRole("complementary", { name: "Activity log" })).toBeVisible();
+  await expect(log).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(() => log.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0.09)");
+  await log.click();
+  await expect(page.getByRole("complementary", { name: "Activity log" })).toHaveCount(0);
+  await expect(log).toHaveAttribute("aria-expanded", "false");
+
+  await talk.click();
+  await expect(page.getByRole("complementary", { name: "Discussion" })).toBeVisible();
+  await expect(talk).toHaveAttribute("aria-expanded", "true");
+  // The other switches to it.
+  await log.click();
+  await expect(page.getByRole("complementary", { name: "Activity log" })).toBeVisible();
+  await expect(talk).toHaveAttribute("aria-expanded", "false");
+  await log.click();
+  await expect(page.getByRole("complementary", { name: "Activity log" })).toHaveCount(0);
+});

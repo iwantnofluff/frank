@@ -99,6 +99,25 @@ export default function ProjectPage({
     setLastAsked(asked);
     if (wanted) setPanel(wanted);
   }
+  // The panel opens under the project's header row, so its Discussion and
+  // Activity Log icons stay there to close it (direct instruction, 6 Dec
+  // 2026: the panel covered them), up to the top bar once that row's
+  // scrolled away. Its top, as the page scrolls or resizes.
+  useEffect(() => {
+    if (!panel) return;
+    const place = () => {
+      const acts = document.querySelector(".hdr-acts");
+      const below = acts ? Math.round(acts.getBoundingClientRect().bottom + 10) : 0;
+      document.body.style.setProperty("--ppanel-top", `${Math.max(72, below)}px`);
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [panel]);
   const [movedNotice, setMovedNotice] = useState<string | null>(null);
   const router = useRouter();
   const phone = usePhoneScreen();
@@ -284,20 +303,22 @@ export default function ProjectPage({
           {/* Where there's no table to hold it (Other Content with nothing
               to show), Active and Archived stay here. */}
           {confirmedStaff && !tableShown && archiveSwitch}
-          {/* The project's own icons in a space of their own, separators
-              either side (direct instruction, in place of the "…" menu):
+          {/* The project's own icons (direct instruction, in place of the
+              "…" menu; no separator before them since 6 Dec 2026):
               Discussion (the chat icon, "chatting" from the Noun Project),
               Activity Log ("textleft", Noun Project 1879085, supplied) and
-              Settings (the rail's). The team only. */}
+              Settings (the rail's). The team only. Discussion and Activity
+              Log stay lit while open, and close on a second press (direct
+              instruction, 6 Dec 2026). */}
           {confirmedStaff && project && (
             <>
-              <span className="toolsep" />
               <button
                 type="button"
                 className="pjlink"
                 aria-label="Discussion"
                 title="Discussion"
-                onClick={() => setPanel("discussion")}
+                aria-expanded={panel === "discussion"}
+                onClick={() => setPanel((p) => (p === "discussion" ? null : "discussion"))}
               >
                 <svg viewBox="0 0 1200 1200" aria-hidden="true">
                   <path d="m1089.8 75.918h-979.59c-53.879 0-97.961 44.082-97.961 97.961v646.53c0 53.879 44.082 97.961 97.961 97.961h68.57v183.67c0 9.7969 4.8984 17.145 12.246 22.039 2.4492 2.4492 7.3477 2.4492 12.246 2.4492s9.7969-2.4492 14.695-4.8984l276.73-203.27h597.55c53.879 0 97.961-44.082 97.961-97.961l-0.003906-646.53c-2.4492-53.879-46.531-97.961-100.41-97.961zm48.98 742.04c0 26.938-22.039 48.98-48.98 48.98l-604.9-0.003906c-4.8984 0-9.7969 2.4492-14.695 4.8984l-244.9 181.22v-159.18c0-14.695-9.7969-24.488-24.488-24.488h-90.613c-26.938 0-48.98-22.039-48.98-48.98v-646.53c0-26.938 22.039-48.98 48.98-48.98h982.04c26.938 0 48.98 22.039 48.98 48.98v644.08z" />
@@ -311,7 +332,8 @@ export default function ProjectPage({
                 className="pjlink"
                 aria-label="Activity Log"
                 title="Activity Log"
-                onClick={() => setPanel("activity")}
+                aria-expanded={panel === "activity"}
+                onClick={() => setPanel((p) => (p === "activity" ? null : "activity"))}
               >
                 <svg viewBox="140 140 920 920" aria-hidden="true">
                   <path d="m222.14 788.93v-53.98h755.71v53.98h-755.71zm0-377.86h701.73v53.977h-701.73zm0-161.94h539.8v53.98h-539.8zm593.78 377.86h-593.78v-53.98h593.78v53.98zm-107.96 323.88h-485.82v-53.977h485.82v53.977z" />

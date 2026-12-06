@@ -15187,7 +15187,8 @@ textarea.bin.tallbox {
   stroke-width: 1.7;
   stroke-linecap: round;
 }
-.pjlink:hover {
+.pjlink:hover,
+.pjlink[aria-expanded="true"] {
   background: rgba(0, 0, 0, 0.09);
   color: var(--ink);
 }
@@ -15289,6 +15290,9 @@ textarea.bin.tallbox {
    and motion (.helppanel), wider for threads, with its own contents. */
 .ppanel {
   width: 460px;
+  /* Under the project's header row (set by the page), its icons left
+     uncovered to close it. */
+  top: var(--ppanel-top, 72px);
 }
 .pj-empty,
 .pj-err {

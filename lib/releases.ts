@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.6",
+    date: "2026-12-06",
+    title: "Project panels toggle",
+    changes: ["A project's Discussion and Activity Log stay highlighted while open, close when you press them again, and open just under the project's header so their icons stay in reach."],
+  },
+  {
     version: "1.145.5",
     date: "2026-12-05",
     title: "Mentions in Notifications",
