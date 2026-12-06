@@ -1,5 +1,7 @@
 "use client";
 
+import { CURRENT_RELEASE } from "@/lib/releases";
+import { displayVersion } from "@/lib/release-version";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import Link from "next/link";
@@ -23,22 +25,21 @@ import { TOUR_START_EVENT, tourKind } from "@/lib/tour";
 // same .colpop/.cpr shell RowActionsMenu uses, opening below it. With more
 // than one workspace, a switcher between them (direct instruction, like
 // Slack): one sign-in covers them all (lib/tenant.ts).
+// "6 Dec 2026".
+const versionDate = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 export function AccountMenu({
   initials,
   name,
   email,
   showSettings,
-  hasNews = false,
 }: {
   initials: string;
   name: string | null;
   email: string;
   // Settings is the agency's team's, not a client's people's.
   showSettings: boolean;
-  // A version of Frank not yet seen (decided directly, 5 Dec 2026, in place
-  // of a card in the bell): a dot on the picture and by What's New, which
-  // opens Updates (that page marks it seen).
-  hasNews?: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -93,13 +94,12 @@ export function AccountMenu({
 
   return (
     <>
-      <span className="topavatar-wrap">
       <button
         ref={trigger}
         type="button"
         className="avatar topavatar"
         title="Your account"
-        aria-label={hasNews ? "Your account, what's new in Frank" : "Your account"}
+        aria-label="Your account"
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         style={photoUrl ? { overflow: "hidden" } : undefined}
@@ -117,9 +117,6 @@ export function AccountMenu({
           initials
         )}
       </button>
-      {/* Outside the picture, which clips what's in it. */}
-      {hasNews && <span className="news-dot on-avatar" aria-hidden="true" />}
-      </span>
       {pop.shown && (
         <div className={`colpop on motion acctmenu${pop.isOpen ? " is-open" : ""}`} ref={ref} role="menu" aria-label="Your account">
           <div className="cp-b" style={{ padding: "4px 4px" }}>
@@ -155,11 +152,11 @@ export function AccountMenu({
               <span className="cn">My Profile</span>
             </Link>
             {/* What's changed in Frank, the team's (Settings → General →
-                Updates), a dot while there's something not yet seen. */}
+                Updates); no dot for something new (decided directly, 6 Dec
+                2026). */}
             {showSettings && (
               <Link href="/settings/general/updates" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
                 <span className="cn">What&rsquo;s New</span>
-                {hasNews && <span className="news-dot" aria-label="Not yet seen" />}
               </Link>
             )}
             {showSettings && (
@@ -196,6 +193,11 @@ export function AccountMenu({
             >
               <span className="cn">{signingOut ? "Signing out…" : "Sign out"}</span>
             </button>
+            {/* The version you're on, and when it came out (decided directly,
+                6 Dec 2026). */}
+            <p className="acct-version">
+              Frank {displayVersion(CURRENT_RELEASE.version)} · {versionDate(CURRENT_RELEASE.date)}
+            </p>
           </div>
         </div>
       )}

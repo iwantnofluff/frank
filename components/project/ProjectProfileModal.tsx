@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { ProjectSlack } from "@/components/project/ProjectSlack";
@@ -13,7 +12,6 @@ import { useProject } from "@/hooks/use-project";
 import { useSetPostTeamDefault } from "@/hooks/use-set-post-team-default";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import type { ProjectListRow } from "@/hooks/use-projects";
-import type { ProjectCreativeStats } from "@/hooks/use-project-creative-stats";
 import { avatarColour } from "@/lib/avatar-colour";
 import { initials } from "@/lib/initials";
 import { errorMessage } from "@/lib/errors";
@@ -24,16 +22,6 @@ import { useTeamMembers } from "@/hooks/use-team-members";
 import { ROLE_LABELS, rolesICanInvite, seesAllClients } from "@/lib/roles";
 import { InviteMemberModal } from "@/components/team/InviteMemberModal";
 
-const STAGES = ["Concept", "In Production", "Internal Review", "Client Review", "Approved", "Live"];
-
-function formatDay(value: string | null) {
-  if (!value) return "None yet";
-  return new Date(value).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 // A project at a glance (phase46), opened from its row's expand button: its
 // details, how its posts are getting on, who's on it, and the row's other
@@ -43,7 +31,6 @@ export function ProjectProfileModal({
   project,
   clientId,
   clientName,
-  stats,
   isAdmin,
   agencyId,
   onMoveToFolder,
@@ -55,7 +42,6 @@ export function ProjectProfileModal({
   project: ProjectListRow;
   clientId: string;
   clientName: string;
-  stats: ProjectCreativeStats | undefined;
   // Owners and Admins: they change the details (projects_details_admin_only)
   // and the people (project_access policies).
   isAdmin: boolean;
@@ -205,38 +191,15 @@ export function ProjectProfileModal({
           )}
         </div>
 
-        <div>
-          <div className="msection-h">Progress</div>
-          <p className="msection-d">Live posts by stage.</p>
-          <div className="stats profstats">
-            {STAGES.map((label, i) => (
-              <div className="stat" key={label}>
-                <div className="n">{stats ? stats.byStage[i] : "…"}</div>
-                <div className="l">{label}</div>
-              </div>
-            ))}
-          </div>
-          <p className="profline">
-            Latest approval: <b>{formatDay(stats?.latestApprovedAt ?? null)}</b>
-          </p>
-        </div>
-
-        {/* The steps within each stage: the client's, since phase151 (was
-            each project's own, phase123). */}
-        <div>
-          <div className="msection-h">Statuses</div>
-          <p className="msection-d">
-            This project uses {clientName}&rsquo;s statuses, set in its{" "}
-            <Link className="inlink" href={`/clients/${clientId}/settings/statuses`}>Client Settings</Link>.
-          </p>
-        </div>
-
+        {/* No Progress or Statuses here (decided directly, 6 Dec 2026): the
+            table shows each post's stage, and statuses are the client's,
+            in Client Settings. */}
         {/* Its Slack channel (phase154). */}
         <div>
           <ProjectSlack projectId={project.id} agencyId={agencyId} canManage={isAdmin} />
         </div>
 
-        {/* Its own part, so its line above is spaced as Progress's is
+        {/* Its own part, so its line above is spaced as the others are
             (direct instruction). */}
         <div>
           <ProjectPeople

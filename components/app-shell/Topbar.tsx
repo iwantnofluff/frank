@@ -10,9 +10,6 @@ import { BellIcon, HelpIcon, MenuIcon } from "./icons";
 import { GlobalSearch } from "./GlobalSearch";
 import { HELP_OPEN_EVENT, HelpPanel } from "./HelpPanel";
 import { NotificationsPanel } from "./NotificationsPanel";
-import { useReleasesSeen } from "@/hooks/use-releases-seen";
-import { CURRENT_RELEASE, RELEASES } from "@/lib/releases";
-import { compareVersions } from "@/lib/release-version";
 import { HeaderBrand } from "./HeaderBrand";
 import { AccountMenu } from "./AccountMenu";
 import { useIsStaff } from "@/hooks/use-is-staff";
@@ -259,15 +256,10 @@ export function Topbar({
   const router = useRouter();
   const bell = useRef<HTMLButtonElement>(null);
   const { data: notifications } = useNotifications();
-  // New versions of Frank, for the team (direct instruction): those newer
-  // than the last seen, or just the newest for someone who's seen none.
+  // The team's (Activity on the phone's bar). New versions aren't flagged
+  // anywhere now (decided directly, 6 Dec 2026): the current one is named
+  // under Sign out, and What's New opens Updates.
   const team = isStaff && !staffPending;
-  const { data: seen } = useReleasesSeen(team);
-  const newReleases = !team || !seen
-    ? []
-    : seen.seen
-      ? RELEASES.filter((r) => compareVersions(r.version, seen.seen!) < 0)
-      : [CURRENT_RELEASE];
   // The bell counts only what needs you; a new version is a dot on your
   // picture, What's New in its menu (decided directly, 5 Dec 2026).
   const unread = (notifications ?? []).filter((n) => !n.read_at).length;
@@ -346,7 +338,7 @@ export function Topbar({
       </button>
       <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} startAt={helpStartAt} />
       <span className="tsep" aria-hidden="true" />
-      <AccountMenu initials={userInitials} name={userName} email={userEmail} showSettings={isStaff && !staffPending} hasNews={newReleases.length > 0} />
+      <AccountMenu initials={userInitials} name={userName} email={userEmail} showSettings={isStaff && !staffPending} />
       <PhoneTabBar
         team={team}
         unread={unread}

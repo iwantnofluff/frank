@@ -99,25 +99,6 @@ export default function ProjectPage({
     setLastAsked(asked);
     if (wanted) setPanel(wanted);
   }
-  // The panel opens under the project's header row, so its Discussion and
-  // Activity Log icons stay there to close it (direct instruction, 6 Dec
-  // 2026: the panel covered them), up to the top bar once that row's
-  // scrolled away. Its top, as the page scrolls or resizes.
-  useEffect(() => {
-    if (!panel) return;
-    const place = () => {
-      const acts = document.querySelector(".hdr-acts");
-      const below = acts ? Math.round(acts.getBoundingClientRect().bottom + 10) : 0;
-      document.body.style.setProperty("--ppanel-top", `${Math.max(72, below)}px`);
-    };
-    place();
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
-    return () => {
-      window.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
-    };
-  }, [panel]);
   const [movedNotice, setMovedNotice] = useState<string | null>(null);
   const router = useRouter();
   const phone = usePhoneScreen();

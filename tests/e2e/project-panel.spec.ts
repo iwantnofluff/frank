@@ -293,12 +293,21 @@ test("a post's Team holds several people, picked in its window and listed in the
 // 2026): no separator before them; each stays lit while its panel is open,
 // and a second press closes it; pressing the other switches.
 test("Discussion and Activity Log stay lit while open and close on a second press", async ({ page, frank }) => {
+  // The panel sits flush under the top bar (decided directly, 6 Dec 2026),
+  // 460px from the right: a planner with Concept Generator, Share and New
+  // beside the icons (as No Fluff's) leaves them clear of it; with fewer
+  // buttons it covers them, and its × closes it.
+  await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
   await page.setViewportSize({ width: 1440, height: 900 });
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   const log = page.getByRole("button", { name: "Activity Log", exact: true });
   const talk = page.getByRole("button", { name: "Discussion", exact: true });
   await expect(log).toBeVisible({ timeout: 20_000 });
+  // So the icons sit left of the panel's 460px.
+  await expect(page.getByRole("link", { name: "Concept Generator" })).toBeVisible();
+  const box = (await page.getByRole("button", { name: "Activity Log", exact: true }).boundingBox())!;
+  expect(box.x + box.width / 2).toBeLessThan(1440 - 460);
   // Nothing between the presence and the project's icons.
   expect(await page.locator(".hdr-acts .pjlink").first().evaluate((e) => e.previousElementSibling?.classList.contains("toolsep") ?? false)).toBe(false);
 

@@ -7712,3 +7712,19 @@ Asked directly: another pill, Mentions, any mention of the person; on a phone Ma
 Asked directly: no separator before the project's Discussion icon; Discussion and the Activity Log lit while open, and closed by a second press, as the top bar's are. The separator before them is gone (the one before Concept Generator stays). Each sets `aria-expanded` and keeps its hover background while its panel is open; pressing it again closes the panel, pressing the other switches to it. Doing that showed the panel, 460px from the top bar down, covered those icons at laptop widths (at 1440px, and at the width in the screenshot), so a second press couldn't reach them: it now opens just under the project's header row (`--ppanel-top`, set by the page from the row's foot, kept as the page scrolls or resizes), up to the top bar once that row has scrolled away, as Help sits under the top bar.
 
 **Verified**: new test in `project-panel.spec.ts`: nothing between the presence and the icons; the Activity Log lit (its background held with the mouse away) and closed by a second press; Discussion open, then the Activity Log switching to it, then closed. Screenshotted the panel under the header row with its icon lit. `project-panel`, `concepts`, `narrow-window` and `final-asset` pass on the local test database (but `comment-mentions`' local-only pops up live).
+
+## Project Settings without Progress and Statuses (1.145.7, 2026-12-06)
+
+Asked directly: remove the Progress and Statuses sections from a project's Settings. Gone: Progress (live posts by stage, the latest approval) and Statuses (the line saying they're the client's, in Client Settings). The window now goes Details, Slack, People. The stats it was given (`useProjectCreativeStats` in ProjectSettings) and Progress's styles (`.profstats`, `.profline`) went with it.
+
+**Verified**: screenshotted the window: Details, then Slack. `stage-statuses.spec.ts` now checks the window has neither section; it, `project-panel`, `slack` and `comment-slack-tick` pass on the local test database (16).
+
+## The project panel flush again; no new-version dot; the version under Sign out (1.145.7, 2026-12-06)
+
+Asked directly: the project's Discussion and Activity Log panel back up flush under the top bar; no red dot on the picture for anything new; the latest version and its date in small italics under Sign out.
+
+- **The panel**: 1.145.6's opening under the project's header row is undone; it's flush under the top bar again, 460px from the right. On a planner with Concept Generator, Share and New beside the icons (No Fluff's), Discussion and the Activity Log stay clear of it, lit while open and closed by a second press; on a project with fewer buttons there, it covers them and its × closes it.
+- **No dot**: a version not yet seen is flagged nowhere, on the picture or by What's New (which stays, opening Updates); the top bar no longer reads what's been seen (Updates still records it).
+- **The version**: under Sign out, after a rule, "Frank 1.145.7 · 6 Dec 2026" (the current release and its date), small, italic, muted; everyone sees it.
+
+**Verified**: screenshotted the picture's menu with a version unseen: no dot, the version line under Sign out. `updates.spec.ts` checks no dot, the version line for the team and a client, and What's New opening Updates; `project-panel.spec.ts`'s toggle test now runs on a planner with Concept Generator on (as No Fluff's) at 1440px, checking the Activity Log icon's centre is clear of the panel first. `updates`, `project-panel`, `header` and `nav-rail` pass on the local test database.

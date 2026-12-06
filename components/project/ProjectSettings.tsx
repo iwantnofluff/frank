@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useClientDetail } from "@/hooks/use-client";
 import { useProjects } from "@/hooks/use-projects";
 import { useArchiveProject } from "@/hooks/use-archive-project";
-import { useProjectCreativeStats } from "@/hooks/use-project-creative-stats";
 import { useProjectFolders } from "@/hooks/use-project-folders";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -32,7 +31,6 @@ export function ProjectSettings({
 }) {
   const { data: projects } = useProjects(clientId);
   const { data: client } = useClientDetail(clientId);
-  const { data: stats } = useProjectCreativeStats(clientId);
   const { data: folders } = useProjectFolders(clientId);
   const { data: agency } = useMyAgency();
   const { data: me } = useMyMembership(agency?.agencyId);
@@ -71,7 +69,6 @@ export function ProjectSettings({
       project={project}
       clientId={clientId}
       clientName={client?.name ?? "this client"}
-      stats={stats?.[project.id]}
       isAdmin={isAdmin}
       agencyId={agency?.agencyId ?? ""}
       onMoveToFolder={() => setStep("folder")}

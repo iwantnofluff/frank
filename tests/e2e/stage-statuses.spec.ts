@@ -85,10 +85,13 @@ test("an agency starts with the statuses; an Admin adds, renames, moves and remo
   const first = (await statuses(frank.agencyId)).find((s) => s.label === "Internal QC (Copy)")!;
   expect((await admin.from("creatives").select("status_id").eq("id", frank.creativeId).single()).data!.status_id).toBe(first.id);
 
-  // The project's Settings say where they're set.
+  // The project's Settings no longer have a Statuses or Progress section
+  // (decided directly, 6 Dec 2026): statuses are the client's.
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await expect(page.getByText("This project uses E2E Test Client’s statuses, set in its Client Settings.")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Details", { exact: true })).toBeVisible();
+  await expect(page.getByText("This project uses E2E Test Client’s statuses")).toHaveCount(0);
+  await expect(page.getByText("Live posts by stage.")).toHaveCount(0);
 
   // A User reads them, and can't change them.
   const { data: m } = await setRole("user");

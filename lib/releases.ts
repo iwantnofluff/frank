@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.7",
+    date: "2026-12-06",
+    title: "Quieter updates, simpler settings",
+    changes: [
+      "The version you're on, and its date, shows under Sign out in your picture's menu. New versions no longer put a dot on your picture.",
+      "A project's Settings no longer have the Progress and Statuses sections.",
+      "A project's Discussion and Activity Log open flush under the top bar again.",
+    ],
+  },
+  {
     version: "1.145.6",
     date: "2026-12-06",
     title: "Project panels toggle",

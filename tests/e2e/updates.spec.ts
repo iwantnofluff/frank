@@ -3,21 +3,23 @@ import { test, expect, APP_URL } from "./fixtures";
 import { CURRENT_RELEASE, RELEASES } from "../../lib/releases";
 import { displayVersion } from "../../lib/release-version";
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-// Frank's updates (direct instruction): a new version is a dot on the
-// team's picture and by What's New in its menu (decided directly, 5 Dec
-// 2026: out of the bell, which counts only what needs you), opening the
-// Updates page, which reads it; earlier ones open from their links; a newer
-// version live offers to reload; Clients get no notice.
-test("a new version is a dot by What's New, opens Updates, and a newer one offers to reload", async ({ page, browser, frank }) => {
+// Frank's updates (direct instruction): out of the bell (decided directly,
+// 5 Dec 2026), and flagged nowhere (6 Dec 2026): What's New in the
+// picture's menu opens the Updates page, which reads it, and the menu names
+// the current version and its date under Sign out; earlier ones open from
+// their links; a newer version live offers to reload; Clients get no
+// What's New.
+test("What's New opens Updates, the menu names the version, and a newer one offers to reload", async ({ page, browser, frank }) => {
   test.setTimeout(120_000);
   // Seen none yet (the fixture marks today's as seen for every other test).
   await admin.from("users").update({ releases_seen: null }).eq("email", frank.staffEmail);
   await frank.loginAsStaff(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(APP_URL + "/dashboard");
-  const me = page.getByRole("button", { name: /^Your account/ });
-  await expect(me).toHaveAttribute("aria-label", "Your account, what's new in Frank", { timeout: 20_000 });
-  await expect(page.locator(".news-dot.on-avatar")).toBeVisible();
+  const me = page.getByRole("button", { name: "Your account", exact: true });
+  await expect(me).toBeVisible({ timeout: 20_000 });
+  // Not seen, yet no dot anywhere.
+  await expect(page.locator(".news-dot")).toHaveCount(0);
   // Not in the bell, nor its count.
   await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Notifications", exact: true }).click();
@@ -27,8 +29,9 @@ test("a new version is a dot by What's New, opens Updates, and a newer one offer
   await page.keyboard.press("Escape");
   await me.click();
   const menu = page.getByRole("menu", { name: "Your account" });
+  // The version and its date, under Sign out.
+  await expect(menu.locator(".acct-version")).toHaveText(new RegExp(`^Frank ${displayVersion(CURRENT_RELEASE.version).replace(/\./g, "\\.")} · `));
   const whatsNew = menu.getByRole("menuitem", { name: /What’s New/ });
-  await expect(whatsNew.locator(".news-dot")).toBeVisible();
   await whatsNew.click();
   await page.waitForURL("**/settings/general/updates");
   await expect(page.getByRole("heading", { name: "Updates" })).toBeVisible();
@@ -37,10 +40,6 @@ test("a new version is a dot by What's New, opens Updates, and a newer one offer
   const earlier = RELEASES[1];
   await page.locator(".rel-link", { hasText: earlier.title }).click();
   await expect(page.locator(".rel-row", { hasText: earlier.title })).toContainText(earlier.changes[0]);
-  // Seen: no dot now.
-  await page.goto(APP_URL + "/dashboard");
-  await expect(page.getByRole("button", { name: "Your account", exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".news-dot")).toHaveCount(0);
   // A newer version live: the reload bar.
   const next = CURRENT_RELEASE.version.replace(/^(\d+)\.(\d+)\..*$/, (_, a, b) => `${a}.${Number(b) + 1}.0`);
   await page.route("**/api/version", (r) => r.fulfill({ json: { version: next } }));
@@ -54,7 +53,7 @@ test("a new version is a dot by What's New, opens Updates, and a newer one offer
   await c.getByRole("button", { name: "Your account", exact: true }).click({ timeout: 20_000 });
   await expect(c.getByRole("menu", { name: "Your account" })).toBeVisible();
   await expect(c.getByRole("menuitem", { name: /What’s New/ })).toHaveCount(0);
-  await expect(c.locator(".news-dot")).toHaveCount(0);
+  await expect(c.locator(".acct-version")).toBeVisible();
   await ctx.close();
 });
 

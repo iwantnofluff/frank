@@ -11102,27 +11102,6 @@ body.qcomment .m-bar .rv-account {
     gap: 8px;
   }
 }
-/* The six stages in a row (Live, phase99; In Production, phase102), the
-   window one column now. */
-.stats.profstats {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 0 0 10px;
-}
-.profstats .stat {
-  padding: 10px 13px;
-}
-.profstats .stat .n {
-  font-size: 21.2px;
-}
-.profline {
-  font-size: 13.2px;
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-.profline b {
-  color: var(--ink);
-  font-weight: 600;
-}
 .proflist {
   margin-bottom: 14px;
 }
@@ -15290,9 +15269,6 @@ textarea.bin.tallbox {
    and motion (.helppanel), wider for threads, with its own contents. */
 .ppanel {
   width: 460px;
-  /* Under the project's header row (set by the page), its icons left
-     uncovered to close it. */
-  top: var(--ppanel-top, 72px);
 }
 .pj-empty,
 .pj-err {
@@ -18843,31 +18819,15 @@ a.ref-name {
   }
 }
 
-/* What's New (decided directly, 5 Dec 2026): a version of Frank not yet
-   seen is a small dot on your picture and by What's New in its menu,
-   rather than a card in the bell. */
-.topavatar-wrap {
-  position: relative;
-  flex-shrink: 0;
-  display: inline-grid;
-}
-.news-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--rose);
-  margin-left: auto;
-  flex-shrink: 0;
-}
-.news-dot.on-avatar {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  margin: 0;
-  box-shadow: 0 0 0 2px var(--rail);
-  pointer-events: none;
+/* The version under Sign out (decided directly, 6 Dec 2026), small and in
+   italics. */
+.acct-version {
+  margin: 4px 0 0;
+  padding: 6px 8px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 11.7px;
+  font-style: italic;
+  color: var(--muted);
 }
 /* The pills on one line each, never squeezed (direct instruction, 5 Dec
    2026: they went to two lines). */
