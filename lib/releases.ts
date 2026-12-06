@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.8",
+    date: "2026-12-06",
+    title: "No dead ends on a phone",
+    changes: [
+      "On a phone, Frank no longer offers links or buttons to pages that only open on a computer, such as Settings, My Profile and a client's Knowledge.",
+    ],
+  },
+  {
     version: "1.145.7",
     date: "2026-12-06",
     title: "Quieter updates, simpler settings",

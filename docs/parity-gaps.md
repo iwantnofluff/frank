@@ -7728,3 +7728,15 @@ Asked directly: the project's Discussion and Activity Log panel back up flush un
 - **The version**: under Sign out, after a rule, "Frank 1.145.7 · 6 Dec 2026" (the current release and its date), small, italic, muted; everyone sees it.
 
 **Verified**: screenshotted the picture's menu with a version unseen: no dot, the version line under Sign out. `updates.spec.ts` checks no dot, the version line for the team and a client, and What's New opening Updates; `project-panel.spec.ts`'s toggle test now runs on a planner with Concept Generator on (as No Fluff's) at 1440px, checking the Activity Log icon's centre is clear of the panel first. `updates`, `project-panel`, `header` and `nav-rail` pass on the local test database.
+
+## No link on a phone to a page made for a computer (1.145.8)
+
+Asked directly: on a phone, remove any link or button that only leads to "Open this on a computer". Those pages (Workspace Settings, a client's Settings and Knowledge, Analytics, Calendar, Client Visibility, My Profile) are now one list, `lib/computer-only.ts` (`isComputerOnly`), which ViewTransition's message also reads. On a phone (under 900px):
+
+- **Hidden**: the picture's My Profile, What's New and Workspace Settings (leaving Sign out and the workspaces); a client page's Settings cog; Concept Generator's Knowledge button; the read-only banner's plans button (`.phone-hide`, now as heavy as `.btn.sm`, which had out-weighed it).
+- **Words, not links** (`ComputerLink`, a link on a computer): Concept Generator's "Before Frank can suggest concepts" sections, the brand reminder's Discovery and Strategy links, Project Settings' "Connect it in Settings → Connections → Slack", and Help's links into those pages.
+- **Search** offers no Workspace Settings or Client Settings pages.
+
+The message stays for anyone who reaches one by typing it or from outside Frank.
+
+**Verified**: new test in `phone-bar.spec.ts`: on a phone, no client Settings cog, the picture's menu just Sign out, searching "settings" finds no Settings pages, Concept Generator without Knowledge, Help without a link into Settings; on a computer, the cog and My Profile there. `concepts`, `header`, `nav-rail`, `updates`, `brand-reminder`, `slack`, the phone specs, `read-only` and `review-link-help` pass on the local test database (48).

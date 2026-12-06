@@ -148,18 +148,22 @@ export function AccountMenu({
                 <div className="menusep" role="separator" />
               </>
             )}
-            <Link href="/profile" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
-              <span className="cn">My Profile</span>
-            </Link>
+            {/* My Profile, What's New and Workspace Settings are pages made
+                for a computer: not on a phone (decided directly, 6 Dec 2026). */}
+            {!phone && (
+              <Link href="/profile" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
+                <span className="cn">My Profile</span>
+              </Link>
+            )}
             {/* What's changed in Frank, the team's (Settings → General →
                 Updates); no dot for something new (decided directly, 6 Dec
                 2026). */}
-            {showSettings && (
+            {showSettings && !phone && (
               <Link href="/settings/general/updates" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
                 <span className="cn">What&rsquo;s New</span>
               </Link>
             )}
-            {showSettings && (
+            {showSettings && !phone && (
               <Link href="/settings" role="menuitem" className="cpr" onClick={() => setAnchor(null)}>
                 <span className="cn">Workspace Settings</span>
               </Link>

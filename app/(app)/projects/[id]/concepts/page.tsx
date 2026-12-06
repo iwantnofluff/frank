@@ -34,6 +34,7 @@ import { ConceptCard, conceptWhen } from "@/components/concepts/ConceptCard";
 import { IdeaCard } from "@/components/concepts/IdeaCard";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
+import { ComputerLink } from "@/components/ui/ComputerLink";
 import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { seesAllClients } from "@/lib/roles";
@@ -166,7 +167,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
         <div className="concept-title">
           <h1 className="h1">Concept Generator</h1>
           {/* Straight to what it's written from (direct instruction). */}
-          <Link className="btn sm" href={`/clients/${clientId}/settings/knowledge`}>
+          <Link className="btn sm phone-hide" href={`/clients/${clientId}/settings/knowledge`}>
             Knowledge
           </Link>
           <button type="button" className="btn primary sm concept-new" disabled={missing.length > 0} onClick={() => setAsking(true)}>
@@ -187,7 +188,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
             {missing.map((key, i) => (
               <span key={key}>
                 {i > 0 && (i === missing.length - 1 ? " and " : ", ")}
-                <Link href={`/clients/${clientId}/settings/knowledge#kb-${key}`}>{label(key)}</Link>
+                <ComputerLink href={`/clients/${clientId}/settings/knowledge#kb-${key}`}>{label(key)}</ComputerLink>
               </span>
             ))}{" "}
             in Discovery.

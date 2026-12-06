@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { ComputerLink } from "@/components/ui/ComputerLink";
 import {
   useKnowledgeEntries,
   type KnowledgeEntryRow,
@@ -74,12 +74,12 @@ export function BrandReminder({
             <div className="brandrem-h">
               <b>{b.label}</b>
               {list.length > 0 && (
-                <Link
+                <ComputerLink
                   href={`${discovery}#kb-${b.key}`}
                   className="brandrem-all"
                 >
                   See All
-                </Link>
+                </ComputerLink>
               )}
             </div>
           );
@@ -94,9 +94,9 @@ export function BrandReminder({
                   {canEdit && (
                     <>
                       {" "}
-                      <Link href={`${discovery}#kb-${b.key}`}>
+                      <ComputerLink href={`${discovery}#kb-${b.key}`}>
                         Add it in Discovery
-                      </Link>
+                      </ComputerLink>
                     </>
                   )}
                 </p>
@@ -268,9 +268,9 @@ function ThisMonth({
         </span>
       )}
       {filled.length > 0 && (
-        <Link href={href} className="brandrem-all">
+        <ComputerLink href={href} className="brandrem-all">
           See All
-        </Link>
+        </ComputerLink>
       )}
     </div>
   );
@@ -285,7 +285,7 @@ function ThisMonth({
           {canEdit && (
             <>
               {" "}
-              <Link href={href}>Add it in Strategy</Link>
+              <ComputerLink href={href}>Add it in Strategy</ComputerLink>
             </>
           )}
         </p>

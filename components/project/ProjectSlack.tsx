@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ComputerLink } from "@/components/ui/ComputerLink";
 import { useState } from "react";
 import {
   useProjectSlack,
@@ -77,7 +77,7 @@ export function ProjectSlack({ projectId, agencyId, canManage }: { projectId: st
           Slack isn&rsquo;t connected.{" "}
           {canManage ? (
             <>
-              Connect it in <Link className="inlink" href="/settings/connections/slack">Settings → Connections → Slack</Link>.
+              Connect it in <ComputerLink className="inlink" href="/settings/connections/slack">Settings → Connections → Slack</ComputerLink>.
             </>
           ) : (
             "An Owner or Admin connects it."

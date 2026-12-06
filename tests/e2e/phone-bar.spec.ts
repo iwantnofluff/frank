@@ -129,3 +129,52 @@ test("a client's phone bar has no Activity, and the feed gives them nothing", as
   // Titles stay on a computer.
   await expect(page.getByRole("heading", { name: "Clients", level: 1 })).toBeVisible();
 });
+
+// On a phone, nothing that leads to a page made for a computer, which would
+// only say to open it there (decided directly, 6 Dec 2026): the picture's
+// menu without My Profile, What's New or Workspace Settings; no client
+// Settings cog; search offers no Settings pages; Help's links to them are
+// words. A computer keeps them all.
+test("a phone offers no link to a page made for a computer", async ({ browser, page, frank }) => {
+  test.setTimeout(90_000);
+  const ctx = await browser.newContext(phone);
+  try {
+    const p = await ctx.newPage();
+    await frank.loginAsStaff(p);
+    await p.goto(`${APP_URL}/clients/${frank.clientId}`);
+    await expect(p.getByRole("navigation", { name: "Phone" })).toBeVisible({ timeout: 20_000 });
+    // No client Settings cog.
+    await expect(p.getByRole("link", { name: "E2E Test Client Settings" })).toBeHidden();
+    // The picture's menu: just Sign out.
+    await p.getByRole("button", { name: "Your account", exact: true }).click();
+    const menu = p.getByRole("menu", { name: "Your account" });
+    await expect(menu.getByRole("menuitem")).toHaveText(["Sign out"]);
+    await p.getByRole("button", { name: "Your account", exact: true }).click();
+    // Search: clients and projects, no Settings pages.
+    await p.getByRole("navigation", { name: "Phone" }).getByRole("button", { name: "Search" }).click();
+    await p.keyboard.type("settings");
+    await expect(p.getByRole("listbox", { name: "Search results" })).toBeVisible();
+    await expect(p.locator(".gsearch-hit", { hasText: "Workspace Settings" })).toHaveCount(0);
+    await expect(p.locator(".gsearch-hit", { hasText: "Client Settings" })).toHaveCount(0);
+    await p.getByRole("button", { name: "Close", exact: true }).click();
+    // Concept Generator's Knowledge button.
+    await admin.from("agencies").update({ plan: "agency" }).eq("id", frank.agencyId);
+    await p.goto(`${APP_URL}/projects/${frank.projectId}/concepts`);
+    await expect(p.locator(".concept-title")).toBeVisible({ timeout: 20_000 });
+    await expect(p.getByRole("link", { name: "Knowledge", exact: true })).toBeHidden();
+    // Help: a link to a Settings page is just its words.
+    await p.getByRole("button", { name: "Ask Frank" }).click();
+    const help = p.locator(".helppanel").first();
+    await expect(help).toBeVisible();
+    await expect(help.locator('a.help-link[href^="/settings"]')).toHaveCount(0);
+  } finally {
+    await ctx.close();
+  }
+  // A computer keeps them.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  await expect(page.getByRole("link", { name: "E2E Test Client Settings" })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Your account", exact: true }).click();
+  await expect(page.getByRole("menu", { name: "Your account" }).getByRole("menuitem", { name: "My Profile" })).toBeVisible();
+});

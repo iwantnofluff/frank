@@ -210,7 +210,8 @@ export default function ClientWorkspacePage({
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <Link
               href={`/clients/${id}/settings`}
-              className="pjlink line"
+              // Made for a computer: not on a phone (decided directly, 6 Dec 2026).
+              className="pjlink line phone-hide"
               aria-label={client?.name ? `${client.name} Settings` : "Client Settings"}
               title="Settings"
             >

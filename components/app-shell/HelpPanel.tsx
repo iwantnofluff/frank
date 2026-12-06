@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePresence } from "@/hooks/use-presence";
+import { isComputerOnly } from "@/lib/computer-only";
 import { CalendarIcon, ClientsIcon } from "./icons";
 import {
   HELP_ARTICLES,
@@ -96,6 +97,9 @@ function Rich({ text, onHelp, onShow }: { text: string; onHelp?: (id: string) =>
   const router = useRouter();
   const places = useLinkPlaces();
   const { isStaff: linkStaff, isPending: linkPending } = useIsStaff();
+  // On a phone a link to a page made for a computer is just its words
+  // (decided directly, 6 Dec 2026).
+  const phone = usePhoneScreen();
   const out: ReactNode[] = [];
   let at = 0;
   for (const m of text.matchAll(HELP_LINK)) {
@@ -135,7 +139,7 @@ function Rich({ text, onHelp, onShow }: { text: string; onHelp?: (id: string) =>
             ? target
             : null;
     out.push(
-      href ? (
+      href && !(phone && isComputerOnly(href)) ? (
         <a
           key={m.index}
           className="help-link"

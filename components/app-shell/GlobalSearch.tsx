@@ -10,6 +10,8 @@ import { useSearchPosts } from "@/hooks/use-search-posts";
 import { SETTINGS_SECTIONS } from "@/lib/settings-nav";
 import { clientSettingsSections } from "@/lib/client-settings-nav";
 import { SearchIcon } from "./icons";
+import { usePhoneScreen } from "@/hooks/use-phone-screen";
+import { isComputerOnly } from "@/lib/computer-only";
 
 type Hit = { kind: "page" | "client" | "project" | "post"; id: string; name: string; detail?: string; href: string };
 
@@ -50,6 +52,7 @@ export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: 
   const staff = isStaff && !staffPending;
   const { data: posts } = useSearchPosts(query, MAX);
 
+  const phone = usePhoneScreen();
   const hits = useMemo<Hit[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
@@ -115,10 +118,11 @@ export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: 
     // projects and posts, in that order.
     const starts = (h: Hit) => (h.name.toLowerCase().startsWith(q) ? 0 : 1);
     const order = { page: 0, client: 1, project: 2, post: 3 };
-    return [...pages, ...clientHits, ...projectHits, ...postHits]
+    // On a phone, no page made for a computer (decided directly, 6 Dec 2026).
+    return [...pages.filter((p) => !(phone && isComputerOnly(p.href))), ...clientHits, ...projectHits, ...postHits]
       .sort((a, b) => starts(a) - starts(b) || order[a.kind] - order[b.kind])
       .slice(0, MAX);
-  }, [query, live, projects, staff, posts]);
+  }, [query, live, projects, staff, posts, phone]);
 
   const shown = open && query.trim().length > 0;
   const pop = usePresence(shown);
