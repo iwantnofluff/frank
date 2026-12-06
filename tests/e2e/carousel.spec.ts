@@ -282,6 +282,71 @@ test("the review link moves between a carousel's slides", async ({ page, frank }
   await expect(phone.locator(".car-count")).toHaveText("2 / 3");
 });
 
+// A sideways swipe on a touch screen, over the slide's image.
+async function swipe(page: Page, selector: string, dx: number) {
+  await page.locator(selector).evaluate((el, dx) => {
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const at = (cx: number) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: y });
+    el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [at(x)], changedTouches: [at(x)] }));
+    el.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, touches: [at(x + dx)], changedTouches: [at(x + dx)] }));
+    el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [at(x + dx)] }));
+  }, dx);
+}
+
+// Swiping a carousel on a phone (direct instruction, 6 Dec 2026): left for
+// the next slide, right for the one before, nowhere past either end, and,
+// on a touch screen with Pin, not while one is being placed.
+test("on a phone a carousel's slides swipe, on the post page and a review link", async ({ page, frank }) => {
+  test.setTimeout(60_000);
+  await seedCarousel(frank);
+  await page.setViewportSize(PHONE_VIEWPORT);
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  const count = page.locator(".ig-media .car-count");
+  await expect(count).toHaveText("1 / 3", { timeout: 20_000 });
+  const img = ".ig-media img";
+  // Once the page is working: an arrow there and back.
+  await page.locator(".ig-media").getByRole("button", { name: "Next slide" }).click();
+  await expect(count).toHaveText("2 / 3");
+  await page.locator(".ig-media").getByRole("button", { name: "Previous slide" }).click();
+  await expect(count).toHaveText("1 / 3");
+  await swipe(page, img, 120);
+  await expect(count).toHaveText("1 / 3");
+  await swipe(page, img, -120);
+  await expect(count).toHaveText("2 / 3");
+  await swipe(page, img, -120);
+  await expect(count).toHaveText("3 / 3");
+  await swipe(page, img, -120);
+  await expect(count).toHaveText("3 / 3");
+  await swipe(page, img, 120);
+  await expect(count).toHaveText("2 / 3");
+  // A nudge isn't a swipe.
+  await swipe(page, img, -20);
+  await expect(count).toHaveText("2 / 3");
+  // A touch screen big enough for Pin (a phone has none): while placing
+  // one, the thumb is after the slide, not the next one.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Pin comment" }).filter({ visible: true }).click();
+  await expect(page.locator(".annot-layer.active")).toHaveCount(1);
+  await swipe(page, img, -120);
+  await expect(count).toHaveText("2 / 3");
+  await page.setViewportSize(PHONE_VIEWPORT);
+
+  const token = await frank.createSharedLink();
+  await page.goto(`${APP_URL}/review/${token}`);
+  const onLink = page.locator(".phone .ig-media .car-count");
+  await expect(onLink).toHaveText("1 / 3", { timeout: 15_000 });
+  await page.locator(".phone .ig-media").getByRole("button", { name: "Next slide" }).click();
+  await page.locator(".phone .ig-media").getByRole("button", { name: "Previous slide" }).click();
+  await expect(onLink).toHaveText("1 / 3");
+  await swipe(page, ".phone .ig-media img", -120);
+  await expect(onLink).toHaveText("2 / 3");
+  await swipe(page, ".phone .ig-media img", 120);
+  await expect(onLink).toHaveText("1 / 3");
+});
+
 test("every slide can be removed and saved, leaving the post with no artwork", async ({ page, frank }) => {
   test.setTimeout(60_000);
   await seedCarousel(frank);

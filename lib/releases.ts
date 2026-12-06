@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.145.12",
+    date: "2026-12-06",
+    title: "Swipe through carousels",
+    changes: [
+      "On a phone, swipe a carousel left or right to move between its slides, on a post's page and on review links.",
+    ],
+  },
+  {
     version: "1.145.11",
     date: "2026-12-06",
     title: "A tidier phone header",
