@@ -31,7 +31,9 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       // it has its own.
       { href: "/settings/general/statuses", label: "Statuses" },
       // Each kind's project types and their default columns (phase196).
-      { href: "/settings/general/project-types", label: "Project Types" },
+      // Called Column Management (direct instruction, 7 Dec 2026); its
+      // address kept, so links to it still work.
+      { href: "/settings/general/project-types", label: "Column Management" },
       // What Frank's support has done in the account (phase51), for Owners.
       { href: "/settings/general/support-activity", label: "Support Activity" },
       // Every version of Frank and what changed (direct instruction).

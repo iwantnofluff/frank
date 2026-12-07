@@ -17,6 +17,9 @@ test("an Admin sets up a type and its columns, and a new project starts from the
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/settings/general/project-types`);
+  // Called Column Management (direct instruction, 7 Dec 2026).
+  await expect(page.getByRole("heading", { name: "Column Management" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("link", { name: "Column Management" })).toBeVisible();
   const planner = page.getByRole("group", { name: "Content Planner" });
   const project = page.getByRole("group", { name: "Project", exact: true });
   // Every workspace starts with the types it had.

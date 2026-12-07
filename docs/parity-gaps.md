@@ -7962,3 +7962,9 @@ Reported directly, on a concept in Saved: "Add to Table" broke over two lines ("
 - **A concept card** is split in two. First its actions on one line: Add to Table, Edit, and Save or Unsave. Then **Feedback for Frank**, a shaded section: the thumbs beside its heading, their reasons, a note ("What should change?"), a line saying Frank reads all three when it writes a new version, and **Regenerate with Feedback** (was Regenerate in the action row). It saves a note typed but not yet left before it asks.
 
 **Verified**: `concepts.spec.ts` now checks the action row reads Add to Table, Edit, Save on one line with no button taller than one line, and that the feedback section says what it's for. With the regenerate route intercepted, Regenerate with Feedback pressed straight after typing a note finds the note already saved. Looked at a card in Concepts and in the narrow Saved column. The phone, concept and project specs pass (114); six review link and carousel tests timed out with four running at once and passed on their own (40).
+
+## Project Types called Column Management (1.149.4)
+
+Asked directly: Workspace Settings → General → Project Types is called **Column Management**: its menu entry, its heading, and the New Project window's line saying where a type's columns come from. Its address (`/settings/general/project-types`) is kept, so links to it still work.
+
+**Verified**: `project-types.spec.ts` checks the heading and the menu entry read Column Management. `project-types`, `settings-close` and `new-project` pass.

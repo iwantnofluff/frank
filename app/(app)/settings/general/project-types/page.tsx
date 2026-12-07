@@ -17,7 +17,7 @@ export default function ProjectTypesSettingsPage() {
   return (
     <div className="pad narrow">
       <SettingsHead
-        title="Project Types"
+        title="Column Management"
         description="The types a new project can be, under Content Planner and Project, and the columns each starts with. A new project's columns can still be changed as it's made, and projects already made keep their own."
       />
       {me && !canEdit && <p className="note">Only Owners and Admins can change these.</p>}

@@ -141,7 +141,7 @@ export function NewProjectModal({
           <p className="sub" style={{ marginTop: 0 }}>
             The columns in this project&rsquo;s table: drag to reorder, rename any, untick any it doesn&rsquo;t need
             (a saved view can still show them later), or add its own. This becomes the project&rsquo;s table.
-            {type && <> It starts from the {type.name} type&rsquo;s columns (Workspace Settings &rarr; Project Types).</>}
+            {type && <> It starts from the {type.name} type&rsquo;s columns (Workspace Settings &rarr; Column Management).</>}
           </p>
           {draft && <ColumnsDraftEditor delivery={delivery} draft={draft} onChange={setDraft} />}
           {submitError && <p className="autherr">{submitError}</p>}

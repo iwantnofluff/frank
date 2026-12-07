@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.4",
+    date: "2026-12-07",
+    title: "Column Management",
+    changes: ["Workspace Settings → General → Project Types is now called Column Management."],
+  },
+  {
     version: "1.149.3",
     date: "2026-12-07",
     title: "Clearer concept feedback",
