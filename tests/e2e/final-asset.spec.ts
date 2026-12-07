@@ -109,6 +109,11 @@ test("a video post's Final Thumbnail: added in the Content tab, stacked under Fi
   // Saved with the window's own Save, as Final Asset is.
   await page.getByRole("button", { name: "Save and Close" }).click();
   await expect.poll(saved).toBe(THUMB);
+  // On the post, under Final Asset (direct instruction, 7 Dec 2026).
+  const onPost = page.locator(".vselbar").getByRole("link", { name: "Final Thumbnail" });
+  await expect(onPost).toHaveAttribute("href", THUMB);
+  const pa = (await page.locator(".vselbar").getByRole("link", { name: "Final Asset" }).boundingBox())!;
+  expect((await onPost.boundingBox())!.y).toBeGreaterThan(pa.y + pa.height - 1);
   await expect
     .poll(async () => (await admin.from("project_activity").select("detail").eq("creative_id", frank.creativeId)).data!.some((r) => JSON.stringify(r.detail).includes("Final Thumbnail")))
     .toBe(true);

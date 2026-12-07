@@ -107,6 +107,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // the team's only.
   const { data: projectStatuses } = useProjectStatuses(creative?.project_id, isStaff);
   const { data: assetLink } = useAssetLink(id, isStaff);
+  // Its final thumbnail's (phase198), under Final Asset (direct
+  // instruction, 7 Dec 2026).
+  const { data: thumbLink } = useAssetLink(id, isStaff, "thumbnail");
   const phone = usePhoneScreen();
   // The phone full size over the page (direct instruction); Esc closes it.
   const [expanded, setExpanded] = useState(false);
@@ -1053,6 +1056,11 @@ export function CreativeReviewPage({ id }: { id: string }) {
               {isStaff && assetLink && (
                 <div className="vsel">
                   <OpenAsset url={assetLink} />
+                </div>
+              )}
+              {isStaff && thumbLink && (
+                <div className="vsel">
+                  <OpenAsset url={thumbLink} label="Final Thumbnail" />
                 </div>
               )}
         </div>

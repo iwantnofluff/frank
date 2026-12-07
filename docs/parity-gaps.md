@@ -7847,3 +7847,9 @@ Asked directly: the table's Creative cell gets a Final Thumbnail button opening 
 **Database**: phase198 on staging (rehearsed, then applied; 4 policies), and on live, rehearsed and applied right before the push.
 
 **Verified**: `final-asset.spec.ts`, two new tests. For a Reel with a Final Asset, a bad link is refused. The window's Save stores the thumbnail link, and it's in the Activity Log. In the table, Final Thumbnail opens it in a new tab, level with Final Asset and under it, both below Update. A client can't read or add one through a real session. Emptied, it's removed. A post with no video has no Final Thumbnail field. The 20 specs touching the post window, thumbnails, Final Asset and phones pass (94), and `project-calendar` and `continuous-calendar` (35). Looked at on a computer: the cell with both stacked.
+
+## Final Thumbnail on the post page (1.147.2)
+
+Asked directly: Final Thumbnail shows on a post's page as well, on the right of the middle panel, where Final Asset is. It sits under Final Asset, below the version pickers and Fullscreen, in the same green, opening its link in a new tab. The team's only, as Final Asset is. A phone's post page shows Final Asset as before; Final Thumbnail wasn't asked for there.
+
+**Verified**: `final-asset.spec.ts` now checks that, once saved, Final Thumbnail is on the post page under Final Asset, with its link. `final-asset`, `creative-review`, `review-back-expand`, `thumbnails` and `mobile-post` pass. Looked at on a computer: the right of the middle panel with both.

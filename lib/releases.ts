@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.147.2",
+    date: "2026-12-07",
+    title: "Final Thumbnail on the post",
+    changes: ["A post's page shows Final Thumbnail under Final Asset, on the right, for your team."],
+  },
+  {
     version: "1.147.1",
     date: "2026-12-07",
     title: "Final Thumbnail, and columns that move the same way",
