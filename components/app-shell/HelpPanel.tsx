@@ -25,6 +25,16 @@ import { useProjectsOfClients } from "@/hooks/use-projects";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
+import {
+  useAskConversations,
+  useDeleteAskConversation,
+  useOpenAskConversation,
+  useRenameAskConversation,
+  type AskConversation,
+} from "@/hooks/use-ask-conversations";
+import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { errorMessage } from "@/lib/errors";
 
 type View = { kind: "home" } | { kind: "category"; id: string } | { kind: "article"; id: string } | { kind: "ask" };
 
@@ -227,6 +237,8 @@ interface AskTurn {
   // looks, and that it used one of the workspace's AI requests.
   status?: string;
   counted?: boolean;
+  // Answered, but not saved to the conversation (phase204): said, not hidden.
+  unsaved?: boolean;
 }
 
 function Blocks({ blocks, onHelp }: { blocks: HelpBlock[]; onHelp?: (id: string) => void }) {
@@ -383,6 +395,29 @@ export function HelpPanel({
   }, [open, isStaff, clients, hasSample, agency?.agencyId, queryClient]);
   const pathname = usePathname();
   const [turns, setTurns] = useState<AskTurn[]>([]);
+  // The saved conversation on screen (phase204, decided directly 7 Dec
+  // 2026): null until the first answer saves a new one.
+  const [convo, setConvo] = useState<{ id: string; title: string } | null>(null);
+  const { data: conversations } = useAskConversations(agency?.agencyId, open);
+  const openConvo = useOpenAskConversation();
+  const renameConvo = useRenameAskConversation();
+  const deleteConvo = useDeleteAskConversation();
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<AskConversation | null>(null);
+  const [allConvos, setAllConvos] = useState(false);
+  function startNew() {
+    setTurns([]);
+    setConvo(null);
+    setRenaming(null);
+  }
+  async function reopen(c: AskConversation) {
+    const messages = await openConvo.mutateAsync(c.id).catch(() => null);
+    if (!messages) return;
+    setTurns(messages.map((m) => ({ role: m.role, text: m.body, counted: m.counted })));
+    setConvo({ id: c.id, title: c.title });
+    setRenaming(null);
+    setHistory((h) => [...h, { kind: "ask" }]);
+  }
   const [draft, setDraft] = useState("");
   const [asking, setAsking] = useState(false);
   useEffect(() => {
@@ -391,8 +426,11 @@ export function HelpPanel({
   async function ask() {
     const question = draft.trim();
     if (!question || asking || !agency?.agencyId) return;
-    const before = turns.filter((t) => !t.error && t.text);
-    setTurns((t) => [...t, { role: "user", text: question }, { role: "frank", text: "" }]);
+    // Asked from anywhere but a conversation: a new one.
+    const fresh = view.kind !== "ask";
+    const into = fresh ? null : convo;
+    if (fresh) startNew();
+    setTurns((t) => [...(fresh ? [] : t), { role: "user", text: question }, { role: "frank", text: "" }]);
     setDraft("");
     setAsking(true);
     if (view.kind !== "ask") setHistory((h) => [...h, { kind: "ask" }]);
@@ -405,7 +443,7 @@ export function HelpPanel({
         body: JSON.stringify({
           agencyId: agency.agencyId,
           question,
-          history: before.map(({ role, text }) => ({ role, text })),
+          conversationId: into?.id,
           path: pathname,
           // "Today" is theirs, for a question about the workspace's data.
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -420,6 +458,7 @@ export function HelpPanel({
       const decoder = new TextDecoder();
       let buffer = "";
       let text = "";
+      let unsaved = false;
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -428,12 +467,14 @@ export function HelpPanel({
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.trim()) continue;
-          const event = JSON.parse(line) as { type: string; text?: string; error?: string; counted?: boolean };
-          if (event.type === "status") answer("", false, { status: event.text });
+          const event = JSON.parse(line) as { type: string; text?: string; error?: string; counted?: boolean; id?: string; title?: string };
+          if (event.type === "conversation" && event.id) setConvo({ id: event.id, title: event.title ?? "" });
+          else if (event.type === "unsaved") unsaved = true;
+          else if (event.type === "status") answer("", false, { status: event.text });
           else if (event.type === "text") {
             text += event.text ?? "";
             answer(text);
-          } else if (event.type === "done") answer(event.text ?? text, false, { counted: event.counted });
+          } else if (event.type === "done") answer(event.text ?? text, false, { counted: event.counted, unsaved });
           else if (event.type === "error") answer(event.error ?? "Frank couldn't answer just now.", true);
         }
       }
@@ -441,6 +482,7 @@ export function HelpPanel({
       answer("Frank couldn't answer just now. Try again in a moment.", true);
     } finally {
       setAsking(false);
+      void queryClient.invalidateQueries({ queryKey: ["ask-conversations"] });
     }
   }
 
@@ -480,11 +522,47 @@ export function HelpPanel({
       <div className="help-b" ref={body}>
         {view.kind === "home" && (
           <>
-            {turns.length > 0 && (
-              <button type="button" className="help-row ask-back" onClick={() => push({ kind: "ask" })}>
-                <b>Your conversation with Frank</b>
-                <span>{turns.filter((t) => t.role === "user").length} question{turns.filter((t) => t.role === "user").length === 1 ? "" : "s"} so far</span>
-              </button>
+            {/* Your conversations, newest first (phase204). */}
+            {!!conversations?.length && (
+              <>
+                <p className="help-k">Your Conversations</p>
+                <div className="ask-convos" role="list" aria-label="Your conversations">
+                  {(allConvos ? conversations : conversations.slice(0, 5)).map((c) => (
+                    <div className="ask-convo-row" role="listitem" key={c.id}>
+                      {renaming === c.id ? (
+                        <TitleInput
+                          value={c.title}
+                          label={`New name for ${c.title}`}
+                          onDone={(title) => {
+                            setRenaming(null);
+                            if (title && title !== c.title) renameConvo.mutate({ id: c.id, title });
+                          }}
+                        />
+                      ) : (
+                        <button type="button" className="ask-convo-open" onClick={() => void reopen(c)}>
+                          <b>{c.title}</b>
+                          <span>{whenLabel(c.updated_at)}</span>
+                        </button>
+                      )}
+                      <RowActionsMenu
+                        title={`Options for ${c.title}`}
+                        items={[
+                          { label: "Rename", onClick: () => setRenaming(c.id) },
+                          { label: "Delete", tone: "danger", onClick: () => setDeleting(c) },
+                        ]}
+                      />
+                    </div>
+                  ))}
+                </div>
+                {conversations.length > 5 && (
+                  <button type="button" className="help-link ask-convos-more" onClick={() => setAllConvos((v) => !v)}>
+                    {allConvos ? "Show Fewer" : `Show All ${conversations.length}`}
+                  </button>
+                )}
+                {(renameConvo.error || openConvo.error) && (
+                  <p className="autherr">{errorMessage(renameConvo.error ?? openConvo.error, "Couldn't do that")}</p>
+                )}
+              </>
             )}
             <p className="help-k">Find Answers Quickly</p>
             <label className="help-search">
@@ -567,7 +645,38 @@ export function HelpPanel({
 
         {view.kind === "ask" && (
           <div className="ask-convo" aria-live="polite">
-            <h2 className="help-title">Ask Frank</h2>
+            <div className="ask-convo-h">
+              {convo && renaming === convo.id ? (
+                <TitleInput
+                  value={convo.title}
+                  label="New name for this conversation"
+                  onDone={(title) => {
+                    setRenaming(null);
+                    if (title && title !== convo.title) {
+                      const was = convo.title;
+                      setConvo({ ...convo, title });
+                      renameConvo.mutate({ id: convo.id, title }, { onError: () => setConvo((c) => (c ? { ...c, title: was } : c)) });
+                    }
+                  }}
+                />
+              ) : (
+                <h2 className="help-title">{convo?.title ?? "New Conversation"}</h2>
+              )}
+              {convo && renaming !== convo.id && (
+                <RowActionsMenu
+                  title="Conversation options"
+                  items={[
+                    { label: "Rename", onClick: () => setRenaming(convo.id) },
+                    { label: "Delete", tone: "danger", onClick: () => setDeleting({ id: convo.id, title: convo.title, updated_at: "" }) },
+                  ]}
+                />
+              )}
+              {turns.length > 0 && (
+                <button type="button" className="btn sm ask-new" disabled={asking} onClick={startNew}>
+                  New Conversation
+                </button>
+              )}
+            </div>
             <p className="ask-note">
               {known
                 ? "Frank answers from these Help topics, and from your workspace's clients, projects and posts. It can get things wrong, so check anything important."
@@ -591,6 +700,7 @@ export function HelpPanel({
                           onShow={canShow ? (id) => startTour({ guide: id }) : undefined}
                         />
                         {t.counted && <p className="ask-used">Used 1 of your workspace&rsquo;s AI requests</p>}
+                        {t.unsaved && <p className="ask-used">Couldn&rsquo;t save this to the conversation, so it won&rsquo;t be here when you come back to it.</p>}
                       </>
                     )
                   ) : (
@@ -629,8 +739,75 @@ export function HelpPanel({
           {asking ? "…" : "Ask"}
         </button>
       </form>
+
+      {deleting && (
+        <ConfirmDialog
+          title={`Delete ${deleting.title}?`}
+          message="Its questions and answers are deleted for good."
+          confirmLabel="Delete"
+          pendingLabel="Deleting…"
+          isPending={deleteConvo.isPending}
+          error={deleteConvo.error}
+          errorFallback="Couldn't delete it"
+          tone="danger"
+          onConfirm={() =>
+            deleteConvo.mutate(deleting.id, {
+              onSuccess: () => {
+                if (convo?.id === deleting.id) {
+                  startNew();
+                  setHistory((h) => (h[h.length - 1]?.kind === "ask" ? h.slice(0, -1) : h));
+                }
+                setDeleting(null);
+              },
+            })
+          }
+          onClose={() => {
+            deleteConvo.reset();
+            setDeleting(null);
+          }}
+        />
+      )}
     </aside>
   );
+}
+
+// A conversation's name, edited in place: saved on Enter or leaving it,
+// put back on Escape.
+function TitleInput({ value, label, onDone }: { value: string; label: string; onDone: (title: string | null) => void }) {
+  const [draft, setDraft] = useState(value);
+  const done = useRef(false);
+  const finish = (title: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(title);
+  };
+  return (
+    <input
+      className="bin one ask-title-in"
+      autoFocus
+      aria-label={label}
+      value={draft}
+      maxLength={120}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => finish(draft.trim() || null)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") finish(draft.trim() || null);
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          finish(null);
+        }
+      }}
+    />
+  );
+}
+
+// When a conversation was last used: a time today, else its day.
+function whenLabel(iso: string): string {
+  const d = new Date(iso);
+  const today = new Date().toDateString() === d.toDateString();
+  return today
+    ? d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
 }
 
 // Help's Show Me (phase147, direct instruction): the topic's or category's

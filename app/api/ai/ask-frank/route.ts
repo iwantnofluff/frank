@@ -32,9 +32,10 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as {
     agencyId?: string;
     question?: string;
-    history?: AskTurn[];
     path?: string;
     timeZone?: string;
+    // The saved conversation this question is in (phase204); none starts one.
+    conversationId?: string;
   };
   const question = body.question?.trim().slice(0, 1000) ?? "";
   if (!body.agencyId || !question) return NextResponse.json({ error: "Ask a question first" }, { status: 400 });
@@ -78,9 +79,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "You've asked Frank a lot today. Try again tomorrow, or browse the topics above." }, { status: 429 });
   }
 
-  const history = (Array.isArray(body.history) ? body.history : [])
-    .filter((t) => (t?.role === "user" || t?.role === "frank") && typeof t.text === "string")
-    .slice(-6);
+  // The conversation so far, from what's saved (phase204): theirs alone,
+  // RLS-read, so another's can't be continued.
+  let history: AskTurn[] = [];
+  if (body.conversationId) {
+    const { data: saved, error: savedError } = await supabase
+      .from("ask_conversations")
+      .select("id, ask_messages(role, body, created_at)")
+      .eq("id", body.conversationId)
+      .eq("agency_id", body.agencyId)
+      .maybeSingle();
+    if (savedError || !saved) return NextResponse.json({ error: "That conversation isn't there any more. Start a new one." }, { status: 404 });
+    history = ((saved.ask_messages ?? []) as { role: "user" | "frank"; body: string; created_at: string }[])
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .slice(-6)
+      .map((m) => ({ role: m.role, text: m.body }));
+  }
   const prompt = [askFrankBase(), askFrankQuestion(asker, body.path ?? "/", history, question)];
 
   // "Today" is theirs: the time zone their browser is in.
@@ -94,7 +108,49 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (event: Record<string, unknown>) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      // Carried on if they've gone (the panel closed): the answer's still saved.
+      let open = true;
+      const send = (event: Record<string, unknown>) => {
+        if (!open) return;
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        } catch {
+          open = false;
+        }
+      };
+      // The question and its answer saved together once answered (phase204),
+      // into a new conversation named after its first question if none.
+      const finish = async (text: string, counted = false) => {
+        let id = body.conversationId ?? null;
+        if (!id) {
+          const title = question.length > 60 ? `${question.slice(0, 60).replace(/\s+\S*$/, "")}…` : question;
+          const { data: made, error: madeError } = await supabase
+            .from("ask_conversations")
+            .insert({ agency_id: body.agencyId, title })
+            .select("id, title")
+            .single();
+          if (madeError || !made) {
+            console.error("ask_conversations insert failed", madeError);
+            send({ type: "unsaved" });
+          }
+          else {
+            id = made.id;
+            send({ type: "conversation", id: made.id, title: made.title });
+          }
+        }
+        if (id) {
+          const { error: savedError } = await supabase.from("ask_messages").insert([
+            { conversation_id: id, role: "user", body: question, counted: false },
+            { conversation_id: id, role: "frank", body: text, counted },
+          ]);
+          if (savedError) {
+            console.error("ask_messages insert failed", savedError);
+            send({ type: "unsaved" });
+          }
+          else await supabase.from("ask_conversations").update({ updated_at: new Date().toISOString() }).eq("id", id);
+        }
+        send({ type: "done", text, counted: counted || undefined });
+      };
       try {
         // The Help step's words are held until they can't be NEEDS_DATA.
         let held = "";
@@ -114,11 +170,11 @@ export async function POST(request: Request) {
           return;
         }
         if (!result.text.trim().startsWith(NEEDS_DATA)) {
-          send({ type: "done", text: result.text });
+          await finish(result.text);
           return;
         }
         if (asker === "client") {
-          send({ type: "done", text: "I can only help with using Frank. Your agency can tell you about your posts and projects." });
+          await finish("I can only help with using Frank. Your agency can tell you about your posts and projects.");
           return;
         }
 
@@ -141,11 +197,11 @@ export async function POST(request: Request) {
           (text) => send({ type: "text", text }),
         );
         if (!data.ok || !data.text) send({ type: "error", error: data.error ?? "Frank didn't answer" });
-        else send({ type: "done", text: keepKnownLinks(data.text, rows), counted: true });
+        else await finish(keepKnownLinks(data.text, rows), true);
       } catch (e) {
         send({ type: "error", error: e instanceof Error ? e.message : "Frank didn't answer" });
       } finally {
-        controller.close();
+        if (open) controller.close();
       }
     },
   });

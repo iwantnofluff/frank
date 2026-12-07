@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.152.0",
+    date: "2026-12-07",
+    title: "Your conversations with Frank",
+    changes: [
+      "Ask Frank keeps your conversations on your account, listed under Your Conversations: open one to carry on, rename or delete it from its menu, or start a New Conversation. Only you can read them.",
+      "Ask Frank no longer counts the sample client in answers about your work.",
+    ],
+  },
+  {
     version: "1.151.0",
     date: "2026-12-07",
     title: "Ask Frank about your work",

@@ -18122,10 +18122,85 @@ button.help-link {
 .help-showlink {
   font-weight: 600;
 }
-.ask-back {
-  margin-bottom: 14px;
+/* Your conversations with Frank (phase204): each a row, opened by its
+   name, with Rename and Delete in its ••• menu. */
+.ask-convos {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ask-convo-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.ask-convo-row:last-child {
+  border-bottom: 0;
+}
+.ask-convo-row:hover {
+  background: var(--canvas);
+}
+.ask-convo-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.ask-convo-open b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ask-convo-open span {
+  font-size: 12.7px;
+  color: var(--muted);
+}
+.ask-convo-row .ask-title-in {
+  flex: 1;
+  margin: 6px 0 6px 8px;
+}
+.ask-convos-more {
+  margin-top: 8px;
+  font-size: 13.2px;
+}
+/* A conversation's name over it, its menu and New Conversation beside. */
+.ask-convo-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.ask-convo-h .help-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.3;
+  /* Two lines at most, then … */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ask-convo-h .ask-title-in {
+  flex: 1;
+  min-width: 0;
+}
+.ask-convo-h .ask-new {
+  flex-shrink: 0;
 }
 /* Check VO and Text on Image (direct instruction): the two side by side,
    Frank's note below. Each column scrolls on its own past a long script. */

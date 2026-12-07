@@ -49,10 +49,6 @@ test("Ask Frank answers in the panel, with links to a topic, a page and Show Me"
   await answer.getByRole("link", { name: "team" }).click();
   await page.waitForURL("**/settings/team/users");
   await expect(panel.locator(".ask-q")).toBeVisible();
-  // Home offers the conversation back.
-  await panel.getByRole("button", { name: "Back" }).click();
-  await expect(panel.getByRole("button", { name: /Your conversation with Frank/ })).toBeVisible();
-  await panel.getByRole("button", { name: /Your conversation with Frank/ }).click();
   // Show Me starts the walkthrough.
   await answer.getByRole("button", { name: "Show me" }).click();
   await expect(page.locator(".tour-card .tour-n")).toHaveText(/^1 of \d+$/, { timeout: 60_000 });
