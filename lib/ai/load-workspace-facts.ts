@@ -29,7 +29,7 @@ async function forPosts<T>(ids: string[], read: (ids: string[], from: number, to
 // Analytics' own figures need the stage log, which only Owners and Admins
 // read (phase71): asked for only for them.
 export async function loadWorkspaceFacts(supabase: SupabaseClient, agencyId: string, opts: { analytics: boolean }): Promise<FactsInput> {
-  const [clients, projects, folders, statuses, posts, total, members, prefs] = await Promise.all([
+  const [allClients, allProjects, folders, statuses, allPosts, total, members, prefs] = await Promise.all([
     all<FactsInput["clients"][number]>((a, b) =>
       supabase.from("clients").select("id, name, industry, created_at, archived_at, is_sample").eq("agency_id", agencyId).order("name").range(a, b),
     ),
@@ -62,6 +62,13 @@ export async function loadWorkspaceFacts(supabase: SupabaseClient, agencyId: str
     ),
     all<{ client_id: string; lead_days: number | null }>((a, b) => supabase.from("client_preferences").select("client_id, lead_days").range(a, b)),
   ]);
+  // The sample client (phase145) isn't the workspace's work: left out,
+  // with its projects and posts, as Analytics leaves it out.
+  const clients = allClients.filter((c) => !c.is_sample);
+  const real = new Set(clients.map((c) => c.id));
+  const projects = allProjects.filter((p) => real.has(p.client_id));
+  const realProjects = new Set(projects.map((p) => p.id));
+  const posts = allPosts.filter((p) => realProjects.has(p.project_id));
   const ids = posts.map((p) => p.id);
   const [versions, copyVersions, comments, events] = await Promise.all([
     forPosts<FactsInput["versions"][number]>(ids, (c, a, b) => supabase.from("creative_versions").select("creative_id, created_at").in("creative_id", c).range(a, b)),
@@ -102,7 +109,7 @@ export async function loadWorkspaceFacts(supabase: SupabaseClient, agencyId: str
     people: [...people.values()],
     events: events?.map((e) => ({ creativeId: e.creative_id, fromStage: e.from_stage, toStage: e.to_stage, exception: e.exception, at: e.at })) ?? null,
     leadDays: Object.fromEntries(prefs.filter((p) => p.lead_days !== null).map((p) => [p.client_id, p.lead_days as number])),
-    postsLeftOut: Math.max(0, (total.count ?? posts.length) - posts.length),
+    postsLeftOut: Math.max(0, (total.count ?? allPosts.length) - allPosts.length),
   };
 }
 
