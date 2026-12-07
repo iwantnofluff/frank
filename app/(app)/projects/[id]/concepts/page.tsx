@@ -174,11 +174,15 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
             + New Ideas
           </button>
         </div>
-        <p className="sub">
-          Frank suggests post ideas for this planner from {project.clients?.name ?? "the client"}&rsquo;s Discovery, strategy and your
-          house style. Write up the ideas you like into concepts, then add the concepts you want to the Table as posts. Save
-          any idea or concept to come back to later: it moves to Saved, into your own folder.
-        </p>
+        {/* Three paragraphs (direct instruction, 7 Dec 2026). */}
+        <div className="cg-intro">
+          <p className="sub">
+            Frank suggests post ideas for this planner from {project.clients?.name ?? "the client"}&rsquo;s Discovery, strategy and
+            your house style.
+          </p>
+          <p className="sub">Write up the ideas you like into concepts, then add the concepts you want to the Table as posts.</p>
+          <p className="sub">Save any idea or concept to come back to later: it moves to Saved, into your own folder.</p>
+        </div>
       </div>
 
       {missing.length > 0 && (

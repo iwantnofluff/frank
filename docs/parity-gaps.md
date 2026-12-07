@@ -8015,3 +8015,9 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 - **Save and Unsave**, on hover: "Set it aside for later, in your folder on Saved"; "Put it back in Ideas" or "…in Concepts".
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
+
+## The Concept Generator's introduction in three paragraphs (1.149.9)
+
+Asked directly: its description split into three paragraphs: where Frank's ideas come from; writing them up and adding them to the Table; and saving for later. 4px between them, the tabs where they were.
+
+**Verified**: looked at at 1440px. `concepts` passes.

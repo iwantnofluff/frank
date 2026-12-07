@@ -18792,6 +18792,14 @@ button.help-link {
   font-size: 13.2px;
   color: var(--action);
 }
+/* The Concept Generator's introduction, three paragraphs (direct
+   instruction, 7 Dec 2026). */
+.cg-intro .sub {
+  margin: 0;
+}
+.cg-intro .sub + .sub {
+  margin-top: 4px;
+}
 .saved-ideas .saved-what {
   margin: 0 0 12px;
 }
