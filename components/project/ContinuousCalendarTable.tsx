@@ -89,6 +89,7 @@ import {
   useCalendarViews,
   useCreateCalendarView,
   useUpdateCalendarView,
+  useRenameCalendarView,
   useDeleteCalendarView,
   useMyViews,
   useAddViewToProjects,
@@ -415,9 +416,13 @@ export function ContinuousCalendarTable({
   // Renaming, deleting or taking a view off a project: its maker or an
   // Owner (phase201, decided directly 7 Dec 2026).
   const canManageView = (v: { created_by: string }) => v.created_by === me?.id || isOwnerOrAbove(agency?.membership.role);
+  // Saving over it: its maker only, Owners included (phase202, decided
+  // directly 7 Dec 2026); anyone else saves their changes as a new view.
+  const ownView = (v: { created_by: string } | null | undefined): v is NonNullable<typeof v> => !!v && v.created_by === me?.id;
   const { data: savedViews } = useCalendarViews("continuous", projectId);
   const createView = useCreateCalendarView();
   const updateView = useUpdateCalendarView();
+  const renameView = useRenameCalendarView();
   const deleteView = useDeleteCalendarView();
   // Sharing (phase199): my views to add here from Views +, and a view on
   // other projects too taken off just this one.
@@ -1131,12 +1136,12 @@ export function ContinuousCalendarTable({
               type="button"
               className="btn primary sm"
               onClick={() =>
-                activeView
+                ownView(activeView)
                   ? persistView(activeView.name, "update")
                   : setSaveModal({ mode: "create", initialName: "" })
               }
             >
-              {activeView ? "Save" : "Save as New View"}
+              {ownView(activeView) ? "Save" : "Save as New View"}
             </button>
             <button
               type="button"
@@ -1159,7 +1164,7 @@ export function ContinuousCalendarTable({
                 style={{ width: 210 }}
               >
                 <div className="cp-b" style={{ padding: "4px 4px" }}>
-                  {activeView && (
+                  {ownView(activeView) && (
                     <button
                       type="button"
                       className="cpr"
@@ -1987,11 +1992,17 @@ export function ContinuousCalendarTable({
               ? errorMessage(createView.error, "Couldn't save this view")
               : updateView.error
                 ? errorMessage(updateView.error, "Couldn't save this view")
-                : null
+                : renameView.error
+                  ? errorMessage(renameView.error, "Couldn't rename this view")
+                  : null
           }
-          isSaving={createView.isPending || updateView.isPending}
+          isSaving={createView.isPending || updateView.isPending || renameView.isPending}
           onCancel={() => setSaveModal(null)}
-          onSave={(name, isPrivate) => persistView(name, saveModal.mode === "rename" ? "update" : "create", isPrivate)}
+          onSave={(name, isPrivate) =>
+            saveModal.mode === "rename" && activeView
+              ? renameView.mutate({ id: activeView.id, name }, { onSuccess: () => setSaveModal(null) })
+              : persistView(name, "create", isPrivate)
+          }
           myViews={
             saveModal.offerMine
               ? (myViews ?? []).filter((v) => v.table_type === "continuous" && !v.project_ids.includes(projectId))

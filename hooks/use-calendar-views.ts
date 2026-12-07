@@ -257,6 +257,24 @@ export function useUpdateCalendarView() {
   });
 }
 
+// Its name alone (phase201: its maker or an Owner), so an Owner renaming
+// someone's view doesn't also save its columns over it (phase202).
+export function useRenameCalendarView() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      const { data, error } = await createClient()
+        .from("calendar_views")
+        .update({ name, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Only the view's maker or an Owner can rename it.");
+    },
+    onSuccess: () => invalidateViews(queryClient),
+  });
+}
+
 export function useDeleteCalendarView() {
   const queryClient = useQueryClient();
   return useMutation({

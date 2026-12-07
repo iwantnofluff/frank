@@ -184,7 +184,8 @@ test("nobody but its maker sees, changes or deletes a private view, nor says it'
 
 // Someone else's public view (phase201, decided directly 7 Dec 2026): only
 // its maker or an Owner renames it, deletes it or takes it off a project.
-// The team still saves its columns over it.
+// Only its maker saves over it, Owners included (phase202): anyone else's
+// changes go to a new view.
 test("only its maker or an Owner renames, deletes or takes off someone else's view", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const signIn = async () => {
@@ -208,9 +209,9 @@ test("only its maker or an Owner renames, deletes or takes off someone else's vi
   const exists = async () => (await admin.from("calendar_views").select("id").eq("id", view)).data!.length;
   const onSecond = async () => (await admin.from("calendar_view_projects").select("view_id").eq("view_id", view).eq("project_id", second!.id)).data!.length;
 
-  // An Admin (the fixture's staff): saves columns over it, nothing more.
+  // An Admin (the fixture's staff): none of it.
   const asAdmin = await signIn();
-  expect((await asAdmin.from("calendar_views").update({ column_order: ["date"] }).eq("id", view).select("id")).data).toHaveLength(1);
+  expect((await asAdmin.from("calendar_views").update({ column_order: ["date"] }).eq("id", view).select("id")).error).not.toBeNull();
   expect((await asAdmin.from("calendar_views").update({ name: "Renamed" }).eq("id", view).select("id")).error).not.toBeNull();
   expect((await asAdmin.from("calendar_view_projects").delete().eq("view_id", view).eq("project_id", second!.id).select("view_id")).data ?? []).toHaveLength(0);
   expect((await asAdmin.from("calendar_views").delete().eq("id", view).select("id")).data ?? []).toHaveLength(0);
@@ -224,6 +225,16 @@ test("only its maker or an Owner renames, deletes or takes off someone else's vi
   await tab.click({ timeout: 20_000 });
   await expect(tab).toHaveAttribute("aria-selected", "true");
   await expect(tab.locator(".vdots")).toHaveCount(0);
+  // Changed: only Save as New View, never Save to it.
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page.getByRole("dialog", { name: "Filters" }).getByLabel("Platform").selectOption("linkedin");
+  await page.keyboard.press("Escape");
+  const split = page.locator(".calbar .split");
+  await expect(split.locator(".btn").first()).toHaveText("Save as New View");
+  await split.locator(".split-t").click();
+  await expect(page.locator(".colpop .cpr", { hasText: "Save as New View" })).toBeVisible();
+  await expect(page.locator(".colpop .cpr", { hasText: "Save to" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
 
   // An Owner: all three.
   await admin.from("memberships").update({ role: "owner" }).eq("agency_id", frank.agencyId).eq("user_id", staffId);
@@ -232,6 +243,7 @@ test("only its maker or an Owner renames, deletes or takes off someone else's vi
     await tab.click({ timeout: 20_000 });
     await expect(tab.locator(".vdots")).toBeVisible();
     const asOwner = await signIn();
+    expect((await asOwner.from("calendar_views").update({ filters: { platform: "linkedin" } }).eq("id", view).select("id")).error).not.toBeNull();
     expect((await asOwner.from("calendar_views").update({ name: "Renamed" }).eq("id", view).select("id")).data).toHaveLength(1);
     expect((await asOwner.from("calendar_view_projects").delete().eq("view_id", view).eq("project_id", second!.id).select("view_id")).data).toHaveLength(1);
     expect((await asOwner.from("calendar_views").delete().eq("id", view).select("id")).data).toHaveLength(1);
