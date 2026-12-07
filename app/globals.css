@@ -17372,9 +17372,13 @@ a.asset-saved {
 }
 /* On a phone the row is inside the box (Composer), at the pills' size
    (direct instruction, 7 Dec 2026). */
-.composer > .cmt-tools {
+.composer > .cmt-tools,
+.mpost .composer > .cmt-tools,
+.m-body .rv-team .composer > .cmt-tools {
   display: flex;
   gap: 8px;
+  /* 10px clear of the box (reported directly, 7 Dec 2026: a review
+     link's row sat on it, the rule above taking its gap away). */
   padding: 0 0 10px;
   border: 0;
 }
@@ -17403,6 +17407,12 @@ a.asset-saved {
   .cmt-tools .tool:first-child {
     padding-left: 12px;
   }
+}
+/* A guest's on a link's phone bar, as the team's: in line with the box,
+   10px clear of it. */
+.m-bar > .cmt-tools {
+  padding: 0 0 10px;
+  border: 0;
 }
 /* Its mic stays beside Post there (.dictate-phone), not in this row too. */
 .mpost .cmt-tools .tool.dictate,

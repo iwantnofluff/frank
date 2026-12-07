@@ -151,3 +151,33 @@ test("the team places a Private pin from the link; the client doesn't see it", a
   await ctx.close();
   await admin.storage.from("assets").remove([path]);
 });
+
+// On a phone, Pin and Area sit clear of the comment box, on the link as on
+// the post (reported directly, 7 Dec 2026: the link's row touched it), for
+// the team and for a guest.
+test("on a phone the link's Pin and Area row stands clear of the comment box", async ({ page, frank }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await artwork(frank);
+  await frank.createClientContact("Priya Client", "priya@example.com");
+  const token = await frank.createSharedLink();
+  const gap = async () => {
+    const pin = page.getByRole("button", { name: "Pin comment" }).last();
+    await expect(pin).toBeAttached({ timeout: 5_000 });
+    await pin.scrollIntoViewIfNeeded();
+    // The row to the first comment box after it.
+    return pin.evaluate((el) => {
+      const row = el.closest(".cmt-tools")!;
+      const box = [...document.querySelectorAll("textarea")].find((t) => row.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)!;
+      return box.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+    });
+  };
+  // Measured once the box has settled (signing in redraws it).
+  const clear = () => expect(async () => expect(await gap()).toBeGreaterThanOrEqual(8)).toPass({ timeout: 20_000 });
+  await page.goto(`/review/${token}`);
+  await page.getByRole("button", { name: "Go to comments" }).click({ timeout: 20_000 });
+  await page.locator("select").first().selectOption({ label: "Priya Client" });
+  await clear();
+  await frank.loginAsStaff(page);
+  await page.goto(`/review/${token}`);
+  await clear();
+});

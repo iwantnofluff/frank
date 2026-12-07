@@ -29,6 +29,9 @@ test("on a phone the team copies the caption, opens the Final Asset and replies"
   // Pin and Area are there on a phone too (direct instruction, 7 Dec 2026),
   // inside the comment box.
   await expect(post.locator(".composer > .cmt-tools").getByRole("button", { name: "Pin comment" })).toBeVisible();
+  // Clear of the box under it.
+  const gap = await post.locator(".composer > .cmt-tools").evaluate((el) => el.parentElement!.querySelector("textarea")!.getBoundingClientRect().top - el.querySelector(".tool")!.getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(8);
 
   // Copied with its paragraphs.
   await post.getByRole("button", { name: "Copy Caption" }).click();
