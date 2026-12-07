@@ -123,13 +123,19 @@ export function IdeaCard({
         </button>
         {inFolder ? (
           canUnsave && (
-            <button type="button" className="btn sm" disabled={busy} onClick={() => set({ save: false })}>
+            <button type="button" className="btn sm" disabled={busy} title="Put it back in Ideas" onClick={() => set({ save: false })}>
               Unsave
             </button>
           )
         ) : (
           <>
-            <button type="button" className="btn sm" disabled={busy} onClick={() => set({ save: true, state: "idea" })}>
+            <button
+              type="button"
+              className="btn sm"
+              disabled={busy}
+              title="Set it aside for later, in your folder on Saved"
+              onClick={() => set({ save: true, state: "idea" })}
+            >
               Save
             </button>
             <button type="button" className="btn sm" disabled={busy} onClick={() => set({ state: "dismissed", rating: -1 })}>

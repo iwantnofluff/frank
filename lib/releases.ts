@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.8",
+    date: "2026-12-07",
+    title: "What Saved does",
+    changes: ["The Concept Generator and its Saved tab now say what saving does: an idea or concept set aside in your own folder, to write up, add to the Table or Unsave later."],
+  },
+  {
     version: "1.149.7",
     date: "2026-12-07",
     title: "Slides in paragraphs",

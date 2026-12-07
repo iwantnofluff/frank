@@ -18792,6 +18792,9 @@ button.help-link {
   font-size: 13.2px;
   color: var(--action);
 }
+.saved-ideas .saved-what {
+  margin: 0 0 12px;
+}
 .saved-ideas .saved-folders {
   margin: 0 0 14px;
 }

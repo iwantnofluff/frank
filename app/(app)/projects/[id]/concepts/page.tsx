@@ -176,7 +176,8 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
         </div>
         <p className="sub">
           Frank suggests post ideas for this planner from {project.clients?.name ?? "the client"}&rsquo;s Discovery, strategy and your
-          house style. Write up the ideas you like into concepts, then add the concepts you want to the Table as posts.
+          house style. Write up the ideas you like into concepts, then add the concepts you want to the Table as posts. Save
+          any idea or concept to come back to later: it moves to Saved, into your own folder.
         </p>
       </div>
 
@@ -846,7 +847,10 @@ function SavedStage({ projectId, teamUserIds, isAdmin }: { projectId: string; te
       <section className="stage-panel" role="tabpanel" aria-label="Saved">
         <div className="empty stage-empty">
           <b>Nothing saved</b>
-          <span>Save an idea or a concept for later and it waits here, in your folder.</span>
+          <span>
+            Press Save on an idea or a concept to set it aside for later. It leaves Ideas or Concepts and waits here, in your own
+            folder, until you write it up, add it to the Table or Unsave it.
+          </span>
         </div>
       </section>
     );
@@ -862,6 +866,12 @@ function SavedStage({ projectId, teamUserIds, isAdmin }: { projectId: string; te
   const written = items.filter((c) => c.state === "written");
   return (
     <section className="stage-panel saved-ideas" role="tabpanel" aria-label="Saved">
+      {/* What Saved is (reported directly, 7 Dec 2026: it wasn't clear). */}
+      <p className="sub saved-what">
+        Ideas and concepts set aside for later, each person&rsquo;s in their own folder; the team can open every folder. Write up a
+        saved idea or add a saved concept to the Table from here. Unsave puts it back in Ideas or Concepts; only its owner, an
+        Owner or an Admin can.
+      </p>
       <div className="chips saved-folders" role="group" aria-label="Folders">
         {folders.map((f) => (
           <button

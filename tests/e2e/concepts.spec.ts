@@ -315,6 +315,8 @@ test("ideas are ticked, saved or dismissed, and only the ticked are written up",
   await expect(card("Coach Drills").locator(".concept-chain")).toContainText("WIIFM Better coaching");
   await card("Coach Drills").getByLabel("Tick Coach Drills").check();
   // Save (phase182): into my folder, out of the set.
+  // Save says what it does (reported directly, 7 Dec 2026: Saved was unclear).
+  await expect(card("Parent Questions").getByRole("button", { name: "Save", exact: true })).toHaveAttribute("title", "Set it aside for later, in your folder on Saved");
   await card("Parent Questions").getByRole("button", { name: "Save", exact: true }).click();
   await card("Ground Poll").getByRole("button", { name: "Dismiss" }).click();
   await expect(card("Coach Drills").locator(".concept-by")).toHaveText("Ticked by E2E Staff");
@@ -324,6 +326,9 @@ test("ideas are ticked, saved or dismissed, and only the ticked are written up",
   await page.getByRole("tab", { name: /Saved/ }).click();
   const folder = page.locator(".saved-ideas");
   await expect(folder.getByRole("button", { name: "E2E Staff · 1" })).toHaveAttribute("aria-pressed", "true");
+  // What Saved is, at its top.
+  await expect(folder.locator(".saved-what")).toContainText("Ideas and concepts set aside for later");
+  await expect(folder.locator(".saved-what")).toContainText("Unsave puts it back in Ideas or Concepts");
   await expect(folder.locator(".idea-card", { hasText: "Parent Questions" })).toBeVisible();
   await page.getByRole("tab", { name: /Ideas/ }).click();
   await page.locator(".idea-dismissed-list summary").click();

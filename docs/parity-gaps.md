@@ -8005,3 +8005,13 @@ Reported directly: a carousel concept's visual concept was one big block ("Slide
 - **Written**: Frank is asked for a carousel's or stories' visual concept as the overall direction, then each slide on its own line starting "Slide 1.", "Slide 2." and so on (`planPrompt`'s writing instructions). Not checked against a live write-up, as no test calls the AI.
 
 **Verified**: `concept-paragraphs.test.ts` (2) and the unit suite (371) pass. A carousel concept seeded with the reported kind of block shows five paragraphs, the direction then Slides 1 to 4, its "Beat 1." left in place. `concepts` passes.
+
+## What Saved does, said (1.149.8)
+
+Reported directly: what Saved does wasn't in the Concept Generator's description nor on Saved, which confused people.
+
+- **The page's description** ends: "Save any idea or concept to come back to later: it moves to Saved, into your own folder."
+- **Saved**, at its top: ideas and concepts set aside for later, each person's in their own folder, the team able to open every folder; a saved idea is written up, or a saved concept added to the Table, from there; Unsave puts it back in Ideas or Concepts, only its owner, an Owner or an Admin. With nothing saved, its empty note says how to save and what happens.
+- **Save and Unsave**, on hover: "Set it aside for later, in your folder on Saved"; "Put it back in Ideas" or "…in Concepts".
+
+**Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.

@@ -161,12 +161,18 @@ export function ConceptCard({
               </button>
               {inFolder ? (
                 canUnsave && (
-                  <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: false })}>
+                  <button type="button" className="btn sm" disabled={update.isPending} title="Put it back in Concepts" onClick={() => set({ save: false })}>
                     Unsave
                   </button>
                 )
               ) : (
-                <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: true })}>
+                <button
+                  type="button"
+                  className="btn sm"
+                  disabled={update.isPending}
+                  title="Set it aside for later, in your folder on Saved"
+                  onClick={() => set({ save: true })}
+                >
                   Save
                 </button>
               )}
