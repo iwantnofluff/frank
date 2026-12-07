@@ -7351,6 +7351,109 @@ textarea.cxin {
   font-size: 12.7px;
   color: var(--muted);
 }
+/* My Profile → My Views (phase199): each view, the projects it's on as
+   chips, and the projects to add it to. */
+.myview {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.myview:last-child {
+  border-bottom: 0;
+}
+.myview-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.myview-h b {
+  font-size: 14.2px;
+}
+.myview-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.myview-on .sub {
+  margin: 0;
+  font-size: 12.7px;
+}
+.myview-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: 12.7px;
+}
+.myview-p a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.myview-p a:hover {
+  color: var(--action);
+}
+.myview-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.myview-x:hover {
+  background: var(--canvas);
+}
+.myview-x svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.myview-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+}
+.myview-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.2px;
+}
+.myview-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+/* Views +: my views to add (phase199). */
+.addviews {
+  margin-top: 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.addview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+}
+.addview-n {
+  font-size: 13.7px;
+}
+.addview-note {
+  font-size: 12.2px;
+  color: var(--muted);
+}
 /* A Strategy field (phase197): its name, then its example. */
 .sfield-row .ps-label {
   flex: 0 0 200px;
@@ -19205,6 +19308,49 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   /* Sorting a client's projects. */
   .sortsel {
     font-size: var(--m-btn);
+  }
+
+  /* A review link (direct instruction, 7 Dec 2026: the same scale): its
+     header's client, post and format, the counts, the line over the
+     comment box and the account offer under it. */
+  .m-top .rv-client-t b {
+    font-size: 20px;
+  }
+  .rv-client-t .rv-post {
+    font-size: var(--m-name);
+  }
+  .rv-client-t > span:not(.rv-post),
+  .rv-client-t .fmtswitch,
+  .rv-client-t .fmtswitch button {
+    font-size: var(--m-meta);
+  }
+  .m-count,
+  .mcmt-jump span {
+    font-size: var(--m-meta);
+  }
+  .rv-lead {
+    font-size: var(--m-body);
+  }
+  .rv-account,
+  .rv-account p,
+  .rv-linkbtn {
+    font-size: var(--m-meta);
+  }
+  .rv-account-h {
+    font-size: 12.5px;
+  }
+  .m-noone,
+  .m-notyou {
+    font-size: var(--m-meta);
+  }
+  /* A post's Brief, on a review link and a post's page: each question's
+     label, then its answer. */
+  .bl {
+    font-size: 12.5px;
+  }
+  .fd-d {
+    font-size: var(--m-body);
+    line-height: 1.45;
   }
 
   /* Empty states. */

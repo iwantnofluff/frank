@@ -14,8 +14,12 @@ export interface CalendarViewRow {
   column_widths: Record<string, number>;
   // Its filters (phase189), each left out when it's everything.
   filters: ViewFilters;
-  // Its project (phase96); null for the shared ones saved before.
+  // The project it was made on (phase96); null for the shared ones saved
+  // before.
   project_id: string | null;
+  // The projects it's on (phase199): shared by its maker with others they're
+  // part of, one view on all of them.
+  project_ids: string[];
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -32,20 +36,116 @@ export interface CalendarViewRow {
 // Since phase96 (decided directly) a view belongs to its project: this
 // project's views, and the shared ones saved before, which stay shared
 // until saved over from a project.
+// Since phase199 a view is on whichever projects it's been put on
+// (calendar_view_projects), its maker sharing it with others they're part
+// of: this project's, and the shared ones from before phase96.
+const VIEW_SELECT =
+  "id, name, column_order, hidden_columns, column_widths, filters, project_id, created_by, created_at, updated_at, calendar_view_projects(project_id)";
+type ViewRowWithLinks = Omit<CalendarViewRow, "project_ids"> & { calendar_view_projects: { project_id: string }[] | null };
+const withProjectIds = (rows: ViewRowWithLinks[]): CalendarViewRow[] =>
+  rows.map(({ calendar_view_projects, ...v }) => ({ ...v, project_ids: (calendar_view_projects ?? []).map((l) => l.project_id) }));
+
 export function useCalendarViews(tableType: CalendarViewTableType, projectId: string) {
   return useQuery({
     queryKey: ["calendar-views", tableType, projectId],
     queryFn: async (): Promise<CalendarViewRow[]> => {
       const supabase = createClient();
+      const { data: links, error: linkError } = await supabase.from("calendar_view_projects").select("view_id").eq("project_id", projectId);
+      if (linkError) throw linkError;
+      const ids = (links ?? []).map((l) => l.view_id as string);
       const { data, error } = await supabase
         .from("calendar_views")
-        .select("id, name, column_order, hidden_columns, column_widths, filters, project_id, created_by, created_at, updated_at")
+        .select(VIEW_SELECT)
         .eq("table_type", tableType)
-        .or(`project_id.is.null,project_id.eq.${projectId}`)
+        .or(ids.length ? `project_id.is.null,id.in.(${ids.join(",")})` : "project_id.is.null")
         .order("name");
       if (error) throw error;
-      return data as unknown as CalendarViewRow[];
+      return withProjectIds(data as unknown as ViewRowWithLinks[]);
     },
+  });
+}
+
+// My Profile → My Views and Views +'s "Add one of my views" (phase199): the
+// views I made, each with the projects it's on.
+export function useMyViews(enabled = true) {
+  return useQuery({
+    queryKey: ["my-views"],
+    enabled,
+    queryFn: async (): Promise<(CalendarViewRow & { table_type: CalendarViewTableType })[]> => {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await signedInUser(supabase);
+      if (!user) return [];
+      const { data, error } = await supabase
+        .from("calendar_views")
+        .select(`${VIEW_SELECT}, table_type`)
+        .eq("created_by", user.id)
+        .not("project_id", "is", null)
+        .order("name");
+      if (error) throw error;
+      return withProjectIds(data as unknown as ViewRowWithLinks[]) as (CalendarViewRow & { table_type: CalendarViewTableType })[];
+    },
+  });
+}
+
+// The projects I'm part of, for sharing a view with (phase199): RLS gives a
+// team member exactly those, archived ones left out.
+export function useMyProjectsForViews(enabled = true) {
+  return useQuery({
+    queryKey: ["my-projects-for-views"],
+    enabled,
+    queryFn: async (): Promise<{ id: string; name: string; delivery: CalendarViewTableType; client: string }[]> => {
+      const { data, error } = await createClient()
+        .from("projects")
+        .select("id, name, delivery, clients(name)")
+        .is("archived_at", null)
+        .order("name");
+      if (error) throw error;
+      return (data ?? [])
+        .map((p) => ({
+          id: p.id as string,
+          name: p.name as string,
+          delivery: p.delivery as CalendarViewTableType,
+          client: (p.clients as unknown as { name: string } | null)?.name ?? "",
+        }))
+        .sort((a, b) => a.client.localeCompare(b.client) || a.name.localeCompare(b.name));
+    },
+  });
+}
+
+async function invalidateViews(queryClient: ReturnType<typeof useQueryClient>) {
+  await queryClient.invalidateQueries({ queryKey: ["calendar-views"], refetchType: "all" });
+  await queryClient.invalidateQueries({ queryKey: ["my-views"], refetchType: "all" });
+}
+
+// One of my views put on more projects.
+export function useAddViewToProjects() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ viewId, projectIds }: { viewId: string; projectIds: string[] }) => {
+      if (!projectIds.length) return;
+      const { data, error } = await createClient()
+        .from("calendar_view_projects")
+        .insert(projectIds.map((project_id) => ({ view_id: viewId, project_id })))
+        .select("project_id");
+      if (error) throw error;
+      if ((data ?? []).length !== projectIds.length) throw new Error("Only your own views can be added, to projects you're part of.");
+    },
+    onSuccess: () => invalidateViews(queryClient),
+  });
+}
+
+// Taken off a project, staying on any others (and in My Views).
+export function useRemoveViewFromProject() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ viewId, projectId }: { viewId: string; projectId: string }) => {
+      const { data, error } = await createClient().from("calendar_view_projects").delete().eq("view_id", viewId).eq("project_id", projectId).select("view_id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("You can't take this view off that project.");
+    },
+    onSuccess: () => invalidateViews(queryClient),
   });
 }
 
@@ -105,11 +205,9 @@ export function useCreateCalendarView() {
         .select()
         .single();
       if (error) throw error;
-      return data as unknown as CalendarViewRow;
+      return { ...(data as unknown as CalendarViewRow), project_ids: [projectId] };
     },
-    onSuccess: async (_, variables) => {
-      await queryClient.invalidateQueries({ queryKey: ["calendar-views", variables.tableType] });
-    },
+    onSuccess: () => invalidateViews(queryClient),
   });
 }
 
@@ -126,19 +224,18 @@ export function useUpdateCalendarView() {
           hidden_columns: input.hiddenColumns,
           column_widths: input.columnWidths,
           filters: input.filters,
-          // Saving over a shared view makes it this project's (phase96).
-          project_id: projectId,
+          // Saving over a shared view from before phase96 makes it this
+          // project's; one shared since phase199 stays on all its projects.
+          ...(projectId ? { project_id: projectId } : {}),
           updated_at: new Date().toISOString(),
         })
         .eq("id", id)
-        .select()
+        .select(VIEW_SELECT)
         .single();
       if (error) throw error;
-      return data as unknown as CalendarViewRow;
+      return withProjectIds([data as unknown as ViewRowWithLinks])[0];
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["calendar-views"] });
-    },
+    onSuccess: () => invalidateViews(queryClient),
   });
 }
 
@@ -150,8 +247,6 @@ export function useDeleteCalendarView() {
       const { error } = await supabase.from("calendar_views").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["calendar-views"] });
-    },
+    onSuccess: () => invalidateViews(queryClient),
   });
 }

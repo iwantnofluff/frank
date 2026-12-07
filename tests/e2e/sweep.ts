@@ -173,6 +173,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // custom_columns run before clients/agencies. Never surfaced before
     // continuous-calendar.spec.ts: no earlier spec ever completed a real
     // "Save as New View" flow, only asserted the Save button's presence.
+    // Which projects each view is on (phase199), before the views.
+    ["calendar_view_projects", () => admin.from("calendar_view_projects").delete().eq("agency_id", agencyId)],
     ["calendar_views", () => admin.from("calendar_views").delete().eq("agency_id", agencyId)],
     // References clients — must run before the clients delete below, same
     // reason format_directions/custom_columns do.

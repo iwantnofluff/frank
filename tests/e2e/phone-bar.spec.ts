@@ -183,3 +183,49 @@ test("a phone offers no link to a page made for a computer", async ({ browser, p
   await page.getByRole("button", { name: "Your account", exact: true }).click();
   await expect(page.getByRole("menu", { name: "Your account" }).getByRole("menuitem", { name: "My Profile" })).toBeVisible();
 });
+
+// On a phone (direct instruction, 7 Dec 2026): a client's comment opened
+// from Notifications lands on that comment, in the middle of the screen;
+// Clients has no counts at its top; a review link is on the phone's text
+// scale too.
+test("on a phone a notification opens at its comment, Clients has no counts, and a review link is bigger", async ({ page, browser, frank }) => {
+  test.setTimeout(120_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  for (let i = 0; i < 6; i++) await frank.insertCommentAsStaff(`Earlier note ${i}`, "public");
+  const target = await frank.insertCommentAsStaff("The one the notification is about", "public");
+  for (let i = 0; i < 6; i++) await frank.insertCommentAsStaff(`Later note ${i}`, "public");
+  const { error } = await admin
+    .from("notifications")
+    .insert({ agency_id: frank.agencyId, user_id: staffId, kind: "client_comment", creative_id: frank.creativeId, comment_id: target, created_at: new Date().toISOString(), read_at: null });
+  if (error) throw error;
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/dashboard`);
+  await expect(page.locator(".tabbar")).toBeVisible({ timeout: 20_000 });
+  // No counts at the top of Clients on a phone.
+  await expect(page.locator(".dash-page .stats")).toBeHidden();
+  await expect(page.locator(".crow:not(.head)").first()).toBeVisible();
+
+  await page.locator(".tabbar").getByRole("button", { name: /Notifications/ }).click();
+  await page.locator(".nrow").first().click();
+  await page.waitForURL(new RegExp(`/creatives/${frank.creativeId}`));
+  const card = page.locator(`#cmt-${target}`);
+  await expect(card).toBeInViewport({ ratio: 1, timeout: 20_000 });
+  // In the middle, clear of the bar along the foot.
+  await expect
+    .poll(async () => {
+      const b = (await card.boundingBox())!;
+      return Math.abs(b.y + b.height / 2 - 844 / 2) < 160;
+    })
+    .toBe(true);
+
+  // A review link on a phone: its post's name and the comments at the phone's sizes.
+  const token = await frank.createSharedLink();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const r = await ctx.newPage();
+  await r.goto(`${APP_URL}/review/${token}`);
+  await expect(r.locator(".rv-client-t .rv-post")).toHaveCSS("font-size", "16.5px", { timeout: 20_000 });
+  await expect(r.locator(".cbody").first()).toHaveCSS("font-size", "16px");
+  await ctx.close();
+});

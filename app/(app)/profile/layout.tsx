@@ -7,7 +7,8 @@ import { SettingsMain } from "@/components/settings/SettingsMain";
 import type { SettingsSection } from "@/lib/settings-nav";
 
 // My Profile in Settings' layout (direct instruction): its left menu beside
-// the page you're on. Notifications (tips, phase116) is the team's only.
+// the page you're on. Notifications (tips, phase116) and My Views (phase199)
+// are the team's only.
 export default function ProfileLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { isStaff, isPending } = useIsStaff();
@@ -18,6 +19,8 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
       pages: [
         { href: "/profile", label: "Profile" },
         ...(isStaff && !isPending ? [{ href: "/profile/notifications", label: "Notifications" }] : []),
+        // The views you've made, and the projects each is on (phase199).
+        ...(isStaff && !isPending ? [{ href: "/profile/views", label: "My Views" }] : []),
       ],
     },
   ];

@@ -6,7 +6,9 @@ import { Modal } from "@/components/ui/Modal";
 // Used both to save the current column layout as a brand-new view and to
 // rename the currently active one — same shape (a name field, a
 // Cancel/Save footer), so one small modal covers both rather than two
-// near-identical components.
+// near-identical components. From Views +, it also offers the person's own
+// views not on this project yet, to add (phase199, decided directly 7 Dec
+// 2026): one view, on each project it's added to.
 export function SaveViewModal({
   mode,
   initialName,
@@ -15,6 +17,9 @@ export function SaveViewModal({
   isSaving,
   onCancel,
   onSave,
+  myViews,
+  onAddExisting,
+  adding,
 }: {
   mode: "create" | "rename";
   initialName: string;
@@ -23,6 +28,11 @@ export function SaveViewModal({
   isSaving?: boolean;
   onCancel: () => void;
   onSave: (name: string) => void;
+  // Views +: my views not on this project yet.
+  myViews?: { id: string; name: string }[];
+  onAddExisting?: (id: string) => void;
+  // The one being added.
+  adding?: string | null;
 }) {
   const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
@@ -73,8 +83,34 @@ export function SaveViewModal({
       </div>
       {mode === "create" && (
         <p className="sub" style={{ marginTop: 0 }}>
-          Saved for every project you can see — not just this one.
+          Saved on this project. To use it on your other projects, add it from their + or from My Profile &rarr; My Views.
         </p>
+      )}
+      {mode === "create" && myViews && onAddExisting && (
+        <div className="addviews" role="group" aria-label="Your views">
+          <div className="msection-h">Or add one of your views</div>
+          {myViews.length === 0 ? (
+            <p className="sub" style={{ margin: 0 }}>
+              None to add: your views for this kind of project are all here already, or you haven&rsquo;t saved one yet.
+            </p>
+          ) : (
+            myViews.map((v) => {
+              const taken = existingNames.some((n) => n.toLowerCase() === v.name.toLowerCase());
+              return (
+                <div className="addview-row" key={v.id}>
+                  <span className="addview-n">{v.name}</span>
+                  {taken ? (
+                    <span className="addview-note">A view here has this name</span>
+                  ) : (
+                    <button type="button" className="btn sm" disabled={!!adding} onClick={() => onAddExisting(v.id)} aria-label={`Add ${v.name}`}>
+                      {adding === v.id ? "Adding…" : "Add"}
+                    </button>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
       )}
       {submitError && <p className="autherr">{submitError}</p>}
     </Modal>

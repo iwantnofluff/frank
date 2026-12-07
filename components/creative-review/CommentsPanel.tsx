@@ -1,5 +1,6 @@
 "use client";
 
+import { PHONE_QUERY } from "@/hooks/use-phone-screen";
 import { commentPosted } from "@/components/review/QuickComment";
 import { useDictate } from "./use-dictate";
 import { useOpenAtNewest } from "./open-at-newest";
@@ -823,9 +824,13 @@ export function CommentsPanel({
 
   useEffect(() => {
     if (!highlightedCommentId) return;
+    // On a phone the page scrolls, and the comment comes to its middle,
+    // clear of the bar along the foot (direct instruction, 7 Dec 2026:
+    // a notification opens at its comment).
+    const phone = window.matchMedia(PHONE_QUERY).matches;
     document
       .getElementById(`cmt-${highlightedCommentId}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      ?.scrollIntoView({ behavior: "smooth", block: phone ? "center" : "nearest" });
   }, [highlightedCommentId]);
 
   const isStaff = membership ? membership.client_id === null : false;

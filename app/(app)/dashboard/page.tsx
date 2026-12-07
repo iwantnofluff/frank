@@ -123,7 +123,8 @@ export default function DashboardPage() {
           below already shows). */}
       <p className="sub greeting phone-hide">{greeting ?? "\u00a0"}</p>
 
-      <div className="stats">
+      {/* Not on a phone (direct instruction, 7 Dec 2026: not needed there). */}
+      <div className="stats phone-hide">
         <div className="stat">
           <div className="n">{activeCount}</div>
           <div className="l">Active Clients</div>

@@ -312,8 +312,10 @@ export function Topbar({
             return;
           }
           if (!n.creative) return;
-          // A mention in a comment: the post, at that comment (phase138).
-          if (n.kind === "comment_mention" && n.comment) {
+          // A mention in a comment, or a client's comment: the post, at that
+          // comment (phase138; a client's too, decided directly 7 Dec 2026,
+          // scrolled to on a phone).
+          if ((n.kind === "comment_mention" || n.kind === "client_comment") && n.comment) {
             router.push(`/creatives/${n.creative.id}?comment=${n.comment.id}`);
             return;
           }

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.0",
+    date: "2026-12-07",
+    title: "Share your views across projects",
+    changes: [
+      "My Profile → My Views: put a view you've made on your other projects, or take it off one. It stays one view, so a change saved on any of them shows on all.",
+      "The + beside Main Table now also lets you add one of your views to the project.",
+      "On a phone, review links use the bigger text too, a notification opens its post at the comment, and Clients no longer shows the counts at the top.",
+    ],
+  },
+  {
     version: "1.148.0",
     date: "2026-12-07",
     title: "Bigger on a phone",

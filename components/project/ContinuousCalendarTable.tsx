@@ -88,6 +88,9 @@ import {
   useCreateCalendarView,
   useUpdateCalendarView,
   useDeleteCalendarView,
+  useMyViews,
+  useAddViewToProjects,
+  useRemoveViewFromProject,
   type CalendarViewRow,
 } from "@/hooks/use-calendar-views";
 import { useProjectViewStore } from "@/store/project-view-store";
@@ -409,13 +412,19 @@ export function ContinuousCalendarTable({
   const createView = useCreateCalendarView();
   const updateView = useUpdateCalendarView();
   const deleteView = useDeleteCalendarView();
+  // Sharing (phase199): my views to add here from Views +, and a view on
+  // other projects too taken off just this one.
+  const { data: myViews } = useMyViews(isStaff);
+  const addViewHere = useAddViewToProjects();
+  const removeViewHere = useRemoveViewFromProject();
   const [activeViewId, setActiveViewId] = useState<string | null>(null);
   // The view this project's table was on, kept for the tab (direct
   // instruction: back from a post, not Main Table again).
   const rememberedViewId = useProjectViewStore((s) => s.byProject[projectId] ?? null);
   const rememberView = useProjectViewStore((s) => s.remember);
   const [viewRestored, setViewRestored] = useState(false);
-  const [saveModal, setSaveModal] = useState<{ mode: "create" | "rename"; initialName: string } | null>(null);
+  // From Views +, it also offers my own views to add (offerMine).
+  const [saveModal, setSaveModal] = useState<{ mode: "create" | "rename"; initialName: string; offerMine?: boolean } | null>(null);
   const [viewMenuAnchor, setViewMenuAnchor] = useState<DOMRect | null>(null);
   const [saveDropdownAnchor, setSaveDropdownAnchor] = useState<DOMRect | null>(null);
   const saveDropdownBtnRef = useRef<HTMLButtonElement>(null);
@@ -514,7 +523,8 @@ export function ContinuousCalendarTable({
       if (target === "update" && activeView) {
         const updated = await updateView.mutateAsync({
           id: activeView.id,
-          projectId,
+          // Only a shared view from before phase96 becomes this project's.
+          projectId: activeView.project_id ? "" : projectId,
           name,
           columnOrder,
           hiddenColumns: currentHidden,
@@ -546,7 +556,9 @@ export function ContinuousCalendarTable({
   async function handleDeleteView() {
     if (!activeView) return;
     try {
-      await deleteView.mutateAsync(activeView.id);
+      // On other projects too: taken off this one only (phase199).
+      if (activeView.project_ids.length > 1) await removeViewHere.mutateAsync({ viewId: activeView.id, projectId });
+      else await deleteView.mutateAsync(activeView.id);
       loadView(null);
     } catch {
       // deleteView.error isn't surfaced anywhere today — the "..." menu
@@ -924,8 +936,8 @@ export function ContinuousCalendarTable({
         {isStaff && (
           <span
             className="vadd"
-            title="Save current layout as a new view"
-            onClick={() => setSaveModal({ mode: "create", initialName: "" })}
+            title="Save current layout as a new view, or add one of yours"
+            onClick={() => setSaveModal({ mode: "create", initialName: "", offerMine: true })}
           >
             <svg viewBox="0 0 24 24">
               <path d="M12 5v14M5 12h14" />
@@ -960,7 +972,7 @@ export function ContinuousCalendarTable({
               }}
             >
               <span className="cn" style={{ color: "var(--rose)" }}>
-                Delete
+                {activeView.project_ids.length > 1 ? "Remove from This Project" : "Delete"}
               </span>
             </button>
           </div>
@@ -1935,7 +1947,9 @@ export function ContinuousCalendarTable({
             .filter((v) => v.id !== activeViewId)
             .map((v) => v.name)}
           submitError={
-            createView.error
+            addViewHere.error
+              ? errorMessage(addViewHere.error, "Couldn't add that view")
+              : createView.error
               ? errorMessage(createView.error, "Couldn't save this view")
               : updateView.error
                 ? errorMessage(updateView.error, "Couldn't save this view")
@@ -1944,6 +1958,22 @@ export function ContinuousCalendarTable({
           isSaving={createView.isPending || updateView.isPending}
           onCancel={() => setSaveModal(null)}
           onSave={(name) => persistView(name, saveModal.mode === "rename" ? "update" : "create")}
+          myViews={
+            saveModal.offerMine
+              ? (myViews ?? []).filter((v) => v.table_type === "continuous" && !v.project_ids.includes(projectId))
+              : undefined
+          }
+          adding={addViewHere.isPending ? (addViewHere.variables?.viewId ?? null) : null}
+          onAddExisting={async (viewId) => {
+            const view = (myViews ?? []).find((v) => v.id === viewId);
+            try {
+              await addViewHere.mutateAsync({ viewId, projectIds: [projectId] });
+              setSaveModal(null);
+              if (view) loadView({ ...view, project_ids: [...view.project_ids, projectId] });
+            } catch {
+              // Said in the window (submitError).
+            }
+          }}
         />
       )}
     </>
