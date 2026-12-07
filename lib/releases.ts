@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.6",
+    date: "2026-12-07",
+    title: "Saved concepts side by side",
+    changes: ["On Saved, your saved concepts are listed on the left with the one you pick open beside them, as on Concepts."],
+  },
+  {
     version: "1.149.5",
     date: "2026-12-07",
     title: "Saved, said",

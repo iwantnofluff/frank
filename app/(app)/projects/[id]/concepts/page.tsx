@@ -837,6 +837,9 @@ function SavedStage({ projectId, teamUserIds, isAdmin }: { projectId: string; te
   const add = useAddConceptsToPlanner(projectId, teamUserIds);
   const [folder, setFolder] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  // The saved concept open beside the list (direct instruction, 7 Dec 2026:
+  // as on Concepts).
+  const [openId, setOpenId] = useState<string | null>(null);
   const rows = saved.data ?? [];
   if (!rows.length) {
     return (
@@ -890,19 +893,40 @@ function SavedStage({ projectId, teamUserIds, isAdmin }: { projectId: string; te
       {written.length > 0 && (
         <>
           <h2 className="concept-sub">Concepts</h2>
-          <div className="concept-grid">
-            {written.map((c) => (
-              <ConceptCard
-                key={c.id}
-                concept={c}
-                projectId={projectId}
-                inFolder
-                canUnsave={canUnsave}
-                adding={add.isPending}
-                onAdd={() => add.mutate([c], { onSuccess: () => setNote(`“${c.title}” added to the Table at Concept.`) })}
-              />
-            ))}
-          </div>
+          {/* A list beside the one open in full, as on Concepts (direct
+              instruction, 7 Dec 2026: balanced, not one card stretched or
+              squeezed). */}
+          {(() => {
+            const current = written.find((c) => c.id === openId) ?? written[0];
+            return (
+              <div className="concept-split">
+                <ul className="concept-list" aria-label="Saved concepts">
+                  {written.map((c) => (
+                    <li key={c.id} className={`concept-li${current.id === c.id ? " on" : ""}`}>
+                      <button type="button" className="concept-li-b" aria-current={current.id === c.id} onClick={() => setOpenId(c.id)}>
+                        <span className="concept-when">{conceptWhen(c)}</span>
+                        <b>{c.title}</b>
+                        <span className="concept-li-tags">
+                          {c.critic.score != null && <span className={`tag ${c.critic.verdict === "rework" ? "amber" : "green"}`}>{c.critic.score}/10</span>}
+                          {c.rating === 1 && <span className="tag green">Thumbs up</span>}
+                          {c.rating === -1 && <span className="tag amber">Thumbs down</span>}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <ConceptCard
+                  key={current.id}
+                  concept={current}
+                  projectId={projectId}
+                  inFolder
+                  canUnsave={canUnsave}
+                  adding={add.isPending}
+                  onAdd={() => add.mutate([current], { onSuccess: () => setNote(`“${current.title}” added to the Table at Concept.`) })}
+                />
+              </div>
+            );
+          })()}
         </>
       )}
     </section>

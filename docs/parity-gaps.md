@@ -7989,3 +7989,9 @@ Reported directly: on Saved, a concept sat in a narrow column, and the line sayi
 - **Feedback for Frank**: its heading and thumbs, then the line ("Frank reads your thumbs, reasons and feedback when it regenerates a new version."), the reasons, the note, and Regenerate with Feedback on its own at the right.
 
 **Verified**: at 1440px a saved concept is 1296px wide (was about 470px). Looked at its feedback section. `concepts` passes (8).
+
+## Saved concepts as a list beside the one open (1.149.6)
+
+Reported directly: saved concepts at full width (1.149.5) still didn't look right; asked for a more balanced option. Of three offered (a list beside the one open, one centred at a reading width, two side by side), chosen directly: **a list and the card**, as on Concepts. On Saved, a folder's written-up concepts are listed on the left (date and format, title, score, thumbs), the one picked open in full on the right, the first to start; under 1100px wide, the list above it. Saved ideas stay a grid of small cards. The full-width rule from 1.149.5 is gone.
+
+**Verified**: looked at Saved at 1440px with two concepts saved: the list on the left, the picked one open beside it. `concepts` passes.

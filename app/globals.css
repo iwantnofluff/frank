@@ -18794,11 +18794,6 @@ button.help-link {
 .saved-ideas .concept-sub:first-of-type {
   margin-top: 0;
 }
-/* A saved concept, written up, full width as on Concepts (reported
-   directly, 7 Dec 2026: one saved alone sat in a narrow column). */
-.saved-ideas .concept-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
 .modal .concept-form {
   margin: 0;
   padding: 0;
