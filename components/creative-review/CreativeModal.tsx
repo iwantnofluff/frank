@@ -1989,6 +1989,21 @@ export function CreativeModal(props: CreativeModalProps) {
     setAssetDraft(null);
     setAssetNote(assetValue.trim() ? "Link saved." : "Link removed.");
   }
+  // The final thumbnail's link (phase198, decided directly 7 Dec 2026), a
+  // video post's, the same way.
+  const { data: thumbLink } = useAssetLink(creativeId ?? undefined, !!creativeId, "thumbnail");
+  const saveThumbLink = useSaveAssetLink(creativeId ?? "", "thumbnail");
+  const [thumbLinkDraft, setThumbLinkDraft] = useState<string | null>(null);
+  const [thumbLinkNote, setThumbLinkNote] = useState<string | null>(null);
+  const thumbLinkValue = thumbLinkDraft ?? thumbLink ?? "";
+  const thumbLinkValid = !thumbLinkValue.trim() || /^https?:\/\//i.test(thumbLinkValue.trim());
+  const pendingThumbLink = thumbLinkDraft !== null && thumbLinkDraft.trim() !== (thumbLink ?? "");
+  async function saveThumbLinkIfChanged() {
+    if (!pendingThumbLink || !thumbLinkValid) return;
+    await saveThumbLink.mutateAsync(thumbLinkValue);
+    setThumbLinkDraft(null);
+    setThumbLinkNote(thumbLinkValue.trim() ? "Link saved." : "Link removed.");
+  }
   // Saving into the current version instead (phase113, direct instruction):
   // the latest one, while nobody has commented on it.
   const updateCopy = useUpdateCopyVersion(creativeId ?? "");
@@ -2388,6 +2403,7 @@ export function CreativeModal(props: CreativeModalProps) {
     }
     const savedCopy = await saveCopyIfChanged();
     await saveAssetIfChanged();
+    await saveThumbLinkIfChanged();
     // New copy is proofread straight away: the window stays open for it
     // (direct instruction), saying why.
     if (savedCopy) {
@@ -2597,7 +2613,8 @@ export function CreativeModal(props: CreativeModalProps) {
                 pendingSlideChange ||
                 pendingVoChange ||
                 pendingThumbText ||
-                (pendingAsset && !assetValid)
+                (pendingAsset && !assetValid) ||
+                (pendingThumbLink && !thumbLinkValid)
               }
               title={
                 pendingCopyChange || pendingCreativeChange || pendingSlideChange || pendingVoChange || pendingThumbText
@@ -3411,6 +3428,50 @@ export function CreativeModal(props: CreativeModalProps) {
             {assetNote && <span className="bsaved">{assetNote}</span>}
           </div>
           {saveAsset.error && <p className="autherr">{errorMessage(saveAsset.error, "Couldn't save the link")}</p>}
+
+          {/* Where a video's finished thumbnail is (phase198, decided
+              directly 7 Dec 2026), after Final Asset. The team's only. */}
+          {isVideo && (
+            <>
+              <div className="msection-h">Final Thumbnail</div>
+              <p className="msection-d">
+                A link to the finished thumbnail, such as its Google Drive folder. It shows as Final Thumbnail in the table, for your team
+                only.
+              </p>
+              <div className="field" data-focus="thumbLink">
+                <label htmlFor="thumbLink">Link</label>
+                <input
+                  id="thumbLink"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://drive.google.com/…"
+                  value={thumbLinkValue}
+                  onChange={(e) => {
+                    setThumbLinkDraft(e.target.value);
+                    setThumbLinkNote(null);
+                  }}
+                />
+                {!thumbLinkValid && <p className="autherr">Paste the whole link, starting with https://</p>}
+                {thumbLink && !pendingThumbLink && (
+                  <a className="fd-ref asset-saved" href={thumbLink} target="_blank" rel="noopener noreferrer">
+                    {thumbLink}
+                  </a>
+                )}
+              </div>
+              <div className="field btnrow">
+                <button
+                  type="button"
+                  className="btn sm primary"
+                  disabled={!pendingThumbLink || !thumbLinkValid || saveThumbLink.isPending}
+                  onClick={() => saveThumbLinkIfChanged().catch(() => {})}
+                >
+                  {saveThumbLink.isPending ? "Saving…" : thumbLink && !thumbLinkValue.trim() ? "Remove Link" : "Save Link"}
+                </button>
+                {thumbLinkNote && <span className="bsaved">{thumbLinkNote}</span>}
+              </div>
+              {saveThumbLink.error && <p className="autherr">{errorMessage(saveThumbLink.error, "Couldn't save the link")}</p>}
+            </>
+          )}
 
           {/* A video's Thumbnail and its words (phase118, direct
               instruction), after the Creative. */}

@@ -113,6 +113,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["post_live_dates", () => admin.from("post_live_dates").delete().eq("agency_id", agencyId)],
     // phase126: a post's final asset link (goes with it anyway).
     ["creative_asset_links", () => admin.from("creative_asset_links").delete().eq("agency_id", agencyId)],
+    // A post's final thumbnail link (phase198).
+    ["creative_thumbnail_links", () => admin.from("creative_thumbnail_links").delete().eq("agency_id", agencyId)],
     // What Slack was owed (phase154), before the posts it names.
     ["slack_outbox", () => admin.from("slack_outbox").delete().eq("agency_id", agencyId)],
     // phase174: a post's saved Check Brand.

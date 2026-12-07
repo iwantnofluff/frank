@@ -2126,12 +2126,42 @@ body.lightrail .search input::placeholder {
 .tbl th.dragcol:active {
   cursor: grabbing;
 }
-.tbl th.dragging {
-  background: #3d4450;
-  opacity: 0.75;
+/* As the Columns window's rows (decided directly, 7 Dec 2026): its grip on
+   hover, faded while dragged, and a line on the side it lands. */
+.tbl th.dragcol {
+  padding-left: 18px;
 }
-.tbl th.drop-target {
+.tbl th .th-grip {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.tbl th .th-grip svg {
+  width: 14px;
+  height: 14px;
+  fill: rgba(255, 255, 255, 0.7);
+  display: block;
+}
+.tbl th.dragcol:hover .th-grip,
+.tbl th.dragging .th-grip {
+  opacity: 1;
+}
+.tbl th.dragcol:hover {
+  background: #353a45;
+}
+/* Faded words on its own dark ground, not see-through to the rows. */
+.tbl th.dragging,
+.tbl th.dragging small {
+  color: rgba(255, 255, 255, 0.45);
+}
+.tbl th.drop-before {
   box-shadow: inset 2px 0 0 var(--action);
+}
+.tbl th.drop-after {
+  box-shadow: inset -2px 0 0 var(--action);
 }
 .grip {
   position: absolute;
@@ -6324,8 +6354,13 @@ select.sort:hover {
 .coled-row.dragging {
   opacity: 0.45;
 }
-.coled-row.over {
-  border-top-color: var(--action);
+/* The line on the side it lands (decided directly, 7 Dec 2026), drawn
+   without changing the row's size (a second border broke dropping). */
+.coled-row.over.before {
+  box-shadow: inset 0 2px 0 var(--action);
+}
+.coled-row.over.after {
+  box-shadow: inset 0 -2px 0 var(--action);
 }
 .coled-grip svg {
   width: 16px;
@@ -15954,6 +15989,15 @@ td.tlate .tdate-btn:hover {
 }
 .tbl td .cc-after {
   margin: 10px 0 0;
+}
+/* Final Asset and Final Thumbnail stacked after Update (decided directly,
+   7 Dec 2026), on their own line. */
+.cc-finals {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex-basis: 100%;
 }
 .tedit-btn svg {
   width: 9px;

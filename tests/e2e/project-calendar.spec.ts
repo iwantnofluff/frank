@@ -689,3 +689,36 @@ test("project calendar — Table and Calendar only, never moving; Today only awa
   );
   expect(fits).toBe(true);
 });
+
+// Moving a column by its heading works as the Columns window's rows do
+// (decided directly, 7 Dec 2026): the grip on hover, and a line on the
+// side it lands, after the one it's over when moving right, before it when
+// moving left.
+test("project calendar — a column dragged by its heading lands where its line shows", async ({ page, frank }) => {
+  await frank.loginAsStaff(page);
+  await page.goto(`/projects/${frank.projectId}`);
+  await page.waitForSelector(".tblwrap, .empty");
+  await goToMonth(page, "March 2027");
+  await page.waitForSelector(".tbl thead th.dragcol");
+  const keys = () => page.locator(".tbl thead th.dragcol").evaluateAll((ths) => ths.map((t) => (t as HTMLElement).dataset.colKey!));
+  const before = await keys();
+  const th = (k: string) => page.locator(`.tbl thead th[data-col-key="${k}"]`);
+  const drag = async (from: string, to: string, side: "before" | "after") => {
+    await th(from).hover();
+    await expect(th(from).locator(".th-grip")).toHaveCSS("opacity", "1");
+    const a = (await th(from).boundingBox())!;
+    const b = (await th(to).boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+    await expect(th(to)).toHaveClass(new RegExp(`drop-${side}`));
+    await expect(th(from)).toHaveClass(/dragging/);
+    await page.mouse.up();
+  };
+  await drag(before[1], before[3], "after");
+  let now = await keys();
+  expect(now.indexOf(before[1])).toBe(now.indexOf(before[3]) + 1);
+  await drag(before[4], before[0], "before");
+  now = await keys();
+  expect(now.indexOf(before[4])).toBe(now.indexOf(before[0]) - 1);
+});

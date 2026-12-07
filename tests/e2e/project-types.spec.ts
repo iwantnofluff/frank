@@ -51,6 +51,16 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await page.getByRole("button", { name: "Columns of Influencer" }).click();
   const win = page.getByRole("dialog", { name: "Influencer columns" });
   await expect(win.getByRole("checkbox")).toHaveCount(0);
+  // Dragging a row shows the line on the side it lands: below a row when
+  // moving down, above it moving up (as a table's headings, 7 Dec 2026).
+  const rows = win.locator(".coled-row");
+  const dt = await page.evaluateHandle(() => new DataTransfer());
+  await rows.nth(1).dispatchEvent("dragstart", { dataTransfer: dt });
+  await rows.nth(3).dispatchEvent("dragover", { dataTransfer: dt });
+  await expect(rows.nth(3)).toHaveClass(/over after/);
+  await rows.nth(0).dispatchEvent("dragover", { dataTransfer: dt });
+  await expect(rows.nth(0)).toHaveClass(/over before/);
+  await rows.nth(0).dispatchEvent("dragend", { dataTransfer: dt });
   await win.getByLabel("Name of Post Name").fill("Creator Post");
   await win.getByLabel("Name of Post Name").press("Enter");
   await win.getByRole("button", { name: "Remove Format" }).click();

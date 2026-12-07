@@ -7824,3 +7824,26 @@ Asked directly, on 1.146.0's Columns window: what's set there is the type's defa
 - The column editor shows names without tick boxes when there's nothing to tick, and marks "Added" only on a type's own columns, not on every one it can remove.
 
 **Verified**: `project-types.spec.ts` updated. The window has no tick boxes. Influencer has Format and Slides removed, Slides added back, Post Name renamed and Handle added ("17 columns, 1 of its own"). A new Influencer planner has every column ticked and no Format. With Time unticked, it's saved with Time and Format unticked. The type then changes again (Format back, Handle removed) and the project keeps its own. `new-project.spec.ts`: every column ticked to start, including Paid Campaign's 23 in its order. `project-types`, `new-project` and `table-columns` pass (11). Looked at on a computer: Social Media's window with two columns removed.
+
+## Moving a table's columns as the Columns window's rows move (1.147.1)
+
+Asked directly: dragging a column by its heading in a project's table should work as dragging a row in the Columns window does. The two had looked and behaved differently.
+
+- **Headings** (both tables): the window's six-dot grip shows on a draggable heading on hover, with the heading a shade lighter. The heading being dragged keeps its dark ground and fades its words; it had turned a different grey and gone see-through to the rows. The drop line is drawn on the side the column lands: right of the one it's over when moving right, left when moving left. It had always been on the left, though moving right landed it after.
+- **The window's rows** had the same mismatch: the line was always above, though moving down landed a row below. Now it's below when moving down. The line is a shadow, not a second border: a bottom border, even transparent, stopped drops landing.
+- One grip for both (`GripIcon` in `ColumnEditor.tsx`). A draggable heading has 18px on its left for it (was 9px); the frozen ones are unchanged.
+
+**Verified**: new test in `project-calendar.spec.ts`: on hover the grip shows; dragging right, the target gets its line on the right and the column lands after it; dragging left, the line is on the left and it lands before. `project-types.spec.ts` checks the window's line below when moving down and above moving up. `project-calendar`, `continuous-calendar`, `table-columns`, `new-project`, `project-types` and `view-filters` pass, `project-calendar.png` included. Looked at on a computer: a heading on hover and mid-drag, and the window mid-drag.
+
+## Final Thumbnail beside Final Asset (1.147.1)
+
+Asked directly: the table's Creative cell gets a Final Thumbnail button opening the Google Drive folder where the thumbnail is, as Final Asset does, the two stacked after the Update button. Decided directly: for **video posts only**, the ones with a thumbnail.
+
+- **phase198** (`creative_thumbnail_links`): one link a post, as Final Asset's own table (phase126). The team's only (`my_staff_creative_ids()`, as phase183 made Final Asset's), kept apart from posts so no client reads it. A change goes into the project's Activity Log as "Final Thumbnail".
+- **The post window's Content tab**: a Final Thumbnail section after Final Asset, for a video post. It has a Link field, Save Link (Remove Link when emptied), and the saved link opening it. The window's own Save saves it too, as it does Final Asset.
+- **The table** (both kinds): Final Thumbnail, Final Asset's green pill with its own name (`OpenAsset`'s `label`), opening in a new tab. Final Asset and Final Thumbnail now stack on their own line after Update (`.cc-finals`); they had sat in a row with it. With no artwork yet, they stack after Add Video and Add Thumbnail.
+- The post page and a phone's cards show Final Asset as before. Final Thumbnail isn't there: it was asked for in the table.
+
+**Database**: phase198 on staging (rehearsed, then applied; 4 policies), and on live, rehearsed and applied right before the push.
+
+**Verified**: `final-asset.spec.ts`, two new tests. For a Reel with a Final Asset, a bad link is refused. The window's Save stores the thumbnail link, and it's in the Activity Log. In the table, Final Thumbnail opens it in a new tab, level with Final Asset and under it, both below Update. A client can't read or add one through a real session. Emptied, it's removed. A post with no video has no Final Thumbnail field. The 20 specs touching the post window, thumbnails, Final Asset and phones pass (94), and `project-calendar` and `continuous-calendar` (35). Looked at on a computer: the cell with both stacked.

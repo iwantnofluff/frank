@@ -1,5 +1,6 @@
 "use client";
 
+import { GripIcon } from "@/components/project/ColumnEditor";
 import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
 import { AddColumnForm } from "@/components/project/AddColumnForm";
@@ -585,9 +586,13 @@ export function ProjectCalendarTable({
   // value instead of a value closed over at drag-start.
   const dragKeyRef = useRef<string | null>(null);
   const dropKeyRef = useRef<string | null>(null);
-  const [dragVisual, setDragVisual] = useState<{ drag: string | null; drop: string | null }>({
+  // Where the dragged column lands: before the one it's over when moving
+  // left, after it when moving right, the line drawn on that side (as the
+  // Columns window's rows, decided directly 7 Dec 2026).
+  const [dragVisual, setDragVisual] = useState<{ drag: string | null; drop: string | null; side: "before" | "after" }>({
     drag: null,
     drop: null,
+    side: "before",
   });
 
   function startColumnDrag(key: string, e: React.MouseEvent) {
@@ -595,14 +600,16 @@ export function ProjectCalendarTable({
     e.preventDefault();
     dragKeyRef.current = key;
     dropKeyRef.current = null;
-    setDragVisual({ drag: key, drop: null });
+    setDragVisual({ drag: key, drop: null, side: "before" });
+    const from = (e.currentTarget as HTMLElement).getBoundingClientRect().left;
 
     function onMove(moveEvent: MouseEvent) {
       const el = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
       const th = (el as HTMLElement | null)?.closest("th[data-col-key]") as HTMLElement | null;
       const overKey = th?.dataset.colKey ?? null;
       dropKeyRef.current = overKey;
-      setDragVisual({ drag: dragKeyRef.current, drop: overKey });
+      const side = th && th.getBoundingClientRect().left > from ? "after" : "before";
+      setDragVisual({ drag: dragKeyRef.current, drop: overKey, side });
     }
     function onUp() {
       window.removeEventListener("mousemove", onMove);
@@ -623,7 +630,7 @@ export function ProjectCalendarTable({
       }
       dragKeyRef.current = null;
       dropKeyRef.current = null;
-      setDragVisual({ drag: null, drop: null });
+      setDragVisual({ drag: null, drop: null, side: "before" });
     }
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
@@ -713,6 +720,8 @@ export function ProjectCalendarTable({
   // for the team, its Status pill opens every stage and status (phase125).
   const { data: projectStatuses } = useProjectStatuses(projectId, isStaff);
   const { data: assetLinks } = useAssetLinksByCreative(creativeIds, isStaff);
+  // A video post's final thumbnail's link (phase198), the same way.
+  const { data: thumbLinks } = useAssetLinksByCreative(creativeIds, isStaff, "thumbnail");
   // A post's date changed from the table (direct instruction): its date
   // or time a button for the team, opening the pickers right there.
   const [datePick, setDatePick] = useState<{ c: CreativeListRow; rect: DOMRect; focus: "date" | "time" } | null>(null);
@@ -1328,7 +1337,7 @@ export function ProjectCalendarTable({
                     c.key === "clientFeedback" || c.key === "internalFeedback" ? "feedback" : c.stickyClass,
                     c.draggable ? "dragcol" : "",
                     dragVisual.drag === c.key ? "dragging" : "",
-                    c.draggable && dragVisual.drop === c.key && dragVisual.drag !== c.key ? "drop-target" : "",
+                    c.draggable && dragVisual.drop === c.key && dragVisual.drag !== c.key ? `drop-${dragVisual.side}` : "",
                   ]
                     .filter(Boolean)
                     .join(" ");
@@ -1340,6 +1349,8 @@ export function ProjectCalendarTable({
                       style={c.stickyClass ? { left: c.left } : undefined}
                       onMouseDown={c.draggable ? (e) => startColumnDrag(c.key, e) : undefined}
                     >
+                      {/* The Columns window's grip (decided directly, 7 Dec 2026), on hover. */}
+                      {c.draggable && <GripIcon className="th-grip" />}
                       {c.label}
                       {(feedbackSub(c.key) ?? c.sub) && <small>{feedbackSub(c.key) ?? c.sub}</small>}
                       {c.draggable && (
@@ -1704,15 +1715,26 @@ export function ProjectCalendarTable({
                               // Its final asset's link, once added (phase126): Open
                               // Asset, for the team.
                               const asset = isStaff && assetLinks?.[c.id] ? <OpenAsset url={assetLinks[c.id]} /> : null;
+                              // And its final thumbnail's (phase198): the two
+                              // stacked after Update (decided directly, 7 Dec 2026).
+                              const thumbLink = isStaff && thumbLinks?.[c.id] ? <OpenAsset url={thumbLinks[c.id]} label="Final Thumbnail" /> : null;
+                              const finals =
+                                asset || thumbLink ? (
+                                  <span className="cc-finals">
+                                    {asset}
+                                    {thumbLink}
+                                  </span>
+                                ) : null;
                               // Under it, with the other cells' buttons: Edit for
                               // the team (direct instruction), opening the post at
-                              // its artwork, then Add Thumbnail and Open Asset.
+                              // its artwork, then Add Thumbnail, then Final Asset and Final
+                              // Thumbnail stacked.
                               const after =
-                                isStaff || asset ? (
+                                isStaff || finals ? (
                                   <span className="cc-after">
                                     {isStaff && <EditContent onFill={fill(c, "artwork").onFill} label={artworkNoun(postFormats(c), c.slide_count)} />}
                                     {addThumb}
-                                    {asset}
+                                    {finals}
                                   </span>
                                 ) : null;
                               return (
@@ -1728,7 +1750,7 @@ export function ProjectCalendarTable({
                                     <span className="artadds">
                                       <MissingContent expected={exp.artwork && !c.artwork_removed_at} {...fill(c, "artwork")} />
                                       {addThumb}
-                                      {asset}
+                                      {finals}
                                     </span>
                                   )}
                                 </td>

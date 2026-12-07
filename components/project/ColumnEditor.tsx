@@ -43,6 +43,10 @@ export function ColumnEditor({
 }) {
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
+  // The line on the side it lands: above the row it's over when moving
+  // up, below when moving down.
+  const keys = columns.map((c) => c.key);
+  const side = dragKey && overKey && keys.indexOf(overKey) > keys.indexOf(dragKey) ? "after" : "before";
 
   function drop(target: string) {
     if (!dragKey || dragKey === target) return;
@@ -59,7 +63,7 @@ export function ColumnEditor({
       {columns.map((c) => (
         <div
           key={c.key}
-          className={`coled-row${dragKey === c.key ? " dragging" : ""}${overKey === c.key && dragKey !== c.key ? " over" : ""}`}
+          className={`coled-row${dragKey === c.key ? " dragging" : ""}${overKey === c.key && dragKey !== c.key ? ` over ${side}` : ""}`}
           draggable
           onDragStart={(e) => {
             setDragKey(c.key);
@@ -81,16 +85,7 @@ export function ColumnEditor({
             setOverKey(null);
           }}
         >
-          <span className="coled-grip" aria-hidden="true" title="Drag to move">
-            <svg viewBox="0 0 24 24">
-              <circle cx="9" cy="6" r="1.4" />
-              <circle cx="15" cy="6" r="1.4" />
-              <circle cx="9" cy="12" r="1.4" />
-              <circle cx="15" cy="12" r="1.4" />
-              <circle cx="9" cy="18" r="1.4" />
-              <circle cx="15" cy="18" r="1.4" />
-            </svg>
-          </span>
+          <GripIcon className="coled-grip" />
           {onToggle && (
             <input
               type="checkbox"
@@ -167,5 +162,22 @@ function NameField({ label, onRename }: { label: string; onRename: (label: strin
         }
       }}
     />
+  );
+}
+
+// The six dots to drag by: a Columns window's rows, and a table's column
+// headings on hover (decided directly, 7 Dec 2026: the same either way).
+export function GripIcon({ className }: { className: string }) {
+  return (
+    <span className={className} aria-hidden="true" title="Drag to move">
+      <svg viewBox="0 0 24 24">
+        <circle cx="9" cy="6" r="1.4" />
+        <circle cx="15" cy="6" r="1.4" />
+        <circle cx="9" cy="12" r="1.4" />
+        <circle cx="15" cy="12" r="1.4" />
+        <circle cx="9" cy="18" r="1.4" />
+        <circle cx="15" cy="18" r="1.4" />
+      </svg>
+    </span>
   );
 }

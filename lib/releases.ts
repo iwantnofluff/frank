@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.147.1",
+    date: "2026-12-07",
+    title: "Final Thumbnail, and columns that move the same way",
+    changes: [
+      "A video post takes a Final Thumbnail link in its Content tab, after Final Asset. In the table it opens from a Final Thumbnail button, stacked with Final Asset under Update.",
+      "Dragging a column by its heading in a table works as dragging a row in the Columns window: the grip on hover, and a line on the side it lands.",
+    ],
+  },
+  {
     version: "1.147.0",
     date: "2026-12-07",
     title: "Your own Strategy fields, and project types set your way",
