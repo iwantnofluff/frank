@@ -240,7 +240,7 @@ export function writePrompt(c: ConceptContext, slots: PlanSlot[], rework?: { pre
           `Their feedback: ${cut(rework.feedback, 1000)}`,
         ]
       : []),
-    "For each slot write: a short title; the visual concept (a clear description a designer can work from); three Text on Image options and three caption options, each leading with the WIIFM (the benefit to the customer, early); and approach notes explaining the WIIFM approach in two or three sentences.",
+    "For each slot write: a short title; the visual concept (a clear description a designer can work from; for a carousel or stories, the overall direction first, then each slide on its own line starting 'Slide 1.', 'Slide 2.' and so on); three Text on Image options and three caption options, each leading with the WIIFM (the benefit to the customer, early); and approach notes explaining the WIIFM approach in two or three sentences.",
     "Never invent a claim. Any statistic, superlative or result must come from the Proof Bank, with its id as the source; list each one under claims. If there's no proof for it, don't say it.",
     "Follow the Client Rules and the brand's voice; then the house style. Never copy another brand's copy, visuals or characters.",
     "",

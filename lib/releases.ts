@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.7",
+    date: "2026-12-07",
+    title: "Slides in paragraphs",
+    changes: ["A concept's visual concept reads in paragraphs, the overall direction first and then each slide on its own, here and on the post once it's in the Table."],
+  },
+  {
     version: "1.149.6",
     date: "2026-12-07",
     title: "Saved concepts side by side",

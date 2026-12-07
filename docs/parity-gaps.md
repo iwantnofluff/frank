@@ -7995,3 +7995,13 @@ Reported directly: on Saved, a concept sat in a narrow column, and the line sayi
 Reported directly: saved concepts at full width (1.149.5) still didn't look right; asked for a more balanced option. Of three offered (a list beside the one open, one centred at a reading width, two side by side), chosen directly: **a list and the card**, as on Concepts. On Saved, a folder's written-up concepts are listed on the left (date and format, title, score, thumbs), the one picked open in full on the right, the first to start; under 1100px wide, the list above it. Saved ideas stay a grid of small cards. The full-width rule from 1.149.5 is gone.
 
 **Verified**: looked at Saved at 1440px with two concepts saved: the list on the left, the picked one open beside it. `concepts` passes.
+
+## A concept's slides in paragraphs (1.149.7)
+
+Reported directly: a carousel concept's visual concept was one big block ("Slide 1. … Slide 2. …" running on), hard to read.
+
+- **Shown** (`visualParagraphs`, `lib/concept-paragraphs.ts`, unit tested): with line breaks in it, those are its paragraphs; otherwise each "Slide 3." (or Frame, Story, Scene, with a number and a stop, colon or dash) starts one, after the overall direction, where there are at least two. Concepts already written read this way at once. A lower-case or numberless mention ("slide 7 gives them", "Frame of the kid") isn't a start.
+- **Added to the Table**: the post's Concept carries the same paragraphs.
+- **Written**: Frank is asked for a carousel's or stories' visual concept as the overall direction, then each slide on its own line starting "Slide 1.", "Slide 2." and so on (`planPrompt`'s writing instructions). Not checked against a live write-up, as no test calls the AI.
+
+**Verified**: `concept-paragraphs.test.ts` (2) and the unit suite (371) pass. A carousel concept seeded with the reported kind of block shows five paragraphs, the direction then Slides 1 to 4, its "Beat 1." left in place. `concepts` passes.

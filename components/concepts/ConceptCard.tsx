@@ -1,5 +1,6 @@
 "use client";
 
+import { visualParagraphs } from "@/lib/concept-paragraphs";
 import { useState } from "react";
 import Link from "next/link";
 import { useRegenerateConcept, useUpdateConcept, type ConceptFields, type ConceptRow } from "@/hooks/use-concepts";
@@ -91,7 +92,10 @@ export function ConceptCard({
           {c.visual_concept && (
             <div className="concept-part">
               <span className="concept-k">Visual Concept</span>
-              <p>{c.visual_concept}</p>
+              {/* Each slide its own paragraph (direct instruction, 7 Dec 2026). */}
+              {visualParagraphs(c.visual_concept).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
             </div>
           )}
           <Options label="Text on Image" items={c.text_on_image} picked={c.picked_toi} disabled={added} onPick={(i) => set({ picked_toi: i })} />

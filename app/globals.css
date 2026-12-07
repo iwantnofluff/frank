@@ -6920,6 +6920,10 @@ textarea.cxin {
   line-height: 1.5;
   color: var(--ink);
 }
+/* A visual concept's paragraphs, a slide to each (7 Dec 2026). */
+.concept-part p + p {
+  margin-top: 8px;
+}
 .concept-claims {
   padding-left: 18px;
 }

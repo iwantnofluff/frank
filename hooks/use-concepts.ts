@@ -1,5 +1,6 @@
 "use client";
 
+import { visualParagraphs } from "@/lib/concept-paragraphs";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import type { QueryClient } from "@tanstack/react-query";
@@ -276,7 +277,8 @@ export function useAddConceptsToPlanner(projectId: string, teamUserIds: string[]
             name: c.title,
             formats,
             teamUserIds,
-            concept: [c.visual_concept, caption ? `${copyLabel}: ${caption}` : null, c.approach_notes ? `Approach: ${c.approach_notes}` : null]
+            // The visual concept in its paragraphs, a slide to each (7 Dec 2026).
+            concept: [visualParagraphs(c.visual_concept).join("\n\n") || null, caption ? `${copyLabel}: ${caption}` : null, c.approach_notes ? `Approach: ${c.approach_notes}` : null]
               .filter(Boolean)
               .join("\n\n"),
             referenceUrls: [],
