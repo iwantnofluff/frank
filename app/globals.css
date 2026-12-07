@@ -1026,6 +1026,9 @@ body.lightrail .search input::placeholder {
   font-size: 13.2px;
   color: var(--muted);
   background: var(--surface);
+  /* Never on two lines (direct instruction). */
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .chip:hover {
   border-color: var(--muted);
@@ -1122,6 +1125,24 @@ body.lightrail .search input::placeholder {
 }
 .crow.folder-band .grow {
   flex: 1;
+}
+/* A project dragged into a folder (direct instruction, 7 Dec 2026): a grab
+   cursor, faded while dragged, and the folder it would land in outlined. */
+.crow.pdrag {
+  cursor: grab;
+}
+.crow.pdrag.dragging {
+  opacity: 0.45;
+}
+.crow.folder-band.drop {
+  background: var(--blue-bg);
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.crow.folder-band.nofolder {
+  color: var(--muted);
+  font-size: 12.7px;
+  cursor: default;
+  justify-content: center;
 }
 .cname {
   display: flex;
@@ -17688,6 +17709,12 @@ tr.rowflash > td + td {
   .secthead .filters > .btn,
   .secthead .filters > .toolsep {
     display: none;
+  }
+  /* Too narrow for the chips and the order on one row: the order goes
+     under them, whole, rather than any of them on two lines. */
+  .secthead .filters {
+    flex-wrap: wrap;
+    row-gap: 8px;
   }
   .clients .crow:not(.folder-band) {
     grid-template-columns: minmax(0, 1fr) !important;

@@ -60,6 +60,8 @@ test("a client's projects sort by latest activity, name, when added or deadline"
   await page.reload();
   await expect(page.locator(".crow", { hasText: "Zulu New" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByLabel("Sort projects")).toHaveValue("name");
+  // The same three as Clients, Deadline gone (direct instruction, 7 Dec 2026).
+  expect(await page.getByLabel("Sort projects").locator("option").allTextContents()).toEqual(["Latest activity", "A–Z", "Recently added"]);
 });
 
 // A client's monthly strategy (phase78, direct instruction): written by the

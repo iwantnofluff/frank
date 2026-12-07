@@ -8016,6 +8016,18 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Projects dragged into folders (1.150.0)
+
+Asked directly: on a client's page, a project can be dragged onto a folder to file it there. While a project already in a folder is dragged, a "Drop here to take it out of its folder" band appears above the unfiled projects. The folder under the pointer is outlined in blue, its own folder isn't a target, the dragged row fades, and a collapsed folder opens when something is dropped on it. The move shows at once and is put back, with a message, if it fails. For the team only, on the Active tab, and only once the client has a folder. Phones have no dragging, so a project's Settings (Move to Folder) is still the way there.
+
+**Verified**: `project-folders-drag` (new) drags the project into a folder and back out, checking the folder's count and the saved row each time and after a reload, and that a client's own people can't drag. Looked at mid-drag at 1440px with two folders: the target outlined, the dragged row faded, the band showing. `client-profile`, `delete-permanently`, `client-workspace`, `sample-client`, `manage-clients-projects` and `mobile-shell` pass (one timed out under load and passed rerun alone).
+
+## Clients and a client's projects sorted the same way (1.150.0)
+
+Asked directly: a sort on the dashboard's Clients, then the same one as a client's projects, with Deadline gone from both (direct instruction). Both now offer Latest activity, A–Z and Recently added, from one list, so they can't drift apart. On Clients, Latest activity follows the Last Activity column (the newest post); a client with no posts yet counts from when it was added, as a project does (decided directly, in place of the "last opened by you" order first built: that needed a table, phase201, which was dropped from staging and never reached live). Each list remembers its own choice in the browser; anyone who had Deadline picked gets Latest activity. On a phone the menu now goes under Active and Archived when they don't fit on one row, and a chip's words never break onto two lines.
+
+**Verified**: `client-sort` checks the three options and their order, each order against seeded clients (one with today's post, two without, added 5 and 30 days ago) and that the choice survives a reload. `brand-reminder` checks the project screen's options are the same three. Looked at at 360px and 390px on both screens: nothing on two lines, no sideways scroll. `dashboard.png` updated after its diff showed only the filter row changed. `dashboard`, `project-folders-drag`, `client-profile`, `phone-bar`, `manage-clients-projects`, `notifications-purge`, `notifications`, `team-manage`, `mobile-shell` and `client-workspace` pass (four timed out under two workers and passed rerun one at a time).
+
 ## The Concept Generator's introduction in three paragraphs (1.149.9)
 
 Asked directly: its description split into three paragraphs: where Frank's ideas come from; writing them up and adding them to the Table; and saving for later. 4px between them, the tabs where they were.

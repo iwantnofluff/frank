@@ -15,6 +15,8 @@ export interface ClientRow {
   // removed when sample_expires_at passes (null until the first visit).
   is_sample: boolean;
   sample_expires_at: string | null;
+  // When it was added, for Clients' Date Added order (7 Dec 2026).
+  created_at?: string;
 }
 
 export function useClients() {
@@ -27,7 +29,7 @@ export function useClients() {
       // here, the database enforces it regardless of what this query says.
       const { data, error } = await supabase
         .from("clients")
-        .select("id, name, industry, accent_colour, archived_at, logo_asset_id, description, is_sample, sample_expires_at")
+        .select("id, name, industry, accent_colour, archived_at, logo_asset_id, description, is_sample, sample_expires_at, created_at")
         .order("name");
 
       if (error) throw error;

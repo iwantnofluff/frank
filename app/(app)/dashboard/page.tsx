@@ -1,5 +1,6 @@
 "use client";
 
+import { useClientSortStore, LIST_SORTS, type ListSort } from "@/store/project-sort-store";
 import { useMemo, useState } from "react";
 import { useTouring } from "@/lib/use-touring";
 import Link from "next/link";
@@ -102,6 +103,19 @@ export default function DashboardPage() {
       return matchesFilter && matchesQuery;
     });
   }, [clients, query, filter, touring]);
+  // In the order picked, the same three as a client's projects (direct
+  // instruction, 7 Dec 2026): the newest activity first (the Last Activity
+  // column, else when it was added), A to Z, or the newest added first.
+  const { sort, setSort } = useClientSortStore();
+  const sorted = useMemo(() => {
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+    const list = [...filtered];
+    if (sort === "name") return list.sort(byName);
+    if (sort === "added") return list.sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "") || byName(a, b));
+    // No activity yet: when it was added, as a project's is.
+    const latest = (c: { id: string; created_at?: string }) => clientListStats?.[c.id]?.lastActivityAt ?? c.created_at ?? "";
+    return list.sort((a, b) => latest(b).localeCompare(latest(a)) || byName(a, b));
+  }, [filtered, sort, clientListStats]);
 
   const activeCount = clients?.filter((c) => !c.archived_at).length ?? 0;
   const { data: currentUser } = useCurrentUser();
@@ -161,6 +175,13 @@ export default function DashboardPage() {
           >
             Archived ({clients?.filter((c) => c.archived_at && !c.is_sample).length ?? 0})
           </button>
+          <select className="sortsel" aria-label="Sort clients" value={sort} onChange={(e) => setSort(e.target.value as ListSort)}>
+            {LIST_SORTS.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
           {canAddClient && <span className="toolsep" />}
           {canAddClient && (
             <button
@@ -207,7 +228,7 @@ export default function DashboardPage() {
             <div className="ago">Projects</div>
             <div className="ago">Last Activity</div>
           </div>
-          {filtered.map((c) => {
+          {sorted.map((c) => {
             const mentions = mentionsByClient[c.id] ?? [];
             const users = clientUsers?.[c.id] ?? [];
             return (

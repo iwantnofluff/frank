@@ -9,10 +9,12 @@ import { useProjectCreativeStats } from "@/hooks/use-project-creative-stats";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { useProjectFolders, type ProjectFolderRow } from "@/hooks/use-project-folders";
 import { useDeleteProjectFolder } from "@/hooks/use-delete-project-folder";
+import { useMoveProjectToFolder } from "@/hooks/use-move-project-to-folder";
+import { errorMessage } from "@/lib/errors";
 import { KBadge } from "@/components/project/KBadge";
 import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { BrandReminder } from "@/components/clients/BrandReminder";
-import { useProjectSortStore, type ProjectSort } from "@/store/project-sort-store";
+import { useProjectSortStore, LIST_SORTS, type ListSort } from "@/store/project-sort-store";
 import { STAGE } from "@/lib/stage-labels";
 import { lazyWindow } from "@/components/ui/lazyWindow";
 import { useWarmUp } from "@/components/ui/useWarmUp";
@@ -22,14 +24,6 @@ const NewProjectModal = lazyWindow(() => import("@/components/project/NewProject
 const FolderModal = lazyWindow(() => import("@/components/project/FolderModal").then((m) => m.FolderModal));
 const WINDOWS = [NewProjectModal.preload, FolderModal.preload];
 
-// How a client's projects can be ordered (direct instruction, in place of
-// searching them).
-const PROJECT_SORTS: { id: ProjectSort; label: string }[] = [
-  { id: "latest", label: "Latest activity" },
-  { id: "name", label: "A–Z" },
-  { id: "added", label: "Recently added" },
-  { id: "deadline", label: "Deadline" },
-];
 
 type ArchiveFilter = "active" | "archived";
 
@@ -66,6 +60,7 @@ export default function ClientWorkspacePage({
     isLoading: clientLoading,
     isError: clientError,
   } = useClientDetail(id);
+  // For Clients' Most Recent order (phase201).
   const {
     data: projects,
     isLoading: projectsLoading,
@@ -80,6 +75,12 @@ export default function ClientWorkspacePage({
   const asClient = !isStaff && !isStaffPending;
   const { data: folders } = useProjectFolders(id);
   const deleteFolder = useDeleteProjectFolder();
+  const moveProject = useMoveProjectToFolder();
+  // A project dragged onto a folder files it there, or onto "No folder" takes
+  // it out (direct instruction, 7 Dec 2026). The team only, on the Active
+  // tab; a phone has no dragging, so a project's Settings still moves it.
+  const [dragging, setDragging] = useState<ProjectListRow | null>(null);
+  const [dropOn, setDropOn] = useState<string | null>(null);
 
   // Remembered in this browser, as a convenience.
   const { sort, setSort: chooseSort } = useProjectSortStore();
@@ -117,18 +118,14 @@ export default function ClientWorkspacePage({
   const filtered = useMemo(() => {
     if (!projects) return [];
     const list = projects.filter((p) => (archiveFilter === "active" ? !p.archived_at : !!p.archived_at));
-    // The order picked (direct instruction). Latest: the newest post or
-    // approval in it, else when it was made. Deadline, no deadline last:
-    // the prototype's own default order.
+    // The order picked (direct instruction), the same three as Clients
+    // (direct instruction, 7 Dec 2026; Deadline gone). Latest: the newest
+    // post or approval in it, else when it was made.
     const latest = (p: ProjectListRow) => projectStats?.[p.id]?.latestActivityAt ?? p.created_at;
     return [...list].sort((a, b) => {
       if (sort === "name") return a.name.localeCompare(b.name);
       if (sort === "added") return b.created_at.localeCompare(a.created_at);
-      if (sort === "latest") return latest(b).localeCompare(latest(a));
-      if (!a.due_on && !b.due_on) return 0;
-      if (!a.due_on) return 1;
-      if (!b.due_on) return -1;
-      return a.due_on.localeCompare(b.due_on);
+      return latest(b).localeCompare(latest(a));
     });
   }, [projects, projectStats, sort, archiveFilter]);
 
@@ -143,14 +140,54 @@ export default function ClientWorkspacePage({
   const showTable =
     filtered.length > 0 || (archiveFilter === "active" && (folders?.length ?? 0) > 0);
 
+  const canDrag = confirmedStaff && archiveFilter === "active" && (folders?.length ?? 0) > 0;
+  // Where a dragged project can land: any folder but its own, or (key
+  // "none") out of its folder.
+  function dropTarget(key: string, folderId: string | null) {
+    if (!dragging || (dragging.folder_id ?? null) === folderId) return {};
+    return {
+      onDragOver: (e: React.DragEvent) => {
+        e.preventDefault();
+        // Not on to the table's own, which clears the outline.
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        if (dropOn !== key) setDropOn(key);
+      },
+      onDrop: (e: React.DragEvent) => {
+        e.preventDefault();
+        moveProject.mutate({ projectId: dragging.id, clientId: id, folderId });
+        if (folderId) setCollapsedFolders((prev) => {
+          const next = new Set(prev);
+          next.delete(folderId);
+          return next;
+        });
+        setDragging(null);
+        setDropOn(null);
+      },
+    };
+  }
+
   function renderProjectRow(p: ProjectListRow) {
     const s = projectStats?.[p.id];
     return (
       <Link
         href={`/projects/${p.id}`}
-        className="crow"
+        className={`crow${canDrag ? " pdrag" : ""}${dragging?.id === p.id ? " dragging" : ""}`}
         style={{ gridTemplateColumns: PROJECT_ROW_COLUMNS }}
         key={p.id}
+        draggable={canDrag}
+        onDragStart={(e) => {
+          if (!canDrag) return;
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", p.name);
+          moveProject.reset();
+          // After the drag has begun: changing the rows as it starts stops it.
+          setTimeout(() => setDragging(p), 0);
+        }}
+        onDragEnd={() => {
+          setDragging(null);
+          setDropOn(null);
+        }}
       >
         <div className="cname">
           {/* Just its name, no picture (direct instruction). */}
@@ -253,9 +290,9 @@ export default function ClientWorkspacePage({
             className="sortsel"
             aria-label="Sort projects"
             value={sort}
-            onChange={(e) => chooseSort(e.target.value as ProjectSort)}
+            onChange={(e) => chooseSort(e.target.value as ListSort)}
           >
-            {PROJECT_SORTS.map((o) => (
+            {LIST_SORTS.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.label}
               </option>
@@ -328,8 +365,10 @@ export default function ClientWorkspacePage({
         </div>
       )}
 
+      {moveProject.isError && <p className="autherr">{errorMessage(moveProject.error, "Couldn't move that project")}</p>}
+
       {!projectsError && showTable && (
-        <div className="clients">
+        <div className="clients" onDragOver={() => dropOn && setDropOn(null)}>
           <div className="crow head" style={{ gridTemplateColumns: PROJECT_ROW_COLUMNS }}>
             <div>Project</div>
             <div className="ago">Concept</div>
@@ -341,6 +380,11 @@ export default function ClientWorkspacePage({
             </div>
             <div className="ago">Latest Approved</div>
           </div>
+          {dragging?.folder_id && (
+            <div className={`crow folder-band nofolder${dropOn === "none" ? " drop" : ""}`} {...dropTarget("none", null)}>
+              Drop here to take {dragging.name} out of its folder
+            </div>
+          )}
           {unfiled.map((p) => renderProjectRow(p))}
           {(folders ?? []).map((f) => {
             const folderProjects = filtered.filter((p) => p.folder_id === f.id);
@@ -348,9 +392,10 @@ export default function ClientWorkspacePage({
             return (
               <div key={f.id}>
                 <div
-                  className={`crow folder-band${isOpen ? " open" : ""}`}
+                  className={`crow folder-band${isOpen ? " open" : ""}${dropOn === f.id ? " drop" : ""}`}
                   style={{ padding: "var(--d-row-y) var(--d-row-x)" }}
                   onClick={() => toggleFolderCollapsed(f.id)}
+                  {...dropTarget(f.id, f.id)}
                 >
                   <svg className="chev" viewBox="0 0 24 24">
                     <path d="M9 6l6 6-6 6" />

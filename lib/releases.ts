@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.150.0",
+    date: "2026-12-07",
+    title: "Drag projects into folders; one sort",
+    changes: [
+      "On a client's page, drag a project onto a folder to file it there, or onto the band that appears above the other projects to take it out of its folder.",
+      "Clients and a client's projects sort the same way: Latest activity, A–Z or Recently added. Deadline is no longer an option.",
+      "On a phone, the sort sits under Active and Archived when they don't fit on one row.",
+    ],
+  },
+  {
     version: "1.149.9",
     date: "2026-12-07",
     title: "A clearer Concept Generator introduction",

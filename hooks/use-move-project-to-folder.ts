@@ -31,7 +31,23 @@ export function useMoveProjectToFolder() {
         throw new Error("You don't have permission to move this project.");
       }
     },
-    onSuccess: (_data, { clientId }) => {
+    // Moved at once, so a project dragged onto a folder lands there as it's
+    // dropped; put back if the move fails.
+    onMutate: async ({ projectId, clientId, folderId }) => {
+      await queryClient.cancelQueries({ queryKey: ["projects", clientId] });
+      const before = queryClient.getQueryData<{ id: string; folder_id: string | null }[]>(["projects", clientId]);
+      if (before) {
+        queryClient.setQueryData(
+          ["projects", clientId],
+          before.map((p) => (p.id === projectId ? { ...p, folder_id: folderId } : p)),
+        );
+      }
+      return { before };
+    },
+    onError: (_error, { clientId }, context) => {
+      if (context?.before) queryClient.setQueryData(["projects", clientId], context.before);
+    },
+    onSettled: (_data, _error, { clientId }) => {
       queryClient.invalidateQueries({ queryKey: ["projects", clientId] });
     },
   });
