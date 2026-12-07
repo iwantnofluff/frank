@@ -8016,6 +8016,12 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Only a view's maker or an Owner removes it (1.150.1)
+
+Asked directly whether only Admins and Owners could remove other people's views: checked with real sessions, anyone on the team, Users included, could delete, rename or take off a project someone else's public view. Decided directly: Owners only, besides its maker, for all three. phase201 changes who can delete a view and who can take one off a project, and adds a check that refuses a rename by anyone else with a plain error. Saving a public view's columns and filters over it stays open to the team, since that wasn't asked about and goes through the same write as a rename. On a project's table (dated and continuous), the view's ••• menu isn't shown to anyone who can't use it; its maker still gets Make Private or Public. A blocked delete now says so instead of seeming to work.
+
+**Verified**: with real sessions before the change, a User, an Admin and an Owner could each rename and delete another person's public view. `shared-views` gains a test: the fixture's Admin saves columns over someone else's view but is refused a rename, the take-off and the delete (the rows checked untouched), and sees no ••• menu; made an Owner, they see it and all three work. The four earlier `shared-views` tests, `client-view`, `continuous-calendar`, `manage-clients-projects`, `table-columns`, `view-filters`, `team-manage`, `collaboration` and `project-panel` pass (some timed out under load and passed rerun). phase201 is on staging and live.
+
 ## Projects dragged into folders (1.150.0)
 
 Asked directly: on a client's page, a project can be dragged onto a folder to file it there. While a project already in a folder is dragged, a "Drop here to take it out of its folder" band appears above the unfiled projects. The folder under the pointer is outlined in blue, its own folder isn't a target, the dragged row fades, and a collapsed folder opens when something is dropped on it. The move shows at once and is put back, with a message, if it fails. For the team only, on the Active tab, and only once the client has a folder. Phones have no dragging, so a project's Settings (Move to Folder) is still the way there.

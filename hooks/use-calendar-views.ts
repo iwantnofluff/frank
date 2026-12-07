@@ -262,8 +262,10 @@ export function useDeleteCalendarView() {
   return useMutation({
     mutationFn: async (id: string) => {
       const supabase = createClient();
-      const { error } = await supabase.from("calendar_views").delete().eq("id", id);
+      const { data, error } = await supabase.from("calendar_views").delete().eq("id", id).select("id");
       if (error) throw error;
+      // Its maker's or an Owner's to delete (phase201): blocked is said.
+      if (!data?.length) throw new Error("Only the view's maker or an Owner can delete it.");
     },
     onSuccess: () => invalidateViews(queryClient),
   });

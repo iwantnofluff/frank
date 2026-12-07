@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.150.1",
+    date: "2026-12-07",
+    title: "Only Owners remove others' views",
+    changes: [
+      "Only a view's maker or an Owner can rename it, delete it or take it off a project. Anyone on the team can still save columns and filters over a shared view.",
+    ],
+  },
+  {
     version: "1.150.0",
     date: "2026-12-07",
     title: "Drag projects into folders; one sort",

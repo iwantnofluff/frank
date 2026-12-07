@@ -181,3 +181,62 @@ test("nobody but its maker sees, changes or deletes a private view, nor says it'
   expect((await admin.from("calendar_views").select("name, private").eq("id", hidden).single()).data).toEqual({ name: "Their Private", private: true });
   expect((await admin.from("calendar_views").select("private").eq("id", open).single()).data!.private).toBe(false);
 });
+
+// Someone else's public view (phase201, decided directly 7 Dec 2026): only
+// its maker or an Owner renames it, deletes it or takes it off a project.
+// The team still saves its columns over it.
+test("only its maker or an Owner renames, deletes or takes off someone else's view", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const signIn = async () => {
+    const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+    await c.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+    return c;
+  };
+  const other = (await admin.from("users").select("id").eq("email", frank.clientEmail).single()).data!.id as string;
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id as string;
+  const { data: second } = await admin.from("projects").insert({ client_id: frank.clientId, name: "Second Planner", delivery: "scheduled" }).select("id").single();
+  const make = async (name: string) => {
+    const id = (await admin
+      .from("calendar_views")
+      .insert({ agency_id: frank.agencyId, table_type: "scheduled", project_id: frank.projectId, name, column_order: [], created_by: other })
+      .select("id")
+      .single()).data!.id as string;
+    await admin.from("calendar_view_projects").insert({ view_id: id, project_id: second!.id });
+    return id;
+  };
+  const view = await make("Their View");
+  const exists = async () => (await admin.from("calendar_views").select("id").eq("id", view)).data!.length;
+  const onSecond = async () => (await admin.from("calendar_view_projects").select("view_id").eq("view_id", view).eq("project_id", second!.id)).data!.length;
+
+  // An Admin (the fixture's staff): saves columns over it, nothing more.
+  const asAdmin = await signIn();
+  expect((await asAdmin.from("calendar_views").update({ column_order: ["date"] }).eq("id", view).select("id")).data).toHaveLength(1);
+  expect((await asAdmin.from("calendar_views").update({ name: "Renamed" }).eq("id", view).select("id")).error).not.toBeNull();
+  expect((await asAdmin.from("calendar_view_projects").delete().eq("view_id", view).eq("project_id", second!.id).select("view_id")).data ?? []).toHaveLength(0);
+  expect((await asAdmin.from("calendar_views").delete().eq("id", view).select("id")).data ?? []).toHaveLength(0);
+  expect(await exists()).toBe(1);
+  expect(await onSecond()).toBe(1);
+  // And its menu isn't offered.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const tab = page.locator(".viewbar .vtab", { hasText: "Their View" });
+  await tab.click({ timeout: 20_000 });
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  await expect(tab.locator(".vdots")).toHaveCount(0);
+
+  // An Owner: all three.
+  await admin.from("memberships").update({ role: "owner" }).eq("agency_id", frank.agencyId).eq("user_id", staffId);
+  try {
+    await page.reload();
+    await tab.click({ timeout: 20_000 });
+    await expect(tab.locator(".vdots")).toBeVisible();
+    const asOwner = await signIn();
+    expect((await asOwner.from("calendar_views").update({ name: "Renamed" }).eq("id", view).select("id")).data).toHaveLength(1);
+    expect((await asOwner.from("calendar_view_projects").delete().eq("view_id", view).eq("project_id", second!.id).select("view_id")).data).toHaveLength(1);
+    expect((await asOwner.from("calendar_views").delete().eq("id", view).select("id")).data).toHaveLength(1);
+    expect(await exists()).toBe(0);
+  } finally {
+    await admin.from("memberships").update({ role: "admin" }).eq("agency_id", frank.agencyId).eq("user_id", staffId);
+  }
+});

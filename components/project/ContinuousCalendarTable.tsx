@@ -42,6 +42,8 @@ import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isId
 import { errorMessage } from "@/lib/errors";
 import { getMonthWeeks, isoWeekNumber, dateKey } from "@/lib/calendar-weeks";
 import { useMyAgency } from "@/hooks/use-my-agency";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { isOwnerOrAbove } from "@/lib/roles";
 import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 import { ArtworkCell } from "@/components/project/ArtworkCell";
@@ -409,6 +411,10 @@ export function ContinuousCalendarTable({
   // vice versa. null activeViewId means "Main Table", the built-in
   // default that can be dirtied but never itself saved over.
   const { data: agency } = useMyAgency();
+  const { data: me } = useCurrentUser();
+  // Renaming, deleting or taking a view off a project: its maker or an
+  // Owner (phase201, decided directly 7 Dec 2026).
+  const canManageView = (v: { created_by: string }) => v.created_by === me?.id || isOwnerOrAbove(agency?.membership.role);
   const { data: savedViews } = useCalendarViews("continuous", projectId);
   const createView = useCreateCalendarView();
   const updateView = useUpdateCalendarView();
@@ -924,7 +930,7 @@ export function ContinuousCalendarTable({
               </svg>
             )}
             {activeViewId === v.id && isDirty && <span className="dot2" />}
-            {activeViewId === v.id && (
+            {activeViewId === v.id && canManageView(v) && (
               <span
                 className="vdots"
                 title="View options"
@@ -977,28 +983,32 @@ export function ContinuousCalendarTable({
                 <span className="cn">{activeView.private ? "Make Public" : "Make Private"}</span>
               </button>
             )}
-            <button
-              type="button"
-              className="cpr"
-              onClick={() => {
-                setSaveModal({ mode: "rename", initialName: activeView.name });
-                setViewMenuAnchor(null);
-              }}
-            >
-              <span className="cn">Rename</span>
-            </button>
-            <button
-              type="button"
-              className="cpr"
-              onClick={() => {
-                setViewMenuAnchor(null);
-                handleDeleteView();
-              }}
-            >
-              <span className="cn" style={{ color: "var(--rose)" }}>
-                {activeView.project_ids.length > 1 ? "Remove from This Project" : "Delete"}
-              </span>
-            </button>
+            {canManageView(activeView) && (
+              <>
+                <button
+                  type="button"
+                  className="cpr"
+                  onClick={() => {
+                    setSaveModal({ mode: "rename", initialName: activeView.name });
+                    setViewMenuAnchor(null);
+                  }}
+                >
+                  <span className="cn">Rename</span>
+                </button>
+                <button
+                  type="button"
+                  className="cpr"
+                  onClick={() => {
+                    setViewMenuAnchor(null);
+                    handleDeleteView();
+                  }}
+                >
+                  <span className="cn" style={{ color: "var(--rose)" }}>
+                    {activeView.project_ids.length > 1 ? "Remove from This Project" : "Delete"}
+                  </span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}
