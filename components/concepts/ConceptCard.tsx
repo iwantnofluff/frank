@@ -143,81 +143,109 @@ export function ConceptCard({
         </p>
       ) : (
         <div className="concept-review">
-          <div className="concept-thumbs">
-            <button
-              type="button"
-              className="btn sm"
-              aria-pressed={c.rating === 1}
-              aria-label="Thumbs up"
-              onClick={() => set({ rating: c.rating === 1 ? null : 1, tags: [] })}
-            >
-              {THUMB}
-            </button>
-            <button
-              type="button"
-              className="btn sm"
-              aria-pressed={c.rating === -1}
-              aria-label="Thumbs down"
-              onClick={() => set({ rating: c.rating === -1 ? null : -1, tags: [] })}
-            >
-              <span className="concept-down">{THUMB}</span>
-            </button>
-            <span className="concept-spacer" />
-            {onAdd && !editing && (
-              <button type="button" className="btn primary sm" disabled={adding} onClick={onAdd}>
-                {adding ? "Adding…" : "Add to Table"}
-              </button>
-            )}
-            {!editing && (
+          {/* What to do with it, on one line (direct instruction, 7 Dec
+              2026: never buttons on two lines). */}
+          {!editing && (
+            <div className="concept-acts-row">
+              {onAdd && (
+                <button type="button" className="btn primary sm" disabled={adding} onClick={onAdd}>
+                  {adding ? "Adding…" : "Add to Table"}
+                </button>
+              )}
               <button type="button" className="btn sm" onClick={() => setEditing(true)}>
                 Edit
               </button>
-            )}
-            {/* While editing, only the editor's own Save and Cancel. */}
-            {!editing && (
-              <button type="button" className="btn sm" disabled={regenerate.isPending} onClick={() => regenerate.mutate({ conceptId: c.id })}>
-                {regenerate.isPending ? "Regenerating…" : "Regenerate"}
-              </button>
-            )}
-            {editing ? null : inFolder ? (
-              canUnsave && (
-                <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: false })}>
-                  Unsave
+              {inFolder ? (
+                canUnsave && (
+                  <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: false })}>
+                    Unsave
+                  </button>
+                )
+              ) : (
+                <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: true })}>
+                  Save
                 </button>
-              )
-            ) : (
-              <button type="button" className="btn sm" disabled={update.isPending} onClick={() => set({ save: true })}>
-                Save
-              </button>
-            )}
-          </div>
-          {tags.length > 0 && (
-            <div className="concept-tags" role="group" aria-label={c.rating === -1 ? "Why not" : "What works"}>
-              {tags.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className="chip"
-                  aria-pressed={c.tags.includes(t)}
-                  onClick={() => set({ tags: c.tags.includes(t) ? c.tags.filter((x) => x !== t) : [...c.tags, t] })}
-                >
-                  {t}
-                </button>
-              ))}
+              )}
             </div>
           )}
-          <textarea
-            className="bin concept-note"
-            rows={1}
-            maxLength={2000}
-            placeholder="A note, such as too salesy, or lead with the product"
-            aria-label="Note"
-            value={note ?? c.note ?? ""}
-            onChange={(e) => setNote(e.target.value)}
-            onBlur={() => {
-              if (note !== null && note.trim() !== (c.note ?? "")) set({ note: note.trim() || null });
-            }}
-          />
+          {/* Feedback for Frank, said as such (reported directly, 7 Dec 2026:
+              it wasn't clear a note could drive a regenerate): thumbs, their
+              reasons and a note, which Regenerate with Feedback writes the
+              replacement from. */}
+          <section className="concept-feedback" aria-label="Feedback for Frank">
+            <div className="concept-feedback-h">
+              <b>Feedback for Frank</b>
+              <div className="concept-thumbs">
+                <button
+                  type="button"
+                  className="btn sm"
+                  aria-pressed={c.rating === 1}
+                  aria-label="Thumbs up"
+                  onClick={() => set({ rating: c.rating === 1 ? null : 1, tags: [] })}
+                >
+                  {THUMB}
+                </button>
+                <button
+                  type="button"
+                  className="btn sm"
+                  aria-pressed={c.rating === -1}
+                  aria-label="Thumbs down"
+                  onClick={() => set({ rating: c.rating === -1 ? null : -1, tags: [] })}
+                >
+                  <span className="concept-down">{THUMB}</span>
+                </button>
+              </div>
+            </div>
+            {tags.length > 0 && (
+              <div className="concept-tags" role="group" aria-label={c.rating === -1 ? "Why not" : "What works"}>
+                {tags.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className="chip"
+                    aria-pressed={c.tags.includes(t)}
+                    onClick={() => set({ tags: c.tags.includes(t) ? c.tags.filter((x) => x !== t) : [...c.tags, t] })}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
+            <textarea
+              className="bin concept-note"
+              rows={2}
+              maxLength={2000}
+              placeholder="What should change? Such as too salesy, or lead with the product"
+              aria-label="Note"
+              value={note ?? c.note ?? ""}
+              onChange={(e) => setNote(e.target.value)}
+              onBlur={() => {
+                if (note !== null && note.trim() !== (c.note ?? "")) set({ note: note.trim() || null });
+              }}
+            />
+            <div className="concept-feedback-f">
+              <span className="concept-feedback-hint">Frank reads your thumbs, reasons and note when it writes a new version.</span>
+              {!editing && (
+                <button
+                  type="button"
+                  className="btn sm"
+                  disabled={regenerate.isPending || update.isPending}
+                  onClick={async () => {
+                    // The note as typed, saved first, so it's what Frank reads.
+                    const typed = note === null ? null : note.trim() || null;
+                    try {
+                      if (typed !== null && typed !== (c.note ?? null)) await update.mutateAsync({ concept: c, change: { note: typed } });
+                      regenerate.mutate({ conceptId: c.id });
+                    } catch {
+                      // Said under the card (update.error).
+                    }
+                  }}
+                >
+                  {regenerate.isPending ? "Regenerating…" : "Regenerate with Feedback"}
+                </button>
+              )}
+            </div>
+          </section>
           {people.length > 0 && <p className="concept-by">{people.join(" · ")}</p>}
           {(update.error || regenerate.error) && (
             <p className="autherr">{errorMessage(update.error ?? regenerate.error, "Couldn't save that")}</p>

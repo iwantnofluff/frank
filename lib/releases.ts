@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.3",
+    date: "2026-12-07",
+    title: "Clearer concept feedback",
+    changes: [
+      "A concept's Feedback for Frank says what it's for: your thumbs, reasons and note are what Regenerate with Feedback writes the new version from, and a note just typed is saved first.",
+      "A concept's actions sit on one line, and a button's words never break over two lines anywhere.",
+      "In My Views, Private sits right after a view's name; on a phone, Pin and Area are the same size inside.",
+    ],
+  },
+  {
     version: "1.149.2",
     date: "2026-12-07",
     title: "Private views",

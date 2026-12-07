@@ -7944,3 +7944,21 @@ Asked directly: views get a public/private toggle. Decided directly: a new view 
 Asked directly: each box says what it counts and which, "4 Clients · Active", "10 Projects · Active", "6 Posts · Waiting Approval", "0 Posts · Waiting Feedback". First tried beside the number; then, directly, kept under it with a separator, the first word bold and the second not. So: the number as it was, then under it what it counts in bold, a thin light rule, and which in the label's own weight and colour (were "Active Clients", "Live Projects", "Waiting on Approval" and "Feedback to Action"). One of each reads singular ("1 Client"). The amber stays on the two waiting numbers. Still hidden on a phone (1.149.0).
 
 **Verified**: `dashboard.spec.ts` reads the numbers 1, 1, 1 and 0, then "Client", "Project", "Post" and "Posts" in bold, each line "Client Active" and so on, with four rules. `dashboard.png` was regenerated after its diff was looked at: only the boxes' second lines changed. `dashboard` and `client-workspace` pass.
+
+## Two small alignments (1.149.3)
+
+Reported directly:
+
+- **My Views**: a view's Private switch sits straight after its name (the row had spread its items across, leaving it mid-way), Add to Projects still at the far end.
+- **Pin and Area on a phone**: the same padding inside each pill (12px). A computer's rule keeping the first icon 5px in from the box's edge (4 and 5 Dec 2026) had reached Pin's pill too, leaving Pin's icon tight against its edge beside Area's.
+
+**Verified**: looked at My Views at 1440px and a phone's comment box at 390px (both pills 12px either side). `shared-views`, `mobile-post`, `video-review` and `review-link-pins` pass.
+
+## A concept's feedback for Frank, and buttons on one line (1.149.3)
+
+Reported directly, on a concept in Saved: "Add to Table" broke over two lines ("the site should NEVER have buttons on 2 lines"), and it wasn't clear what everything did, for one whether a note could drive a regenerate. It could: Regenerate writes the replacement from the thumbs, their reasons and the note. Nothing said so, and the note saved only when left, so Regenerate pressed straight after typing could miss it.
+
+- **Buttons**: `.btn` keeps its words on one line everywhere (`white-space: nowrap`), and rows of buttons are to be built to fit their narrowest width (saved as a standing rule).
+- **A concept card** is split in two. First its actions on one line: Add to Table, Edit, and Save or Unsave. Then **Feedback for Frank**, a shaded section: the thumbs beside its heading, their reasons, a note ("What should change?"), a line saying Frank reads all three when it writes a new version, and **Regenerate with Feedback** (was Regenerate in the action row). It saves a note typed but not yet left before it asks.
+
+**Verified**: `concepts.spec.ts` now checks the action row reads Add to Table, Edit, Save on one line with no button taller than one line, and that the feedback section says what it's for. With the regenerate route intercepted, Regenerate with Feedback pressed straight after typing a note finds the note already saved. Looked at a card in Concepts and in the narrow Saved column. The phone, concept and project specs pass (114); six review link and carousel tests timed out with four running at once and passed on their own (40).

@@ -196,6 +196,25 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   // Who did what (phase180).
   await expect(card.locator(".concept-by")).toHaveText("Thumbs up from E2E Staff");
 
+  // Its actions on one line, each button's words on one line (direct
+  // instruction, 7 Dec 2026); its feedback for Frank labelled as such.
+  const acts = card.locator(".concept-acts-row .btn");
+  await expect(acts).toHaveText(["Add to Table", "Edit", "Save"]);
+  const tops = await acts.evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  for (const h of await acts.evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height))) expect(h).toBeLessThan(40);
+  await expect(card.getByRole("region", { name: "Feedback for Frank" })).toContainText("Frank reads your thumbs, reasons and note");
+  // Regenerate with Feedback saves a note typed but not yet left, first.
+  let noteAtRegenerate: string | null | undefined;
+  await page.route("**/api/ai/concepts/regenerate", async (route) => {
+    noteAtRegenerate = (await row()).note;
+    await route.fulfill({ status: 502, json: { error: "Not in tests" } });
+  });
+  await card.getByLabel("Note").fill("Show the coaches");
+  await card.getByRole("button", { name: "Regenerate with Feedback" }).click();
+  await expect.poll(() => noteAtRegenerate).toBe("Show the coaches");
+  await page.unroute("**/api/ai/concepts/regenerate");
+
   await card.getByRole("button", { name: "Edit" }).click();
   const editing = page.locator(".concept-card", { has: page.locator(".concept-edit") });
   await editing.getByLabel("Title").fill("Rain can't stop our coaches");

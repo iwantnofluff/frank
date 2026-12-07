@@ -686,6 +686,9 @@ body.lightrail .search input::placeholder {
 }
 
 .btn {
+  /* A button's words on one line, everywhere (direct instruction, 7 Dec
+     2026: never buttons on two lines). */
+  white-space: nowrap;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
   padding: 6px 12px;
@@ -7028,6 +7031,45 @@ textarea.cxin {
   align-items: center;
   gap: 6px;
 }
+/* A concept's actions on one line, and its feedback for Frank under them
+   (reported directly, 7 Dec 2026). */
+.concept-acts-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.concept-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: 8px;
+  background: var(--canvas);
+}
+.concept-feedback-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.concept-feedback-h b {
+  font-size: 13.2px;
+  font-weight: 600;
+}
+.concept-feedback-f {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.concept-feedback-hint {
+  font-size: 12.2px;
+  color: var(--muted);
+  min-width: 0;
+}
+.concept-feedback-f .btn {
+  flex-shrink: 0;
+}
 .concept-thumbs svg {
   width: 15px;
   height: 15px;
@@ -7376,11 +7418,15 @@ textarea.cxin {
 .myview:last-child {
   border-bottom: 0;
 }
+/* Its name, Private straight after it (direct instruction, 7 Dec 2026),
+   Add to Projects at the far end. */
 .myview-h {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
+}
+.myview-h .grow {
+  flex: 1;
 }
 .myview-h b {
   font-size: 14.2px;
@@ -17297,6 +17343,13 @@ a.asset-saved {
     border-color: var(--action);
     color: var(--action);
     background: var(--blue-bg);
+  }
+  /* Pin as Area (reported directly, 7 Dec 2026): a computer's first icon
+     5px in from the box's edge isn't a pill's. */
+  .review .cmt-tools .tool:first-child,
+  .dk-side .cmt-tools .tool:first-child,
+  .cmt-tools .tool:first-child {
+    padding-left: 12px;
   }
 }
 /* Its mic stays beside Post there (.dictate-phone), not in this row too. */
