@@ -12,7 +12,7 @@ import { CommentCountJump, CommentJump, useSwipe } from "./mobile-gestures";
 import { copySummaryParts, postFormats } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
-import { ReviewMedia } from "./ReviewMedia";
+import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { QuickCommentBar, QuickCommentContext } from "./QuickComment";
 import { LinkHelp } from "./LinkHelp";
 import { ReviewBrief } from "./ReviewBrief";
@@ -216,7 +216,7 @@ export function MobileReview({
                   frame="card"
                   accountName={clientName}
                   avatarUrl={clientLogoUrl}
-                  media={<ReviewMedia active={active} controller={controller} shown={shown} marks={teamMarks} />}
+                  media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} />}
                   fields={active.copy?.fields}
                   commentButton={<CommentJump variant="mobile" />}
                   fallback={
@@ -232,7 +232,7 @@ export function MobileReview({
             )}
 
             {/* The team, signed in: the post's own comments (phase150). */}
-            {active && team && <TeamComments creativeId={active.id} controller={controller} />}
+            {active && team && <TeamComments creativeId={active.id} controller={controller} canAnnotate={hasPictures(active)} />}
             {!team && active?.comments.map((c) => (
               <div
                 className={`m-cmt${controller.highlightedCommentId === c.id ? " act" : ""}${c.id.startsWith("pending-") ? " pending" : ""}`}

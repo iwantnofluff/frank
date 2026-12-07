@@ -1,5 +1,7 @@
 "use client";
 
+import { PHONE_QUERY } from "@/hooks/use-phone-screen";
+import { scrollToPost } from "@/components/creative-review/CommentsPanel";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { commentPosted } from "./QuickComment";
@@ -99,6 +101,18 @@ export function GuestComposer({
       commentPosted();
     }
   }
+
+  // A pin or area placed: into the box to say what it's about, on a phone
+  // brought back from the post to the middle of the screen (direct
+  // instruction, 7 Dec 2026).
+  const box = useRef<HTMLTextAreaElement>(null);
+  const placed = controller.mark;
+  useEffect(() => {
+    if (!placed) return;
+    const phone = window.matchMedia(PHONE_QUERY).matches;
+    box.current?.focus({ preventScroll: phone });
+    if (phone) box.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [placed]);
 
   // One approval at a time: a second click before the screen updates is
   // ignored (the database also counts it once, phase53).
@@ -248,7 +262,8 @@ export function GuestComposer({
         <>
           {/* Pin and Area (phase184), on a computer as on the post's page:
               placed on the artwork, then said here. */}
-          {variant === "desktop" && <MarkTools controller={controller} mic={dictate.mic()} />}
+          {/* A phone's too since 7 Dec 2026, its mic staying beside Post. */}
+          <MarkTools controller={controller} mic={variant === "desktop" ? dictate.mic() : null} />
           {controller.mark && (
             <div className="cdraft">
               <AnchorBadge anchor={controller.mark} />
@@ -260,6 +275,7 @@ export function GuestComposer({
             </div>
           )}
           <textarea
+            ref={box}
             className={inputClass}
             placeholder={controller.mark ? "Say what this is about…" : "Add a comment…"}
             rows={2}
@@ -326,7 +342,8 @@ export function GuestComposer({
 }
 
 // Pin and Area, as in the comment box on the post's page (phase184). Off
-// while the post has no picture to place them on (a video takes a moment).
+// while the post has no artwork to place them on; a video pauses for one
+// (direct instruction, 7 Dec 2026).
 function MarkTools({ controller, mic }: { controller: ReviewController; mic: React.ReactNode }) {
   const pictures = hasPictures(controller.active);
   const mode = controller.toolMode;
@@ -339,7 +356,10 @@ function MarkTools({ controller, mic }: { controller: ReviewController; mic: Rea
         disabled={!pictures}
         title="Pin comment"
         aria-label="Pin comment"
-        onClick={() => controller.setToolMode(mode === "pin" ? null : "pin")}
+        onClick={() => {
+          controller.setToolMode(mode === "pin" ? null : "pin");
+          if (mode !== "pin") scrollToPost();
+        }}
       >
         <svg viewBox="0 0 24 24">
           <path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z" />
@@ -354,7 +374,10 @@ function MarkTools({ controller, mic }: { controller: ReviewController; mic: Rea
         disabled={!pictures}
         title="Area comment"
         aria-label="Area comment"
-        onClick={() => controller.setToolMode(mode === "region" ? null : "region")}
+        onClick={() => {
+          controller.setToolMode(mode === "region" ? null : "region");
+          if (mode !== "region") scrollToPost();
+        }}
       >
         <svg viewBox="0 0 24 24">
           <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />

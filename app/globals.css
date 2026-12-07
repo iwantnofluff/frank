@@ -4018,9 +4018,9 @@ select.sort:hover {
 .pexpand-thumb:disabled:hover {
   background: rgba(255, 255, 255, 0.14);
 }
-.pexpand.on .annot-layer {
-  display: none;
-}
+/* Pins and areas in Fullscreen too (direct instruction, 7 Dec 2026; hidden
+   there since 1.63.0): the layer is the artwork's own size, so it follows
+   the full-size phone. */
 /* The comments in Fullscreen (direct instruction: to write them there),
    the page's own panel lifted over the dark at the right, the phone
    centred in what's left; Hide Comments gives it the whole window. */
@@ -9208,6 +9208,12 @@ a.inlink {
   position: absolute;
   inset: 0;
   z-index: 4;
+}
+/* Placing a pin or drawing an area on a touch screen: the layer takes the
+   finger, so the page doesn't scroll under it (direct instruction, 7 Dec
+   2026). */
+.annot-layer.active {
+  touch-action: none;
 }
 .annot-layer.active {
   cursor: crosshair;
@@ -17180,10 +17186,81 @@ a.asset-saved {
   padding: 0;
   border-top: 0;
 }
-/* Pin and Area are a computer's: on a computer the link has them too
-   (phase184). */
+/* A review link's comments panel spaced as a post page's (direct
+   instruction, 7 Dec 2026: the same work done there on 4 and 5 Dec): the
+   team's box, its pills and buttons, from the start of the panel's rules
+   to their end; the comments 16px under the header; Pin, Area and Speak
+   5px up, the first icon 5px in; the rule over the box the header's
+   shade. */
+.dk-side .rv-team .cmts-h {
+  /* The header keeps its room on the right for Help (.rv-help). */
+  padding-left: 0;
+}
+.dk-side .rv-team .cmts-b,
+.dk-side .rv-team .composer {
+  padding-left: 0;
+  padding-right: 0;
+}
+.dk-side .cmts-b {
+  padding-top: 16px;
+}
+.dk-side .rv-team .cmt-tools {
+  padding: 5px 0;
+  border-top-color: var(--line-2);
+}
+.dk-side .cmt-tools .tool:first-child {
+  /* 4px and its 1px border. */
+  padding-left: 4px;
+}
+.dk-foot {
+  border-top-color: var(--line-2);
+}
+.dk-foot .cmt-tools {
+  padding: 5px 0;
+}
+/* Pin and Area on a phone too (direct instruction, 7 Dec 2026; were a
+   computer's only), in the row over the comment box. */
 .mpost .cmt-tools,
 .m-body .rv-team .cmt-tools {
+  padding: 10px 0 0;
+}
+/* Brought into view for a pin or area, its top clear of the phone's top
+   bar. */
+@media (max-width: 899px) {
+  .ig-media {
+    scroll-margin-top: 72px;
+  }
+}
+/* On a phone the row is inside the box (Composer), at the pills' size
+   (direct instruction, 7 Dec 2026). */
+.composer > .cmt-tools {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 10px;
+  border: 0;
+}
+@media (max-width: 899px) {
+  .cmt-tools .tool {
+    font-size: var(--m-pill, 15px);
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .cmt-tools .tool svg {
+    width: 16px;
+    height: 16px;
+  }
+  .cmt-tools .tool[aria-pressed="true"] {
+    border-color: var(--action);
+    color: var(--action);
+    background: var(--blue-bg);
+  }
+}
+/* Its mic stays beside Post there (.dictate-phone), not in this row too. */
+.mpost .cmt-tools .tool.dictate,
+.m-body .rv-team .cmt-tools .tool.dictate {
   display: none;
 }
 .mpost .composer,
@@ -17191,8 +17268,8 @@ a.asset-saved {
   border-top: 1px solid var(--line);
 }
 /* Room between that line and the comment box (direct instruction, 3 Dec
-   2026): the hidden Pin and Area row still precedes the box, so
-   .cmt-tools + .composer had taken its top padding away. */
+   2026): the Pin and Area row precedes the box, and .cmt-tools +
+   .composer had taken its top padding away. */
 .mpost .cmt-tools + .composer,
 .m-body .rv-team .cmt-tools + .composer {
   padding-top: 12px;

@@ -1,6 +1,7 @@
 "use client";
 
-import { PHONE_QUERY } from "@/hooks/use-phone-screen";
+import { closeQuickComment } from "@/components/review/QuickComment";
+import { PHONE_QUERY, usePhoneScreen } from "@/hooks/use-phone-screen";
 import { commentPosted } from "@/components/review/QuickComment";
 import { useDictate } from "./use-dictate";
 import { useOpenAtNewest } from "./open-at-newest";
@@ -207,9 +208,14 @@ function Composer({
     box.current?.scrollIntoView({ block: "nearest" });
   }, [asked, box]);
 
-  // Placed: straight into the box to say what it's about.
+  // Placed: straight into the box to say what it's about; on a phone,
+  // brought back from the post to the middle of the screen (direct
+  // instruction, 7 Dec 2026: Pin and Area on a phone).
   useEffect(() => {
-    if (draft) box.current?.focus();
+    if (!draft) return;
+    const phone = window.matchMedia(PHONE_QUERY).matches;
+    box.current?.focus({ preventScroll: phone });
+    if (phone) box.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [draft, box]);
 
   // Without the Private switch (a client), a comment is public, as the
@@ -258,16 +264,23 @@ function Composer({
     }
   }
 
-  return (
-    <>
-    {tools !== undefined && (
+  // On a phone, Pin and Area go inside the box, so they float with it when
+  // it's opened from the post (QuickComment), right over the artwork they
+  // go on (direct instruction, 7 Dec 2026).
+  const phone = usePhoneScreen();
+  const toolRow =
+    tools !== undefined ? (
       <div className="cmt-tools">
         {tools}
         {dictate.mic()}
       </div>
-    )}
+    ) : null;
+  return (
+    <>
+    {!phone && toolRow}
     {notices}
     <div className="composer">
+      {phone && toolRow}
       {draft && (
         <div className="cdraft">
           <AnchorBadge anchor={draft.anchor} />
@@ -821,6 +834,11 @@ export function CommentsPanel({
 
   const [filter, setFilter] = useState<Filter>("all");
   const list = useOpenAtNewest(creativeId, !!comments);
+  // Pin or Area picked: on a phone, the post comes into view to place it on.
+  const pickTool = (mode: ToolMode) => {
+    onToolModeChange(mode);
+    if (mode) scrollToPost();
+  };
 
   useEffect(() => {
     if (!highlightedCommentId) return;
@@ -982,7 +1000,7 @@ export function CommentsPanel({
               disabled={!canAnnotate}
               title="Pin comment"
               aria-label="Pin comment"
-              onClick={() => onToolModeChange(toolMode === "pin" ? null : "pin")}
+              onClick={() => pickTool(toolMode === "pin" ? null : "pin")}
             >
               <svg viewBox="0 0 24 24">
                 <path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z" />
@@ -997,7 +1015,7 @@ export function CommentsPanel({
               disabled={!canAnnotate}
               title="Area comment"
               aria-label="Area comment"
-              onClick={() => onToolModeChange(toolMode === "region" ? null : "region")}
+              onClick={() => pickTool(toolMode === "region" ? null : "region")}
             >
               <svg viewBox="0 0 24 24">
                 <rect x="3.5" y="3.5" width="17" height="17" rx="2" strokeDasharray="4 3" />
@@ -1113,4 +1131,17 @@ export function CommentsPanel({
       )}
     </aside>
   );
+}
+
+// On a phone, the post's artwork brought into view from its top, under the
+// top bar (scroll-margin-top), to place a pin or area on (direct
+// instruction, 7 Dec 2026); a Reel is taller than the screen.
+export function scrollToPost() {
+  if (!window.matchMedia(PHONE_QUERY).matches) return;
+  const media = [...document.querySelectorAll<HTMLElement>(".ig-media")].find((m) => m.offsetParent !== null);
+  if (!media) return;
+  // The box floated over the post (QuickComment) goes back to its place
+  // first, so it doesn't cover what's being pinned.
+  closeQuickComment();
+  media.scrollIntoView({ behavior: "smooth", block: "start" });
 }

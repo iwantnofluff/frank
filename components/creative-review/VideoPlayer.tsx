@@ -110,7 +110,10 @@ export function VideoPlayer({
     e.stopPropagation();
     goTo(time + (e.key === "ArrowRight" ? 1 : -1) / 30);
   }
-  const [full, setFull] = useState(false);
+  const [fullAsked, setFull] = useState(false);
+  // Back to its own size while a pin or area is being placed (pauseNow), so
+  // the mark lands where it's put (direct instruction, 7 Dec 2026).
+  const full = fullAsked && !pauseNow;
   const [ownRatio, setOwnRatio] = useState<number | null>(null);
   const r = ownRatio ?? ratio;
   const [time, setTime] = useState(0);

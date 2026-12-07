@@ -34,6 +34,11 @@ function setOpen(next: boolean) {
   document.body.classList.toggle("qcomment", next);
   listeners.forEach((l) => l());
 }
+// Put back where it lives on the page: Pin or Area picked from it, so the
+// post it covered can be pinned (direct instruction, 7 Dec 2026).
+export function closeQuickComment() {
+  setOpen(false);
+}
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);

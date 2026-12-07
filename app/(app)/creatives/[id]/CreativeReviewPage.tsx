@@ -18,6 +18,7 @@ import { useComments, useLiveComments } from "@/hooks/use-comments";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { slideFrames } from "@/lib/slide-frames";
+import { VIDEO_FRAME_TOLERANCE } from "@/lib/annotations";
 import {
   commentTime,
   isHighlightAnchor,
@@ -80,7 +81,7 @@ const SECTIONS = ALL_SECTIONS.filter((s) => s.id !== "checks");
 
 // How close, in seconds, the paused moment has to be to a pin's for it to
 // show on the frame — about a frame or two either side.
-const VIDEO_FRAME_TOLERANCE = 0.25;
+
 
 export function CreativeReviewPage({ id }: { id: string }) {
   useWarmUp(WINDOWS);
@@ -791,7 +792,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
       toolMode={toolMode}
       onToolModeChange={setToolMode}
       // Not in Fullscreen, where the artwork's pins aren't drawn.
-      canAnnotate={!!currentSlide && !phone && !expanded}
+      // Everywhere there's artwork to place them on, Fullscreen and a phone
+      // included (direct instruction, 7 Dec 2026).
+      canAnnotate={!!currentSlide}
       videoMoment={isVideo ? videoMoment : null}
       videoSlide={isVideo && frames.length > 1 ? slidePosition : null}
       creativeVersionId={activeCreativeVersion?.id ?? null}

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.1",
+    date: "2026-12-07",
+    title: "Pin and Area everywhere",
+    changes: [
+      "Pin and Area work on a Reel on review links, in Fullscreen and on a phone: a video pauses so the mark goes on that frame, at that moment.",
+      "On a phone, picking Pin or Area shows the post, and placing it brings you back to the comment box.",
+      "A review link's comments panel is spaced as a post page's.",
+    ],
+  },
+  {
     version: "1.149.0",
     date: "2026-12-07",
     title: "Share your views across projects",

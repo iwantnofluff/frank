@@ -455,3 +455,101 @@ test.describe("on a phone", () => {
     await page.screenshot({ path: `${process.env.SHOT_DIR ?? "test-results"}/reel-expanded-phone.png` });
   });
 });
+
+// Pin and Area wherever there's artwork (direct instruction, 7 Dec 2026):
+// on a phone, on a review link's Reel, and in Fullscreen.
+test("on a phone, a client pins a Reel's frame on a review link, at its moment", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await seedReel(page, frank);
+  await frank.createClientContact("Guest Viewer", "guest@example.invalid");
+  const token = await frank.createSharedLink();
+  await page.setViewportSize(PHONE_VIEWPORT);
+  await page.goto(`${APP_URL}/review/${token}`);
+  const scope = ".phone .ig-media";
+  await expect(page.locator(`${scope} .vtime`)).toContainText(/\/ 0:0[23]/, { timeout: 15_000 });
+  await clickTimelineAt(page, scope, 0.5);
+  const at = await videoTime(page, scope);
+  const phone = page.locator(".phone");
+  // Pin is there on a phone, and on a Reel; picked, the post comes into view.
+  await phone.getByRole("button", { name: "Pin comment" }).click();
+  await expect(page.locator(`${scope} .annot-layer.active`)).toBeVisible();
+  await expect(page.locator(scope)).toBeInViewport();
+  // Once it's done scrolling there.
+  const settled = async (sel: string) => {
+    let last = -1;
+    await expect.poll(async () => {
+      const y = (await page.locator(sel).boundingBox())!.y;
+      const same = Math.abs(y - last) < 0.5;
+      last = y;
+      return same;
+    }).toBe(true);
+  };
+  await settled(`${scope} .annot-layer`);
+  const layer = (await page.locator(`${scope} .annot-layer`).boundingBox())!;
+  await page.mouse.click(layer.x + layer.width * 0.4, layer.y + layer.height * 0.3);
+  // Placed: back to the box, which says what it's on.
+  await expect(phone.locator(".cdraft")).toContainText("Pin 1");
+  await expect(phone.locator(".m-bar textarea")).toBeInViewport();
+  await phone.locator("select").first().selectOption({ label: "Guest Viewer" });
+  await phone.locator(".m-bar textarea").fill("Move the logo here");
+  await phone.getByRole("button", { name: "Post", exact: true }).click();
+  await expect
+    .poll(async () => (await admin.from("comments").select("anchor").eq("creative_id", frank.creativeId).eq("body", "Move the logo here").maybeSingle()).data?.anchor ?? null)
+    .not.toBeNull();
+  const anchor = (await admin.from("comments").select("anchor").eq("creative_id", frank.creativeId).eq("body", "Move the logo here").single()).data!.anchor as {
+    type: string;
+    x: number;
+    t: number;
+  };
+  expect(anchor.type).toBe("pin");
+  expect(Math.abs(anchor.x - 0.4)).toBeLessThan(0.02);
+  expect(Math.abs(anchor.t - at)).toBeLessThan(0.05);
+});
+
+test("on a phone, the team draws an area on a post with a finger; Pin works in Fullscreen", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await seedReel(page, frank);
+  await page.setViewportSize(PHONE_VIEWPORT);
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await expect(page.locator(".mpost .ig-media video")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Area comment" }).filter({ visible: true }).click();
+  const layer = page.locator(".mpost .ig-media .annot-layer.active");
+  await expect(layer).toBeVisible();
+  let lastY = -1;
+  await expect.poll(async () => {
+    const y = (await layer.boundingBox())!.y;
+    const same = Math.abs(y - lastY) < 0.5;
+    lastY = y;
+    return same;
+  }).toBe(true);
+  // The layer takes the finger, so the page doesn't scroll.
+  await expect(layer).toHaveCSS("touch-action", "none");
+  const b = (await layer.boundingBox())!;
+  const at = (fx: number, fy: number) => ({ clientX: b.x + b.width * fx, clientY: b.y + b.height * fy, pointerType: "touch", pointerId: 7, bubbles: true, isPrimary: true });
+  await layer.dispatchEvent("pointerdown", at(0.2, 0.2));
+  await layer.dispatchEvent("pointermove", at(0.5, 0.45));
+  await layer.dispatchEvent("pointerup", at(0.5, 0.45));
+  await expect(page.locator(".mpost .cdraft")).toContainText("Area 1");
+  await expect(page.locator(".mpost .composer textarea")).toBeInViewport();
+
+  // A computer's Fullscreen: Pin and Area there too.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await page.getByRole("button", { name: "See the phone full size" }).click({ timeout: 20_000 });
+  await page.keyboard.press("c");
+  await expect(page.locator("aside.cmts")).toBeVisible();
+  await expect(page.locator("aside.cmts").getByRole("button", { name: "Pin comment" })).toBeEnabled();
+  await page.locator("aside.cmts").getByRole("button", { name: "Pin comment" }).click();
+  const fsLayer = page.locator(".ig-media .annot-layer.active").filter({ visible: true }).first();
+  await expect(fsLayer).toBeVisible();
+  const f = (await fsLayer.boundingBox())!;
+  await page.mouse.click(f.x + f.width * 0.25, f.y + f.height * 0.75);
+  await expect(page.locator("aside.cmts .cdraft")).toContainText("Pin");
+  // Where it was put, on the full-size phone.
+  const pin = page.locator(".ig-media .annot-pin").filter({ visible: true }).first();
+  await expect(pin).toBeVisible();
+  const p = (await pin.boundingBox())!;
+  expect(Math.abs(p.x + p.width / 2 - (f.x + f.width * 0.25))).toBeLessThan(14);
+  expect(Math.abs(p.y + p.height / 2 - (f.y + f.height * 0.75))).toBeLessThan(14);
+});

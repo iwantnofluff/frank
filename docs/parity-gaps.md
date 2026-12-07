@@ -7905,3 +7905,25 @@ Asked directly, three things on a phone:
 - **Clients has no counts at its top on a phone** (Active Clients, Live Projects and the rest): not needed there. A computer keeps them.
 
 **Verified**: new test in `phone-bar.spec.ts`: on a 390px phone, Clients shows no counts but does show its clients. A client's comment opened from Notifications is wholly on screen and within 160px of the middle, among a dozen others. On a review link, the post's name is 16.5px and a comment 16px. The phone-sized specs, `notifications-purge` and `dashboard` pass (116), with `comment-mentions`' live pop-up the known local-only failure and `shared-review-phone.png` regenerated as above. Looked at on a 390px phone: Clients, a review link's Content, Brief and Feed, and a notification's comment.
+
+## Pin and Area wherever there's artwork (1.149.1)
+
+Asked directly: do Pin and Area not work on Reels? They worked on a Reel on a post's page on a computer (the video pauses, the mark keeps its moment). They weren't there in Fullscreen (off since 1.63.0, recorded above as not done), on a phone (hidden), or on a review link's video (the link took only a moment on a video; its Pin and Area were off without a picture). Then: "they should be available everywhere (or wherever you think they work)".
+
+- **Fullscreen**: Pin and Area on, and the mark layer no longer hidden there. It's the artwork's own size, so it follows the full-size phone, and a pin lands where it's clicked.
+- **A phone**, on a post's page and a review link, for the team and the client's people: Pin and Area are in the comment box, at the phone's pill size (15px, 36px tall), inside the box so they float with it when it's opened from the post. Picking one puts a floating box back in its place, then scrolls the post into view from its top, under the top bar, so nothing covers it. Once the mark is placed, the box comes back to the middle of the screen, ready to type. The row's own mic stays beside Post there.
+- **Touch**: marks take pointer events, so a finger draws an area as a mouse does, and the layer takes the touch while placing (`touch-action: none`) so the page doesn't scroll. Holding the pointer is tried, never required.
+- **A review link's video**: Pin or Area pauses it, the mark goes on that frame with its moment (`submit_shared_comment` already took a mark and a moment, phase184), and a frame's own pins and areas show when paused there, as on the post's page. A Reel expanded to fill the phone goes back to its size while a mark is placed, so the mark lands where it's put.
+- Not where there's no artwork yet, nor on the Feed's grid.
+
+**Verified**: `video-review.spec.ts`, two new tests. On a 390px phone, a client on a review link pauses a Reel, picks Pin (the post comes into view), and places it; the box shows Pin 1 and is in view. Posted, it's saved as a pin at that point and moment. On a 390px phone, the team draws an area on a Reel with touch pointer events, the layer taking the touch, the box showing Area 1 and in view. On a computer's Fullscreen, Pin is on and a pin lands within 14px of where it's clicked. `mobile-post.spec.ts` now expects Pin in the phone's box. The specs for pins, the comment box, Fullscreen, video, thumbnails, carousels, Speak and review links pass (88). Three failed once with everything running at once and passed on their own. Looked at on a 390px phone: the box with Pin and Area, the floating box with them, picking Pin from it, and a review link's box.
+
+## A review link's comments panel spaced as a post page's (1.149.1)
+
+Asked directly: the spacing done on a post page's comments panel (4 and 5 Dec 2026) on a review link too. Those rules were scoped to the post page (`.review`), so the link's panel (`.dk-side`, `.dk-foot`) hadn't had them.
+
+- **The team on a link**: the comment box, its pills and buttons run from the start of the panel's rules to their end, as the comments already did. The header keeps its room on the right for Help.
+- **Both**: the comments start 16px under the header (was 22px). Pin, Area and Speak sit 5px up, the first icon 5px in from the box's edge. The rule over the box is the header's shade (`--line-2`).
+- "Pick your name. Comment + Post." keeps its 5px in (an earlier direct instruction).
+
+**Verified**: the link's panel looked at at 1440px, as the team and as a client, against the post page's: the box flush with the rules, the icons 5px in, Help and Hide Comments clear of each other. `shared-review-public` (with `shared-review-desktop.png` unchanged), `shared-review-account`, `shared-review-brief`, `review-link-pins`, `hide-comments`, `dictate-comment`, `review-link-help` and `live-comments` pass (`dictate-comment` passed on its own after timing out once beside the others).

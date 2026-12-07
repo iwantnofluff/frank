@@ -62,12 +62,20 @@ export function AnnotationLayer({
     onPlace({ type: "pin", x, y, n: nextNumber });
   }
 
-  function handleMouseDown(e: React.MouseEvent) {
+  // Pointer events, so a finger draws an area as a mouse does (direct
+  // instruction, 7 Dec 2026: Pin and Area on a phone too); the layer takes
+  // the touch while drawing (touch-action), so the page doesn't scroll.
+  function handleMouseDown(e: React.PointerEvent) {
     if (mode !== "region") return;
+    // Kept to the layer while drawing; a pointer it can't hold (none
+    // active) mustn't stop the drag.
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {}
     dragStart.current = normalise(e.clientX, e.clientY);
   }
 
-  function handleMouseMove(e: React.MouseEvent) {
+  function handleMouseMove(e: React.PointerEvent) {
     if (!dragStart.current) return;
     const p = normalise(e.clientX, e.clientY);
     setDragRect({
@@ -91,9 +99,10 @@ export function AnnotationLayer({
       ref={containerRef}
       className={`annot-layer${mode ? " active" : ""}`}
       onClick={handleClick}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
+      onPointerDown={handleMouseDown}
+      onPointerMove={handleMouseMove}
+      onPointerUp={handleMouseUp}
+      onPointerCancel={handleMouseUp}
     >
       {pins.map((p) => (
         <button

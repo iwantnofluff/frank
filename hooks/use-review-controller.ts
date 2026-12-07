@@ -156,7 +156,8 @@ export function useReviewController(token: string) {
       guestName: name,
       guestEmail: email,
       ...(mark
-        ? { mark, slide: mark.slide ?? null }
+        ? // On a video, its moment too (direct instruction, 7 Dec 2026).
+          { mark, slide: mark.slide ?? null, atSeconds: mark.t ?? null }
         : {
             atSeconds: videoMoment !== null && attachMoment ? videoMoment : null,
             slide: videoMoment !== null && attachMoment ? videoSlide : null,

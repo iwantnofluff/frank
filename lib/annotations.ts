@@ -80,3 +80,7 @@ export function isRegionAnchor(a: unknown): a is RegionAnchor {
 export function isHighlightAnchor(a: unknown): a is HighlightAnchor {
   return !!a && typeof a === "object" && (a as Anchor).type === "highlight";
 }
+
+// How close to a pin's or area's moment a paused video must be for it to
+// show on the frame (phase34): a quarter of a second either way.
+export const VIDEO_FRAME_TOLERANCE = 0.25;

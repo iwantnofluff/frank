@@ -1,5 +1,6 @@
 "use client";
 
+import { VIDEO_FRAME_TOLERANCE } from "@/lib/annotations";
 import { useEffect, useState } from "react";
 import type { SharedCreative } from "@/hooks/use-shared-review";
 import type { ReviewController } from "@/hooks/use-review-controller";
@@ -24,10 +25,12 @@ export interface ReviewMark {
 
 // Whether a post has a picture to place a pin or area on (a video takes a
 // moment instead).
+// Whether the post has artwork to place a pin or area on: a picture, or a
+// video, paused on a frame (direct instruction, 7 Dec 2026; a video took
+// only a moment before).
+const placeable = (mime: string) => mime.startsWith("image/") || mime.startsWith("video/");
 export function hasPictures(active: SharedCreative | null | undefined) {
-  return active?.slides?.length
-    ? active.slides.some((s) => s.mime_type.startsWith("image/"))
-    : !!active?.asset?.mime_type.startsWith("image/");
+  return active?.slides?.length ? active.slides.some((s) => placeable(s.mime_type)) : !!active?.asset && placeable(active.asset.mime_type);
 }
 
 export function ReviewMedia({
@@ -42,7 +45,8 @@ export function ReviewMedia({
   // Whether this layout is the one on screen — only it reports the paused
   // moment and slide (both layouts are drawn).
   shown: boolean;
-  // Whether a pin or area can be placed here (the desktop layout).
+  // Whether a pin or area can be placed here (a computer's layout and a
+  // phone's alike, since 7 Dec 2026).
   canPlace?: boolean;
   // The pins and areas on the version shown: the team's own list, Private
   // ones included, when they're signed in; else the link's.
@@ -156,6 +160,32 @@ export function ReviewMedia({
                 }
               : undefined
           }
+          // Pin or Area pauses it, to place one on the frame, kept with that
+          // moment, as on the post's page; paused, a frame's own pins and
+          // areas show on it (direct instruction, 7 Dec 2026).
+          pauseNow={shown && canPlace && controller.toolMode !== null}
+          overlay={(t, paused) => {
+            const near = (a: { t?: number }) => Math.abs((a.t ?? 0) - t) < VIDEO_FRAME_TOLERANCE;
+            const frameMarks = paused ? here.filter((m) => near(m.anchor)) : [];
+            return (
+              <AnnotationLayer
+                mode={paused && shown && canPlace ? controller.toolMode : null}
+                pins={frameMarks.flatMap((m) => (m.anchor.type === "pin" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
+                regions={frameMarks.flatMap((m) => (m.anchor.type === "region" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
+                nextNumber={allMarks.length + 1}
+                highlightedCommentId={controller.highlightedCommentId}
+                draft={paused && draft && near(draft) ? draft : null}
+                onSelect={controller.setHighlightedCommentId}
+                onPlace={(anchor) =>
+                  controller.setMark({
+                    ...anchor,
+                    t: Math.round(t * 100) / 100,
+                    ...(frames.length > 1 ? { slide: slide.position } : {}),
+                  })
+                }
+              />
+            );
+          }}
         />
       ) : (
         // The image and its pins share one box the image's size, as on

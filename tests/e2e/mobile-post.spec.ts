@@ -26,7 +26,9 @@ test("on a phone the team copies the caption, opens the Final Asset and replies"
   // The desktop's controls aren't there.
   await expect(page.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
   await expect(page.locator(".vselbar")).toHaveCount(0);
-  await expect(post.locator(".cmt-tools")).toBeHidden();
+  // Pin and Area are there on a phone too (direct instruction, 7 Dec 2026),
+  // inside the comment box.
+  await expect(post.locator(".composer > .cmt-tools").getByRole("button", { name: "Pin comment" })).toBeVisible();
 
   // Copied with its paragraphs.
   await post.getByRole("button", { name: "Copy Caption" }).click();
