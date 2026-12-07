@@ -196,6 +196,9 @@ export function ConceptCard({
                 </button>
               </div>
             </div>
+            {/* What it's for, under its heading (direct instruction, 7 Dec
+                2026). */}
+            <p className="concept-feedback-hint">Frank reads your thumbs, reasons and feedback when it regenerates a new version.</p>
             {tags.length > 0 && (
               <div className="concept-tags" role="group" aria-label={c.rating === -1 ? "Why not" : "What works"}>
                 {tags.map((t) => (
@@ -224,7 +227,6 @@ export function ConceptCard({
               }}
             />
             <div className="concept-feedback-f">
-              <span className="concept-feedback-hint">Frank reads your thumbs, reasons and note when it writes a new version.</span>
               {!editing && (
                 <button
                   type="button"

@@ -203,7 +203,7 @@ test("rating, picking, editing and adding concepts to the planner", async ({ pag
   const tops = await acts.evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
   for (const h of await acts.evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height))) expect(h).toBeLessThan(40);
-  await expect(card.getByRole("region", { name: "Feedback for Frank" })).toContainText("Frank reads your thumbs, reasons and note");
+  await expect(card.getByRole("region", { name: "Feedback for Frank" })).toContainText("Frank reads your thumbs, reasons and feedback when it regenerates a new version.");
   // Regenerate with Feedback saves a note typed but not yet left, first.
   let noteAtRegenerate: string | null | undefined;
   await page.route("**/api/ai/concepts/regenerate", async (route) => {

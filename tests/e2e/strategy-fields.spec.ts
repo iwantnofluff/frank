@@ -43,6 +43,8 @@ test("an Admin adds fields of their own, and every client's months have them", a
   await page.getByLabel("Name of Audience").fill("Who it's for");
   await page.getByLabel("Name of Audience").press("Enter");
   await expect.poll(names).toEqual(["Who it's for", "Hashtags"]);
+  // It says it's saved (direct instruction, 7 Dec 2026).
+  await expect(own.locator(".sfield-row", { has: page.getByLabel("Name of Who it's for") }).locator(".saved-tick")).toHaveText("Saved");
   await addField("hashtags", "");
   await expect(page.locator(".autherr")).toHaveText("There's already a field with that name.");
   await page.getByLabel("New field's name").press("Escape");

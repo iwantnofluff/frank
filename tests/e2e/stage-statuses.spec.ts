@@ -55,6 +55,8 @@ test("an agency starts with the statuses; an Admin adds, renames, moves and remo
   const name = internal.getByLabel("Name of Waiting on legal");
   await name.fill("Legal check");
   await name.press("Enter");
+  // Saved, and it says so (direct instruction, 7 Dec 2026).
+  await expect(internal.locator(".saved-tick.on")).toHaveText("Saved");
   await expect.poll(async () => (await statuses(frank.agencyId)).some((s) => s.label === "Legal check")).toBe(true);
   const legal = internal.getByLabel("Name of Legal check");
   await legal.fill("Not this");

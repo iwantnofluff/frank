@@ -47,6 +47,8 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await page.getByLabel("Name of Launch").fill("Product Launch");
   await page.getByLabel("Name of Launch").press("Enter");
   await expect.poll(async () => (await admin.from("projects").select("type").eq("id", frank.projectId).single()).data!.type).toBe("Product Launch");
+  // It says it's saved (direct instruction, 7 Dec 2026).
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Product Launch") }).locator(".saved-tick")).toHaveText("Saved");
 
   // Influencer's columns, names only (decided directly, 7 Dec 2026): Post
   // Name renamed, Format and Slides taken out (Slides added back), a

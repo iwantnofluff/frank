@@ -7968,3 +7968,24 @@ Reported directly, on a concept in Saved: "Add to Table" broke over two lines ("
 Asked directly: Workspace Settings → General → Project Types is called **Column Management**: its menu entry, its heading, and the New Project window's line saying where a type's columns come from. Its address (`/settings/general/project-types`) is kept, so links to it still work.
 
 **Verified**: `project-types.spec.ts` checks the heading and the menu entry read Column Management. `project-types`, `settings-close` and `new-project` pass.
+
+## A concept's feedback line reworded (1.149.5)
+
+Asked directly: the line under Feedback for Frank reads "Frank reads your thumbs, reasons and feedback when it regenerates a new version." (was "…and note when it writes a new version.").
+
+**Verified**: `concepts.spec.ts` checks the new line; it passes.
+
+## "Saved" beside a name saved as it's left (1.149.5)
+
+Asked about directly: does renaming a project type save straight away? It does, on Enter or on leaving the box (Escape puts it back), but nothing said so. Agreed: no Save button; a green tick and "Saved" beside the field for a couple of seconds after it saves, and the box red where a save failed (its message above, as before). On every field that saves as it's left in settings: Column Management's type names, Statuses' names, and Strategy Fields' names and examples (`SavedTick`, `useSavedFlash`).
+
+**Verified**: `project-types`, `stage-statuses` and `strategy-fields` each check "Saved" shows after a rename, and pass. Looked at Column Management with a type just renamed.
+
+## Saved concepts full width; the feedback line under its heading (1.149.5)
+
+Reported directly: on Saved, a concept sat in a narrow column, and the line saying what Feedback for Frank is for should sit under its heading.
+
+- **Saved concepts** go one to a row, full width, as a concept shows on Concepts. Saved used Concepts' grid of columns at least 340px wide, which auto-fill padded with empty columns, so one concept saved alone took one narrow slot. Saved ideas stay a grid of small cards.
+- **Feedback for Frank**: its heading and thumbs, then the line ("Frank reads your thumbs, reasons and feedback when it regenerates a new version."), the reasons, the note, and Regenerate with Feedback on its own at the right.
+
+**Verified**: at 1440px a saved concept is 1296px wide (was about 470px). Looked at its feedback section. `concepts` passes (8).

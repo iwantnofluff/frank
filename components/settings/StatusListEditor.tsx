@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedTick, useSavedFlash } from "@/components/ui/SavedTick";
 import { useRef, useState } from "react";
 import {
   useAddStatus,
@@ -21,7 +22,7 @@ const STAGES = Array.from({ length: STAGE_COUNT }, (_, i) => ({ stage: i + 1, la
 
 // A status's name, editable in place: saved when left or on Enter, put
 // back on Escape (which mustn't then save on the blur that follows).
-function StatusName({ status, onRename }: { status: StageStatus; onRename: (label: string) => void }) {
+function StatusName({ status, onRename, invalid = false }: { status: StageStatus; onRename: (label: string) => void; invalid?: boolean }) {
   const [draft, setDraft] = useState(status.label);
   const [was, setWas] = useState(status.label);
   const cancelled = useRef(false);
@@ -33,6 +34,7 @@ function StatusName({ status, onRename }: { status: StageStatus; onRename: (labe
     <input
       className="bin one ps-name"
       aria-label={`Name of ${status.label}`}
+      aria-invalid={invalid || undefined}
       value={draft}
       maxLength={40}
       onChange={(e) => setDraft(e.target.value)}
@@ -71,6 +73,8 @@ export function StatusListEditor({ list, canManage }: { list: StatusList | undef
   const swap = useSwapStatuses();
   const remove = useDeleteStatus();
   const hides = useSetStatusHides();
+  // "Saved" beside a name once it's saved, and red where it wasn't.
+  const saved = useSavedFlash();
   const [adding, setAdding] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const [removing, setRemoving] = useState<StageStatus | null>(null);
@@ -97,7 +101,14 @@ export function StatusListEditor({ list, canManage }: { list: StatusList | undef
               {list.map((s, i) => (
                 <div className="ps-row" key={s.id}>
                   {canManage ? (
-                    <StatusName status={s} onRename={(next) => rename.mutate({ id: s.id, label: next })} />
+                    <>
+                      <StatusName
+                        status={s}
+                        invalid={rename.isError && rename.variables?.id === s.id}
+                        onRename={(next) => rename.mutate({ id: s.id, label: next }, { onSuccess: () => saved.flash(s.id) })}
+                      />
+                      <SavedTick show={saved.shown === s.id} />
+                    </>
                   ) : (
                     <span className="ps-label">
                       {s.label}

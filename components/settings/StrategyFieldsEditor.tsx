@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedTick, useSavedFlash } from "@/components/ui/SavedTick";
 import { useRef, useState } from "react";
 import {
   useAddStrategyField,
@@ -24,7 +25,9 @@ function InPlace({
   required,
   onSave,
   className,
+  invalid = false,
 }: {
+  invalid?: boolean;
   value: string;
   label: string;
   placeholder?: string;
@@ -44,6 +47,7 @@ function InPlace({
     <input
       className={`bin one ${className}`}
       aria-label={label}
+      aria-invalid={invalid || undefined}
       placeholder={placeholder}
       value={draft}
       maxLength={maxLength}
@@ -80,6 +84,9 @@ export function StrategyFieldsEditor({ agencyId, canManage }: { agencyId: string
   const update = useUpdateStrategyField();
   const swap = useSwapStrategyFields();
   const remove = useDeleteStrategyField();
+  // "Saved" beside a name or example once it's saved, and red where it
+  // wasn't.
+  const saved = useSavedFlash();
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [hint, setHint] = useState("");
@@ -129,7 +136,8 @@ export function StrategyFieldsEditor({ agencyId, canManage }: { agencyId: string
                     value={f.label}
                     maxLength={60}
                     required
-                    onSave={(label) => update.mutate({ id: f.id, label })}
+                    invalid={update.isError && update.variables?.id === f.id && update.variables.label !== undefined}
+                    onSave={(label) => update.mutate({ id: f.id, label }, { onSuccess: () => saved.flash(`${f.id}:label`) })}
                   />
                   <InPlace
                     className="sfield-hint-in"
@@ -138,8 +146,10 @@ export function StrategyFieldsEditor({ agencyId, canManage }: { agencyId: string
                     value={f.hint ?? ""}
                     maxLength={200}
                     required={false}
-                    onSave={(next) => update.mutate({ id: f.id, hint: next || null })}
+                    invalid={update.isError && update.variables?.id === f.id && update.variables.hint !== undefined}
+                    onSave={(next) => update.mutate({ id: f.id, hint: next || null }, { onSuccess: () => saved.flash(`${f.id}:hint`) })}
                   />
+                  <SavedTick show={saved.shown === `${f.id}:label` || saved.shown === `${f.id}:hint`} />
                   <span className="ps-acts">
                     <button
                       type="button"

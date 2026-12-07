@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.5",
+    date: "2026-12-07",
+    title: "Saved, said",
+    changes: [
+      "Renaming in Column Management, Statuses and Strategy Fields shows Saved with a tick once it's saved, and the box turns red if it didn't save.",
+      "Saved concepts take the full width, and Feedback for Frank says what it's for under its heading.",
+    ],
+  },
+  {
     version: "1.149.4",
     date: "2026-12-07",
     title: "Column Management",
