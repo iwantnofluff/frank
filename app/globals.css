@@ -18970,3 +18970,263 @@ body.lightrail .bell[aria-expanded="true"] {
 body.lightrail .avatar.topavatar[aria-expanded="true"] {
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
 }
+
+/* ── A phone's text scale (direct instruction, 7 Dec 2026: "go bigger
+   than we are", Slack's Activity as the guide, not its size). One set of
+   sizes for every phone screen, a fifth or so up from what they were:
+   page titles 24px, section headings 18px, an item's name 16.5px
+   semibold, body 16px, details 14px, pills 15px and 36px tall, buttons
+   15px and 40px tall, stage pills 13px, text boxes 16px (an iPhone zooms
+   into anything smaller), the bar's labels 12.5px. Last in the sheet so
+   it's what a phone gets; a computer is untouched. The Instagram-style
+   preview of a post keeps Instagram's own sizes. */
+@media (max-width: 899px) {
+  :root {
+    --m-title: 24px;
+    --m-head: 18px;
+    --m-name: 16.5px;
+    --m-body: 16px;
+    --m-meta: 14px;
+    --m-pill: 15px;
+    --m-btn: 15px;
+    --m-stage: 13px;
+  }
+
+  /* Page titles and their lines under them. */
+  .h1,
+  .mprojpage .h1 {
+    font-size: var(--m-title);
+    line-height: 1.2;
+  }
+  p.sub,
+  .pageh .sub {
+    font-size: var(--m-body);
+    line-height: 1.45;
+  }
+
+  /* Section headings. */
+  .secthead h2,
+  .pj-daycard .panel-h b,
+  .panel-h b {
+    font-size: var(--m-head);
+  }
+  .secthead .count,
+  .panel-h .sync {
+    font-size: var(--m-meta);
+  }
+
+  /* The dashboard's counts. */
+  .stat .n {
+    font-size: 28px;
+  }
+  .stat .l {
+    font-size: var(--m-meta);
+  }
+
+  /* A client's or project's row. */
+  .cname .t b {
+    font-size: var(--m-name);
+  }
+  .cname .t span,
+  .cname .t .sub,
+  .crow .ago,
+  .crow .cusers {
+    font-size: var(--m-meta);
+  }
+
+  /* Pills and filters. */
+  .chip {
+    font-size: var(--m-pill);
+    min-height: 36px;
+    padding: 0 14px;
+  }
+
+  /* Buttons. */
+  .btn,
+  .btn.sm {
+    font-size: var(--m-btn);
+    min-height: 40px;
+  }
+  .stg,
+  .mpost-stage,
+  .mproj-stage {
+    font-size: var(--m-stage);
+  }
+
+  /* Text boxes: 16px, so an iPhone doesn't zoom into them. */
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea:not([data-m]),
+  select:not([data-m]) {
+    font-size: 16px;
+  }
+
+  /* The bar along the foot. */
+  .tabbar .tab > span:not(.tab-ic) {
+    font-size: 12.5px;
+  }
+  .tabbar .tab svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Activity. */
+  .pj-act p {
+    font-size: var(--m-body);
+    line-height: 1.45;
+  }
+  .pj-act p b,
+  .pj-act .pj-post {
+    font-size: var(--m-name);
+  }
+  .pj-time,
+  .activity-project,
+  .activity-foot {
+    font-size: var(--m-meta);
+  }
+
+  /* Notifications. */
+  .nrow .nt {
+    font-size: var(--m-body);
+    line-height: 1.45;
+  }
+  .nrow .nt b {
+    font-size: var(--m-name);
+  }
+  .nrow .nq {
+    font-size: var(--m-meta);
+  }
+  .nrow time {
+    font-size: var(--m-meta);
+  }
+  .nrow .ni {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  .notif-sec {
+    font-size: 13px;
+  }
+  .notif-empty {
+    font-size: var(--m-body);
+  }
+
+  /* Search. */
+  .gsearch-name {
+    font-size: var(--m-name);
+  }
+  .gsearch-client,
+  .gsearch-kind,
+  .gsearch-none {
+    font-size: var(--m-meta);
+  }
+
+  /* A project's cards. */
+  .mproj-client {
+    font-size: var(--m-meta);
+  }
+  .mproj-month b {
+    font-size: var(--m-head);
+  }
+  .mproj-month .mproj-today {
+    font-size: var(--m-btn);
+  }
+  .mproj-name {
+    font-size: var(--m-name);
+  }
+  .mproj-date,
+  .mproj-fmt {
+    font-size: var(--m-meta);
+  }
+  .mproj-cap,
+  .mproj-more {
+    font-size: var(--m-body);
+  }
+
+  /* A post's page, outside its Instagram-style preview. */
+  .mpost-back {
+    font-size: var(--m-btn);
+  }
+  .mpost-t {
+    font-size: 20px;
+  }
+  .mpost-d,
+  .mpost-fmt {
+    font-size: var(--m-meta);
+  }
+  .mpost-acts .mpost-copy,
+  .mpost-acts .mpost-asset {
+    font-size: var(--m-btn);
+  }
+
+  /* Comments, on a post's page and a review link. */
+  .cmt-h b,
+  .m-cmt .ch b {
+    font-size: var(--m-name);
+  }
+  .cmt-h time,
+  .m-cmt .ch span,
+  .cwhen {
+    font-size: var(--m-meta);
+  }
+  .cmt p,
+  .m-cmt p {
+    font-size: var(--m-body);
+    line-height: 1.45;
+  }
+  .cmts-h b {
+    font-size: var(--m-head);
+  }
+
+  .cmt-from {
+    font-size: var(--m-meta);
+  }
+  .cmt-f button,
+  .cmt-f .acts button {
+    font-size: var(--m-meta);
+  }
+  .cmt-f .vis-tag,
+  .vis-tag {
+    font-size: 12.5px;
+  }
+  .composer .intog,
+  .composer .cf-behalf {
+    font-size: var(--m-meta);
+  }
+
+  /* Search's results. */
+  .gsearch-name b {
+    font-size: var(--m-name);
+    font-weight: 600;
+  }
+  .gsearch-kind {
+    font-size: 13px;
+  }
+
+  /* Sorting a client's projects. */
+  .sortsel {
+    font-size: var(--m-btn);
+  }
+
+  /* Empty states. */
+  .empty b {
+    font-size: var(--m-name);
+  }
+  .empty span {
+    font-size: var(--m-meta);
+  }
+
+  /* Help. */
+  .help-title {
+    font-size: 20px;
+  }
+  .help-article,
+  .help-article p,
+  .help-article li,
+  .help-row,
+  .help-topic {
+    font-size: var(--m-body);
+  }
+  .help-cat {
+    font-size: var(--m-body);
+  }
+}

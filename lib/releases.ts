@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.148.0",
+    date: "2026-12-07",
+    title: "Bigger on a phone",
+    changes: [
+      "On a phone, text, names, pills and buttons are about a fifth bigger, from the clients list to a post's comments, Activity, Notifications, Search and Help.",
+      "On a phone, text boxes are big enough that an iPhone no longer zooms in when you type.",
+    ],
+  },
+  {
     version: "1.147.4",
     date: "2026-12-07",
     title: "Thumbnails on a video's versions",
