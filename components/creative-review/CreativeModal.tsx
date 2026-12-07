@@ -76,6 +76,7 @@ import { ProofreadList } from "@/components/creative-review/ProofreadList";
 import { useCreateComment } from "@/hooks/use-create-comment";
 import { useRunProofread } from "@/hooks/use-proofread";
 import { ThumbnailSection } from "@/components/creative-review/ThumbnailSection";
+import { useThumbnailVersions } from "@/hooks/use-thumbnails";
 import { ProductionChangedError, useProductionVersions, useSaveProduction, useDeleteProductionVersion, type ProductionField } from "@/hooks/use-production-versions";
 import { copyCaption } from "@/lib/copy-text";
 import { ListEditor } from "@/components/ui/ListEditor";
@@ -1992,6 +1993,10 @@ export function CreativeModal(props: CreativeModalProps) {
   // The final thumbnail's link (phase198, decided directly 7 Dec 2026), a
   // video post's, the same way.
   const { data: thumbLink } = useAssetLink(creativeId ?? undefined, !!creativeId, "thumbnail");
+  // The video's latest thumbnail, shown on its Creative cards in place of
+  // the first frame (direct instruction, 7 Dec 2026).
+  const { data: thumbnailVersions } = useThumbnailVersions(creativeId);
+  const latestThumbnail = thumbnailVersions?.find((v) => v.asset)?.asset ?? null;
   const saveThumbLink = useSaveAssetLink(creativeId ?? "", "thumbnail");
   const [thumbLinkDraft, setThumbLinkDraft] = useState<string | null>(null);
   const [thumbLinkNote, setThumbLinkNote] = useState<string | null>(null);
@@ -3378,6 +3383,7 @@ export function CreativeModal(props: CreativeModalProps) {
               onError={setFileError}
               maxSlides={frames?.noun === "Slide" ? frames.max : undefined}
               onSlideCount={setSlideCountChoice}
+              videoPoster={isVideo ? latestThumbnail : null}
             />
             </div>
 
@@ -3429,8 +3435,23 @@ export function CreativeModal(props: CreativeModalProps) {
           </div>
           {saveAsset.error && <p className="autherr">{errorMessage(saveAsset.error, "Couldn't save the link")}</p>}
 
+          {/* A video's Thumbnail and its words (phase118, direct
+              instruction), after the Creative. */}
+          {isVideo && creativeId && agencyId && (
+            <ThumbnailSection
+              creativeId={creativeId}
+              agencyId={agencyId}
+              aspectRatio={aspectRatioCss(format, keptSizes)}
+              // Pick from Video (direct instruction): the latest version's
+              // first video, to take a frame from.
+              videoKey={versionSlides(creativeVersions[0]).find((sl) => sl.asset.mime_type.startsWith("video/"))?.asset.storage_key ?? null}
+              videoRatio={formatRatio(format, keptSizes)}
+            />
+          )}
+
           {/* Where a video's finished thumbnail is (phase198, decided
-              directly 7 Dec 2026), after Final Asset. The team's only. */}
+              directly 7 Dec 2026), after the Thumbnail, as Final Asset
+              follows the Creative (direct instruction). The team's only. */}
           {isVideo && (
             <>
               <div className="msection-h">Final Thumbnail</div>
@@ -3471,20 +3492,6 @@ export function CreativeModal(props: CreativeModalProps) {
               </div>
               {saveThumbLink.error && <p className="autherr">{errorMessage(saveThumbLink.error, "Couldn't save the link")}</p>}
             </>
-          )}
-
-          {/* A video's Thumbnail and its words (phase118, direct
-              instruction), after the Creative. */}
-          {isVideo && creativeId && agencyId && (
-            <ThumbnailSection
-              creativeId={creativeId}
-              agencyId={agencyId}
-              aspectRatio={aspectRatioCss(format, keptSizes)}
-              // Pick from Video (direct instruction): the latest version's
-              // first video, to take a frame from.
-              videoKey={versionSlides(creativeVersions[0]).find((sl) => sl.asset.mime_type.startsWith("video/"))?.asset.storage_key ?? null}
-              videoRatio={formatRatio(format, keptSizes)}
-            />
           )}
 
           {/* Hidden when the formats have no copy, a story's (direct

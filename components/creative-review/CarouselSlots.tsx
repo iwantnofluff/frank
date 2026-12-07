@@ -48,8 +48,12 @@ export function CarouselSlots({
   noun = "Slide",
   maxSlides,
   onSlideCount,
+  videoPoster,
 }: {
   slideCount: number;
+  // A single video's thumbnail, drawn in place of its first frame on the
+  // version looked at (direct instruction, 7 Dec 2026).
+  videoPoster?: VersionAsset | null;
   // A carousel takes a PDF, a page a slide (direct instruction): the most
   // pages it takes, and the slide count set to the pages when they differ.
   maxSlides?: number;
@@ -199,7 +203,7 @@ export function CarouselSlots({
         {view.map((s, i) => (
           <div className="cslot-cell" key={i}>
             <div className="cslot" style={{ aspectRatio }}>
-              <SlotImage slot={s} />
+              <SlotImage slot={s} poster={single ? videoPoster : null} />
               {!single && <span className="cslot-n">{i + 1}</span>}
             </div>
           </div>
@@ -362,14 +366,20 @@ export function CarouselSlots({
   );
 }
 
-function SlotImage({ slot }: { slot: Slot }) {
-  const storageKey = slot?.kind === "asset" ? slot.asset.storage_key : undefined;
+// A saved video with a thumbnail (`poster`) shows the thumbnail: its first
+// frame often draws blank (reported directly, 7 Dec 2026).
+function SlotImage({ slot, poster }: { slot: Slot; poster?: VersionAsset | null }) {
+  const isSavedVideo = slot?.kind === "asset" && slot.asset.mime_type.startsWith("video/");
+  const showPoster = isSavedVideo && !!poster;
+  const storageKey = slot?.kind === "asset" ? (showPoster ? poster!.storage_key : slot.asset.storage_key) : undefined;
   const { data: signed } = useArtworkUrl(storageKey);
   if (!slot) return <span className="cslot-empty">Empty</span>;
   const mime = slot.kind === "asset" ? slot.asset.mime_type : slot.file.type;
   const src = slot.kind === "file" ? slot.url : signed;
   const name = slot.kind === "asset" ? slot.asset.filename : slot.file.name;
   if (!src) return <span className="cslot-empty">{name}</span>;
+  // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
+  if (showPoster) return <img src={src} alt={`${name}, its thumbnail`} />;
   // Its first frame in the slot (#t: phones don't draw one otherwise; a
   // just-picked file's blob: address takes it too).
   if (mime.startsWith("video/")) return <video src={`${src}#t=0.1`} muted playsInline preload="metadata" />;
@@ -378,7 +388,7 @@ function SlotImage({ slot }: { slot: Slot }) {
 }
 
 // A saved file as a thumbnail (a version's card): an image, or a video's
-// first frame.
-export function AssetThumb({ asset }: { asset: VersionAsset | null }) {
-  return <SlotImage slot={asset ? { kind: "asset", asset } : null} />;
+// first frame, or its thumbnail where it has one.
+export function AssetThumb({ asset, poster }: { asset: VersionAsset | null; poster?: VersionAsset | null }) {
+  return <SlotImage slot={asset ? { kind: "asset", asset } : null} poster={poster} />;
 }

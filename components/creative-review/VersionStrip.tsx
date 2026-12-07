@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { versionSlides, type CreativeVersionRow } from "@/hooks/use-creative-versions";
+import { versionSlides, type CreativeVersionRow, type VersionAsset } from "@/hooks/use-creative-versions";
 import type { SlideSource } from "@/hooks/use-upload-creative-version";
 import { validateUploadFile, ACCEPTED_FILE_EXTENSIONS } from "@/lib/upload-validation";
 import { MAX_UPLOAD_MB } from "@/lib/upload-limits";
@@ -37,7 +37,11 @@ export function VersionStrip({
   onError,
   maxSlides,
   onSlideCount,
+  videoPoster,
 }: {
+  // A single video's thumbnail (its latest), shown on its cards in place of
+  // the first frame (direct instruction, 7 Dec 2026).
+  videoPoster?: VersionAsset | null;
   // A carousel's PDF (CarouselSlots): the most pages, and the count to set.
   maxSlides?: number;
   onSlideCount?: (count: number) => void;
@@ -167,7 +171,7 @@ export function VersionStrip({
                 aria-label={`Version ${v.version_no}${slides.length > 1 ? `, ${slides.length} ${many}` : ""}`}
                 onClick={() => onShow(on ? (single ? null : "new") : v.version_no)}
               >
-                <AssetThumb asset={slides[0]?.asset ?? null} />
+                <AssetThumb asset={slides[0]?.asset ?? null} poster={slides.length === 1 ? videoPoster : null} />
                 {slides.length > 1 && (
                   <span className="vcard-n">
                     {slides.length} {many}
@@ -229,6 +233,7 @@ export function VersionStrip({
             noun={noun}
             latest={latest}
             readOnlyVersion={viewed}
+            videoPoster={videoPoster}
             aspectRatio={aspectRatio}
             nextVersionNo={nextVersionNo}
             saving={saving}

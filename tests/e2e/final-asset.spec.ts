@@ -220,3 +220,36 @@ test("with no link, Final Thumbnail downloads Frank's own latest thumbnail", asy
   await expect(page.locator("tr[data-row]").first().getByRole("link", { name: "Final Thumbnail" })).toHaveAttribute("href", THUMB, { timeout: 20_000 });
   await expect(page.locator("tr[data-row]").first().getByRole("button", { name: "Final Thumbnail" })).toHaveCount(0);
 });
+
+// A video's Creative cards show its thumbnail in place of the first frame,
+// which often drew blank, and the Content tab runs Creative, Final Asset,
+// Thumbnail, Final Thumbnail (direct instruction, 7 Dec 2026).
+test("a video's Creative cards show its thumbnail, and Final Thumbnail follows the Thumbnail", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await admin.from("creatives").update({ format: "ig_reel", formats: ["ig_reel"] }).eq("id", frank.creativeId);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const addAsset = async (name: string, mime: string) => {
+    const key = `${frank.agencyId}/${frank.creativeId}/${name}`;
+    await admin.storage.from("assets").upload(key, PNG, { contentType: mime === "video/mp4" ? "image/png" : mime, upsert: true });
+    return (await admin.from("assets").insert({ agency_id: frank.agencyId, storage_key: key, filename: name, mime_type: mime, bytes: PNG.length, created_by: staffId }).select("id").single()).data!.id as string;
+  };
+  const video = await addAsset("reel-cut.mp4", "video/mp4");
+  await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: video, created_by: staffId });
+  const thumb = await addAsset("cover.png", "image/png");
+  await admin.from("thumbnail_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: thumb, created_by: staffId });
+
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await expect(async () => {
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByRole("tab", { name: "Content" }).click({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  const card = page.getByRole("button", { name: "Version 1", exact: true });
+  await expect(card.locator("img")).toHaveAttribute("alt", "reel-cut.mp4, its thumbnail", { timeout: 20_000 });
+  await expect(card.locator("video")).toHaveCount(0);
+  expect(await page.locator(".mtabbody > .msection-h").allTextContents()).toEqual(
+    expect.arrayContaining(["Creative", "Final Asset", "Thumbnail", "Final Thumbnail"]),
+  );
+  const order = (await page.locator(".mtabbody > .msection-h").allTextContents()).filter((t) => ["Creative", "Final Asset", "Thumbnail", "Final Thumbnail"].includes(t));
+  expect(order).toEqual(["Creative", "Final Asset", "Thumbnail", "Final Thumbnail"]);
+});

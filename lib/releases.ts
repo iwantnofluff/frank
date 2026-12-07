@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.147.4",
+    date: "2026-12-07",
+    title: "Thumbnails on a video's versions",
+    changes: [
+      "In a post's Content tab, a video's Creative versions show its thumbnail, once it has one, instead of a blank first frame.",
+      "The Content tab now runs Creative, Final Asset, Thumbnail, then Final Thumbnail.",
+    ],
+  },
+  {
     version: "1.147.3",
     date: "2026-12-07",
     title: "Final Thumbnail without a link",

@@ -7862,3 +7862,11 @@ Asked directly: a thumbnail picked as a still from the video is saved in Frank a
 - In the table (both kinds), for a video post with a thumbnail and no link, and on the post page under Final Asset. The team's only, as before.
 
 **Verified**: `final-asset.spec.ts`, a new test: with two thumbnail versions and no link, the post page and the table each have a Final Thumbnail button that downloads the latest (`frame-at-0-02.png`), the post page staying put. A client sees neither button. Once a link is saved, the table shows the link, not the button. `final-asset`, `thumbnails`, `thumbnail-frame`, `creative-review`, `project-calendar` and `continuous-calendar` pass. Two table tests timed out once with all six running at once, and passed on their own (35).
+
+## A video's Creative cards show its thumbnail; Final Thumbnail after the Thumbnail (1.147.4)
+
+Asked directly: in the post window's Content tab, a video's Creative cards (V1 · Latest and the rest), and the version shown under them, drew the video's first frame, which often came out blank. With a thumbnail uploaded, they show it. And Final Thumbnail now follows the Thumbnail section, as Final Asset follows Creative: Creative, Final Asset, Thumbnail, Final Thumbnail.
+
+- The post's latest thumbnail with a file, picked from the video or uploaded, is drawn in place of a saved video's first frame (`SlotImage`'s `poster`, through `VersionStrip` and `CarouselSlots`). Its alt text says it's the video's thumbnail. Only for a version that's a single video: on a carousel, the post's thumbnail isn't any one slide's. A video just dropped in, not yet saved, still shows its own first frame. With no thumbnail, nothing changes.
+
+**Verified**: `final-asset.spec.ts`, a new test: for a Reel whose V1 is a video and which has a thumbnail, the V1 card shows the thumbnail image, not a video, and the Content tab's sections run Creative, Final Asset, Thumbnail, Final Thumbnail. `final-asset`, `thumbnails`, `thumbnail-frame`, `carousel`, `video-review`, `post-window-close`, `stories` and `carousel-pdf` pass (37). Looked at on a computer: the Content tab with the card showing the thumbnail.
