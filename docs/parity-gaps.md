@@ -7788,3 +7788,14 @@ Asked directly: Workspace Settings gets default columns, titles and column types
 **Database**: phase196 applied on staging (rehearsed, then applied: 17 workspaces seeded with 9 types each, Paid Campaign's 23 columns). Its read policy was widened on staging afterwards, from the team to anyone in the workspace, to match the file. On live too, rehearsed and applied right before the push.
 
 **Verified**: new `project-types.spec.ts`. An Admin sees the starting types and Paid Campaign's summary. They add Influencer and move it up, and a duplicate name gets a plain message. Renaming Launch renames the fixture project's type. They set Influencer's columns: Post Name renamed, Format unticked, Handle added. They remove Other. A new Influencer planner then starts from those columns and is saved with them. Setting Influencer back to standard leaves that project's columns unchanged. A client and a User read all nine types but can't change, add or remove one, checked through real sessions, and a User sees the page read-only. `new-project` (Paid Campaign unchanged) plus the settings, statuses, columns, project and post window specs pass (80); `comment-mentions`' live pop-up is the known local-only failure. Looked at on a computer: the page and Paid Campaign's Columns window. Settings stay computer-only, so not on a phone.
+
+## End-of-day suite, 7 Dec 2026 (test fixes only, no release)
+
+The full suite on the local test database: 469 passed and 26 failed in 25 minutes, about five times its usual run, so the test app had slowed down. With the test app restarted, the 20 files with failures were run again: 92 passed and 6 failed.
+
+- **Fixed**: `frank-tour.spec.ts` "on a phone there's no Frank Tour" still expected My Profile in a phone's menu. My Profile has been computer-only since 1.145.8, and that change didn't search this spec. It now checks the menu by Sign out.
+- **Expected**: `dashboard.png` differed by 9 pixels, all in the Last Activity date, which changes every day. The diff was looked at, then the baseline regenerated.
+- **Under load only**: `ask-frank` (Show Me's walkthrough) passed on its own.
+- **Known, still open**: `admin-users` (workspace filter) and `profile` (a client's photo upload), both failing before today; `comment-mentions`' live pop-up, which fails locally only.
+
+**Verified**: `frank-tour` (8) and `ask-frank` (3) pass on their own, and `dashboard` passes with the new baseline.

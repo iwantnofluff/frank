@@ -86,7 +86,9 @@ test("on a phone there's no Frank Tour", async ({ page, frank }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await frank.loginAsStaff(page);
   await page.getByRole("button", { name: "Your account" }).click();
-  await expect(page.getByRole("menuitem", { name: "My Profile" })).toBeVisible();
+  // The menu's open: on a phone just Sign out among its links (My Profile
+  // is a computer's, 6 Dec 2026), and no Frank Tour.
+  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Frank Tour" })).toHaveCount(0);
 });
 
