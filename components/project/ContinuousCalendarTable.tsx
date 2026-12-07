@@ -51,7 +51,7 @@ import { EarlierVersions } from "@/components/project/EarlierVersions";
 import { useProjectProductionVersions } from "@/hooks/use-production-versions";
 import { useHiddenStatusIds, useProjectStatuses } from "@/hooks/use-stage-statuses";
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
-import { OpenAsset } from "@/components/project/OpenAsset";
+import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
 import { StagePillMenu } from "@/components/project/StagePillMenu";
 import { useCopyVersionsByCreative } from "@/hooks/use-copy-versions-by-creative";
 import { VersionedTextCell } from "@/components/project/VersionedTextCell";
@@ -1610,7 +1610,12 @@ export function ContinuousCalendarTable({
                               const asset = isStaff && assetLinks?.[c.id] ? <OpenAsset url={assetLinks[c.id]} /> : null;
                               // And its final thumbnail's (phase198): the two
                               // stacked after Update (decided directly, 7 Dec 2026).
-                              const thumbLink = isStaff && thumbLinks?.[c.id] ? <OpenAsset url={thumbLinks[c.id]} label="Final Thumbnail" /> : null;
+                              // With no link, Frank's own latest thumbnail to
+                              // download (decided directly, 7 Dec 2026).
+                              const thumbLink =
+                                isStaff && (thumbLinks?.[c.id] || (hasVideoFormat(postFormats(c)) && thumbnailsByCreative?.[c.id])) ? (
+                                  <FinalThumbnail url={thumbLinks?.[c.id]} asset={thumbnailsByCreative?.[c.id]} />
+                                ) : null;
                               const finals =
                                 asset || thumbLink ? (
                                   <span className="cc-finals">

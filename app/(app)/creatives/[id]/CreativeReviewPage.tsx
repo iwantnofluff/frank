@@ -62,7 +62,7 @@ import { CommentCountJump } from "@/components/review/mobile-gestures";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
 import { publishDate } from "@/lib/publish-date";
-import { OpenAsset } from "@/components/project/OpenAsset";
+import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
 import { lazyWindow } from "@/components/ui/lazyWindow";
 import { useWarmUp } from "@/components/ui/useWarmUp";
 import { safeZoneKind } from "@/lib/safe-zones";
@@ -169,6 +169,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // A video's thumbnail (phase118): the version picked, else the latest
   // with a file, shown as the video's cover.
   const { data: thumbnailVersions } = useThumbnailVersions(id);
+  // The latest with a file, for Final Thumbnail with no link saved.
+  const latestThumb = thumbnailVersions?.find((v) => v.asset)?.asset ?? null;
   const [thumbnailId, setThumbnailId] = useState<string | null>(null);
   const activeThumbnail =
     thumbnailVersions?.find((v) => v.id === thumbnailId) ?? thumbnailVersions?.find((v) => v.asset) ?? null;
@@ -1058,9 +1060,11 @@ export function CreativeReviewPage({ id }: { id: string }) {
                   <OpenAsset url={assetLink} />
                 </div>
               )}
-              {isStaff && thumbLink && (
+              {/* With no link, the latest thumbnail in Frank to download
+                  (decided directly, 7 Dec 2026). */}
+              {isStaff && (thumbLink || latestThumb) && (
                 <div className="vsel">
-                  <OpenAsset url={thumbLink} label="Final Thumbnail" />
+                  <FinalThumbnail url={thumbLink} asset={latestThumb} />
                 </div>
               )}
         </div>

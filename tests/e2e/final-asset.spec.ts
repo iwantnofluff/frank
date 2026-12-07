@@ -162,3 +162,61 @@ test("a post with no video has no Final Thumbnail field", async ({ page, frank }
   await expect(page.locator(".msection-h", { hasText: "Final Asset" })).toBeVisible();
   await expect(page.locator(".msection-h", { hasText: "Final Thumbnail" })).toHaveCount(0);
 });
+
+// With no link saved, Final Thumbnail downloads the latest thumbnail in
+// Frank, a still picked from the video included (decided directly, 7 Dec
+// 2026); a link saved goes first.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC",
+  "base64",
+);
+
+test("with no link, Final Thumbnail downloads Frank's own latest thumbnail", async ({ page, browser, frank }) => {
+  test.setTimeout(90_000);
+  await admin.from("creatives").update({ scheduled_at: new Date().toISOString(), format: "ig_reel", formats: ["ig_reel"] }).eq("id", frank.creativeId);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  for (const [n, name] of [[1, "frame-old.png"], [2, "frame-at-0-02.png"]] as const) {
+    const key = `${frank.agencyId}/${frank.creativeId}/thumb-${n}.png`;
+    await admin.storage.from("assets").upload(key, PNG, { contentType: "image/png", upsert: true });
+    const { data: asset } = await admin
+      .from("assets")
+      .insert({ agency_id: frank.agencyId, storage_key: key, filename: name, mime_type: "image/png", bytes: PNG.length, created_by: staffId })
+      .select("id")
+      .single();
+    await admin.from("thumbnail_versions").insert({ creative_id: frank.creativeId, version_no: n, asset_id: asset!.id, created_by: staffId });
+  }
+
+  await frank.loginAsStaff(page);
+  // On the post: a button, not a link, downloading the latest under its name.
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  const onPost = page.locator(".vselbar").getByRole("button", { name: "Final Thumbnail" });
+  await expect(onPost).toBeVisible({ timeout: 20_000 });
+  const [fromPost] = await Promise.all([page.waitForEvent("download"), onPost.click()]);
+  expect(fromPost.suggestedFilename()).toBe("frame-at-0-02.png");
+  await expect(page).toHaveURL(new RegExp(`/creatives/${frank.creativeId}$`));
+
+  // In the table, the same.
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const inTable = page.locator("tr[data-row]").first().getByRole("button", { name: "Final Thumbnail" });
+  await expect(inTable).toBeVisible({ timeout: 20_000 });
+  const [fromTable] = await Promise.all([page.waitForEvent("download"), inTable.click()]);
+  expect(fromTable.suggestedFilename()).toBe("frame-at-0-02.png");
+
+  // Never a client's, though they see the thumbnail itself.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const c = await ctx.newPage();
+  await frank.loginAsClient(c);
+  await c.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await expect(c.locator("tr[data-row]").first()).toBeVisible({ timeout: 20_000 });
+  await expect(c.getByRole("button", { name: "Final Thumbnail" })).toHaveCount(0);
+  await c.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await expect(c.locator(".stage-h")).toBeVisible({ timeout: 20_000 });
+  await expect(c.getByRole("button", { name: "Final Thumbnail" })).toHaveCount(0);
+  await ctx.close();
+
+  // A link saved goes first.
+  await admin.from("creative_thumbnail_links").insert({ creative_id: frank.creativeId, url: THUMB });
+  await page.reload();
+  await expect(page.locator("tr[data-row]").first().getByRole("link", { name: "Final Thumbnail" })).toHaveAttribute("href", THUMB, { timeout: 20_000 });
+  await expect(page.locator("tr[data-row]").first().getByRole("button", { name: "Final Thumbnail" })).toHaveCount(0);
+});

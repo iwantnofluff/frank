@@ -72,6 +72,20 @@ export function useThumbnailsByCreative(creativeIds: string[]) {
   });
 }
 
+// Final Thumbnail with no link saved (decided directly, 7 Dec 2026): the
+// latest thumbnail in Frank, picked from the video or uploaded, downloaded
+// full size under its own name. Signed as a download, so the page stays
+// where it is and no new tab is blocked.
+export function useDownloadThumbnail() {
+  return useMutation({
+    mutationFn: async (asset: ThumbnailAsset) => {
+      const { data, error } = await createClient().storage.from("assets").createSignedUrl(asset.storage_key, 300, { download: asset.filename });
+      if (error) throw error;
+      window.location.assign(data.signedUrl);
+    },
+  });
+}
+
 // Saves a file as the next version.
 export function useSaveThumbnail(creativeId: string, agencyId: string) {
   const queryClient = useQueryClient();

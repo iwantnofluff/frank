@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.147.3",
+    date: "2026-12-07",
+    title: "Final Thumbnail without a link",
+    changes: ["With no Final Thumbnail link saved, Final Thumbnail downloads the post's latest thumbnail from Frank, a still picked from the video included."],
+  },
+  {
     version: "1.147.2",
     date: "2026-12-07",
     title: "Final Thumbnail on the post",

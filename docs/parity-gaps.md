@@ -7853,3 +7853,12 @@ Asked directly: the table's Creative cell gets a Final Thumbnail button opening 
 Asked directly: Final Thumbnail shows on a post's page as well, on the right of the middle panel, where Final Asset is. It sits under Final Asset, below the version pickers and Fullscreen, in the same green, opening its link in a new tab. The team's only, as Final Asset is. A phone's post page shows Final Asset as before; Final Thumbnail wasn't asked for there.
 
 **Verified**: `final-asset.spec.ts` now checks that, once saved, Final Thumbnail is on the post page under Final Asset, with its link. `final-asset`, `creative-review`, `review-back-expand`, `thumbnails` and `mobile-post` pass. Looked at on a computer: the right of the middle panel with both.
+
+## Final Thumbnail falls back to Frank's own thumbnail (1.147.3)
+
+Asked directly: a thumbnail picked as a still from the video is saved in Frank as a thumbnail version, with no Drive link, so there was no Final Thumbnail to grab. Decided directly (7 Dec 2026), option 2: with no link saved, Final Thumbnail downloads the post's latest thumbnail in Frank, picked from the video or uploaded, full size under its own file name. A link saved always goes first.
+
+- `FinalThumbnail` (`components/project/OpenAsset.tsx`): the link's green pill when there's one. Otherwise the same pill as a button, with a download arrow, titled "Download <file>". It's signed as a download (`useDownloadThumbnail`), so the page stays where it is and no new tab can be blocked.
+- In the table (both kinds), for a video post with a thumbnail and no link, and on the post page under Final Asset. The team's only, as before.
+
+**Verified**: `final-asset.spec.ts`, a new test: with two thumbnail versions and no link, the post page and the table each have a Final Thumbnail button that downloads the latest (`frame-at-0-02.png`), the post page staying put. A client sees neither button. Once a link is saved, the table shows the link, not the button. `final-asset`, `thumbnails`, `thumbnail-frame`, `creative-review`, `project-calendar` and `continuous-calendar` pass. Two table tests timed out once with all six running at once, and passed on their own (35).
