@@ -9,6 +9,7 @@ import {
   useMyProjectsForViews,
   useMyViews,
   useRemoveViewFromProject,
+  useSetViewPrivate,
   type CalendarViewRow,
   type CalendarViewTableType,
 } from "@/hooks/use-calendar-views";
@@ -71,6 +72,14 @@ export default function MyViewsPage() {
 function MyView({ view, projects }: { view: CalendarViewRow; projects: Project[] }) {
   const add = useAddViewToProjects();
   const remove = useRemoveViewFromProject();
+  const setPrivate = useSetViewPrivate();
+  // Ticked at once, put back if it doesn't save.
+  const [priv, setPriv] = useState(view.private);
+  const [privWas, setPrivWas] = useState(view.private);
+  if (view.private !== privWas) {
+    setPrivWas(view.private);
+    setPriv(view.private);
+  }
   const [picking, setPicking] = useState(false);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const on = view.project_ids
@@ -79,11 +88,26 @@ function MyView({ view, projects }: { view: CalendarViewRow; projects: Project[]
   // On a project you're no longer part of: counted, not named.
   const elsewhere = view.project_ids.length - on.length;
   const offered = projects.filter((p) => !view.project_ids.includes(p.id));
-  const error = add.error ?? remove.error;
+  const error = add.error ?? remove.error ?? setPrivate.error;
   return (
     <div className="myview" role="group" aria-label={view.name}>
       <div className="myview-h">
         <b>{view.name}</b>
+        {/* Public or private (phase200): private, it's yours alone. */}
+        <label className="intog view-private" title="Only you see a private view">
+          <input
+            type="checkbox"
+            checked={priv}
+            disabled={setPrivate.isPending}
+            onChange={(e) => {
+              const next = e.target.checked;
+              setPriv(next);
+              setPrivate.mutate({ id: view.id, private: next }, { onError: () => setPriv(!next) });
+            }}
+          />
+          Private
+        </label>
+        <span className="grow" />
         {!picking && offered.length > 0 && (
           <button
             type="button"

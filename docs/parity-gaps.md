@@ -7927,3 +7927,20 @@ Asked directly: the spacing done on a post page's comments panel (4 and 5 Dec 20
 - "Pick your name. Comment + Post." keeps its 5px in (an earlier direct instruction).
 
 **Verified**: the link's panel looked at at 1440px, as the team and as a client, against the post page's: the box flush with the rules, the icons 5px in, Help and Hide Comments clear of each other. `shared-review-public` (with `shared-review-desktop.png` unchanged), `shared-review-account`, `shared-review-brief`, `review-link-pins`, `hide-comments`, `dictate-comment`, `review-link-help` and `live-comments` pass (`dictate-comment` passed on its own after timing out once beside the others).
+
+## A view public or private (1.149.2)
+
+Asked directly: views get a public/private toggle. Decided directly: a new view starts **public**, as views always were, and every view so far stays public.
+
+- **phase200**: `calendar_views.private`. A private view is seen by its maker only, wherever they've put it (phase199). Nobody else reads, renames, saves over or deletes it (the select, update and delete rules). Only its maker makes a view private or public again (a guard), so the team can still change a public view but can't hide it.
+- **Saving a view** (Views +): a Private pill, off to start, with a line saying who sees what. **A view's menu**: Make Private or Make Public, for its maker. **Its tab**: a small lock while it's private. **My Profile → My Views**: a Private switch on each, ticked at once and put back if it doesn't save.
+
+**Database**: phase200 on staging (rehearsed, then applied; its 3 views public), and on live, rehearsed and applied right before the push.
+
+**Verified**: `shared-views.spec.ts`, two new tests. A view saved with Private ticked (it starts unticked) has the lock on its tab and is private in the database. Make Public from its menu takes the lock off. My Views makes it private again. Through a real session, someone else's private view on the same planner isn't listed, can't be renamed or deleted, and their public one is listed but can't be made private; both are as they were afterwards. The view, table and filter specs pass. Looked at on a computer: the save window with Private ticked, and the tab's lock.
+
+## The dashboard's count boxes reworded (1.149.2)
+
+Asked directly: each box says what it counts and which, "4 Clients · Active", "10 Projects · Active", "6 Posts · Waiting Approval", "0 Posts · Waiting Feedback". First tried beside the number; then, directly, kept under it with a separator, the first word bold and the second not. So: the number as it was, then under it what it counts in bold, a thin light rule, and which in the label's own weight and colour (were "Active Clients", "Live Projects", "Waiting on Approval" and "Feedback to Action"). One of each reads singular ("1 Client"). The amber stays on the two waiting numbers. Still hidden on a phone (1.149.0).
+
+**Verified**: `dashboard.spec.ts` reads the numbers 1, 1, 1 and 0, then "Client", "Project", "Post" and "Posts" in bold, each line "Client Active" and so on, with four rules. `dashboard.png` was regenerated after its diff was looked at: only the boxes' second lines changed. `dashboard` and `client-workspace` pass.

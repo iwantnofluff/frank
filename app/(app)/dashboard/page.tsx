@@ -125,26 +125,12 @@ export default function DashboardPage() {
 
       {/* Not on a phone (direct instruction, 7 Dec 2026: not needed there). */}
       <div className="stats phone-hide">
-        <div className="stat">
-          <div className="n">{activeCount}</div>
-          <div className="l">Active Clients</div>
-        </div>
-        <div className="stat">
-          <div className="n">{statsLoading ? "…" : (creativeStats?.liveProjects ?? 0)}</div>
-          <div className="l">Live Projects</div>
-        </div>
-        <div className="stat">
-          <div className={`n${statsLoading ? "" : " flag"}`}>
-            {statsLoading ? "…" : (creativeStats?.waitingOnApproval ?? 0)}
-          </div>
-          <div className="l">Waiting on Approval</div>
-        </div>
-        <div className="stat">
-          <div className={`n${statsLoading ? "" : " flag"}`}>
-            {statsLoading ? "…" : (creativeStats?.feedbackToAction ?? 0)}
-          </div>
-          <div className="l">Feedback to Action</div>
-        </div>
+        {/* The count, then under it what it counts in bold, a rule, and
+            which (direct instruction, 7 Dec 2026): "4 / Clients | Active". */}
+        <Stat n={activeCount} one="Client" many="Clients" label="Active" />
+        <Stat n={statsLoading ? null : (creativeStats?.liveProjects ?? 0)} one="Project" many="Projects" label="Active" />
+        <Stat n={statsLoading ? null : (creativeStats?.waitingOnApproval ?? 0)} one="Post" many="Posts" label="Waiting Approval" flag />
+        <Stat n={statsLoading ? null : (creativeStats?.feedbackToAction ?? 0)} one="Post" many="Posts" label="Waiting Feedback" flag />
       </div>
 
       <div className="listsearch">
@@ -317,6 +303,22 @@ export default function DashboardPage() {
       )}
 
 
+    </div>
+  );
+}
+
+// A count box: the number, then under it what it counts in bold, a thin
+// rule, and which (direct instruction, 7 Dec 2026). "…" while it loads; a
+// flagged count in amber.
+function Stat({ n, one, many, label, flag = false }: { n: number | null; one: string; many: string; label: string; flag?: boolean }) {
+  return (
+    <div className="stat">
+      <div className={`n${n !== null && flag ? " flag" : ""}`}>{n === null ? "…" : n}</div>
+      <div className="l">
+        <b>{n === 1 ? one : many}</b>
+        <span className="stat-sep" aria-hidden="true" />{" "}
+        {label}
+      </div>
     </div>
   );
 }

@@ -90,6 +90,7 @@ import {
   useDeleteCalendarView,
   useMyViews,
   useAddViewToProjects,
+  useSetViewPrivate,
   useRemoveViewFromProject,
   type CalendarViewRow,
 } from "@/hooks/use-calendar-views";
@@ -416,6 +417,7 @@ export function ContinuousCalendarTable({
   // other projects too taken off just this one.
   const { data: myViews } = useMyViews(isStaff);
   const addViewHere = useAddViewToProjects();
+  const setViewPrivate = useSetViewPrivate();
   const removeViewHere = useRemoveViewFromProject();
   const [activeViewId, setActiveViewId] = useState<string | null>(null);
   // The view this project's table was on, kept for the tab (direct
@@ -514,7 +516,7 @@ export function ContinuousCalendarTable({
     loadView(activeView);
   }
 
-  async function persistView(name: string, target: "create" | "update") {
+  async function persistView(name: string, target: "create" | "update", isPrivate = false) {
     if (!agency) return;
     // Errors surface via createView.error/updateView.error (SaveViewModal
     // reads both) — caught here only so a real failure doesn't also throw
@@ -538,6 +540,7 @@ export function ContinuousCalendarTable({
           tableType: "continuous",
           projectId,
           name,
+          private: isPrivate,
           columnOrder,
           hiddenColumns: currentHidden,
           columnWidths,
@@ -913,6 +916,13 @@ export function ContinuousCalendarTable({
             onClick={() => loadView(v)}
           >
             {v.name}
+            {/* Private (phase200): its maker's only. */}
+            {v.private && (
+              <svg className="vtab-lock" viewBox="0 0 24 24" aria-label="Private" role="img">
+                <rect x="5" y="11" width="14" height="9" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+            )}
             {activeViewId === v.id && isDirty && <span className="dot2" />}
             {activeViewId === v.id && (
               <span
@@ -953,6 +963,20 @@ export function ContinuousCalendarTable({
           style={{ width: 180 }}
         >
           <div className="cp-b" style={{ padding: "4px 4px" }}>
+            {/* Public or private (phase200): its maker's to say. */}
+            {(myViews ?? []).some((v) => v.id === activeView.id) && (
+              <button
+                type="button"
+                className="cpr"
+                disabled={setViewPrivate.isPending}
+                onClick={() => {
+                  setViewPrivate.mutate({ id: activeView.id, private: !activeView.private });
+                  setViewMenuAnchor(null);
+                }}
+              >
+                <span className="cn">{activeView.private ? "Make Public" : "Make Private"}</span>
+              </button>
+            )}
             <button
               type="button"
               className="cpr"
@@ -1957,7 +1981,7 @@ export function ContinuousCalendarTable({
           }
           isSaving={createView.isPending || updateView.isPending}
           onCancel={() => setSaveModal(null)}
-          onSave={(name) => persistView(name, saveModal.mode === "rename" ? "update" : "create")}
+          onSave={(name, isPrivate) => persistView(name, saveModal.mode === "rename" ? "update" : "create", isPrivate)}
           myViews={
             saveModal.offerMine
               ? (myViews ?? []).filter((v) => v.table_type === "continuous" && !v.project_ids.includes(projectId))

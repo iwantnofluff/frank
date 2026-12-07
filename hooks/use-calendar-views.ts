@@ -20,6 +20,8 @@ export interface CalendarViewRow {
   // The projects it's on (phase199): shared by its maker with others they're
   // part of, one view on all of them.
   project_ids: string[];
+  // Seen by its maker only (phase200); public, the team's, otherwise.
+  private: boolean;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -40,7 +42,7 @@ export interface CalendarViewRow {
 // (calendar_view_projects), its maker sharing it with others they're part
 // of: this project's, and the shared ones from before phase96.
 const VIEW_SELECT =
-  "id, name, column_order, hidden_columns, column_widths, filters, project_id, created_by, created_at, updated_at, calendar_view_projects(project_id)";
+  "id, name, column_order, hidden_columns, column_widths, filters, project_id, private, created_by, created_at, updated_at, calendar_view_projects(project_id)";
 type ViewRowWithLinks = Omit<CalendarViewRow, "project_ids"> & { calendar_view_projects: { project_id: string }[] | null };
 const withProjectIds = (rows: ViewRowWithLinks[]): CalendarViewRow[] =>
   rows.map(({ calendar_view_projects, ...v }) => ({ ...v, project_ids: (calendar_view_projects ?? []).map((l) => l.project_id) }));
@@ -136,6 +138,19 @@ export function useAddViewToProjects() {
   });
 }
 
+// Public or private (phase200), its maker's to say.
+export function useSetViewPrivate() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, private: isPrivate }: { id: string; private: boolean }) => {
+      const { data, error } = await createClient().from("calendar_views").update({ private: isPrivate }).eq("id", id).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Only the view's maker can make it public or private.");
+    },
+    onSuccess: () => invalidateViews(queryClient),
+  });
+}
+
 // Taken off a project, staying on any others (and in My Views).
 export function useRemoveViewFromProject() {
   const queryClient = useQueryClient();
@@ -151,6 +166,8 @@ export function useRemoveViewFromProject() {
 
 export interface CalendarViewInput {
   name: string;
+  // Made private as it's saved (phase200); public otherwise.
+  private?: boolean;
   columnOrder: string[];
   hiddenColumns: string[];
   columnWidths: Record<string, number>;
@@ -200,6 +217,7 @@ export function useCreateCalendarView() {
           hidden_columns: input.hiddenColumns,
           column_widths: input.columnWidths,
           filters: input.filters,
+          private: !!input.private,
           created_by: user.id,
         })
         .select()

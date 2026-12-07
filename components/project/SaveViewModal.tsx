@@ -27,7 +27,8 @@ export function SaveViewModal({
   submitError?: string | null;
   isSaving?: boolean;
   onCancel: () => void;
-  onSave: (name: string) => void;
+  // Private (phase200): seen by its maker only; a new view's choice.
+  onSave: (name: string, isPrivate: boolean) => void;
   // Views +: my views not on this project yet.
   myViews?: { id: string; name: string }[];
   onAddExisting?: (id: string) => void;
@@ -36,6 +37,8 @@ export function SaveViewModal({
 }) {
   const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
+  // Public to start (decided directly, 7 Dec 2026).
+  const [isPrivate, setIsPrivate] = useState(false);
 
   function handleSave() {
     const trimmed = name.trim();
@@ -47,7 +50,7 @@ export function SaveViewModal({
       setError("A view with this name already exists.");
       return;
     }
-    onSave(trimmed);
+    onSave(trimmed, isPrivate);
   }
 
   return (
@@ -81,6 +84,15 @@ export function SaveViewModal({
         />
         {error && <p className="autherr">{error}</p>}
       </div>
+      {mode === "create" && (
+        <div className="view-private-f">
+          <label className="intog view-private">
+            <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
+            Private
+          </label>
+          <p className="sub">Only you see a private view. A public one is seen by the team on each project it&rsquo;s on.</p>
+        </div>
+      )}
       {mode === "create" && (
         <p className="sub" style={{ marginTop: 0 }}>
           Saved on this project. To use it on your other projects, add it from their + or from My Profile &rarr; My Views.

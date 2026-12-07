@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.149.2",
+    date: "2026-12-07",
+    title: "Private views",
+    changes: [
+      "A view can be private, seen by you alone: tick Private as you save it, or use Make Private in its menu or My Views. A private view has a lock on its tab.",
+      "The dashboard's counts say what they count and which: Clients | Active, Projects | Active, Posts | Waiting Approval and Posts | Waiting Feedback.",
+    ],
+  },
+  {
     version: "1.149.1",
     date: "2026-12-07",
     title: "Pin and Area everywhere",

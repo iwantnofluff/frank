@@ -121,3 +121,63 @@ test("only your own views go on projects, of their own kind, and clients see non
   expect((await client.from("calendar_view_projects").select("view_id")).data ?? []).toEqual([]);
   expect((await client.from("calendar_view_projects").insert({ view_id: mineView, project_id: second })).error).not.toBeNull();
 });
+
+// A view public or private (phase200, decided directly 7 Dec 2026): public
+// to start; private, seen by its maker only; only its maker says which.
+test("a view saved private shows a lock and goes public from its menu or My Views", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await page.locator(".vadd").click({ timeout: 20_000 });
+  const win = page.getByRole("dialog");
+  // Public to start.
+  await expect(win.getByLabel("Private")).not.toBeChecked();
+  await page.fill("#viewName", "Just Mine");
+  await win.getByLabel("Private").check();
+  await win.getByRole("button", { name: "Save", exact: true }).click();
+  const tab = page.locator(".vtab", { hasText: "Just Mine" });
+  await expect(tab.getByRole("img", { name: "Private" })).toBeVisible();
+  const row = async () => (await admin.from("calendar_views").select("id, private").eq("agency_id", frank.agencyId).eq("name", "Just Mine").single()).data!;
+  expect((await row()).private).toBe(true);
+
+  // Its menu makes it public.
+  await page.locator('.vtab[aria-selected="true"] .vdots').click();
+  await page.locator(".colpop .cpr", { hasText: "Make Public" }).click();
+  await expect(tab.getByRole("img", { name: "Private" })).toHaveCount(0);
+  await expect.poll(async () => (await row()).private).toBe(false);
+
+  // My Views makes it private again.
+  await page.goto(`${APP_URL}/profile/views`);
+  const mine = page.getByRole("group", { name: "Just Mine" });
+  await mine.getByLabel("Private").check({ timeout: 20_000 });
+  await expect.poll(async () => (await row()).private).toBe(true);
+});
+
+test("nobody but its maker sees, changes or deletes a private view, nor says it's private", async ({ frank }) => {
+  const signIn = async (email: string, password: string) => {
+    const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+    await c.auth.signInWithPassword({ email, password });
+    return c;
+  };
+  // Someone else's views on the fixture's planner, one private, one public.
+  const other = (await admin.from("users").select("id").eq("email", frank.clientEmail).single()).data!.id as string;
+  const make = async (name: string, isPrivate: boolean) =>
+    (await admin
+      .from("calendar_views")
+      .insert({ agency_id: frank.agencyId, table_type: "scheduled", project_id: frank.projectId, name, column_order: [], created_by: other, private: isPrivate })
+      .select("id")
+      .single()).data!.id as string;
+  const hidden = await make("Their Private", true);
+  const open = await make("Their Public", false);
+  const staff = await signIn(frank.staffEmail, frank.staffPassword);
+  const names = ((await staff.from("calendar_views").select("name")).data ?? []).map((v) => v.name);
+  expect(names).toContain("Their Public");
+  expect(names).not.toContain("Their Private");
+  expect((await staff.from("calendar_views").update({ name: "Hacked" }).eq("id", hidden).select("id")).data ?? []).toHaveLength(0);
+  expect((await staff.from("calendar_views").delete().eq("id", hidden).select("id")).data ?? []).toHaveLength(0);
+  // A public one of theirs: the team changes it, but can't make it private.
+  expect((await staff.from("calendar_views").update({ private: true }).eq("id", open).select("id")).error).not.toBeNull();
+  expect((await admin.from("calendar_views").select("name, private").eq("id", hidden).single()).data).toEqual({ name: "Their Private", private: true });
+  expect((await admin.from("calendar_views").select("private").eq("id", open).single()).data!.private).toBe(false);
+});

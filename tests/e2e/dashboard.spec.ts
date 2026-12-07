@@ -56,10 +56,15 @@ test("dashboard — creative-stats cards", async ({ page, frank }) => {
   await expect(statNumbers.nth(1)).not.toHaveText("…");
   // Fixture seeds exactly one project and one stage-3 (review-band)
   // creative, so: 1 live project, 1 waiting on approval, 0 needing action.
-  await expect(statNumbers.nth(0)).toHaveText("1"); // Active Clients
-  await expect(statNumbers.nth(1)).toHaveText("1"); // Live Projects
-  await expect(statNumbers.nth(2)).toHaveText("1"); // Waiting on Approval
-  await expect(statNumbers.nth(3)).toHaveText("0"); // Feedback to Action
+  // The count, then what it counts in bold and which (direct instruction,
+  // 7 Dec 2026).
+  await expect(statNumbers.nth(0)).toHaveText("1");
+  await expect(statNumbers.nth(1)).toHaveText("1");
+  await expect(statNumbers.nth(2)).toHaveText("1");
+  await expect(statNumbers.nth(3)).toHaveText("0");
+  await expect(page.locator(".stat .l b")).toHaveText(["Client", "Project", "Post", "Posts"]);
+  await expect(page.locator(".stat .l")).toHaveText(["Client Active", "Project Active", "Post Waiting Approval", "Posts Waiting Feedback"]);
+  await expect(page.locator(".stat .l .stat-sep")).toHaveCount(4);
 });
 
 test("dashboard — client row shows real Projects/Last activity data, not placeholders", async ({
