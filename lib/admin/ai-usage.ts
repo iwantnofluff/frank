@@ -37,6 +37,7 @@ export const TASK_LABELS: Record<AiTask, string> = {
   detect_language_backfill: "Filling in languages (one-off, not counted)",
   tidy_comment: "Tidying a spoken comment",
   ask_frank: "Ask Frank (not counted)",
+  ask_frank_data: "Ask Frank about your data",
 };
 
 export interface AiFigures {

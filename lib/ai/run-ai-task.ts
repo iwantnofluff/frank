@@ -51,7 +51,9 @@ export type AiTask =
   // A spoken comment, tidied (phase192).
   | "tidy_comment"
   // Ask Frank (phase147): logged, never counted towards the limit.
-  | "ask_frank";
+  | "ask_frank"
+  // Ask Frank about the workspace's data (phase203): counted.
+  | "ask_frank_data";
 
 // Requests logged but left out of the monthly limit (decided directly:
 // Ask Frank is help, free to the workspace).

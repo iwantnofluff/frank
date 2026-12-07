@@ -223,6 +223,10 @@ interface AskTurn {
   role: "user" | "frank";
   text: string;
   error?: boolean;
+  // Answered from the workspace's data (phase203): what it's doing while it
+  // looks, and that it used one of the workspace's AI requests.
+  status?: string;
+  counted?: boolean;
 }
 
 function Blocks({ blocks, onHelp }: { blocks: HelpBlock[]; onHelp?: (id: string) => void }) {
@@ -392,13 +396,20 @@ export function HelpPanel({
     setDraft("");
     setAsking(true);
     if (view.kind !== "ask") setHistory((h) => [...h, { kind: "ask" }]);
-    const answer = (text: string, error = false) =>
-      setTurns((t) => [...t.slice(0, -1), { role: "frank", text, error }]);
+    const answer = (text: string, error = false, extra: Partial<AskTurn> = {}) =>
+      setTurns((t) => [...t.slice(0, -1), { role: "frank", text, error, ...extra }]);
     try {
       const res = await fetch("/api/ai/ask-frank", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agencyId: agency.agencyId, question, history: before, path: pathname }),
+        body: JSON.stringify({
+          agencyId: agency.agencyId,
+          question,
+          history: before.map(({ role, text }) => ({ role, text })),
+          path: pathname,
+          // "Today" is theirs, for a question about the workspace's data.
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
       });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
@@ -417,11 +428,12 @@ export function HelpPanel({
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.trim()) continue;
-          const event = JSON.parse(line) as { type: string; text?: string; error?: string };
-          if (event.type === "text") {
+          const event = JSON.parse(line) as { type: string; text?: string; error?: string; counted?: boolean };
+          if (event.type === "status") answer("", false, { status: event.text });
+          else if (event.type === "text") {
             text += event.text ?? "";
             answer(text);
-          } else if (event.type === "done") answer(event.text ?? text);
+          } else if (event.type === "done") answer(event.text ?? text, false, { counted: event.counted });
           else if (event.type === "error") answer(event.error ?? "Frank couldn't answer just now.", true);
         }
       }
@@ -556,7 +568,11 @@ export function HelpPanel({
         {view.kind === "ask" && (
           <div className="ask-convo" aria-live="polite">
             <h2 className="help-title">Ask Frank</h2>
-            <p className="ask-note">Frank answers from these Help topics. It can get things wrong, so check anything important.</p>
+            <p className="ask-note">
+              {known
+                ? "Frank answers from these Help topics, and from your workspace's clients, projects and posts. It can get things wrong, so check anything important."
+                : "Frank answers from these Help topics. It can get things wrong, so check anything important."}
+            </p>
             {turns.map((t, i) =>
               t.role === "user" ? (
                 <p className="ask-q" key={i}>
@@ -568,14 +584,17 @@ export function HelpPanel({
                     t.error ? (
                       <p>{t.text}</p>
                     ) : (
-                      <Answer
-                        text={t.text}
-                        onHelp={(id) => push({ kind: "article", id })}
-                        onShow={canShow ? (id) => startTour({ guide: id }) : undefined}
-                      />
+                      <>
+                        <Answer
+                          text={t.text}
+                          onHelp={(id) => push({ kind: "article", id })}
+                          onShow={canShow ? (id) => startTour({ guide: id }) : undefined}
+                        />
+                        {t.counted && <p className="ask-used">Used 1 of your workspace&rsquo;s AI requests</p>}
+                      </>
                     )
                   ) : (
-                    <p className="ask-wait ai-working">Frank is thinking…</p>
+                    <p className="ask-wait ai-working">{t.status ?? "Frank is thinking…"}</p>
                   )}
                 </div>
               ),

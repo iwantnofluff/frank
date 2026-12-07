@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.151.0",
+    date: "2026-12-07",
+    title: "Ask Frank about your work",
+    changes: [
+      "Your team can ask Frank about your own work: how many posts were added today, which have missed their deadline, what a client said about a post, who's leading it, or how fast approvals are. Frank answers from what you can see, quotes captions and comments, links the clients, projects and posts it names, and each answer uses one of your workspace's AI requests. Owners and Admins also get Analytics' figures.",
+      "Only a view's maker can save over it. Anyone else who changes a view saves it as a new one.",
+      "On a phone, Pin and Area sit clear of the comment box on review links too.",
+    ],
+  },
+  {
     version: "1.150.1",
     date: "2026-12-07",
     title: "Only Owners remove others' views",

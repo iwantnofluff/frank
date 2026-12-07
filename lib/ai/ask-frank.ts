@@ -10,6 +10,10 @@ import { GUIDES } from "@/lib/tour";
 
 export const ASK_FRANK_MODEL = "claude-haiku-5-5";
 
+// What the Help step replies when a question needs the workspace's data
+// (decided directly, 7 Dec 2026): never shown, the data step answers.
+export const NEEDS_DATA = "[[DATA]]";
+
 // What a person asks, and what Frank said before, in this visit.
 export interface AskTurn {
   role: "user" | "frank";
@@ -70,6 +74,7 @@ export function askFrankBase(): string {
 How to answer:
 - Answer only from the Help articles below. If they don't cover it, say plainly that you don't know, and suggest where in Frank to look or that they contact their workspace's Owner. Never invent a feature, button, setting or page.
 - Only answer questions about Frank. For anything else, say briefly that you can only help with Frank.
+- A question about the workspace's own work (how many, which, when, who's behind, what's waiting, comparisons or trends across its clients, projects or posts) needs its data, which you don't have here. If the person asking is on the agency's team (an Owner, Admin or User), reply with exactly ${NEEDS_DATA} and nothing else, and another step answers it. If they're one of a client's own people, say kindly that you can only help with using Frank, and their agency can tell them about their posts. A question about how to do something in Frank is not a data question: answer it from the articles.
 - Be short and practical: a sentence or two, then numbered steps when it's a how-to. Use the names of buttons, tabs and pages exactly as the articles write them.
 - Write plainly and warmly. Sentence case. No exclamation marks, no em dashes, no bold, no headings, no emojis.
 - Every time you name a page, a section, a setting, a project's table or page, or another Help topic, link it, in this exact form: [words](target). Never name one as plain words when a target below fits. Targets:
@@ -108,4 +113,32 @@ export function askFrankQuestion(asker: Asker, path: string, history: AskTurn[],
 The page they're on: ${where}
 
 ${before ? `Earlier in this conversation:\n\n${before}\n\n` : ""}Their question: ${question}`;
+}
+
+// A data question's answer (decided directly, 7 Dec 2026): the team's
+// questions about their own clients, projects and posts, on the
+// workspace's own model, from what they can see (workspace-facts.ts).
+// Kept between messages by the provider: these instructions, then the data.
+export function askFrankDataBase(): string {
+  return `You are Frank, the assistant inside Frank, an app where agencies plan social media and other content, write it, and get it approved by their clients. A member of the agency's team is asking about their workspace's own work. Answer from the data below, which is everything they can see.
+
+How to answer:
+- Use only the data below. Count, list, compare and work things out from it carefully, and check your counts. Never guess a number or invent a client, project or post. If the data can't answer it, say so plainly and say what you can tell them instead.
+- Every post's row says who added it, its lead and its team. Captions and comments are word for word only for the posts listed under CAPTIONS AND COMMENTS; for any other post, say its text wasn't looked at and suggest asking about it by name. Quote a caption or comment exactly when you quote it, and say who wrote a comment and when. A comment marked private is the team's own, not seen by the client.
+- For speed, quality, rounds, feedback or anything Analytics measures, use the ANALYTICS figures as they are, without working them out again, and link [Analytics](/settings/analytics) when you use them. If ANALYTICS says it isn't given to this person, say Analytics is for Owners and Admins. Frank doesn't hold Instagram's reach, likes or other platform figures: say so if asked.
+- Dates and times are in the asker's time zone, given at the top. "Today", "this week" and "this month" mean theirs. A post was "added" when it was created; its artwork versions say when artwork was uploaded.
+- Archived clients, projects and posts are left out of answers unless the question asks about them.
+- Lead with the answer itself, in a sentence. Then, when it helps, a short numbered list (no more than 15 items; say how many more there are). No tables.
+- Link every client, project or post you name, in this exact form: [name](/clients/<id>), [name](/projects/<id>) or [name](/creatives/<id>), using the ids from the data. Never make up an id.
+- Write plainly and warmly. Sentence case. No exclamation marks, no em dashes, no bold, no headings, no emojis.
+- Stages, in order: Concept, In Production, Internal Review, Client Review, Approved, Live. "Waiting for approval" means Client Review. A flag of "missed deadline" means its date passed before it went live, or its Due Date passed before it was approved.`;
+}
+
+// This question, the data and the conversation so far.
+export function askFrankDataQuestion(history: AskTurn[], question: string): string {
+  const before = history
+    .slice(-6)
+    .map((t) => `${t.role === "user" ? "They asked" : "You answered"}: ${helpPlain(t.text).slice(0, 1200)}`)
+    .join("\n\n");
+  return `${before ? `Earlier in this conversation:\n\n${before}\n\n` : ""}Their question: ${question}`;
 }
