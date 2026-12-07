@@ -7305,6 +7305,30 @@ textarea.cxin {
 .ps-add {
   margin-top: 6px;
 }
+/* A project type (phase196): its name, what its columns come to, then
+   Columns, the arrows and Remove. */
+.ptype-row .ps-name {
+  flex: 0 1 240px;
+  width: 240px;
+}
+.ptype-row .ps-label {
+  flex: 0 1 240px;
+}
+.ptype-row .ptype-cols {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.2px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptype-row .ps-acts {
+  flex-shrink: 0;
+}
+.ptype-row .ps-acts .btn {
+  white-space: nowrap;
+}
 /* A stage's statuses inside its Settings panel (phase151), in line with
    the panel's heading. */
 .ps-body {

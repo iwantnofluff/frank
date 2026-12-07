@@ -30,6 +30,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       // The statuses within each stage (phase151), every client's unless
       // it has its own.
       { href: "/settings/general/statuses", label: "Statuses" },
+      // Each kind's project types and their default columns (phase196).
+      { href: "/settings/general/project-types", label: "Project Types" },
       // What Frank's support has done in the account (phase51), for Owners.
       { href: "/settings/general/support-activity", label: "Support Activity" },
       // Every version of Frank and what changed (direct instruction).

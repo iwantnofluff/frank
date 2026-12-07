@@ -160,7 +160,8 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
 
 
 // A Paid Campaign planner starts from its own columns (decided directly,
-// 4 Dec 2026, lib/paid-campaign-columns.ts): Frank's own where they fit
+// 4 Dec 2026; since phase196 its type's defaults, seeded with these):
+// Frank's own where they fit
 // (Post Name as Ad Name, Caption/Copy as Ad Copy), the rest its own;
 // switching the type back starts over from the Social Media ones.
 test("a Paid Campaign planner starts from its own columns", async ({ page, frank }) => {

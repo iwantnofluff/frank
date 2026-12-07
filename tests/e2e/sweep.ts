@@ -125,6 +125,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["slack_connections", () => admin.from("slack_connections").delete().eq("agency_id", agencyId)],
     // The agency's and its clients' statuses (phase151), once no post is on one.
     ["stage_statuses", () => admin.from("stage_statuses").delete().eq("agency_id", agencyId)],
+    // The workspace's project types (phase196).
+    ["project_types", () => admin.from("project_types").delete().eq("agency_id", agencyId)],
     ["custom_columns", () => admin.from("custom_columns").delete().eq("agency_id", agencyId)],
     // References projects and memberships (phase46). Both cascade to it,
     // but swept by name so a failure here says so.

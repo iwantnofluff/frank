@@ -4,15 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { useCreateProject } from "@/hooks/use-create-project";
-import { PROJECT_TYPE_OPTS } from "@/lib/project-types";
-import { PAID_CAMPAIGN_TYPE, paidCampaignColumns } from "@/lib/paid-campaign-columns";
 import { errorMessage } from "@/lib/errors";
 import { useSetProjectColumns } from "@/hooks/use-set-project-columns";
-import { AddColumnForm, type ColumnSpec } from "@/components/project/AddColumnForm";
-import { TOGGLABLE_COLUMNS as SCHEDULED_COLUMNS, DEFAULT_HIDDEN_COLUMNS as SCHEDULED_HIDDEN } from "@/components/project/ProjectCalendarTable";
-import { TOGGLABLE_COLUMNS as CONTINUOUS_COLUMNS, DEFAULT_HIDDEN_COLUMNS as CONTINUOUS_HIDDEN } from "@/components/project/ContinuousCalendarTable";
-import { ColumnEditor } from "@/components/project/ColumnEditor";
-import { columnTypeLabel, customTypeLabel } from "@/lib/column-types";
+import { useProjectTypes, type ProjectType } from "@/hooks/use-project-types";
+import { ColumnsDraftEditor, builtInColumns } from "@/components/project/ColumnsDraftEditor";
+import { typeColumns, type ColumnsDraft } from "@/lib/project-type-columns";
 
 type Delivery = "scheduled" | "continuous";
 
@@ -33,56 +29,37 @@ export function NewProjectModal({
 
   const [name, setName] = useState("");
   const [delivery, setDelivery] = useState<Delivery>("continuous");
-  const [type, setType] = useState(PROJECT_TYPE_OPTS.continuous[0]);
+  // The workspace's types (phase196, Workspace Settings → Project Types),
+  // the kind's first to start.
+  const { data: allTypes, isPending: typesPending } = useProjectTypes();
+  const types = (allTypes ?? []).filter((t) => t.delivery === delivery);
+  const [typeName, setTypeName] = useState<string | null>(null);
+  const type: ProjectType | null = types.find((t) => t.name === typeName) ?? types[0] ?? null;
   const [nameError, setNameError] = useState<string | null>(null);
   // The second step, Columns (phase96, direct instruction): the default
   // columns ticked; unticked ones are hidden in the Main Table. Columns of the
   // project's own are added here too, kept until the project is made.
   const [step, setStep] = useState<"details" | "columns">("details");
   const setColumns = useSetProjectColumns();
-  const builtIn = delivery === "scheduled" ? SCHEDULED_COLUMNS : CONTINUOUS_COLUMNS;
-  const builtInLabels: Record<string, string> = Object.fromEntries(builtIn.map((c) => [c.key, c.label]));
-  // The step's columns: their order (built-in keys and "new:<n>" for ones
-  // added here), which are unticked, any renamed, and the added ones.
-  const [order, setOrder] = useState<string[]>(() => CONTINUOUS_COLUMNS.map((c) => c.key));
-  // Each kind's own default hidden columns to start (decided directly).
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set(CONTINUOUS_HIDDEN));
-  const [labels, setLabels] = useState<Record<string, string>>({});
-  const [added, setAdded] = useState<Record<string, ColumnSpec>>({});
-  const [nextNew, setNextNew] = useState(1);
-
-  // The columns to start from: each kind's own, and a Paid Campaign
-  // planner's (lib/paid-campaign-columns.ts, decided directly 4 Dec 2026).
-  // Changing either starts the Columns step over.
-  function startColumns(nextDelivery: Delivery, nextType: string) {
-    const builtInKeys = (nextDelivery === "scheduled" ? SCHEDULED_COLUMNS : CONTINUOUS_COLUMNS).map((c) => c.key);
-    if (nextDelivery === "scheduled" && nextType === PAID_CAMPAIGN_TYPE) {
-      const preset = paidCampaignColumns(builtInKeys);
-      setOrder(preset.order);
-      setHidden(new Set(preset.hidden));
-      setLabels(preset.labels);
-      setAdded(preset.added);
-      return;
-    }
-    setOrder(builtInKeys);
-    setHidden(new Set(nextDelivery === "scheduled" ? SCHEDULED_HIDDEN : CONTINUOUS_HIDDEN));
-    setLabels({});
-    setAdded({});
-  }
+  const builtIn = builtInColumns(delivery);
+  const builtInLabels: Record<string, string> = Object.fromEntries(builtIn.columns.map((c) => [c.key, c.label]));
+  // The step's columns, from the type's defaults (decided directly, 6 Dec
+  // 2026) once Next is pressed, then as changed here; none until then.
+  const [draft, setDraft] = useState<ColumnsDraft | null>(null);
 
   function handleDeliveryChange(next: Delivery) {
     setDelivery(next);
-    setType(PROJECT_TYPE_OPTS[next][0]);
+    setTypeName(null);
     // The other kind of project has its own columns.
-    startColumns(next, PROJECT_TYPE_OPTS[next][0]);
+    setDraft(null);
   }
 
   function handleTypeChange(next: string) {
     // Only where the columns differ, so a type change elsewhere keeps any
     // edits made in the Columns step.
-    const paid = (t: string) => delivery === "scheduled" && t === PAID_CAMPAIGN_TYPE;
-    if (paid(next) !== paid(type)) startColumns(delivery, next);
-    setType(next);
+    const to = types.find((t) => t.name === next);
+    if (JSON.stringify(to?.columns ?? null) !== JSON.stringify(type?.columns ?? null)) setDraft(null);
+    setTypeName(next);
   }
 
   function next() {
@@ -91,23 +68,24 @@ export function NewProjectModal({
       return;
     }
     setNameError(null);
+    if (!draft) setDraft(typeColumns(builtIn.keys, builtIn.hidden, type?.columns ?? null));
     setStep("columns");
   }
 
   async function handleSubmit() {
-
+    if (!draft) return;
     const project = await createProject.mutateAsync({
       clientId,
       name: name.trim(),
-      type,
+      type: type?.name ?? "",
       delivery,
     });
     await setColumns.mutateAsync({
       projectId: project.id,
-      order,
-      hidden: [...hidden],
-      labels,
-      added,
+      order: draft.order,
+      hidden: draft.hidden,
+      labels: draft.labels,
+      added: draft.added,
       builtInLabels,
     });
     onClose();
@@ -120,7 +98,7 @@ export function NewProjectModal({
       ? errorMessage(setColumns.error, "The project was made, but its columns weren't saved")
       : null;
   const pending = createProject.isPending || setColumns.isPending;
-  const shownCount = order.filter((k) => !hidden.has(k)).length;
+  const shownCount = draft ? draft.order.filter((k) => !draft.hidden.includes(k)).length : 0;
 
   return (
     <Modal hideCloseButton
@@ -134,14 +112,15 @@ export function NewProjectModal({
             <button type="button" className="btn" onClick={onClose}>
               Cancel
             </button>
-            <button type="button" className="btn primary" onClick={next}>
+            {/* Once the types are in, so the columns start from the right one. */}
+            <button type="button" className="btn primary" disabled={typesPending} onClick={next}>
               Next
             </button>
           </>
         ) : (
           <>
             <span className="grow">
-              {shownCount} of {order.length} columns shown
+              {shownCount} of {draft?.order.length ?? 0} columns shown
             </span>
             <button type="button" className="btn" onClick={() => setStep("details")}>
               Back
@@ -158,41 +137,9 @@ export function NewProjectModal({
           <p className="sub" style={{ marginTop: 0 }}>
             The columns in this project&rsquo;s table: drag to reorder, rename any, untick any it doesn&rsquo;t need
             (a saved view can still show them later), or add its own. This becomes the project&rsquo;s table.
+            {type && <> It starts from the {type.name} type&rsquo;s columns (Workspace Settings &rarr; Project Types).</>}
           </p>
-          <ColumnEditor
-            columns={order.map((key) => ({
-              key,
-              label: labels[key] ?? builtInLabels[key] ?? added[key]?.label ?? key,
-              typeLabel: added[key] ? customTypeLabel(added[key].type) : columnTypeLabel(key),
-            }))}
-            hidden={hidden}
-            onToggle={(key) =>
-              setHidden((prev) => {
-                const next = new Set(prev);
-                if (next.has(key)) next.delete(key);
-                else next.add(key);
-                return next;
-              })
-            }
-            onReorder={setOrder}
-            onRename={(key, label) => setLabels((prev) => ({ ...prev, [key]: label }))}
-            onRemove={(key) => {
-              setOrder((prev) => prev.filter((k) => k !== key));
-              setAdded((prev) => {
-                const next = { ...prev };
-                delete next[key];
-                return next;
-              });
-            }}
-          />
-          <AddColumnForm
-            onAdd={(column) => {
-              const key = `new:${nextNew}`;
-              setNextNew((n) => n + 1);
-              setAdded((prev) => ({ ...prev, [key]: column }));
-              setOrder((prev) => [...prev, key]);
-            }}
-          />
+          {draft && <ColumnsDraftEditor delivery={delivery} draft={draft} onChange={setDraft} />}
           {submitError && <p className="autherr">{submitError}</p>}
         </>
       ) : (
@@ -213,16 +160,19 @@ export function NewProjectModal({
         {nameError && <p className="autherr">{nameError}</p>}
       </div>
 
-      <div className="field">
-        <label htmlFor="newType">Type</label>
-        <select id="newType" value={type} onChange={(e) => handleTypeChange(e.target.value)}>
-          {PROJECT_TYPE_OPTS[delivery].map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* None when the workspace has removed every type of this kind. */}
+      {(typesPending || types.length > 0) && (
+        <div className="field">
+          <label htmlFor="newType">Type</label>
+          <select id="newType" value={type?.name ?? ""} disabled={typesPending} onChange={(e) => handleTypeChange(e.target.value)}>
+            {types.map((t) => (
+              <option key={t.id} value={t.name}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div className="field">
         <label>How does this work get delivered?</label>

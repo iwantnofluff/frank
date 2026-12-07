@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.146.0",
+    date: "2026-12-07",
+    title: "Project types",
+    changes: [
+      "Workspace Settings → General → Project Types: add, rename, reorder and remove the types a new project can be, under Content Planner and Project.",
+      "Each type has its default columns: their order, which show, their names, and columns of its own of any kind. A new project of that type starts with them, and they can still be changed as it's made.",
+      "Projects already made keep their own columns. Renaming a type renames it on its projects too.",
+      "In a post's window, the fields a project's type gave it sit under Details, and every custom field follows the table's column order.",
+    ],
+  },
+  {
     version: "1.145.12",
     date: "2026-12-06",
     title: "Swipe through carousels",

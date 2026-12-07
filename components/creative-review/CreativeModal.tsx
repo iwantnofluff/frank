@@ -107,7 +107,8 @@ import { saveDirectionsForNewPost, type DesignDirectionRow } from "@/hooks/use-d
 import { useQueryClient } from "@tanstack/react-query";
 import type { VoicePostFields } from "@/lib/ai/voice-post";
 import { itemWord } from "@/lib/item-word";
-import { PAID_CAMPAIGN_TYPE, paidFieldPosition } from "@/lib/paid-campaign-columns";
+import { useProjectTypes } from "@/hooks/use-project-types";
+import { madeByType } from "@/lib/project-type-columns";
 import { useAssetLink, useSaveAssetLink } from "@/hooks/use-asset-links";
 
 const KNOWLEDGE_SECTION_LABELS: Record<string, string> = Object.fromEntries(
@@ -1352,6 +1353,8 @@ export function CreativeModal(props: CreativeModalProps) {
   // (phase101, direct instruction), once both are known and only if it
   // hasn't been touched; anyone not yet joined or since removed is left out.
   const { data: projectRow } = useProject(projectId);
+  // The project's type (phase196), for the fields it gave the project.
+  const { data: projectTypes } = useProjectTypes();
   // Only the project's own team can be put on its posts (direct instruction).
   const { data: projectTeam } = useProjectTeam(projectId);
   const [teamPrefilled, setTeamPrefilled] = useState(!isCreate);
@@ -1506,14 +1509,20 @@ export function CreativeModal(props: CreativeModalProps) {
   // 2026), so the window says what the table does.
   const nameLabel = projectRow?.column_labels?.creative ?? `${word.one} Name`;
   const copyHeading = projectRow?.column_labels?.postCopy ?? "Copy";
-  // A Paid Campaign planner's own fields (Product to Headline) are part of
-  // its Details, after the name, in its table's order (decided directly,
-  // 4 Dec 2026); a column added later stays under Other Fields.
-  const ownFields =
-    projectRow?.type === PAID_CAMPAIGN_TYPE
-      ? (customColumns ?? []).filter((c) => paidFieldPosition(c.key) >= 0).sort((a, b) => paidFieldPosition(a.key) - paidFieldPosition(b.key))
-      : [];
-  const otherFields = (customColumns ?? []).filter((c) => !ownFields.includes(c));
+  // The fields a project's type gave it (Paid Campaign's Product to
+  // Headline, decided directly 4 Dec 2026; any type's since phase196) are
+  // part of its Details, after the name; a column added later stays under
+  // Other Fields. Both in the project's table order (decided directly, 6
+  // Dec 2026), any not in it after, as made.
+  const projectType = projectTypes?.find((t) => t.delivery === delivery && t.name === projectRow?.type);
+  const tableOrder = projectRow?.default_column_order ?? [];
+  const at = (id: string) => {
+    const i = tableOrder.indexOf(`cx:${id}`);
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  const inTableOrder = [...(customColumns ?? [])].sort((a, b) => at(a.id) - at(b.id));
+  const ownFields = inTableOrder.filter((c) => madeByType(c.key, projectType?.columns?.added));
+  const otherFields = inTableOrder.filter((c) => !ownFields.includes(c));
 
   const initialFocus = isCreate ? undefined : props.initialFocus;
   const [activeTab, setActiveTab] = useState<Tab>(
