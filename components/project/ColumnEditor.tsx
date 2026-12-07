@@ -22,10 +22,13 @@ export function ColumnEditor({
   onRename,
   onRemove,
   canRemove = (key) => key.startsWith("new:"),
+  isAdded = canRemove,
 }: {
   columns: EditorColumn[];
-  hidden: Set<string>;
-  onToggle: (key: string) => void;
+  hidden?: Set<string>;
+  // Absent: no tick boxes (a project type's columns, chosen from as each
+  // project is made, decided directly 7 Dec 2026).
+  onToggle?: (key: string) => void;
   onReorder: (keys: string[]) => void;
   // Absent: names can't be changed here.
   onRename?: (key: string, label: string) => void;
@@ -34,6 +37,9 @@ export function ColumnEditor({
   // Which can: by default one added in the New Project window and not yet
   // saved; on a table, its own added columns (never the standard ones).
   canRemove?: (key: string) => boolean;
+  // Which carry "Added" (not one of Frank's own): by default those that
+  // can be taken out.
+  isAdded?: (key: string) => boolean;
 }) {
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
@@ -85,12 +91,14 @@ export function ColumnEditor({
               <circle cx="15" cy="18" r="1.4" />
             </svg>
           </span>
-          <input
-            type="checkbox"
-            aria-label={`Show ${c.label}`}
-            checked={!hidden.has(c.key)}
-            onChange={() => onToggle(c.key)}
-          />
+          {onToggle && (
+            <input
+              type="checkbox"
+              aria-label={`Show ${c.label}`}
+              checked={!hidden?.has(c.key)}
+              onChange={() => onToggle(c.key)}
+            />
+          )}
           {onRename ? (
             <NameField label={c.label} onRename={(label) => onRename(c.key, label)} />
           ) : (
@@ -99,7 +107,7 @@ export function ColumnEditor({
           {/* Added for this project, rather than one of Frank's own
               (direct instruction, 3 Dec 2026): the same columns that can
               be taken out. */}
-          {canRemove(c.key) && (
+          {isAdded(c.key) && (
             <span className="coled-added" title="Added for this project. The others are Frank's own.">
               Added
             </span>

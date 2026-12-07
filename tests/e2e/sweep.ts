@@ -154,6 +154,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // phase177: the workspace's own levers.
     ["framework_levers", () => admin.from("framework_levers").delete().eq("agency_id", agencyId)],
     ["client_monthly_strategies", () => admin.from("client_monthly_strategies").delete().eq("agency_id", agencyId)],
+    // The workspace's own Strategy fields (phase197).
+    ["strategy_fields", () => admin.from("strategy_fields").delete().eq("agency_id", agencyId)],
     ["client_strategy_overviews", () => admin.from("client_strategy_overviews").delete().eq("agency_id", agencyId)],
     // Both cascade from memberships anyway; swept explicitly so a failure
     // names the table instead of surfacing as a memberships FK error.

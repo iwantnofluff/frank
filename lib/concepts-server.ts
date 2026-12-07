@@ -5,7 +5,7 @@ import { conceptGateMissing } from "@/lib/concept-gate";
 import { conceptsAllowed } from "@/lib/plans";
 import { houseStyle } from "@/lib/house-style";
 import { resolveRules, writingRules, type ProofreadRuleRow } from "@/lib/proofread-rules";
-import { filledFields } from "@/lib/monthly-strategy";
+import { filledFields, STRATEGY_SELECT } from "@/lib/monthly-strategy";
 import { formatById } from "@/lib/formats";
 import { runAiTask } from "@/lib/ai/run-ai-task";
 import {
@@ -73,7 +73,7 @@ export async function conceptSetup(
     supabase.from("framework_levers").select("id, name, framework, definition").eq("agency_id", client.agency_id).eq("active", true).order("framework").order("position"),
     supabase
       .from("client_monthly_strategies")
-      .select("objective, key_messages, themes, offers, key_dates, notes")
+      .select(STRATEGY_SELECT)
       .eq("client_id", client.id)
       .eq("month", strategyMonth)
       .maybeSingle(),

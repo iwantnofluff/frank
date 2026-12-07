@@ -72,18 +72,13 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   await page.fill("#newName", "Columns E2E");
   await page.getByRole("button", { name: "Next" }).click();
 
-  // The default columns ticked to start; Slides, Alt Text and Team not
-  // (decided directly, phase140 and phase141).
+  // Every one of the type's columns ticked to start; the choosing is done
+  // here (decided directly, 7 Dec 2026).
   const group = page.getByRole("group", { name: "Columns" });
   const boxes = group.getByRole("checkbox");
   const total = await boxes.count();
   expect(total).toBeGreaterThan(10);
-  const unticked = ["Show Slides", "Show Alt Text", "Show Team"];
-  for (let i = 0; i < total; i++) {
-    const label = await boxes.nth(i).getAttribute("aria-label");
-    if (unticked.includes(label ?? "")) await expect(boxes.nth(i)).not.toBeChecked();
-    else await expect(boxes.nth(i)).toBeChecked();
-  }
+  for (let i = 0; i < total; i++) await expect(boxes.nth(i)).toBeChecked();
   await page.getByLabel("Show Time").uncheck();
   // Each column's type shows beside it.
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show Status") }).locator(".coled-type")).toHaveText("Stage");
@@ -113,8 +108,8 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   expect(cols!.map((c) => [c.label, c.type])).toEqual([["Thumbnail Text", "text"], ["Shoot Date", "date"]]);
   const shoot = cols!.find((c) => c.label === "Shoot Date")!;
   const { data: proj } = await admin.from("projects").select("default_hidden_columns, default_column_order, column_labels").eq("id", projectId).single();
-  // What was unticked, with the defaults left unticked (Slides, Alt Text, Team).
-  expect(proj!.default_hidden_columns.sort()).toEqual(["time", `cx:${shoot.id}`, "slides", "altText", "lead"].sort());
+  // What was unticked.
+  expect(proj!.default_hidden_columns.sort()).toEqual(["time", `cx:${shoot.id}`].sort());
   expect(proj!.column_labels).toEqual({ postCopy: "Caption" });
   const order = proj!.default_column_order as string[];
   expect(order.indexOf("voiceover")).toBe(order.indexOf("postCopy") - 1);
@@ -184,11 +179,12 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
         .filter((r) => (r.querySelector("input[type=checkbox]") as HTMLInputElement | null)?.checked)
         .map((r) => (r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? ""),
     );
+  // Its columns in its order, every one ticked to start (7 Dec 2026).
   expect(await shown()).toEqual([
     "Language", "Product", "Ad Name", "Principles", "TG", "Objective", "Funnel", "Format", "Status", "Headline",
     "Ad Copy", "Text on Image", "Creative", "Concept", "VO", "Notes for Designer", "WIIFM Direction",
+    "Time", "Slides", "Internal Feedback", "Client Feedback", "Alt Text", "Team",
   ]);
-  for (const off of ["Time", "Slides", "Internal Feedback", "Client Feedback", "Alt Text", "Team"]) await expect(page.getByLabel(`Show ${off}`)).not.toBeChecked();
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Dropdown");
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Large Text");
 

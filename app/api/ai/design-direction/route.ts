@@ -11,7 +11,7 @@ import {
 import { clientContext, loadKnowledgeFiles } from "@/lib/ai/client-context";
 import { fetchImage, readPreview } from "@/lib/link-fetch";
 import { fetchableUrl } from "@/lib/link-preview";
-import { monthOf, strategyForPrompt, type StrategyFields } from "@/lib/monthly-strategy";
+import { monthOf, STRATEGY_SELECT, strategyForPrompt, type StrategyRow } from "@/lib/monthly-strategy";
 import { COPY_FIELD_LABELS, formatsLabel, frameLimits, hasVideoFormat, postFormats } from "@/lib/formats";
 import { isPendingNote } from "@/lib/knowledge-sections";
 
@@ -287,7 +287,7 @@ export async function POST(request: Request) {
     clientId
       ? supabase
           .from("client_monthly_strategies")
-          .select("objective, key_messages, themes, offers, key_dates, notes")
+          .select(STRATEGY_SELECT)
           .eq("client_id", clientId)
           .eq("month", strategyMonth)
           .maybeSingle()
@@ -343,7 +343,7 @@ export async function POST(request: Request) {
     frameNoun: frames?.noun ?? "Slide",
     isVideo,
     textOnImage: post.slideText,
-    strategy: strategyForPrompt(strategyMonth, strategy.data as Partial<StrategyFields> | null),
+    strategy: strategyForPrompt(strategyMonth, strategy.data as StrategyRow | null),
     agencyNotes: textNotes(agencyKnowledge.data as Row[] | null),
     clientNotes: textNotes(clientKnowledge.data as Row[] | null),
     fileTitles: knowledgeFiles.map((a) => a.title),

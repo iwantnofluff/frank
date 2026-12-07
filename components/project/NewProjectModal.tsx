@@ -8,7 +8,7 @@ import { errorMessage } from "@/lib/errors";
 import { useSetProjectColumns } from "@/hooks/use-set-project-columns";
 import { useProjectTypes, type ProjectType } from "@/hooks/use-project-types";
 import { ColumnsDraftEditor, builtInColumns } from "@/components/project/ColumnsDraftEditor";
-import { typeColumns, type ColumnsDraft } from "@/lib/project-type-columns";
+import { projectColumns, projectStart, typeColumns, type ColumnsDraft } from "@/lib/project-type-columns";
 
 type Delivery = "scheduled" | "continuous";
 
@@ -43,8 +43,9 @@ export function NewProjectModal({
   const setColumns = useSetProjectColumns();
   const builtIn = builtInColumns(delivery);
   const builtInLabels: Record<string, string> = Object.fromEntries(builtIn.columns.map((c) => [c.key, c.label]));
-  // The step's columns, from the type's defaults (decided directly, 6 Dec
-  // 2026) once Next is pressed, then as changed here; none until then.
+  // The step's columns, from the type's (decided directly, 6 Dec 2026),
+  // every one ticked to start (7 Dec 2026), once Next is pressed, then as
+  // changed here; none until then.
   const [draft, setDraft] = useState<ColumnsDraft | null>(null);
 
   function handleDeliveryChange(next: Delivery) {
@@ -68,7 +69,7 @@ export function NewProjectModal({
       return;
     }
     setNameError(null);
-    if (!draft) setDraft(typeColumns(builtIn.keys, builtIn.hidden, type?.columns ?? null));
+    if (!draft) setDraft(projectStart(typeColumns(builtIn.keys, type?.columns ?? null)));
     setStep("columns");
   }
 
@@ -80,12 +81,15 @@ export function NewProjectModal({
       type: type?.name ?? "",
       delivery,
     });
+    // Frank's columns the type took out, kept unticked for its table's
+    // Columns picker.
+    const saved = projectColumns(draft, typeColumns(builtIn.keys, type?.columns ?? null).removed);
     await setColumns.mutateAsync({
       projectId: project.id,
-      order: draft.order,
-      hidden: draft.hidden,
-      labels: draft.labels,
-      added: draft.added,
+      order: saved.order,
+      hidden: saved.hidden,
+      labels: saved.labels,
+      added: saved.added,
       builtInLabels,
     });
     onClose();

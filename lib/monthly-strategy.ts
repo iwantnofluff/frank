@@ -14,6 +14,19 @@ export const STRATEGY_FIELDS = [
 export type StrategyFieldKey = (typeof STRATEGY_FIELDS)[number]["key"];
 export type StrategyFields = Record<StrategyFieldKey, string | null>;
 
+// The workspace's own fields as a month gives them (phase197, decided
+// directly 7 Dec 2026): its filled ones, named and in the workspace's
+// order, from the computed column `extra_fields`.
+export interface ExtraField {
+  id: string;
+  label: string;
+  value: string;
+}
+export type StrategyRow = Partial<StrategyFields> & { extra_fields?: ExtraField[] | null };
+
+// What to select for a month to hand Frank: its six fields and its own.
+export const STRATEGY_SELECT = "objective, key_messages, themes, offers, key_dates, notes, extra_fields";
+
 // A month as its first day, YYYY-MM-01, from a date or an ISO string.
 export function monthOf(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
@@ -32,13 +45,17 @@ export function addMonths(month: string, n: number): string {
   return monthOf(d);
 }
 
-// The filled fields only, in order.
-export function filledFields(row: Partial<StrategyFields> | null | undefined) {
-  return STRATEGY_FIELDS.filter((f) => row?.[f.key]?.trim()).map((f) => ({ ...f, value: row![f.key]!.trim() }));
+// The filled fields only, in order: the six, then the workspace's own.
+export function filledFields(row: StrategyRow | null | undefined): { key: string; label: string; value: string }[] {
+  const own = STRATEGY_FIELDS.filter((f) => row?.[f.key]?.trim()).map((f) => ({ key: f.key as string, label: f.label as string, value: row![f.key]!.trim() }));
+  const extra = (Array.isArray(row?.extra_fields) ? row!.extra_fields : [])
+    .filter((f) => f && typeof f.label === "string" && typeof f.value === "string" && f.value.trim())
+    .map((f) => ({ key: `extra:${f.id}`, label: f.label, value: f.value.trim() }));
+  return [...own, ...extra];
 }
 
 // For a prompt: the month's filled fields, or null when there are none.
-export function strategyForPrompt(month: string, row: Partial<StrategyFields> | null | undefined): string | null {
+export function strategyForPrompt(month: string, row: StrategyRow | null | undefined): string | null {
   const filled = filledFields(row);
   if (!filled.length) return null;
   return `The client's strategy for ${monthLabel(month)}, the month this post goes live (follow it):\n${filled

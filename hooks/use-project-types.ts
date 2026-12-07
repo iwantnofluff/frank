@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import type { ColumnsDraft } from "@/lib/project-type-columns";
+import type { TypeColumns } from "@/lib/project-type-columns";
 
 export type Delivery = "scheduled" | "continuous";
 
@@ -11,8 +11,9 @@ export interface ProjectType {
   delivery: Delivery;
   name: string;
   position: number;
-  // None: Frank's own columns as they come (lib/project-type-columns.ts).
-  columns: ColumnsDraft | null;
+  // Its columns as set in Workspace Settings; none saved yet: every one of
+  // Frank's (lib/project-type-columns.ts).
+  columns: TypeColumns | null;
 }
 
 // The workspace's project types (phase196, decided directly 6 Dec 2026), in
@@ -106,7 +107,7 @@ export function useDeleteProjectType() {
 }
 
 export function useSetProjectTypeColumns() {
-  return useTypeMutation(async (input: { id: string; columns: ColumnsDraft | null }) => {
+  return useTypeMutation(async (input: { id: string; columns: TypeColumns }) => {
     const { data, error } = await createClient().from("project_types").update({ columns: input.columns }).eq("id", input.id).select("id");
     if (error) throw error;
     return data;

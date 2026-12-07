@@ -1,4 +1,4 @@
-import { filledFields, monthLabel, type StrategyFields } from "./monthly-strategy.ts";
+import { filledFields, monthLabel, type StrategyRow } from "./monthly-strategy.ts";
 import { isPendingNote } from "./knowledge-sections.ts";
 
 // The overview in each Strategy box on a client's page (phase83, decided
@@ -36,7 +36,7 @@ export function sectionSource(entries: OverviewEntry[]): string {
 }
 
 // A month's strategy as text, its filled fields only.
-export function monthSource(row: Partial<StrategyFields> | null | undefined): string {
+export function monthSource(row: StrategyRow | null | undefined): string {
   return filledFields(row)
     .map((f) => `${f.label}: ${f.value}`)
     .join("\n\n");

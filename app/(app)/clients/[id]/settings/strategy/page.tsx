@@ -10,6 +10,7 @@ import {
   useSaveMonthlyStrategy,
   type MonthlyStrategyRow,
 } from "@/hooks/use-monthly-strategy";
+import { useStrategyFields } from "@/hooks/use-strategy-fields";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { STRATEGY_FIELDS, addMonths, filledFields, monthLabel, monthOf, type StrategyFields } from "@/lib/monthly-strategy";
 import { errorMessage } from "@/lib/errors";
@@ -19,7 +20,9 @@ import { errorMessage } from "@/lib/errors";
 // going live that month. The months someone has added (Add Month), Active
 // or Archived like a client's projects (phase79; archiving only tidies the
 // list, drafting still follows it), each folding open, this month open.
-// The team writes it; a client's own people read it.
+// The team writes it; a client's own people read it. After its six fields,
+// the workspace's own (phase197, Workspace Settings → Knowledge → Strategy
+// Fields); each box twice its old height (direct instruction, 7 Dec 2026).
 export default function ClientStrategyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: client } = useClientDetail(id);
@@ -125,10 +128,18 @@ function StrategyMonth({
   const [open, setOpen] = useState(current);
   const saved: StrategyFields = row ?? EMPTY;
   const [draft, setDraft] = useState<StrategyFields>(saved);
+  // The workspace's own fields, and this month's text in them by field id
+  // (a removed field's text kept as it was).
+  const { data: ownFields } = useStrategyFields();
+  const savedExtra: Record<string, string> = row?.extra ?? {};
+  const [extraDraft, setExtraDraft] = useState<Record<string, string>>(savedExtra);
   const save = useSaveMonthlyStrategy(clientId);
   const archive = useArchiveStrategyMonth(clientId);
   const filled = filledFields(row).length;
-  const changed = STRATEGY_FIELDS.some((f) => (draft[f.key] ?? "").trim() !== (saved[f.key] ?? "").trim());
+  const total = STRATEGY_FIELDS.length + (ownFields?.length ?? 0);
+  const changed =
+    STRATEGY_FIELDS.some((f) => (draft[f.key] ?? "").trim() !== (saved[f.key] ?? "").trim()) ||
+    (ownFields ?? []).some((f) => (extraDraft[f.id] ?? "").trim() !== (savedExtra[f.id] ?? "").trim());
 
   return (
     <div className="panel strat" id={`strategy-${month.slice(0, 7)}`}>
@@ -136,7 +147,7 @@ function StrategyMonth({
         <b>{monthLabel(month)}</b>
         {current && <span className="tag blue">This month</span>}
         <span className="strat-count">
-          {filled ? `${filled} of ${STRATEGY_FIELDS.length} filled` : "Nothing yet"}
+          {filled ? `${filled} of ${total} filled` : "Nothing yet"}
         </span>
         <svg className="strat-chev" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 9l6 6 6-6" />
@@ -149,7 +160,7 @@ function StrategyMonth({
               <label className="field" key={f.key}>
                 <span>{f.label}</span>
                 <textarea
-                  className="bin"
+                  className="bin strat-box"
                   rows={2}
                   placeholder={f.hint}
                   value={draft[f.key] ?? ""}
@@ -160,6 +171,25 @@ function StrategyMonth({
               <div className="strat-read" key={f.key}>
                 <span>{f.label}</span>
                 <p className={saved[f.key]?.trim() ? "" : "muted"}>{saved[f.key]?.trim() || "Nothing yet."}</p>
+              </div>
+            ),
+          )}
+          {(ownFields ?? []).map((f) =>
+            canEdit ? (
+              <label className="field" key={f.id}>
+                <span>{f.label}</span>
+                <textarea
+                  className="bin strat-box"
+                  rows={2}
+                  placeholder={f.hint ?? undefined}
+                  value={extraDraft[f.id] ?? ""}
+                  onChange={(e) => setExtraDraft({ ...extraDraft, [f.id]: e.target.value })}
+                />
+              </label>
+            ) : (
+              <div className="strat-read" key={f.id}>
+                <span>{f.label}</span>
+                <p className={savedExtra[f.id]?.trim() ? "" : "muted"}>{savedExtra[f.id]?.trim() || "Nothing yet."}</p>
               </div>
             ),
           )}
@@ -182,7 +212,7 @@ function StrategyMonth({
                 type="button"
                 className="btn primary sm"
                 disabled={!changed || save.isPending}
-                onClick={() => save.mutate({ month, fields: draft })}
+                onClick={() => save.mutate({ month, fields: draft, extra: extraDraft })}
               >
                 {save.isPending ? "Saving…" : changed ? `Save ${monthLabel(month)}` : "Saved"}
               </button>

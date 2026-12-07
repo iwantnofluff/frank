@@ -23,10 +23,8 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   const names = (g: typeof planner) => g.locator(".ptype-row input.ps-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
   await expect.poll(() => names(planner), { timeout: 20_000 }).toEqual(["Social Media", "Paid Campaign", "Launch", "Other"]);
   expect(await names(project)).toEqual(["Amazon", "Web", "Email", "Print and Events", "Other"]);
-  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Paid Campaign") }).locator(".ptype-cols")).toHaveText(
-    "17 of 23 columns shown, 6 of its own",
-  );
-  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Social Media") }).locator(".ptype-cols")).toHaveText("Frank's standard columns");
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Paid Campaign") }).locator(".ptype-cols")).toHaveText("23 columns, 6 of its own");
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Social Media") }).locator(".ptype-cols")).toHaveText("17 columns");
 
   // Added, then moved up above Other.
   await planner.getByRole("button", { name: "Add Type" }).click();
@@ -47,18 +45,24 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await page.getByLabel("Name of Launch").press("Enter");
   await expect.poll(async () => (await admin.from("projects").select("type").eq("id", frank.projectId).single()).data!.type).toBe("Product Launch");
 
-  // Influencer's columns: Post Name renamed, Format off, a column of its own.
+  // Influencer's columns, names only (decided directly, 7 Dec 2026): Post
+  // Name renamed, Format and Slides taken out (Slides added back), a
+  // column of its own.
   await page.getByRole("button", { name: "Columns of Influencer" }).click();
   const win = page.getByRole("dialog", { name: "Influencer columns" });
+  await expect(win.getByRole("checkbox")).toHaveCount(0);
   await win.getByLabel("Name of Post Name").fill("Creator Post");
   await win.getByLabel("Name of Post Name").press("Enter");
-  await win.getByLabel("Show Format").uncheck();
+  await win.getByRole("button", { name: "Remove Format" }).click();
+  await win.getByRole("button", { name: "Remove Slides" }).click();
+  await win.getByRole("group", { name: "Taken out" }).getByRole("button", { name: "Slides" }).click();
+  await expect(win.getByRole("group", { name: "Taken out" }).getByRole("button")).toHaveText(["Format"]);
   await win.getByRole("button", { name: "Add Column" }).click();
   await win.getByLabel("Column name").fill("Handle");
   await win.getByRole("button", { name: "Add", exact: true }).click();
   await win.getByRole("button", { name: "Save" }).click();
   await expect(win).toHaveCount(0);
-  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Influencer") }).locator(".ptype-cols")).toContainText(", 1 of its own");
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Influencer") }).locator(".ptype-cols")).toHaveText("17 columns, 1 of its own");
 
   // Other removed from the list.
   await page.getByRole("button", { name: "Remove Other" }).first().click();
@@ -73,26 +77,32 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await page.fill("#newName", "Influencer E2E");
   await page.locator("#newType").selectOption("Influencer");
   await page.getByRole("button", { name: "Next" }).click();
+  // Every one ticked; Format not offered.
   await expect(page.getByLabel("Name of Creator Post")).toBeVisible();
-  await expect(page.getByLabel("Show Format")).not.toBeChecked();
+  await expect(page.getByLabel("Show Format")).toHaveCount(0);
   await expect(page.getByLabel("Show Handle")).toBeChecked();
+  await expect(page.getByLabel("Show Slides")).toBeChecked();
+  await page.getByLabel("Show Time").uncheck();
   await page.getByRole("button", { name: "Create" }).click();
   await page.waitForURL(/\/projects\/.+/);
   const projectId = page.url().split("/projects/")[1].split(/[?#]/)[0];
   const { data: made } = await admin.from("projects").select("type, column_labels, default_hidden_columns").eq("id", projectId).single();
   expect(made!.type).toBe("Influencer");
   expect(made!.column_labels).toEqual({ creative: "Creator Post" });
-  expect(made!.default_hidden_columns).toContain("type");
+  // Time unticked here; Format, taken out of the type, kept unticked for the table's picker.
+  expect([...made!.default_hidden_columns].sort()).toEqual(["time", "type"]);
   const { data: cols } = await admin.from("custom_columns").select("label, type").eq("project_id", projectId);
   expect(cols).toEqual([{ label: "Handle", type: "text" }]);
 
   // The type's columns changed again: the project made keeps its own.
   await page.goto(`${APP_URL}/settings/general/project-types`);
   await page.getByRole("button", { name: "Columns of Influencer" }).click();
-  await page.getByRole("dialog", { name: "Influencer columns" }).getByRole("button", { name: "Use Frank’s Standard" }).click();
-  await page.getByRole("dialog", { name: "Influencer columns" }).getByRole("button", { name: "Save" }).click();
+  const win2 = page.getByRole("dialog", { name: "Influencer columns" });
+  await win2.getByRole("group", { name: "Taken out" }).getByRole("button", { name: "Format" }).click();
+  await win2.getByRole("button", { name: "Remove Handle" }).click();
+  await win2.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("group", { name: "Content Planner" }).locator(".ptype-row", { has: page.getByLabel("Name of Influencer") }).locator(".ptype-cols")).toHaveText(
-    "Frank's standard columns",
+    "17 columns",
   );
   const { data: after } = await admin.from("projects").select("column_labels, default_hidden_columns").eq("id", projectId).single();
   expect(after).toEqual({ column_labels: made!.column_labels, default_hidden_columns: made!.default_hidden_columns });

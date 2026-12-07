@@ -7799,3 +7799,28 @@ The full suite on the local test database: 469 passed and 26 failed in 25 minute
 - **Known, still open**: `admin-users` (workspace filter) and `profile` (a client's photo upload), both failing before today; `comment-mentions`' live pop-up, which fails locally only.
 
 **Verified**: `frank-tour` (8) and `ask-frank` (3) pass on their own, and `dashboard` passes with the new baseline.
+
+## Strategy fields of the workspace's own, and taller boxes (1.147.0)
+
+Asked directly: a client's Knowledge lets the user add sections beyond those there, and its fields are much longer (doubled). Decided directly (7 Dec 2026): on **Strategy only** (Discovery as it was), and **workspace-wide**: added once, every client has them.
+
+- **phase197**: `strategy_fields`, each workspace's own fields with a name, an example shown in the empty box, and an order. A month's text in them is kept on the month (`client_monthly_strategies.extra`, by field id). A computed column, `extra_fields`, gives a month's filled ones named and in order, leaving out a removed field's text. Anyone in the workspace reads the fields; Owners and Admins change them. A month's text is written by the team, as the six are.
+- **Settings → Knowledge → Strategy Fields**: the six every month has, listed as they are, then the workspace's own. Owners and Admins add one (name and example), rename it or change its example in place, move it up and down, and remove it (with a confirmation). The rest of the team sees the list read-only.
+- **A client's Strategy**: each month has the six, then the workspace's own, with the filled count out of all of them. Every box is twice its old height (two lines to four, 54px to 108px), still dragged taller.
+- **Frank**: everything that reads a month's Strategy reads its own fields too, filled ones under their names after the six: Draft with Frank, design directions, concepts, month reviews, the client page's overview and its strategy box (`STRATEGY_SELECT`, `filledFields`).
+- Saving a month now writes its six fields only, by name. It had passed the whole row through, which broke once the row carried the named fields.
+
+**Database**: phase197 on staging (rehearsed with sample fields to check the computed column's order, trimming and empty fields, then applied; read through staging's API), and on live, rehearsed and applied right before the push.
+
+**Verified**: new `strategy-fields.spec.ts`. An Admin adds two fields, moves and renames one, and a duplicate name gets a plain message. On a client's month the fields follow Notes, with their example, and every box is at least 107px tall. A field filled and saved shows as "2 of 8 filled", and the month gives it to Frank by its name, read through a real session. Removed, it's off the month and no longer read. A client and a User read the fields but can't change them, through real sessions, and a User sees the page read-only. The prompt with a workspace field is unit tested (`monthly-strategy.test.ts`). `brand-reminder`, `check-draft`, `copy-chat`, `concepts`, `design-direction`, `month-review`, `client-workspace` and `settings-close` pass on the local test database. Looked at on a computer: the settings page and a month.
+
+## A project type's columns: names only, and they're the default (1.147.0)
+
+Asked directly, on 1.146.0's Columns window: what's set there is the type's default. Nothing of Frank's is assumed ("Frank's standard" was the coded list), and the window lists only the columns, with no ticking. Which of them a project shows is chosen as it's made. Columns added in a project's table stay that project's extras. Decided directly: a new project starts with **every one** of its type's columns ticked, and a type can remove **any** column, Frank's own included.
+
+- **The type's Columns window**: names only, no tick boxes. Drag to reorder, rename, add the type's own, and remove any column; Frank's removed ones are listed under "Add back". "Use Frank's Standard" is gone, and so is "Frank's standard columns" on the list: each type says "17 columns, 1 of its own". A type never saved starts as all of Frank's columns, there to be changed.
+- **New Project**: the type's columns in its order, every one ticked. Frank's columns the type removed aren't offered. They're saved on the project unticked at the end, so the table's Columns picker can still bring one back. A table puts a column missing from its saved order back in view, so leaving them off wasn't enough.
+- **What's kept** (`project_types.columns`): order, names, its own columns, and Frank's removed. A column Frank adds later joins every type at the end. Ticks saved before today (Paid Campaign's six unticked) are ignored, so Paid Campaign now starts all 23 ticked. No migration: the stored data is read the new way (`lib/project-type-columns.ts`, unit tested).
+- The column editor shows names without tick boxes when there's nothing to tick, and marks "Added" only on a type's own columns, not on every one it can remove.
+
+**Verified**: `project-types.spec.ts` updated. The window has no tick boxes. Influencer has Format and Slides removed, Slides added back, Post Name renamed and Handle added ("17 columns, 1 of its own"). A new Influencer planner has every column ticked and no Format. With Time unticked, it's saved with Time and Format unticked. The type then changes again (Format back, Handle removed) and the project keeps its own. `new-project.spec.ts`: every column ticked to start, including Paid Campaign's 23 in its order. `project-types`, `new-project` and `table-columns` pass (11). Looked at on a computer: Social Media's window with two columns removed.

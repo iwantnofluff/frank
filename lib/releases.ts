@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.147.0",
+    date: "2026-12-07",
+    title: "Your own Strategy fields, and project types set your way",
+    changes: [
+      "Workspace Settings → Knowledge → Strategy Fields: add fields of your own to every client's monthly Strategy, after Objective to Notes. Frank follows them when drafting, as it does the rest.",
+      "A Strategy month's boxes are twice as tall.",
+      "A project type's Columns now just lists its columns: reorder, rename, add your own, or remove any, Frank's included. What's set there is the type's default.",
+      "A new project starts with every one of its type's columns ticked, and you choose there which it shows.",
+    ],
+  },
+  {
     version: "1.146.0",
     date: "2026-12-07",
     title: "Project types",

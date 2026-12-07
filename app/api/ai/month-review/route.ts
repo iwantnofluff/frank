@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runAiTask } from "@/lib/ai/run-ai-task";
 import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
-import { filledFields, monthLabel } from "@/lib/monthly-strategy";
+import { filledFields, monthLabel, STRATEGY_SELECT } from "@/lib/monthly-strategy";
 import { copySummary, formatsLabel, postFormats } from "@/lib/formats";
 import { goLiveDay } from "@/lib/post-live";
 import { stageLabel } from "@/lib/stage-labels";
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     supabase.from("knowledge_entries").select("section, kind, title, body").eq("client_id", project.client_id).eq("kind", "text").order("created_at"),
     supabase
       .from("client_monthly_strategies")
-      .select("objective, key_messages, themes, offers, key_dates, notes")
+      .select(STRATEGY_SELECT)
       .eq("client_id", project.client_id)
       .eq("month", month)
       .maybeSingle(),

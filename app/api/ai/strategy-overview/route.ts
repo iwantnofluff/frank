@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runAiTask } from "@/lib/ai/run-ai-task";
+import { STRATEGY_SELECT } from "@/lib/monthly-strategy";
 import {
   OVERVIEW_SECTIONS,
   monthSection,
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
   if (month) {
     const { data: row, error } = await supabase
       .from("client_monthly_strategies")
-      .select("objective, key_messages, themes, offers, key_dates, notes")
+      .select(STRATEGY_SELECT)
       .eq("client_id", clientId)
       .eq("month", month)
       .maybeSingle();

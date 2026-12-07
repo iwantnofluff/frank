@@ -2,73 +2,111 @@
 
 import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { ColumnEditor } from "@/components/project/ColumnEditor";
-import { TOGGLABLE_COLUMNS as SCHEDULED_COLUMNS, DEFAULT_HIDDEN_COLUMNS as SCHEDULED_HIDDEN } from "@/components/project/ProjectCalendarTable";
-import { TOGGLABLE_COLUMNS as CONTINUOUS_COLUMNS, DEFAULT_HIDDEN_COLUMNS as CONTINUOUS_HIDDEN } from "@/components/project/ContinuousCalendarTable";
+import { TOGGLABLE_COLUMNS as SCHEDULED_COLUMNS } from "@/components/project/ProjectCalendarTable";
+import { TOGGLABLE_COLUMNS as CONTINUOUS_COLUMNS } from "@/components/project/ContinuousCalendarTable";
 import { columnTypeLabel, customTypeLabel } from "@/lib/column-types";
-import type { ColumnsDraft } from "@/lib/project-type-columns";
+import type { ColumnsDraft, DraftColumn, TypeColumns } from "@/lib/project-type-columns";
 
 type Delivery = "scheduled" | "continuous";
 
-// Frank's own columns for each kind of project, and those it starts
-// without.
-export function builtInColumns(delivery: Delivery): { columns: { key: string; label: string }[]; keys: string[]; hidden: string[] } {
+// Frank's own columns for each kind of project.
+export function builtInColumns(delivery: Delivery): { columns: { key: string; label: string }[]; keys: string[] } {
   const columns = delivery === "scheduled" ? SCHEDULED_COLUMNS : CONTINUOUS_COLUMNS;
-  return {
-    columns: columns.map((c) => ({ key: c.key, label: c.label })),
-    keys: columns.map((c) => c.key),
-    hidden: [...(delivery === "scheduled" ? SCHEDULED_HIDDEN : CONTINUOUS_HIDDEN)],
-  };
+  return { columns: columns.map((c) => ({ key: c.key, label: c.label })), keys: columns.map((c) => c.key) };
 }
 
-// The Columns step (phase96): reorder, untick, rename, and add the
-// project's own, kept as a draft until saved. The New Project window's, and
-// a project type's defaults in Workspace Settings (phase196).
-export function ColumnsDraftEditor({
-  delivery,
-  draft,
-  onChange,
-}: {
-  delivery: Delivery;
-  draft: ColumnsDraft;
-  onChange: (next: ColumnsDraft) => void;
-}) {
+type Shared = { order: string[]; labels: Record<string, string>; added: Record<string, DraftColumn> };
+
+// The parts both share: the list, renaming, and adding one of its own.
+function useShared<T extends Shared>(delivery: Delivery, draft: T, onChange: (next: T) => void) {
   const builtInLabels: Record<string, string> = Object.fromEntries(builtInColumns(delivery).columns.map((c) => [c.key, c.label]));
+  const columns = draft.order.map((key) => ({
+    key,
+    label: draft.labels[key] ?? draft.added[key]?.label ?? builtInLabels[key] ?? key,
+    typeLabel: draft.added[key] ? customTypeLabel(draft.added[key].type) : columnTypeLabel(key),
+  }));
+  const rename = (key: string, label: string) => {
+    if (draft.added[key]) {
+      onChange({ ...draft, added: { ...draft.added, [key]: { ...draft.added[key], label } } });
+      return;
+    }
+    // Back to its own name is no rename.
+    const labels = { ...draft.labels, [key]: label };
+    if (label === builtInLabels[key]) delete labels[key];
+    onChange({ ...draft, labels });
+  };
+  const addOwn = (column: DraftColumn) => {
+    let n = 1;
+    while (`new:${n}` in draft.added) n++;
+    const key = `new:${n}`;
+    onChange({ ...draft, added: { ...draft.added, [key]: column }, order: [...draft.order, key] });
+  };
+  const withoutOwn = (key: string): T => {
+    const added = { ...draft.added };
+    delete added[key];
+    return { ...draft, order: draft.order.filter((k) => k !== key), added };
+  };
+  return { builtInLabels, columns, rename, addOwn, withoutOwn };
+}
+
+// A project type's columns (Workspace Settings → Project Types, decided
+// directly 7 Dec 2026): names only, no ticks. Reorder, rename, add its own,
+// and take out any, Frank's included, which can be added back.
+export function TypeColumnsEditor({ delivery, draft, onChange }: { delivery: Delivery; draft: TypeColumns; onChange: (next: TypeColumns) => void }) {
+  const { builtInLabels, columns, rename, addOwn, withoutOwn } = useShared(delivery, draft, onChange);
+  return (
+    <>
+      <ColumnEditor
+        columns={columns}
+        onReorder={(order) => onChange({ ...draft, order })}
+        onRename={rename}
+        canRemove={() => true}
+        isAdded={(key) => key.startsWith("new:")}
+        onRemove={(key) =>
+          key.startsWith("new:")
+            ? onChange(withoutOwn(key))
+            : onChange({ ...draft, order: draft.order.filter((k) => k !== key), removed: [...draft.removed, key] })
+        }
+      />
+      {draft.removed.length > 0 && (
+        <div className="coled-back" role="group" aria-label="Taken out">
+          <span>Add back:</span>
+          {draft.removed.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className="chip"
+              onClick={() => onChange({ ...draft, order: [...draft.order, key], removed: draft.removed.filter((k) => k !== key) })}
+            >
+              {draft.labels[key] ?? builtInLabels[key] ?? key}
+            </button>
+          ))}
+        </div>
+      )}
+      <AddColumnForm onAdd={addOwn} />
+    </>
+  );
+}
+
+// A new project's Columns step (phase96): its type's columns, every one
+// ticked to start; untick, reorder, rename, and add the project's own.
+export function ColumnsDraftEditor({ delivery, draft, onChange }: { delivery: Delivery; draft: ColumnsDraft; onChange: (next: ColumnsDraft) => void }) {
+  const { columns, rename, addOwn, withoutOwn } = useShared(delivery, draft, onChange);
   const hidden = new Set(draft.hidden);
   return (
     <>
       <ColumnEditor
-        columns={draft.order.map((key) => ({
-          key,
-          label: draft.labels[key] ?? draft.added[key]?.label ?? builtInLabels[key] ?? key,
-          typeLabel: draft.added[key] ? customTypeLabel(draft.added[key].type) : columnTypeLabel(key),
-        }))}
+        columns={columns}
         hidden={hidden}
         onToggle={(key) => onChange({ ...draft, hidden: hidden.has(key) ? draft.hidden.filter((k) => k !== key) : [...draft.hidden, key] })}
         onReorder={(order) => onChange({ ...draft, order })}
-        onRename={(key, label) => {
-          if (draft.added[key]) {
-            onChange({ ...draft, added: { ...draft.added, [key]: { ...draft.added[key], label } } });
-            return;
-          }
-          // Back to its own name is no rename.
-          const labels = { ...draft.labels, [key]: label };
-          if (label === builtInLabels[key]) delete labels[key];
-          onChange({ ...draft, labels });
-        }}
+        onRename={rename}
         onRemove={(key) => {
-          const added = { ...draft.added };
-          delete added[key];
-          onChange({ ...draft, order: draft.order.filter((k) => k !== key), hidden: draft.hidden.filter((k) => k !== key), added });
+          const next = withoutOwn(key);
+          onChange({ ...next, hidden: next.hidden.filter((k) => k !== key) });
         }}
       />
-      <AddColumnForm
-        onAdd={(column) => {
-          let n = 1;
-          while (`new:${n}` in draft.added) n++;
-          const key = `new:${n}`;
-          onChange({ ...draft, added: { ...draft.added, [key]: column }, order: [...draft.order, key] });
-        }}
-      />
+      <AddColumnForm onAdd={addOwn} />
     </>
   );
 }

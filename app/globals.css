@@ -7305,6 +7305,38 @@ textarea.cxin {
 .ps-add {
   margin-top: 6px;
 }
+/* A project type's columns taken out of Frank's (decided directly, 7 Dec
+   2026), to add back. */
+.coled-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 2px;
+  font-size: 12.7px;
+  color: var(--muted);
+}
+/* A Strategy field (phase197): its name, then its example. */
+.sfield-row .ps-label {
+  flex: 0 0 200px;
+}
+.sfield-row .ps-name {
+  flex: 0 1 200px;
+  width: 200px;
+}
+.sfield-row .sfield-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.2px;
+  color: var(--muted);
+}
+.sfield-row .sfield-hint-in {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sfield-row .ps-acts {
+  flex-shrink: 0;
+}
 /* A project type (phase196): its name, what its columns come to, then
    Columns, the arrows and Remove. */
 .ptype-row .ps-name {
@@ -14641,6 +14673,11 @@ button.hbrand-add:hover {
 }
 .strat-h[aria-expanded="false"] {
   border-bottom: 0;
+}
+/* A Strategy month's boxes twice their old height (direct instruction, 7
+   Dec 2026: two lines to four, 54px to 108px), still dragged taller. */
+textarea.bin.strat-box {
+  min-height: 108px;
 }
 .strat-b {
   padding: 14px 15px 16px;

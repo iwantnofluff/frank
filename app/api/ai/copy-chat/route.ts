@@ -15,7 +15,7 @@ import {
   type CopyChatScope,
   type CopyChatTurn,
 } from "@/lib/ai/copy-chat";
-import { monthOf, strategyForPrompt, type StrategyFields } from "@/lib/monthly-strategy";
+import { monthOf, STRATEGY_SELECT, strategyForPrompt, type StrategyRow } from "@/lib/monthly-strategy";
 import { COPY_FIELD_LABELS, copyFieldsFor, formatsLabel, hasVideoFormat, postFormats } from "@/lib/formats";
 import { clientContext, loadKnowledgeFiles } from "@/lib/ai/client-context";
 import { isPendingNote } from "@/lib/knowledge-sections";
@@ -139,7 +139,7 @@ export async function POST(request: Request) {
     clientId
       ? supabase
           .from("client_monthly_strategies")
-          .select("objective, key_messages, themes, offers, key_dates, notes")
+          .select(STRATEGY_SELECT)
           .eq("client_id", clientId)
           .eq("month", strategyMonth)
           .maybeSingle()
@@ -208,7 +208,7 @@ export async function POST(request: Request) {
       agencyNotes: textNotes(agencyKnowledge.data as Row[] | null),
       clientNotes: textNotes(clientKnowledge.data as Row[] | null),
       fileTitles: attachments.map((a) => a.title),
-      strategy: strategyForPrompt(strategyMonth, strategy.data as Partial<StrategyFields> | null),
+      strategy: strategyForPrompt(strategyMonth, strategy.data as StrategyRow | null),
       designerNotes,
       otherPosts,
       clientFeedback,

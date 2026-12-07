@@ -2,41 +2,41 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { columnsToStore, madeByType, standardColumns, typeColumns } from "./project-type-columns.ts";
+import { allColumns, madeByType, projectColumns, projectStart, typeColumns } from "./project-type-columns.ts";
 
 const BUILT_IN = ["time", "language", "creative", "type", "status", "postCopy", "lead"];
-const HIDDEN = ["lead"];
 
-test("typeColumns — none saved is Frank's own as they come", () => {
-  assert.deepEqual(typeColumns(BUILT_IN, HIDDEN, null), { order: BUILT_IN, hidden: ["lead"], labels: {}, added: {} });
-  assert.deepEqual(typeColumns(BUILT_IN, HIDDEN, "nonsense"), standardColumns(BUILT_IN, HIDDEN));
-  assert.deepEqual(typeColumns(BUILT_IN, HIDDEN, [1, 2]), standardColumns(BUILT_IN, HIDDEN));
+test("typeColumns — none saved is every one of Frank's columns, none taken out", () => {
+  assert.deepEqual(typeColumns(BUILT_IN, null), { order: BUILT_IN, labels: {}, added: {}, removed: [] });
+  assert.deepEqual(typeColumns(BUILT_IN, "nonsense"), allColumns(BUILT_IN));
+  assert.deepEqual(typeColumns(BUILT_IN, [1, 2]), allColumns(BUILT_IN));
 });
 
-test("typeColumns — a saved type's order, ticks, names and own columns", () => {
+test("typeColumns — a saved type's order, names, own columns and Frank's taken out", () => {
   const stored = {
-    order: ["language", "new:1", "creative", "type", "status", "postCopy", "time", "lead"],
-    hidden: ["time", "lead"],
-    labels: { creative: "Ad Name", postCopy: "Ad Copy" },
+    order: ["language", "new:1", "creative", "type", "status", "postCopy"],
+    labels: { creative: "Ad Name" },
     added: { "new:1": { label: "Product", type: "text", options: null } },
+    removed: ["time", "lead"],
   };
-  assert.deepEqual(typeColumns(BUILT_IN, HIDDEN, stored), stored);
+  assert.deepEqual(typeColumns(BUILT_IN, stored), stored);
 });
 
-test("typeColumns — a column of Frank's since gone is dropped; one added since follows, unticked", () => {
+test("typeColumns — Frank's since gone is dropped; one added since joins at the end; old ticks are ignored", () => {
   const stored = {
-    order: ["gone", "creative", "language", "type", "status", "postCopy", "time", "lead"],
-    hidden: ["gone", "time"],
+    order: ["gone", "creative", "language", "type", "status", "postCopy", "lead"],
+    hidden: ["lead"],
     labels: { gone: "Old", creative: "Name" },
-    added: {},
+    removed: ["time", "gone"],
   };
-  const d = typeColumns([...BUILT_IN, "brandNew"], HIDDEN, stored);
-  assert.deepEqual(d.order, ["creative", "language", "type", "status", "postCopy", "time", "lead", "brandNew"]);
-  assert.deepEqual(d.hidden, ["time", "brandNew"]);
-  assert.deepEqual(d.labels, { creative: "Name" });
+  const t = typeColumns([...BUILT_IN, "brandNew"], stored);
+  assert.deepEqual(t.order, ["creative", "language", "type", "status", "postCopy", "lead", "brandNew"]);
+  assert.deepEqual(t.removed, ["time"]);
+  assert.deepEqual(t.labels, { creative: "Name" });
+  assert.equal("hidden" in t, false);
 });
 
-test("typeColumns — the type's own columns are kept even if missing from its order; bad ones dropped", () => {
+test("typeColumns — its own columns are kept even if missing from its order; bad ones dropped", () => {
   const stored = {
     order: ["creative"],
     added: {
@@ -45,19 +45,20 @@ test("typeColumns — the type's own columns are kept even if missing from its o
       other: { label: "Not new", type: "text", options: null },
     },
   };
-  const d = typeColumns(BUILT_IN, HIDDEN, stored);
-  assert.deepEqual(Object.keys(d.added), ["new:a"]);
-  assert.deepEqual(d.order.slice(0, 2), ["creative", "new:a"]);
-  // Frank's other columns follow, unticked, as they weren't in its order.
-  assert.ok(d.hidden.includes("language"));
+  const t = typeColumns(BUILT_IN, stored);
+  assert.deepEqual(Object.keys(t.added), ["new:a"]);
+  assert.deepEqual(t.order.slice(0, 2), ["creative", "new:a"]);
 });
 
-test("columnsToStore — Frank's own as they come stores nothing; any change is kept", () => {
-  assert.equal(columnsToStore(standardColumns(BUILT_IN, HIDDEN), BUILT_IN, HIDDEN), null);
-  const renamed = { ...standardColumns(BUILT_IN, HIDDEN), labels: { creative: "Ad Name" } };
-  assert.deepEqual(columnsToStore(renamed, BUILT_IN, HIDDEN), renamed);
-  const ticked = { ...standardColumns(BUILT_IN, HIDDEN), hidden: [] };
-  assert.deepEqual(columnsToStore(ticked, BUILT_IN, HIDDEN), ticked);
+test("a new project starts with every one of the type's columns ticked, Frank's taken out saved unticked at the end", () => {
+  const type = typeColumns(BUILT_IN, { order: ["creative", "new:1", "status"], added: { "new:1": { label: "Product", type: "text", options: null } }, removed: ["time", "language", "type", "postCopy", "lead"] });
+  const start = projectStart(type);
+  assert.deepEqual(start.order, ["creative", "new:1", "status"]);
+  assert.deepEqual(start.hidden, []);
+  const unticked = { ...start, hidden: ["status"] };
+  const saved = projectColumns(unticked, type.removed);
+  assert.deepEqual(saved.order, ["creative", "new:1", "status", "time", "language", "type", "postCopy", "lead"]);
+  assert.deepEqual(saved.hidden, ["status", "time", "language", "type", "postCopy", "lead"]);
 });
 
 test("madeByType — a project's column the type gave it, by the key it was made with", () => {

@@ -25,6 +25,23 @@ test("only filled fields go to drafting, and an empty month gives nothing", () =
   assert.equal(strategyForPrompt("2026-11-01", null), null);
 });
 
+test("the workspace's own fields follow the six, filled ones only, under their names", () => {
+  const row = {
+    objective: "Launch the new range",
+    extra_fields: [
+      { id: "a", label: "Hashtags", value: " #nofluff " },
+      { id: "b", label: "Blank", value: "  " },
+    ],
+  };
+  assert.deepEqual(filledFields(row).map((f) => [f.label, f.value]), [["Objective", "Launch the new range"], ["Hashtags", "#nofluff"]]);
+  const text = strategyForPrompt("2026-11-01", row)!;
+  assert.match(text, /Hashtags: #nofluff/);
+  assert.doesNotMatch(text, /Blank/);
+  // Only its own: still given to Frank.
+  assert.match(strategyForPrompt("2026-11-01", { extra_fields: [{ id: "a", label: "Hashtags", value: "#x" }] })!, /Hashtags: #x/);
+  assert.equal(strategyForPrompt("2026-11-01", { extra_fields: null }), null);
+});
+
 test("Draft with Frank's prompt carries the month's strategy when there is one", () => {
   const context: CopyChatContext = {
     postName: "Gummy launch",

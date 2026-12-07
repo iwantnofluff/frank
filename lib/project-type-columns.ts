@@ -1,7 +1,10 @@
-// A project type's default columns (phase196, decided directly 6 Dec 2026):
-// the New Project window's Columns step as it was left in Workspace
-// Settings → Project Types. Frank's own columns by key, the type's own as
-// "new:<n>" in `added`. Pure, so it's tested on its own.
+// A project type's columns (phase196, decided directly 6 and 7 Dec 2026):
+// set in Workspace Settings → Project Types as names only, no ticks: which
+// columns the type has, in order, renamed or not, with its own added and any
+// of Frank's taken out. What's set there is the type's default; nothing of
+// Frank's is assumed. A new project of the type then starts with every one
+// of them ticked, choosing there which it shows. Pure, so it's tested on
+// its own.
 
 export type DraftColumnType = "text" | "long_text" | "number" | "date" | "dropdown" | "checkbox" | "status";
 
@@ -11,6 +14,16 @@ export interface DraftColumn {
   options: { value: string; label: string; colour?: string }[] | null;
 }
 
+// A type's columns: Frank's by key and its own as "new:<n>" in `added`, in
+// order; Frank's it doesn't have in `removed`.
+export interface TypeColumns {
+  order: string[];
+  labels: Record<string, string>;
+  added: Record<string, DraftColumn>;
+  removed: string[];
+}
+
+// A new project's Columns step: the type's columns, which are ticked.
 export interface ColumnsDraft {
   order: string[];
   hidden: string[];
@@ -18,48 +31,52 @@ export interface ColumnsDraft {
   added: Record<string, DraftColumn>;
 }
 
-// Frank's own columns as they come: in their order, its usual ones unticked.
-export function standardColumns(builtInKeys: string[], defaultHidden: string[]): ColumnsDraft {
-  return { order: [...builtInKeys], hidden: builtInKeys.filter((k) => defaultHidden.includes(k)), labels: {}, added: {} };
+// Every one of Frank's columns, as a type with none saved starts.
+export function allColumns(builtInKeys: string[]): TypeColumns {
+  return { order: [...builtInKeys], labels: {}, added: {}, removed: [] };
 }
 
-// A type's columns to start a project from, read against the columns Frank
-// has now: none saved is Frank's own as they come; a column of Frank's
-// since gone is dropped, and one added since follows at the end, unticked
-// (as Paid Campaign's did). Anything malformed falls back to the standard.
-export function typeColumns(builtInKeys: string[], defaultHidden: string[], stored: unknown): ColumnsDraft {
-  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return standardColumns(builtInKeys, defaultHidden);
-  const s = stored as Partial<ColumnsDraft>;
+// A type's saved columns, read against the columns Frank has now: one of
+// Frank's since gone is dropped; one Frank adds later, neither listed nor
+// taken out, joins at the end. Anything malformed is read as none saved.
+// (Before 7 Dec 2026 a type also saved which were ticked; that's no longer
+// the type's to say, and is ignored.)
+export function typeColumns(builtInKeys: string[], stored: unknown): TypeColumns {
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return allColumns(builtInKeys);
+  const s = stored as Partial<TypeColumns>;
   const added: Record<string, DraftColumn> = {};
   for (const [key, col] of Object.entries(s.added && typeof s.added === "object" ? s.added : {})) {
     if (key.startsWith("new:") && col && typeof col.label === "string" && col.label.trim() && typeof col.type === "string") {
       added[key] = { label: col.label, type: col.type, options: Array.isArray(col.options) ? col.options : null };
     }
   }
-  const known = (k: unknown): k is string => typeof k === "string" && (builtInKeys.includes(k) || k in added);
+  const removed = (Array.isArray(s.removed) ? s.removed : []).filter((k): k is string => typeof k === "string" && builtInKeys.includes(k));
   const order: string[] = [];
-  for (const k of Array.isArray(s.order) ? s.order : []) if (known(k) && !order.includes(k)) order.push(k);
-  // Added columns missing from the order still belong to the type.
+  for (const k of Array.isArray(s.order) ? s.order : []) {
+    if (typeof k === "string" && (builtInKeys.includes(k) || k in added) && !removed.includes(k) && !order.includes(k)) order.push(k);
+  }
+  // Its own columns missing from its order still belong to it.
   for (const k of Object.keys(added)) if (!order.includes(k)) order.push(k);
-  const since = builtInKeys.filter((k) => !order.includes(k));
-  const hidden = [...new Set([...(Array.isArray(s.hidden) ? s.hidden : []).filter((k) => known(k)), ...since])];
+  for (const k of builtInKeys) if (!order.includes(k) && !removed.includes(k)) order.push(k);
   const labels: Record<string, string> = {};
   for (const [k, v] of Object.entries(s.labels && typeof s.labels === "object" ? s.labels : {})) {
     if (builtInKeys.includes(k) && typeof v === "string" && v.trim()) labels[k] = v.trim();
   }
-  return { order: [...order, ...since], hidden, labels, added };
+  return { order, labels, added, removed };
 }
 
-// What's kept for a type: none when it's Frank's own as they come, so a
-// type left alone follows Frank's columns as they change.
-export function columnsToStore(draft: ColumnsDraft, builtInKeys: string[], defaultHidden: string[]): ColumnsDraft | null {
-  const std = standardColumns(builtInKeys, defaultHidden);
-  const same =
-    draft.order.join() === std.order.join() &&
-    [...draft.hidden].sort().join() === [...std.hidden].sort().join() &&
-    Object.keys(draft.labels).length === 0 &&
-    Object.keys(draft.added).length === 0;
-  return same ? null : draft;
+// A new project of the type: all its columns, every one ticked (decided
+// directly, 7 Dec 2026).
+export function projectStart(type: TypeColumns): ColumnsDraft {
+  return { order: [...type.order], hidden: [], labels: { ...type.labels }, added: { ...type.added } };
+}
+
+// What's saved on the new project: the step as left, with Frank's columns
+// the type took out kept at the end, unticked, so its table's Columns
+// picker can still bring one back.
+export function projectColumns(draft: ColumnsDraft, removed: string[]): ColumnsDraft {
+  const extra = removed.filter((k) => !draft.order.includes(k));
+  return { ...draft, order: [...draft.order, ...extra], hidden: [...new Set([...draft.hidden, ...extra])] };
 }
 
 // A custom column's key is its first name slugged, with a suffix

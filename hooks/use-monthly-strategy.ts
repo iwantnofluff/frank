@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
-import type { StrategyFields } from "@/lib/monthly-strategy";
+import { STRATEGY_FIELDS, type ExtraField, type StrategyFields } from "@/lib/monthly-strategy";
 
 // A client's monthly strategies (phase78): every month written so far,
 // newest first. RLS: anyone who can see the client reads; the team writes.
@@ -13,9 +13,13 @@ export interface MonthlyStrategyRow extends StrategyFields {
   updated_at: string;
   // Archived (phase79): out of the Active list, still followed when drafting.
   archived_at: string | null;
+  // The workspace's own fields (phase197): the text by field id, and the
+  // filled ones named.
+  extra: Record<string, string>;
+  extra_fields: ExtraField[];
 }
 
-const COLUMNS = "id, month, objective, key_messages, themes, offers, key_dates, notes, updated_at, archived_at";
+const COLUMNS = "id, month, objective, key_messages, themes, offers, key_dates, notes, extra, extra_fields, updated_at, archived_at";
 
 export function useMonthlyStrategies(clientId: string) {
   return useQuery({
@@ -39,16 +43,19 @@ export function useMonthlyStrategies(clientId: string) {
 export function useSaveMonthlyStrategy(clientId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ month, fields }: { month: string; fields: StrategyFields }) => {
+    mutationFn: async ({ month, fields, extra }: { month: string; fields: StrategyFields; extra: Record<string, string> }) => {
       const supabase = createClient();
       const {
         data: { user },
       } = await signedInUser(supabase);
-      const clean = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v?.trim() ? v.trim() : null]));
+      // Its six fields only: the row it was drafted from carries more.
+      const clean = Object.fromEntries(STRATEGY_FIELDS.map(({ key }) => [key, fields[key]?.trim() ? fields[key]!.trim() : null]));
+      // The workspace's own, emptied ones left out.
+      const cleanExtra = Object.fromEntries(Object.entries(extra).flatMap(([k, v]) => (v?.trim() ? [[k, v.trim()]] : [])));
       const { data, error } = await supabase
         .from("client_monthly_strategies")
         .upsert(
-          { client_id: clientId, month, ...clean, updated_by: user?.id ?? null, updated_at: new Date().toISOString() },
+          { client_id: clientId, month, ...clean, extra: cleanExtra, updated_by: user?.id ?? null, updated_at: new Date().toISOString() },
           { onConflict: "client_id,month" },
         )
         .select("id");

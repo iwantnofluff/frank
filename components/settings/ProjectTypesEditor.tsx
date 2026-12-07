@@ -13,8 +13,8 @@ import {
 } from "@/hooks/use-project-types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
-import { ColumnsDraftEditor, builtInColumns } from "@/components/project/ColumnsDraftEditor";
-import { columnsToStore, typeColumns, type ColumnsDraft } from "@/lib/project-type-columns";
+import { TypeColumnsEditor, builtInColumns } from "@/components/project/ColumnsDraftEditor";
+import { typeColumns, type TypeColumns } from "@/lib/project-type-columns";
 import { errorMessage } from "@/lib/errors";
 
 const KINDS: { delivery: Delivery; label: string; example: string }[] = [
@@ -63,12 +63,9 @@ function TypeName({ type, onRename }: { type: ProjectType; onRename: (name: stri
 
 // What a type's columns come to, in a few words.
 function summary(type: ProjectType): string {
-  if (!type.columns) return "Frank's standard columns";
-  const b = builtInColumns(type.delivery);
-  const d = typeColumns(b.keys, b.hidden, type.columns);
-  const own = Object.keys(d.added).length;
-  const shown = d.order.filter((k) => !d.hidden.includes(k)).length;
-  return `${shown} of ${d.order.length} columns shown${own ? `, ${own} of its own` : ""}`;
+  const t = typeColumns(builtInColumns(type.delivery).keys, type.columns);
+  const own = Object.keys(t.added).length;
+  return `${t.order.length} columns${own ? `, ${own} of its own` : ""}`;
 }
 
 // The workspace's project types under each kind (phase196, decided directly
@@ -221,14 +218,14 @@ export function ProjectTypesEditor({ agencyId, canManage }: { agencyId: string |
   );
 }
 
-// A type's default columns, as the New Project window's Columns step
-// (ColumnsDraftEditor), saved with Save. Only new projects of the type
-// start from them (decided directly, 6 Dec 2026).
+// A type's columns, names only (TypeColumnsEditor), saved with Save: what's
+// set here is the type's default, nothing of Frank's assumed, and each new
+// project of the type picks which it shows as it's made (decided directly,
+// 7 Dec 2026). Projects already made keep their own.
 function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () => void }) {
   const b = builtInColumns(type.delivery);
-  const [draft, setDraft] = useState<ColumnsDraft>(() => typeColumns(b.keys, b.hidden, type.columns));
+  const [draft, setDraft] = useState<TypeColumns>(() => typeColumns(b.keys, type.columns));
   const save = useSetProjectTypeColumns();
-  const shown = draft.order.filter((k) => !draft.hidden.includes(k)).length;
   return (
     <Modal
       hideCloseButton
@@ -237,12 +234,7 @@ function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () =>
       onClose={onClose}
       footer={
         <>
-          <span className="grow">
-            {shown} of {draft.order.length} columns shown
-          </span>
-          <button type="button" className="btn" onClick={() => setDraft(typeColumns(b.keys, b.hidden, null))}>
-            Use Frank&rsquo;s Standard
-          </button>
+          <span className="grow">{draft.order.length} columns</span>
           <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
@@ -250,7 +242,7 @@ function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () =>
             type="button"
             className="btn primary"
             disabled={save.isPending}
-            onClick={() => save.mutate({ id: type.id, columns: columnsToStore(draft, b.keys, b.hidden) }, { onSuccess: onClose })}
+            onClick={() => save.mutate({ id: type.id, columns: draft }, { onSuccess: onClose })}
           >
             {save.isPending ? "Saving…" : "Save"}
           </button>
@@ -258,10 +250,10 @@ function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () =>
       }
     >
       <p className="sub" style={{ marginTop: 0 }}>
-        A new {type.name} project starts with these columns: drag to reorder, rename any, untick any it doesn&rsquo;t need,
-        or add its own. They can still be changed for each project as it&rsquo;s made. Projects already made keep their own.
+        The columns a {type.name} project has: drag to reorder, rename any, remove any, or add your own. Which of them a
+        project shows is chosen as it&rsquo;s made. Projects already made keep their own.
       </p>
-      <ColumnsDraftEditor delivery={type.delivery} draft={draft} onChange={setDraft} />
+      <TypeColumnsEditor delivery={type.delivery} draft={draft} onChange={setDraft} />
       {save.error && <p className="autherr">{errorMessage(save.error, "Couldn't save the columns")}</p>}
     </Modal>
   );
