@@ -8016,6 +8016,24 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Ask Frank and Help each open with a line, no repeated title (1.153.1)
+
+Asked directly: Ask Frank's start no longer repeats "Ask Frank" under the header, and opens with "Ask how to do something in Frank, or about your team, clients, projects and posts." A client's people still get "Ask how to do something in Frank." Help's start has a line of its own to match: "Find out how to do something in Frank: search the topics, or browse them below."
+
+**Verified**: looked at both at 1440px. `ask-frank` checks both lines and that there's no title under Ask Frank's header. `header` and `frank-tour` pass.
+
+## Add Feedback in Internal Feedback, for the team (1.153.1)
+
+Asked directly: an Add Feedback button always in the Internal Feedback column, going straight to the comments. For the team, on every post not archived, whatever its stage and whether it has feedback yet, under the latest feedback or on its own. It opens the post with the comment box focused (`?compose=1`), as a client's Add Feedback in Client Feedback does. The team has none in Client Feedback. The Project table has no feedback columns.
+
+**Verified**: `client-feedback-button`'s team test, which said the team had no Add Feedback, now checks a post In Production has exactly one, in the Internal Feedback column, opening the post with the comment box focused. `concept-approval`, `mobile-project`, `project-calendar`, `table-columns`, `view-filters` and `project-panel` pass.
+
+## Update Team in the Team cells (1.153.1)
+
+Asked directly: an Update Team button in the table's Team cells, as the Post Name has. Under a post's team, for the team only, on both project tables, it opens the post's Edit window at the Team field, as Add Team already did for an empty cell. When everyone who could be added is already on the post, the field had no + Add box to land on, so the window opened without the cursor anywhere. The field itself now takes the focus then.
+
+**Verified**: looked at a Team cell with its Update Team. `project-calendar` now sets a post's team, then checks Update Team is under the name and opens the window focused on the Team field, with everyone already on the post.
+
 ## Things to try in Ask Frank, and no box in Help (1.153.0)
 
 Asked directly: take "Ask Frank anything" out of Help, and give two or three examples of what someone might actually ask, one with a placeholder for a person's name, as a dropdown if that's not a big build. It wasn't.

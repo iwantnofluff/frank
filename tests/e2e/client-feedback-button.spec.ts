@@ -31,15 +31,30 @@ test("a client's only table buttons are Add Feedback and Approve Concept, into t
   await expect(page.getByPlaceholder("Add a comment…")).toBeFocused({ timeout: 15_000 });
 });
 
-test("the team has no Add Feedback on the table", async ({ page, frank }) => {
+// The team's Add Feedback (direct instruction, 8 Dec 2026): in Internal
+// Feedback, always, whatever the stage and whether there's feedback yet,
+// straight to the post's comment box; none in Client Feedback.
+test("the team has Add Feedback in Internal Feedback, always, into the comment box", async ({ page, frank }) => {
   test.setTimeout(90_000);
-  await frank.createCreativeAtStage(4, "Review Post");
+  const concept = await frank.createCreativeAtStage(2, "Production Post");
   await frank.loginAsStaff(page);
   await page.goto(`/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty");
   await goToMonth(page, "March 2027");
-  await expect(page.locator("tr[data-row]", { hasText: "Review Post" })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("link", { name: "Add Feedback" })).toHaveCount(0);
+  const row = page.locator("tr[data-row]", { hasText: "Production Post" });
+  await expect(row).toBeVisible({ timeout: 15_000 });
+  // One a post, under the team's own feedback column.
+  const add = row.getByRole("link", { name: "Add Feedback" });
+  await expect(add).toHaveCount(1);
+  const col = await add.evaluate((el) => {
+    const td = el.closest("td")!;
+    const th = td.closest("table")!.querySelectorAll("thead th")[[...td.parentElement!.children].indexOf(td)];
+    return th?.textContent ?? "";
+  });
+  expect(col).toContain("Internal Feedback");
+  await add.click();
+  await page.waitForURL(new RegExp(`/creatives/${concept}$`));
+  await expect(page.getByPlaceholder("Add a comment…")).toBeFocused({ timeout: 15_000 });
 });
 
 // Written in the cell itself (direct instruction): a new comment on the

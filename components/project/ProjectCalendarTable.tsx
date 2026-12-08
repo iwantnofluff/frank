@@ -1941,8 +1941,11 @@ export function ProjectCalendarTable({
                                     // Add Feedback (direct instruction): a client's only,
                                     // into the post's comment box, while they can comment
                                     // (Concept or Client Review, phase168).
+                                    // Internal Feedback's, the team's, always (direct
+                                    // instruction, 8 Dec 2026): straight to the comments.
                                     add={
-                                      key === "clientFeedback" && !isStaff && !c.archived_at && (c.stage === 1 || c.stage === 4)
+                                      (key === "clientFeedback" && !isStaff && !c.archived_at && (c.stage === 1 || c.stage === 4)) ||
+                                      (key === "internalFeedback" && isStaff && !c.archived_at)
                                         ? { href: `/creatives/${c.id}?compose=1`, label: "Add Feedback" }
                                         : undefined
                                     }

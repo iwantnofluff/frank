@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.153.1",
+    date: "2026-12-08",
+    title: "Update Team and Add Feedback in the table",
+    changes: [
+      "In the table, a post's Team has Update Team, opening the post's Edit window at its Team.",
+      "Internal Feedback always has Add Feedback for your team, straight to the post's comment box.",
+      "Ask Frank and Help each open with a line on what they're for, without repeating their name.",
+    ],
+  },
+  {
     version: "1.153.0",
     date: "2026-12-08",
     title: "Ask Frank, its own button",
