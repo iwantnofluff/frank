@@ -22,7 +22,7 @@ import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
 import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { ReviewBrief } from "./ReviewBrief";
-import { MomentBadge } from "./MomentBadge";
+import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
 import { GuestComposer } from "./GuestComposer";
 import { LinkHelp } from "./LinkHelp";
@@ -252,7 +252,12 @@ export function DesktopReview({
                   <p className="sub">No comments yet.</p>
                 )}
                 {active?.comments.map((c) => (
-                  <div className={`cmt${controller.highlightedCommentId === c.id ? " act" : ""}${c.id.startsWith("pending-") ? " pending" : ""}`} key={c.id}>
+                  <div
+                    className={`cmt${controller.highlightedCommentId === c.id ? " act" : ""}${c.id.startsWith("pending-") ? " pending" : ""}`}
+                    key={c.id}
+                    onClick={pickFromCard(c, controller)}
+                    style={pickComment(c, controller) ? { cursor: "pointer" } : undefined}
+                  >
                     <div className="cmt-h">
                       <LinkCommentHead comment={c} avatarClass="who" clientName={clientName} agencyName={agencyName} />
                     </div>

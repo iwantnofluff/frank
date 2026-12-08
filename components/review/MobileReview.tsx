@@ -16,7 +16,7 @@ import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { QuickCommentBar, QuickCommentContext } from "./QuickComment";
 import { LinkHelp } from "./LinkHelp";
 import { ReviewBrief } from "./ReviewBrief";
-import { MomentBadge } from "./MomentBadge";
+import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
 import { GuestComposer } from "./GuestComposer";
 import { STAGE } from "@/lib/stage-labels";
@@ -237,6 +237,8 @@ export function MobileReview({
               <div
                 className={`m-cmt${controller.highlightedCommentId === c.id ? " act" : ""}${c.id.startsWith("pending-") ? " pending" : ""}`}
                 key={c.id}
+                onClick={pickFromCard(c, controller)}
+                style={pickComment(c, controller) ? { cursor: "pointer" } : undefined}
               >
                 <div className="ch">
                   <LinkCommentHead comment={c} avatarClass="av" clientName={clientName} agencyName={agencyName} />

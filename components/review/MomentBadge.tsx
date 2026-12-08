@@ -3,6 +3,35 @@
 import type { SharedCreative } from "@/hooks/use-shared-review";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { commentTime, formatVideoTime, isPinAnchor, isRegionAnchor } from "@/lib/annotations";
+import { scrollToPost } from "@/components/creative-review/CommentsPanel";
+
+// The whole comment picks its pin, area or moment, not only its badge
+// (direct instruction, 8 Dec 2026: it took two clicks); a pin or area on a
+// phone brings the artwork into view. Nothing for a comment with neither,
+// or one on an earlier version.
+export function pickFromCard(comment: SharedCreative["comments"][number], controller: ReviewController) {
+  const pick = pickComment(comment, controller);
+  if (!pick) return undefined;
+  // Not a click on something of its own (Edit, a link, the badge).
+  return (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest("button, a, textarea, input, select")) return;
+    pick();
+  };
+}
+
+export function pickComment(comment: SharedCreative["comments"][number], controller: ReviewController): (() => void) | undefined {
+  const anchor = comment.anchor;
+  if (isPinAnchor(anchor) || isRegionAnchor(anchor)) {
+    if (!comment.on_shown_version) return undefined;
+    return () => {
+      controller.selectComment(comment.id, commentTime(anchor), anchor.slide);
+      requestAnimationFrame(() => scrollToPost());
+    };
+  }
+  const t = commentTime(anchor);
+  if (t === null) return undefined;
+  return () => controller.selectComment(comment.id, t, (comment.anchor as { slide?: number } | null)?.slide);
+}
 
 // On the review link, a comment made at a moment in the video shows it
 // ("0:12"); clicking goes to that moment.
@@ -33,7 +62,7 @@ export function MomentBadge({
         type="button"
         className="anchor pin-a"
         aria-label={`Show ${label}`}
-        onClick={() => controller.selectComment(comment.id, commentTime(anchor), anchor.slide)}
+        onClick={pickComment(comment, controller)}
       >
         {icon}
         {label}

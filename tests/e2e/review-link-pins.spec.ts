@@ -205,9 +205,52 @@ test("a pin or area glows until its comment's resolved", async ({ page, frank })
   expect(await glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
   expect(await glows(".annot-region .annot-n")).toEqual([["3", "annot-glow"]]);
   expect(await page.locator(".annot-pin").first().evaluate((e) => e.getBoundingClientRect().width)).toBe(48);
+  // Outward only (direct instruction, 8 Dec 2026): while it's still seen, the
+  // ring never shrinks; it restarts in the middle only once faded out.
+  const ring: { spread: number; alpha: number }[] = [];
+  for (let i = 0; i < 30; i++) {
+    ring.push(
+      await page.locator(".annot-pin").first().evaluate((e) => {
+        const m = getComputedStyle(e).boxShadow.match(/rgba\(0, 123, 255, ([\d.]+)\) 0px 0px 0px ([\d.]+)px/);
+        return { spread: m ? +m[2] : 0, alpha: m ? +m[1] : 0 };
+      }),
+    );
+    await page.waitForTimeout(80);
+  }
+  for (let i = 1; i < ring.length; i++) {
+    if (ring[i].spread < ring[i - 1].spread) expect(ring[i - 1].alpha).toBeLessThan(0.05);
+  }
 
   const token = await frank.createSharedLink();
   await page.goto(`/review/${token}`);
   await expect(page.locator(".annot-pin")).toHaveCount(2, { timeout: 20_000 });
   expect(await glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
 });
+
+// One click on a comment picks its pin (reported directly, 8 Dec 2026: it
+// took two): anywhere on the comment, not only its badge, on the post's
+// page and the link; on a phone the artwork comes into view, the pin in it.
+for (const where of ["post", "link"] as const)
+  for (const width of [1440, 390])
+    test(`one click on a comment picks its pin: ${where}, ${width}px`, async ({ page, frank }) => {
+      test.setTimeout(90_000);
+      const { versionId } = await artwork(frank);
+      const staff = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+      await staff.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+      const me = (await staff.auth.getUser()).data.user!.id;
+      for (const [n, x] of [[1, 0.3], [2, 0.7]] as const)
+        await staff.from("comments").insert({ agency_id: frank.agencyId, creative_id: frank.creativeId, creative_version_id: versionId, body: `Pin comment ${n}`, visibility: "public", anchor: { type: "pin", x, y: 0.4, n }, author_id: me });
+      await page.setViewportSize({ width, height: width > 900 ? 900 : 844 });
+      if (where === "post") {
+        await frank.loginAsStaff(page);
+        await page.goto(`/creatives/${frank.creativeId}`);
+      } else await page.goto(`/review/${await frank.createSharedLink()}`);
+      await expect(page.locator(".annot-pin")).toHaveCount(2, { timeout: 20_000 });
+      const comment = page.locator(".cmt, .m-cmt", { hasText: "Pin comment 2" }).last();
+      await comment.scrollIntoViewIfNeeded();
+      // Its name, not its Pin 2 badge.
+      await comment.locator(".cmt-h, .ch").first().click();
+      const pin = page.locator(".annot-pin.act");
+      await expect(pin).toHaveText("2");
+      await expect(pin).toBeInViewport();
+    });

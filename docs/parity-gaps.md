@@ -8016,6 +8016,18 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## One click on a comment goes to its pin (1.154.4)
+
+Reported directly: clicking a comment to go to its pin or area took two clicks. Two causes, by trying it. On a review link, clicking a comment did nothing; only its small "Pin 2" badge picked the pin, so it took a second click. Now anywhere on the comment does, on a computer and a phone (not its own buttons, links or boxes, such as Edit). On a phone, on the post's page and the link, picking it lit the pin but then scrolled the page to the comment, leaving the pin off the top of the screen, and clicking again didn't bring it back. A comment with a pin or area picked from the list now brings the artwork into view instead, and its badge does the same. On a computer the post's page already took one click and still does.
+
+**Verified**: before, on a 390px phone the lit pin ended 257px (post) and 190px (link) above the screen after a click. Now, clicking a comment's name once on the post's page and the link, at 1440px and 390px, lights its pin and has it in view. `review-link-pins` gains this as four tests. `carousel`, `video-review`, `mobile-post`, `shared-review-public`, `comment-resolve`, `comment-edit`, `comment-delete` and `creative-review` pass (one link test timed out under load and passed alone).
+
+## The pin glow pulses outward only (1.154.4)
+
+Reported directly: the glow went in again as well as out. Its ring grew and faded by 60% of the way, then shrank back to the middle as it faded in. It now only grows from the middle to 14px as it fades, then starts again from the middle once already faded out, so the restart isn't seen. Every 1.6 seconds (was 1.8).
+
+**Verified**: sampled every 80ms over two cycles: the ring grows 0 to 14px as it fades from 0.55 to 0, then starts again at the middle. `review-link-pins`' glow test now checks the ring never shrinks while it can still be seen.
+
 ## A post's Team shows each person's role (1.154.3)
 
 Asked directly: in the post's window, the Team dropdown and the people already picked beside it show each person's role after their name. It's their role on the project: the one set there, else their role type (phase205). On their chip it's "E2E Staff (Content)", the role quieter; in + Add someone, "Dana Design (Design)". Someone with neither shows their name alone. The table's new-post row keeps its picker as it was.

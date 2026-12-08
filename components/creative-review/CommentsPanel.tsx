@@ -17,7 +17,7 @@ import { COPY_FIELD_LABELS } from "@/lib/formats";
 import { errorMessage } from "@/lib/errors";
 import { CommentWhen } from "./CommentWhen";
 import { CommentBody, EditCommentButton } from "./CommentBody";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { CLIENT_SOURCES, viaText } from "@/lib/comment-for-client";
 import { formatWhen, initialsOf } from "@/lib/comment-display";
 import { useProjectTeam, type TeamMember } from "@/hooks/use-project-discussion";
@@ -840,8 +840,14 @@ export function CommentsPanel({
     if (mode) scrollToPost();
   };
 
+  const pickedFromList = useRef<string | null>(null);
   useEffect(() => {
     if (!highlightedCommentId) return;
+    // Picked from the list itself: the artwork's brought into view instead.
+    if (pickedFromList.current === highlightedCommentId) {
+      pickedFromList.current = null;
+      return;
+    }
     // On a phone the page scrolls, and the comment comes to its middle,
     // clear of the bar along the foot (direct instruction, 7 Dec 2026:
     // a notification opens at its comment).
@@ -963,7 +969,15 @@ export function CommentsPanel({
             selectable={!!versionTagOf(thread)?.old || elsewhere(thread)}
             clientName={clientName}
             team={team}
-            onSelect={() => onHighlight?.(thread.id)}
+            onSelect={() => {
+              // A pin or area picked from the list (direct instruction, 8
+              // Dec 2026: one click): on a phone, the artwork comes into
+              // view, not the comment already in front of them.
+              const onArt = isPinAnchor(thread.anchor) || isRegionAnchor(thread.anchor);
+              if (onArt) pickedFromList.current = thread.id;
+              onHighlight?.(thread.id);
+              if (onArt) requestAnimationFrame(() => scrollToPost());
+            }}
             slack={slack}
             onReply={(body, visibility, mentions, client, sendToSlack) =>
               createComment.mutateAsync({

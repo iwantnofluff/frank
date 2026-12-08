@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.154.4",
+    date: "2026-12-08",
+    title: "One click to a pin",
+    changes: [
+      "Clicking a comment goes to its pin or area in one click: anywhere on the comment on review links, and on a phone the artwork comes into view.",
+      "A pin's glow pulses outward only.",
+    ],
+  },
+  {
     version: "1.154.3",
     date: "2026-12-08",
     title: "Bigger pins that glow; roles in Team",
