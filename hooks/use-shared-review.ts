@@ -71,6 +71,8 @@ export interface SharedCreative {
     // Made on the artwork version the link shows, so its pin or area is
     // drawn there (phase184).
     on_shown_version?: boolean;
+    // Resolved by the team: its pin or area stops glowing.
+    resolved?: boolean;
     // When its author last changed it (phase75).
     edited_at?: string | null;
   }[];

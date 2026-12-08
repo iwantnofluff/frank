@@ -9357,20 +9357,21 @@ a.inlink {
 .annot-layer.active {
   cursor: crosshair;
 }
+/* Twice the size they were (direct instruction, 8 Dec 2026: too small). */
 .annot-pin {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 24px;
-  height: 24px;
+  width: 48px;
+  height: 48px;
   border-radius: 50% 50% 50% 0;
   background: var(--action);
   color: #fff;
-  font-size: 12.2px;
+  font-size: 20px;
   font-weight: 700;
   display: grid;
   place-items: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  border: 2px solid #fff;
+  border: 3px solid #fff;
 }
 .annot-pin.act {
   background: var(--amber);
@@ -9391,18 +9392,50 @@ a.inlink {
 }
 .annot-region .annot-n {
   position: absolute;
-  top: -10px;
-  left: -10px;
-  width: 20px;
-  height: 20px;
+  top: -20px;
+  left: -20px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--action);
   color: #fff;
-  font-size: 11.7px;
+  font-size: 18px;
   font-weight: 700;
   display: grid;
   place-items: center;
-  border: 2px solid #fff;
+  border: 3px solid #fff;
+}
+/* Until its comment's resolved, it glows (direct instruction, 8 Dec
+   2026): a soft ring that swells and fades. Still for anyone who's asked
+   for less motion. */
+@keyframes annot-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      0 0 0 0 rgba(0, 123, 255, 0.55);
+  }
+  60% {
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      0 0 0 14px rgba(0, 123, 255, 0);
+  }
+}
+.annot-pin.open,
+.annot-region.open .annot-n {
+  animation: annot-glow 1.8s ease-out infinite;
+}
+.annot-region.open {
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.15);
+}
+@media (prefers-reduced-motion: reduce) {
+  .annot-pin.open,
+  .annot-region.open .annot-n {
+    animation: none;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      0 0 0 5px rgba(0, 123, 255, 0.3);
+  }
 }
 
 /* Text highlighting on the caption */

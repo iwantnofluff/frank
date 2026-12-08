@@ -181,3 +181,33 @@ test("on a phone the link's Pin and Area row stands clear of the comment box", a
   await page.goto(`/review/${token}`);
   await clear();
 });
+
+// Twice the size they were, glowing until their comment's resolved (direct
+// instruction, 8 Dec 2026), on the post's page and the link alike.
+test("a pin or area glows until its comment's resolved", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const { versionId } = await artwork(frank);
+  const staff = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await staff.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const me = (await staff.auth.getUser()).data.user!.id;
+  const mk = async (body: string, anchor: object) =>
+    (await staff.from("comments").insert({ agency_id: frank.agencyId, creative_id: frank.creativeId, creative_version_id: versionId, body, visibility: "public", anchor, author_id: me }).select("id").single()).data!.id as string;
+  await mk("Open pin", { type: "pin", x: 0.3, y: 0.3, n: 1 });
+  const done = await mk("Done pin", { type: "pin", x: 0.7, y: 0.3, n: 2 });
+  await mk("Open area", { type: "region", x: 0.2, y: 0.6, w: 0.3, h: 0.2, n: 3 });
+  await admin.from("comments").update({ resolved_at: new Date().toISOString() }).eq("id", done);
+  const glows = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => [e.textContent?.trim(), getComputedStyle(e).animationName]));
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await frank.loginAsStaff(page);
+  await page.goto(`/creatives/${frank.creativeId}`);
+  await expect(page.locator(".annot-pin")).toHaveCount(2, { timeout: 20_000 });
+  expect(await glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
+  expect(await glows(".annot-region .annot-n")).toEqual([["3", "annot-glow"]]);
+  expect(await page.locator(".annot-pin").first().evaluate((e) => e.getBoundingClientRect().width)).toBe(48);
+
+  const token = await frank.createSharedLink();
+  await page.goto(`/review/${token}`);
+  await expect(page.locator(".annot-pin")).toHaveCount(2, { timeout: 20_000 });
+  expect(await glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
+});

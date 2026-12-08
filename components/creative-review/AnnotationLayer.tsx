@@ -7,9 +7,12 @@ export type ToolMode = "pin" | "region" | null;
 
 interface PinMarker extends PinAnchor {
   commentId: string;
+  // Its comment resolved: it stops glowing (direct instruction, 8 Dec 2026).
+  resolved?: boolean;
 }
 interface RegionMarker extends RegionAnchor {
   commentId: string;
+  resolved?: boolean;
 }
 
 // Coordinates are computed from getBoundingClientRect() at the moment of
@@ -108,7 +111,7 @@ export function AnnotationLayer({
         <button
           key={p.commentId}
           type="button"
-          className={`annot-pin${highlightedCommentId === p.commentId ? " act" : ""}`}
+          className={`annot-pin${highlightedCommentId === p.commentId ? " act" : ""}${p.resolved ? "" : " open"}`}
           style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
           onClick={(e) => {
             e.stopPropagation();
@@ -123,7 +126,7 @@ export function AnnotationLayer({
         <button
           key={r.commentId}
           type="button"
-          className={`annot-region${highlightedCommentId === r.commentId ? " act" : ""}`}
+          className={`annot-region${highlightedCommentId === r.commentId ? " act" : ""}${r.resolved ? "" : " open"}`}
           style={{
             left: `${r.x * 100}%`,
             top: `${r.y * 100}%`,

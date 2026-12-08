@@ -31,7 +31,7 @@ export function useTeamMarks(creativeId: string | undefined, enabled: boolean) {
   const marks: ReviewMark[] | undefined = enabled
     ? (comments ?? []).flatMap((c) =>
         latestVersionId && c.creative_version_id === latestVersionId && (isPinAnchor(c.anchor) || isRegionAnchor(c.anchor))
-          ? [{ commentId: c.id, anchor: c.anchor as PinAnchor | RegionAnchor }]
+          ? [{ commentId: c.id, anchor: c.anchor as PinAnchor | RegionAnchor, resolved: !!c.resolved_at }]
           : [],
       )
     : undefined;

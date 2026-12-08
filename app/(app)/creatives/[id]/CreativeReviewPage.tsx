@@ -456,10 +456,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
     );
     const pins = forVersion
       .filter((c) => isPinAnchor(c.anchor))
-      .map((c) => ({ ...(c.anchor as PinAnchor), commentId: c.id }));
+      .map((c) => ({ ...(c.anchor as PinAnchor), commentId: c.id, resolved: !!c.resolved_at }));
     const regions = forVersion
       .filter((c) => isRegionAnchor(c.anchor))
-      .map((c) => ({ ...(c.anchor as RegionAnchor), commentId: c.id }));
+      .map((c) => ({ ...(c.anchor as RegionAnchor), commentId: c.id, resolved: !!c.resolved_at }));
     // Numbered across every slide, so slide 2's first pin follows slide 1's.
     const nextAnnotationNumber =
       onVersion.filter((c) => isPinAnchor(c.anchor) || isRegionAnchor(c.anchor)).length + 1;

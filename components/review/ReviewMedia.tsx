@@ -21,6 +21,7 @@ import { QuickCommentButton } from "./QuickComment";
 export interface ReviewMark {
   commentId: string;
   anchor: PinAnchor | RegionAnchor;
+  resolved?: boolean;
 }
 
 // Whether a post has a picture to place a pin or area on (a video takes a
@@ -101,7 +102,7 @@ export function ReviewMedia({
     marks ??
     active.comments.flatMap((c) =>
       c.on_shown_version && (isPinAnchor(c.anchor) || isRegionAnchor(c.anchor))
-        ? [{ commentId: c.id, anchor: c.anchor as PinAnchor | RegionAnchor }]
+        ? [{ commentId: c.id, anchor: c.anchor as PinAnchor | RegionAnchor, resolved: !!c.resolved }]
         : [],
     );
   const position = slide?.position ?? at + 1;
@@ -170,8 +171,8 @@ export function ReviewMedia({
             return (
               <AnnotationLayer
                 mode={paused && shown && canPlace ? controller.toolMode : null}
-                pins={frameMarks.flatMap((m) => (m.anchor.type === "pin" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
-                regions={frameMarks.flatMap((m) => (m.anchor.type === "region" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
+                pins={frameMarks.flatMap((m) => (m.anchor.type === "pin" ? [{ ...m.anchor, commentId: m.commentId, resolved: m.resolved }] : []))}
+                regions={frameMarks.flatMap((m) => (m.anchor.type === "region" ? [{ ...m.anchor, commentId: m.commentId, resolved: m.resolved }] : []))}
                 nextNumber={allMarks.length + 1}
                 highlightedCommentId={controller.highlightedCommentId}
                 draft={paused && draft && near(draft) ? draft : null}
@@ -204,8 +205,8 @@ export function ReviewMedia({
           <QuickCommentButton className="over-image" />
           <AnnotationLayer
             mode={shown && canPlace ? controller.toolMode : null}
-            pins={here.flatMap((m) => (m.anchor.type === "pin" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
-            regions={here.flatMap((m) => (m.anchor.type === "region" ? [{ ...m.anchor, commentId: m.commentId }] : []))}
+            pins={here.flatMap((m) => (m.anchor.type === "pin" ? [{ ...m.anchor, commentId: m.commentId, resolved: m.resolved }] : []))}
+            regions={here.flatMap((m) => (m.anchor.type === "region" ? [{ ...m.anchor, commentId: m.commentId, resolved: m.resolved }] : []))}
             // Shown on the one placed until it's posted; the saved one is
             // numbered by the database, after every pin and area on the
             // version.
