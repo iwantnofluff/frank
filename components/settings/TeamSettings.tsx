@@ -7,6 +7,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useClientMembers, type ClientMemberRow } from "@/hooks/use-client-members";
+import { teamRoleLabel } from "@/lib/team-roles";
 import { useTeamMembers, type TeamMemberRow } from "@/hooks/use-team-members";
 import { useStaffClientAccess } from "@/hooks/use-staff-client-access";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
@@ -254,10 +255,22 @@ export function TeamSettings({ view }: { view: View }) {
   // The one list (direct instruction): the team in role order, then each
   // client's people by client and name; or as picked.
   const teamCount = members?.length ?? 0;
-  const clientCount = canSeeAccess ? (clientMembers?.length ?? 0) : 0;
+  // One a person (reported directly, 8 Dec 2026: someone on two clients
+  // showed twice), each with their clients.
+  const clientPeople = (() => {
+    const byPerson = new Map<string, ClientMemberRow[]>();
+    for (const m of clientMembers ?? []) {
+      if (!byPerson.has(m.user_id)) byPerson.set(m.user_id, []);
+      byPerson.get(m.user_id)!.push(m);
+    }
+    return [...byPerson.values()].map((ms) =>
+      ms.sort((a, b) => (clientName.get(a.client_id) ?? "").localeCompare(clientName.get(b.client_id) ?? "")),
+    );
+  })();
+  const clientCount = canSeeAccess ? clientPeople.length : 0;
   type PeopleRow =
     | { kind: "team"; m: TeamMemberRow; name: string; added: string | null }
-    | { kind: "client"; m: ClientMemberRow; name: string; added: string | null };
+    | { kind: "client"; ms: ClientMemberRow[]; name: string; added: string | null };
   const peopleRows: PeopleRow[] = (() => {
     const team: PeopleRow[] = (members ?? []).map((m) => ({
       kind: "team",
@@ -265,14 +278,18 @@ export function TeamSettings({ view }: { view: View }) {
       name: m.user?.name || m.user?.email || "",
       added: addedAt(m),
     }));
-    const theirs: PeopleRow[] = (canSeeAccess ? (clientMembers ?? []) : [])
+    const theirs: PeopleRow[] = (canSeeAccess ? clientPeople : [])
       .slice()
       .sort(
         (a, b) =>
-          (clientName.get(a.client_id) ?? "").localeCompare(clientName.get(b.client_id) ?? "") ||
-          (a.user?.name ?? "").localeCompare(b.user?.name ?? ""),
+          (clientName.get(a[0].client_id) ?? "").localeCompare(clientName.get(b[0].client_id) ?? "") ||
+          (a[0].user?.name ?? "").localeCompare(b[0].user?.name ?? ""),
       )
-      .map((m) => ({ kind: "client", m, name: m.user?.name || m.user?.email || "", added: addedAt(m) }));
+      .map((ms) => {
+        // Added: when they were first added to any of them.
+        const dates = ms.map(addedAt).filter((d): d is string => !!d).sort();
+        return { kind: "client", ms, name: ms[0].user?.name || ms[0].user?.email || "", added: dates[0] ?? null };
+      });
     const rows = peopleFilter === "team" ? team : peopleFilter === "client" ? theirs : [...team, ...theirs];
     if (peopleSort === "default") return rows;
     const byName = (a: PeopleRow, b: PeopleRow) => a.name.localeCompare(b.name);
@@ -414,8 +431,11 @@ export function TeamSettings({ view }: { view: View }) {
                   />
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14.7, fontWeight: 500 }}>{m.user?.name ?? "—"}</div>
-                    {m.user?.designation && (
-                      <div style={{ fontSize: 13.2, color: "var(--muted)" }}>{m.user.designation}</div>
+                    {/* Their role type, then designation (direct instruction, 8 Dec 2026). */}
+                    {(teamRoleLabel(m.user?.team_role) || m.user?.designation) && (
+                      <div style={{ fontSize: 13.2, color: "var(--muted)" }}>
+                        {[teamRoleLabel(m.user?.team_role), m.user?.designation].filter(Boolean).join(" · ")}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -467,12 +487,49 @@ export function TeamSettings({ view }: { view: View }) {
               </div>
             );
             }
-            const m = row.m;
+            const ms = row.ms;
+            const m = ms[0];
             const name = m.user?.name || m.user?.email || "Someone";
             const email = m.user?.email ?? "";
-            const note = inviteNote(m, dataUpdatedAt);
+            const joined = ms.some((x) => x.accepted_at);
+            // Each client's own: removing them from it once joined (direct
+            // instruction), else its invite resent or revoked.
+            const many = ms.length > 1;
+            const extra = ms.flatMap((x) => {
+              const client = clientName.get(x.client_id) ?? undefined;
+              const from = many && client ? ` (${client})` : "";
+              return x.accepted_at
+                ? [
+                    {
+                      label: many && client ? `Remove from ${client}` : "Remove from Team",
+                      tone: "danger" as const,
+                      onClick: () => setRemoveTarget({ id: x.id, name, client }),
+                    },
+                  ]
+                : [
+                    {
+                      label: `Resend Invite${from}`,
+                      onClick: () =>
+                        resend.mutate(
+                          { membershipId: x.id, email, name },
+                          {
+                            onSuccess: (sent) => {
+                              setNotice(null);
+                              setResent(sent);
+                              void refetchClientMembers();
+                            },
+                          },
+                        ),
+                    },
+                    {
+                      label: `Revoke Invite${from}`,
+                      tone: "danger" as const,
+                      onClick: () => revoke.mutate(x.id, { onSuccess: () => setNotice(`Invite to ${email} revoked`) }),
+                    },
+                  ];
+            });
             return (
-              <div className="crow" data-kind="client" key={m.id} style={{ gridTemplateColumns: peopleColumns, columnGap: PEOPLE_GAP, cursor: "default" }}>
+              <div className="crow" data-kind="client" key={m.user_id} style={{ gridTemplateColumns: peopleColumns, columnGap: PEOPLE_GAP, cursor: "default" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                   <PersonAvatar
                     className="who"
@@ -484,66 +541,26 @@ export function TeamSettings({ view }: { view: View }) {
                   <div style={{ fontSize: 14.7, fontWeight: 500, minWidth: 0 }}>{m.user?.name ?? "—"}</div>
                 </div>
                 <div style={{ fontSize: 14.2, color: "var(--muted)", minWidth: 0, overflowWrap: "anywhere" }}>{email || "—"}</div>
-                <div style={{ fontSize: 14.2 }}>
-                  <Link className="clientlink" href={`/clients/${m.client_id}`}>
-                    {clientName.get(m.client_id) ?? "—"}
-                  </Link>
+                <div style={{ fontSize: 14.2, display: "flex", flexDirection: "column", gap: 2 }}>
+                  {ms.map((x) => (
+                    <span key={x.id}>
+                      <Link className="clientlink" href={`/clients/${x.client_id}`}>
+                        {clientName.get(x.client_id) ?? "—"}
+                      </Link>
+                      {many && !x.accepted_at && <span className="sub" style={{ margin: 0 }}> (invited)</span>}
+                    </span>
+                  ))}
                 </div>
-                <div style={{ fontSize: 14.2, color: "var(--muted)" }}>{addedOn(m)}</div>
+                <div style={{ fontSize: 14.2, color: "var(--muted)" }}>{row.added ? addedOn(ms.find((x) => addedAt(x) === row.added) ?? m) : addedOn(m)}</div>
                 <div>
-                  {m.accepted_at ? (
-                    // Removing them is their only action once they've joined
-                    // (direct instruction).
-                    <RoleMenu
-                      name={name}
-                      value="client"
-                      current="Client"
-                      options={[]}
-                      onPick={() => {}}
-                      extra={[
-                        {
-                          label: "Remove from Team",
-                          tone: "danger" as const,
-                          onClick: () =>
-                            setRemoveTarget({ id: m.id, name, client: clientName.get(m.client_id) ?? undefined }),
-                        },
-                      ]}
-                    />
-                  ) : (
-                    <RoleMenu
-                      name={name}
-                      value="client"
-                      current="Client"
-                      options={[]}
-                      onPick={() => {}}
-                      extra={[
-                        {
-                          label: "Resend Invite",
-                          onClick: () =>
-                            resend.mutate(
-                              { membershipId: m.id, email, name },
-                              {
-                                onSuccess: (sent) => {
-                                  setNotice(null);
-                                  setResent(sent);
-                                  void refetchClientMembers();
-                                },
-                              },
-                            ),
-                        },
-                        {
-                          label: "Revoke Invite",
-                          tone: "danger" as const,
-                          onClick: () =>
-                            revoke.mutate(m.id, { onSuccess: () => setNotice(`Invite to ${email} revoked`) }),
-                        },
-                      ]}
-                    />
-                  )}
+                  <RoleMenu name={name} value="client" current="Client" options={[]} onPick={() => {}} extra={extra} />
                 </div>
                 <div>
-                  <span className={`tag ${m.accepted_at ? "green" : "grey"}`}>{m.accepted_at ? "Active" : "Invited"}</span>
-                  {note && <div className={`invnote${note.late ? " late" : ""}`}>{note.text}</div>}
+                  <span className={`tag ${joined ? "green" : "grey"}`}>{joined ? "Active" : "Invited"}</span>
+                  {ms.map((x) => {
+                    const note = inviteNote(x, dataUpdatedAt);
+                    return note && <div key={x.id} className={`invnote${note.late ? " late" : ""}`}>{note.text}</div>;
+                  })}
                 </div>
               </div>
             );

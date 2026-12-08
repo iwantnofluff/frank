@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 // Members (direct instruction).
 export interface ClientMemberRow {
   id: string;
+  // The person (one row a client: someone on two clients has two).
+  user_id: string;
   client_id: string;
   accepted_at: string | null;
   invited_at: string | null;
@@ -25,7 +27,7 @@ export function useClientMembers(agencyId: string | undefined, enabled = true) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("memberships")
-        .select("id, client_id, accepted_at, invited_at, user:users!memberships_user_id_fkey(name, email)")
+        .select("id, user_id, client_id, accepted_at, invited_at, user:users!memberships_user_id_fkey(name, email)")
         .eq("agency_id", agencyId!)
         .not("client_id", "is", null)
         .is("removed_at", null);

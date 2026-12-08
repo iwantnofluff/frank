@@ -8016,6 +8016,12 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Team → Users: a client's person once, and role types under names (1.154.1)
+
+Reported directly: someone who is a Client of two clients showed twice in Workspace Settings → Team → Users, with the same name and email. A client's people get one membership a client (phase59), and the table listed memberships. It now lists people: one row each, their clients one a line (any not joined yet marked invited), added on the earliest, Active if they've joined any. Their menu holds each client's own action: Remove from that client once joined, else Resend or Revoke that client's invite, each naming the client when there's more than one. The Client count counts people. Asked directly as well: under each team member's name, their role type then designation ("Content · Head of Design").
+
+**Verified**: `team-manage` gains a test with the fixture's client person on a second client: one row, both clients listed, Client (1), and Remove from each in its menu; and the staff member's "Content · Head of Design". `settings-team.png` updated after its diff showed only "Content" under the staff member's name. `team-manage`, `client-invites`, `team-invite`, `people-below` and `add-to-client` pass (one timed out under load and passed alone).
+
 ## Role types, shown on every project (1.154.0)
 
 Asked directly: fill in everyone's Project Role from what they give when signing up or in, still editable per project, with a dropdown of generic kinds so different job titles fit. Decided directly:

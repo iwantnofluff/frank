@@ -23,6 +23,8 @@ export interface TeamMemberRow {
     email: string;
     designation: string | null;
     avatar_asset_id: string | null;
+    // Their role type (phase205).
+    team_role: string | null;
   } | null;
 }
 
@@ -37,7 +39,7 @@ export function useTeamMembers(agencyId: string | undefined) {
       // relationship was found"). Disambiguate explicitly.
       const { data, error } = await supabase
         .from("memberships")
-        .select("id, user_id, role, client_id, can_invite, accepted_at, invited_at, removed_at, user:users!memberships_user_id_fkey(name, email, designation, avatar_asset_id)")
+        .select("id, user_id, role, client_id, can_invite, accepted_at, invited_at, removed_at, user:users!memberships_user_id_fkey(name, email, designation, avatar_asset_id, team_role)")
         .eq("agency_id", agencyId!)
         .is("client_id", null) // agency staff only — client contacts aren't "the team"
         // Deactivated members stay listed (with Reactivate); Removed ones don't.

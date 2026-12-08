@@ -525,3 +525,29 @@ test("an Owner and an Admin remove a Client who has joined", async ({ page, fran
     await page.context().clearCookies();
   }
 });
+
+// Someone on two clients is one person (reported directly, 8 Dec 2026: they
+// showed twice), listed once with both clients, removable from each; and
+// the team's role types under their names.
+test("someone on two clients shows once with both, and the team's role types show under their names", async ({ page, frank }) => {
+  const clientUser = (await admin.from("users").select("id").eq("email", frank.clientEmail).single()).data!.id;
+  const { data: other } = await admin.from("clients").insert({ agency_id: frank.agencyId, name: "Another Client" }).select("id").single();
+  await admin.from("memberships").insert({ agency_id: frank.agencyId, user_id: clientUser, client_id: other!.id, role: "user", accepted_at: new Date().toISOString() });
+  await admin.from("users").update({ designation: "Head of Design" }).eq("email", frank.staffEmail);
+
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/settings/team`);
+  const rows = page.locator('.crow[data-kind="client"]', { hasText: frank.clientEmail });
+  await expect(rows).toHaveCount(1, { timeout: 20_000 });
+  await expect(rows.locator(".clientlink")).toHaveText(["Another Client", "E2E Test Client"]);
+  await expect(page.getByRole("button", { name: "Client (1)" })).toBeVisible();
+  // Its menu: off each client on its own.
+  await rows.getByRole("button", { name: /Change$/ }).click();
+  await expect(page.getByRole("menuitem", { name: "Remove from Another Client" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Remove from E2E Test Client" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // The fixture's staff: Content, then their designation.
+  await expect(page.locator('.crow[data-kind="team"]', { hasText: "E2E Staff" })).toContainText("Content · Head of Design");
+});
