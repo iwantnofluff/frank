@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.153.0",
+    date: "2026-12-08",
+    title: "Ask Frank, its own button",
+    changes: [
+      "Ask Frank has its own button in the header, beside Help (the ?). It opens with a few things to try, one with a teammate to pick, and your conversations, each with its date and time.",
+      "Search can ask Frank: whatever you type, the last result asks Frank it.",
+      "In a conversation, New Conversation sits under its name, the box says Continue discussing with Frank, and Ask is under the box, as wide as it.",
+      "Help is its topics alone, without the box to ask Frank.",
+    ],
+  },
+  {
     version: "1.152.0",
     date: "2026-12-07",
     title: "Your conversations with Frank",

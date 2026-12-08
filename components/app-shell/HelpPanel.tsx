@@ -33,10 +33,30 @@ import {
   type AskConversation,
 } from "@/hooks/use-ask-conversations";
 import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { useTeamMembers } from "@/hooks/use-team-members";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { errorMessage } from "@/lib/errors";
 
-type View = { kind: "home" } | { kind: "category"; id: string } | { kind: "article"; id: string } | { kind: "ask" };
+// Help's topics (home) and Ask Frank's own start, your conversations
+// (asks; direct instruction, 8 Dec 2026: its own button in the header).
+type View = { kind: "home" } | { kind: "asks" } | { kind: "category"; id: string } | { kind: "article"; id: string } | { kind: "ask" };
+
+// Things people will ask (direct instruction, 8 Dec 2026): the team's
+// about their own work, each one Frank can answer from what it's given;
+// a client's people about reviewing.
+const TEAM_TRIES = [
+  "Which posts are waiting for client approval, and which go live soonest?",
+  "What have clients asked us to change this week?",
+];
+const CLIENT_TRIES = ["How do I approve a post?", "How do I comment on one part of an image?", "Do I need an account to review posts?"];
+
+// Opened at Help or at Ask Frank, from the header's two buttons or Search's
+// "Ask Frank: …" (a question to ask at once); `at` makes asking again count.
+export interface PanelGo {
+  to: "help" | "ask";
+  at: number;
+  question?: string;
+}
 
 function Chevron({ d }: { d: string }) {
   return (
@@ -322,6 +342,11 @@ function ArticleRow({ a, onOpen }: { a: HelpArticle; onOpen: () => void }) {
 // Opens Help at one article from anywhere (a tip's Read More): the header
 // listens for it.
 export const HELP_OPEN_EVENT = "frank:open-help";
+// Search's "Ask Frank: …" (direct instruction, 8 Dec 2026): asks at once.
+export const ASK_FRANK_EVENT = "frank:ask";
+export function askFrank(question: string) {
+  window.dispatchEvent(new CustomEvent(ASK_FRANK_EVENT, { detail: { question } }));
+}
 export function openHelpArticle(id: string) {
   window.dispatchEvent(new CustomEvent(HELP_OPEN_EVENT, { detail: { id } }));
 }
@@ -330,12 +355,14 @@ export function HelpPanel({
   open,
   onClose,
   startAt,
+  go,
 }: {
   open: boolean;
   onClose: () => void;
   // An article to open at, asked for from elsewhere; `at` makes asking for
   // the same one again count.
   startAt?: { id: string; at: number } | null;
+  go?: PanelGo | null;
 }) {
   const pop = usePresence(open);
   const [history, setHistory] = useState<View[]>([{ kind: "home" }]);
@@ -343,6 +370,15 @@ export function HelpPanel({
   if (startAt && startAt.at !== startedAt && helpArticle(startAt.id)) {
     setStartedAt(startAt.at);
     setHistory([{ kind: "home" }, { kind: "article", id: startAt.id }]);
+  }
+  // Help or Ask Frank, as its button says; a conversation already open
+  // stays open when Ask Frank's button opens it again.
+  const [wentAt, setWentAt] = useState<number | null>(null);
+  if (go && go.at !== wentAt) {
+    setWentAt(go.at);
+    if (go.to === "help") setHistory([{ kind: "home" }]);
+    else if (go.question) setHistory([{ kind: "asks" }]);
+    else setHistory((h) => (h[h.length - 1]?.kind === "ask" ? [{ kind: "asks" }, { kind: "ask" }] : [{ kind: "asks" }]));
   }
   const [query, setQuery] = useState("");
   const body = useRef<HTMLDivElement>(null);
@@ -405,6 +441,19 @@ export function HelpPanel({
   const [renaming, setRenaming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<AskConversation | null>(null);
   const [allConvos, setAllConvos] = useState(false);
+  const askBox = useRef<HTMLTextAreaElement>(null);
+  // What to ask, put in the box to send or change (direct instruction, 8
+  // Dec 2026): the team's about their work, one naming a teammate.
+  const { data: members } = useTeamMembers(open && isStaff && !staffPending ? agency?.agencyId : undefined);
+  const teammates = (members ?? []).filter((m) => m.accepted_at && !m.removed_at && m.user?.name).map((m) => m.user!.name);
+  // The teammate picked shows in its sentence first; the sentence is then
+  // picked like the others (direct instruction, 8 Dec 2026).
+  const [who, setWho] = useState("");
+  const whoQuestion = (name: string) => `What is ${name} working on, and what's waiting on them?`;
+  const suggest = (question: string) => {
+    setDraft(question);
+    requestAnimationFrame(() => askBox.current?.focus());
+  };
   function startNew() {
     setTurns([]);
     setConvo(null);
@@ -423,17 +472,17 @@ export function HelpPanel({
   useEffect(() => {
     if (view.kind === "ask") body.current?.scrollTo({ top: body.current.scrollHeight });
   }, [turns, view.kind]);
-  async function ask() {
-    const question = draft.trim();
+  async function ask(asked?: string) {
+    const question = (asked ?? draft).trim();
     if (!question || asking || !agency?.agencyId) return;
-    // Asked from anywhere but a conversation: a new one.
-    const fresh = view.kind !== "ask";
+    // Asked from anywhere but a conversation, or from Search: a new one.
+    const fresh = asked !== undefined || view.kind !== "ask";
     const into = fresh ? null : convo;
     if (fresh) startNew();
     setTurns((t) => [...(fresh ? [] : t), { role: "user", text: question }, { role: "frank", text: "" }]);
-    setDraft("");
+    if (asked === undefined) setDraft("");
     setAsking(true);
-    if (view.kind !== "ask") setHistory((h) => [...h, { kind: "ask" }]);
+    if (fresh || view.kind !== "ask") setHistory((h) => [...h.filter((v) => v.kind !== "ask"), { kind: "ask" }]);
     const answer = (text: string, error = false, extra: Partial<AskTurn> = {}) =>
       setTurns((t) => [...t.slice(0, -1), { role: "frank", text, error, ...extra }]);
     try {
@@ -486,6 +535,15 @@ export function HelpPanel({
     }
   }
 
+  // Search's "Ask Frank: …", asked once Frank knows the workspace.
+  const askedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (!go?.question || askedAt.current === go.at || !agency?.agencyId) return;
+    askedAt.current = go.at;
+    void ask(go.question);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per Search question
+  }, [go?.at, agency?.agencyId]);
+
   if (!pop.shown) return null;
 
   const push = (v: View) => setHistory((h) => [...h, v]);
@@ -505,7 +563,7 @@ export function HelpPanel({
       aria-hidden={touring || undefined}
     >
       <div className="help-h">
-        {view.kind !== "home" && (
+        {history.length > 1 && (
           <button type="button" className="help-ib" aria-label="Back" onClick={back}>
             <Chevron d="M15 18l-6-6 6-6" />
           </button>
@@ -513,17 +571,66 @@ export function HelpPanel({
         {/* The windows' logomark, before the title (direct instruction). */}
         {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
         <img className="help-mark" src={BRAND.logomark} alt="" aria-hidden="true" />
-        <b>Ask Frank</b>
+        <b>{view.kind === "asks" || view.kind === "ask" ? "Ask Frank" : "Help"}</b>
         <button type="button" className="help-ib" aria-label="Close Ask Frank" onClick={onClose}>
           <Chevron d="M18 6L6 18M6 6l12 12" />
         </button>
       </div>
 
       <div className="help-b" ref={body}>
-        {view.kind === "home" && (
-          <>
+        {/* Ask Frank's own start (direct instruction, 8 Dec 2026): what to
+            ask, then your conversations, newest first (phase204). */}
+        {view.kind === "asks" && (
+          <div className="ask-home">
+            <h2 className="help-title">Ask Frank</h2>
+            <p className="ask-intro">
+              {known
+                ? "Ask how to do something in Frank, or about your clients, projects and posts."
+                : "Ask how to do something in Frank."}
+            </p>
+            <p className="help-k">Try Asking</p>
+            <div className="ask-tries">
+              {(known ? TEAM_TRIES : CLIENT_TRIES).map((q) => (
+                <button type="button" className="ask-try" key={q} onClick={() => suggest(q)}>
+                  {q}
+                </button>
+              ))}
+              {/* A teammate's name, picked from the team (direct instruction). */}
+              {known && teammates.length > 0 && (
+                <div
+                  className={`ask-try ask-try-who${who ? "" : " unpicked"}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={who ? whoQuestion(who) : "What is a teammate working on? Choose a name first"}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("select")) return;
+                    if (who) suggest(whoQuestion(who));
+                    else (e.currentTarget.querySelector("select") as HTMLSelectElement | null)?.focus();
+                  }}
+                  onKeyDown={(e) => {
+                    if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) {
+                      e.preventDefault();
+                      if (who) suggest(whoQuestion(who));
+                    }
+                  }}
+                >
+                  What is{" "}
+                  <select aria-label="Pick a teammate" value={who} onChange={(e) => setWho(e.target.value)}>
+                    <option value="">a teammate</option>
+                    {teammates.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>{" "}
+                  working on, and what&rsquo;s waiting on them?
+                </div>
+              )}
+            </div>
             {/* Your conversations, newest first (phase204). */}
-            {!!conversations?.length && (
+            {!conversations?.length ? (
+              <p className="help-none ask-none">No conversations yet. Ask below to start one.</p>
+            ) : (
               <>
                 <p className="help-k">Your Conversations</p>
                 <div className="ask-convos" role="list" aria-label="Your conversations">
@@ -564,6 +671,11 @@ export function HelpPanel({
                 )}
               </>
             )}
+          </div>
+        )}
+
+        {view.kind === "home" && (
+          <>
             <p className="help-k">Find Answers Quickly</p>
             <label className="help-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -645,6 +757,8 @@ export function HelpPanel({
 
         {view.kind === "ask" && (
           <div className="ask-convo" aria-live="polite">
+            {/* Its name with its ••• at the right, New Conversation under it
+                (direct instruction, 8 Dec 2026). */}
             <div className="ask-convo-h">
               {convo && renaming === convo.id ? (
                 <TitleInput
@@ -671,17 +785,12 @@ export function HelpPanel({
                   ]}
                 />
               )}
-              {turns.length > 0 && (
-                <button type="button" className="btn sm ask-new" disabled={asking} onClick={startNew}>
-                  New Conversation
-                </button>
-              )}
             </div>
-            <p className="ask-note">
-              {known
-                ? "Frank answers from these Help topics, and from your workspace's clients, projects and posts. It can get things wrong, so check anything important."
-                : "Frank answers from these Help topics. It can get things wrong, so check anything important."}
-            </p>
+            {turns.length > 0 && (
+              <button type="button" className="btn sm ask-new" disabled={asking} onClick={startNew}>
+                New Conversation
+              </button>
+            )}
             {turns.map((t, i) =>
               t.role === "user" ? (
                 <p className="ask-q" key={i}>
@@ -713,7 +822,9 @@ export function HelpPanel({
         )}
       </div>
 
-      {/* Ask Frank anything (direct instruction), under everything else. */}
+      {/* Ask Frank anything (direct instruction), under everything else;
+          Ask Frank's alone, not Help's (direct instruction, 8 Dec 2026). */}
+      {(view.kind === "asks" || view.kind === "ask") && (
       <form
         className="ask-f"
         onSubmit={(e) => {
@@ -722,8 +833,10 @@ export function HelpPanel({
         }}
       >
         <textarea
+          ref={askBox}
           rows={1}
-          placeholder="Ask Frank anything"
+          // Carrying on, it says so (direct instruction, 8 Dec 2026).
+          placeholder={view.kind === "ask" && turns.length ? "Continue discussing with Frank" : "Ask Frank anything"}
           aria-label="Ask Frank anything"
           value={draft}
           maxLength={1000}
@@ -738,7 +851,14 @@ export function HelpPanel({
         <button type="submit" className="btn sm primary" disabled={!draft.trim() || asking || !agency}>
           {asking ? "…" : "Ask"}
         </button>
+        {/* Under the box, shorter (direct instruction, 8 Dec 2026). */}
+        {view.kind === "ask" && (
+          <p className="ask-note">
+            {known ? "Answers come from Help and your workspace's work." : "Answers come from Help."} Frank can get things wrong, so check anything important.
+          </p>
+        )}
       </form>
+      )}
 
       {deleting && (
         <ConfirmDialog
@@ -801,13 +921,13 @@ function TitleInput({ value, label, onDone }: { value: string; label: string; on
   );
 }
 
-// When a conversation was last used: a time today, else its day.
+// When a conversation was last used: its day and time, "8 Dec, 08:28"
+// (direct instruction, 8 Dec 2026), with the year when it isn't this one.
 function whenLabel(iso: string): string {
   const d = new Date(iso);
-  const today = new Date().toDateString() === d.toDateString();
-  return today
-    ? d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+  const day = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+  const time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  return `${day}, ${time}`;
 }
 
 // Help's Show Me (phase147, direct instruction): the topic's or category's

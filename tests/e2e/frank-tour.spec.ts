@@ -99,7 +99,7 @@ test("Show Me under a Help topic walks from Clients to it on the sample client, 
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await frank.loginAsStaff(page);
-  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   const help = page.locator(".helppanel");
   await help.getByPlaceholder("Search topics").fill("send posts");
   await help.getByRole("button", { name: /Send Posts to Your Client for Review/ }).click();
@@ -124,7 +124,7 @@ test("Show Me under a Help topic walks from Clients to it on the sample client, 
 
   // A category: its topics' walkthroughs, one count across them.
   await page.reload();
-  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   await help.getByRole("button", { name: /^Reviews and Approvals/ }).click();
   await help.getByRole("button", { name: "Show me Reviews and Approvals" }).click();
   await expect(card.locator(".tour-n")).toHaveText(/^1 of \d+$/, { timeout: 60_000 });
@@ -139,7 +139,7 @@ test("a link in Help goes to that page, Help staying open where it was", async (
   await frank.loginAsStaff(page);
   // In a client: its own page.
   await page.goto(`${APP_URL}/clients/${frank.clientId}`);
-  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   const help = page.locator(".helppanel");
   await help.getByPlaceholder("Search topics").fill("client settings");
   await help.getByRole("button", { name: /^Client Settings/ }).click();
@@ -151,7 +151,7 @@ test("a link in Help goes to that page, Help staying open where it was", async (
 
 test("a client reviewer's Help has no Show Me", async ({ page, frank }) => {
   await frank.loginAsClient(page);
-  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   const help = page.getByRole("complementary", { name: "Ask Frank" });
   await help.getByRole("button", { name: /^Reviews and Approvals/ }).click();
   await expect(help.getByRole("heading", { name: "Reviews and Approvals" })).toBeVisible();
@@ -162,7 +162,7 @@ test("outside any client, Help's links go to the sample client's pages, made if 
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await frank.loginAsStaff(page);
-  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   const help = page.locator(".helppanel");
   await help.getByPlaceholder("Search topics").fill("plan posts");
   await help.getByRole("button", { name: /^Plan Posts in the Content Planner/ }).click();

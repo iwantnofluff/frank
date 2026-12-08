@@ -57,7 +57,7 @@ const END: TourStep = {
   id: "end",
   place: "here",
   title: "You're all set",
-  body: "Replay this any time from Frank Tour in your menu. Ask Frank, the ? at the top, has the rest, and answers your questions.",
+  body: "Replay this any time from Frank Tour in your menu. Help, the ? at the top, has the rest, and Ask Frank beside it answers your questions.",
 };
 
 const MENU: TourStep = {

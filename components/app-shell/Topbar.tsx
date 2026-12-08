@@ -8,7 +8,8 @@ import { useCreative } from "@/hooks/use-creative";
 import { useNotifications, type NotificationRow } from "@/hooks/use-notifications";
 import { BellIcon, HelpIcon, MenuIcon } from "./icons";
 import { GlobalSearch } from "./GlobalSearch";
-import { HELP_OPEN_EVENT, HelpPanel } from "./HelpPanel";
+import { ASK_FRANK_EVENT, HELP_OPEN_EVENT, HelpPanel, type PanelGo } from "./HelpPanel";
+import { BRAND } from "@/lib/brand";
 import { NotificationsPanel } from "./NotificationsPanel";
 import { HeaderBrand } from "./HeaderBrand";
 import { AccountMenu } from "./AccountMenu";
@@ -231,6 +232,18 @@ export function Topbar({
     };
   }, [menuOpen]);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Help or Ask Frank (direct instruction, 8 Dec 2026: Ask Frank its own
+  // button), one panel; a question from Search asked at once.
+  const [helpGo, setHelpGo] = useState<PanelGo | null>(null);
+  // Counted, so opening it the same way again still counts.
+  const opened = useRef(0);
+  const openPanel = (to: PanelGo["to"], question?: string) => {
+    const same = helpOpen && helpGo?.to === to && !question;
+    opened.current += 1;
+    setHelpGo({ to, at: opened.current, question });
+    setHelpOpen(!same);
+    setNotifOpen(false);
+  };
   const [notifOpen, setNotifOpen] = useState(false);
   // Search full screen from the phone's bar (the top bar's own is hidden).
   const [searchOpen, setSearchOpen] = useState(false);
@@ -250,7 +263,20 @@ export function Topbar({
       setNotifOpen(false);
     }
     window.addEventListener(HELP_OPEN_EVENT, onOpenHelp);
-    return () => window.removeEventListener(HELP_OPEN_EVENT, onOpenHelp);
+    // Search's "Ask Frank: …".
+    function onAsk(e: Event) {
+      const question = (e as CustomEvent<{ question: string }>).detail?.question;
+      if (!question) return;
+      opened.current += 1;
+      setHelpGo({ to: "ask", at: opened.current, question });
+      setHelpOpen(true);
+      setNotifOpen(false);
+    }
+    window.addEventListener(ASK_FRANK_EVENT, onAsk);
+    return () => {
+      window.removeEventListener(HELP_OPEN_EVENT, onOpenHelp);
+      window.removeEventListener(ASK_FRANK_EVENT, onAsk);
+    };
   }, []);
   const [deciding, setDeciding] = useState<NonNullable<NotificationRow["creative"]> | null>(null);
   const router = useRouter();
@@ -326,19 +352,28 @@ export function Topbar({
       />
       {deciding && <ArtworkDecisionModal post={deciding} onClose={() => setDeciding(null)} />}
       <button
-        className="bell helpbtn"
+        className="bell askbtn"
         type="button"
         title="Ask Frank"
         aria-label="Ask Frank"
-        aria-expanded={helpOpen}
-        onClick={() => {
-          setHelpOpen((o) => !o);
-          setNotifOpen(false);
-        }}
+        aria-expanded={helpOpen && helpGo?.to === "ask"}
+        onClick={() => openPanel("ask")}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
+        <img src={BRAND.logomark} alt="" aria-hidden="true" />
+        <span>Ask Frank</span>
+      </button>
+      <button
+        className="bell helpbtn"
+        type="button"
+        title="Help"
+        aria-label="Help"
+        aria-expanded={helpOpen && helpGo?.to !== "ask"}
+        onClick={() => openPanel("help")}
       >
         <HelpIcon />
       </button>
-      <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} startAt={helpStartAt} />
+      <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} startAt={helpStartAt} go={helpGo} />
       <span className="tsep" aria-hidden="true" />
       <AccountMenu initials={userInitials} name={userName} email={userEmail} showSettings={isStaff && !staffPending} />
       <PhoneTabBar

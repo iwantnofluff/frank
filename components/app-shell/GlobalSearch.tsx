@@ -12,10 +12,11 @@ import { clientSettingsSections } from "@/lib/client-settings-nav";
 import { SearchIcon } from "./icons";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { isComputerOnly } from "@/lib/computer-only";
+import { askFrank } from "./HelpPanel";
 
-type Hit = { kind: "page" | "client" | "project" | "post"; id: string; name: string; detail?: string; href: string };
+type Hit = { kind: "page" | "client" | "project" | "post" | "ask"; id: string; name: string; detail?: string; href: string };
 
-const KIND_LABEL = { page: "Page", client: "Client", project: "Project", post: "Post" } as const;
+const KIND_LABEL = { page: "Page", client: "Client", project: "Project", post: "Post", ask: "Ask Frank" } as const;
 
 const MAX = 10;
 
@@ -36,6 +37,8 @@ const APP_PAGES: { name: string; href: string; words: string[] }[] = [
 // and project. Arrow keys and Enter, or a click, open one; ⌘K /
 // Ctrl K jumps here from anywhere. What's listed is what RLS lets you
 // read, archived clients and projects left out.
+// Last, always, "Ask Frank" with what's typed (direct instruction, 8 Dec
+// 2026): Ask Frank opens and asks it, a new conversation.
 // On a phone (decided directly, 5 Dec 2026) it's opened from the bar at
 // the foot, full screen, ready to type (phoneOpen), with Close.
 export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: boolean; onPhoneClose?: () => void } = {}) {
@@ -117,11 +120,13 @@ export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: 
     // Names that start with what's typed first, then pages, clients,
     // projects and posts, in that order.
     const starts = (h: Hit) => (h.name.toLowerCase().startsWith(q) ? 0 : 1);
-    const order = { page: 0, client: 1, project: 2, post: 3 };
+    const order = { page: 0, client: 1, project: 2, post: 3, ask: 4 };
     // On a phone, no page made for a computer (decided directly, 6 Dec 2026).
-    return [...pages.filter((p) => !(phone && isComputerOnly(p.href))), ...clientHits, ...projectHits, ...postHits]
+    const found = [...pages.filter((p) => !(phone && isComputerOnly(p.href))), ...clientHits, ...projectHits, ...postHits]
       .sort((a, b) => starts(a) - starts(b) || order[a.kind] - order[b.kind])
       .slice(0, MAX);
+    // Last, always (direct instruction, 8 Dec 2026): ask Frank it instead.
+    return [...found, { kind: "ask" as const, id: "ask", name: query.trim(), href: "" }];
   }, [query, live, projects, staff, posts, phone]);
 
   const shown = open && query.trim().length > 0;
@@ -160,7 +165,8 @@ export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: 
     setQuery("");
     input.current?.blur();
     onPhoneClose?.();
-    router.push(hit.href);
+    if (hit.kind === "ask") askFrank(hit.name);
+    else router.push(hit.href);
   }
 
   return (
@@ -221,10 +227,9 @@ export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: 
           aria-label="Search results"
           className={`colpop on motion gsearch-pop${pop.isOpen ? " is-open" : ""}`}
         >
-          {hits.length === 0 ? (
-            <p className="gsearch-none">No page, client, project or post called that.</p>
-          ) : (
-            hits.map((h, i) => (
+          <>
+            {hits.length === 1 && <p className="gsearch-none">No page, client, project or post called that.</p>}
+            {hits.map((h, i) => (
               <button
                 key={`${h.kind}-${h.id}`}
                 type="button"
@@ -235,13 +240,13 @@ export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: 
                 onClick={() => go(h)}
               >
                 <span className="gsearch-name">
-                  <b>{h.name}</b>
+                  <b>{h.kind === "ask" ? `“${h.name}”` : h.name}</b>
                   {h.detail && <span className="gsearch-client">{h.detail}</span>}
                 </span>
-                <span className="gsearch-kind">{KIND_LABEL[h.kind]}</span>
+                <span className={`gsearch-kind${h.kind === "ask" ? " ask" : ""}`}>{KIND_LABEL[h.kind]}</span>
               </button>
-            ))
-          )}
+            ))}
+          </>
         </div>
       )}
     </div>

@@ -8016,6 +8016,40 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Things to try in Ask Frank, and no box in Help (1.153.0)
+
+Asked directly: take "Ask Frank anything" out of Help, and give two or three examples of what someone might actually ask, one with a placeholder for a person's name, as a dropdown if that's not a big build. It wasn't.
+- The box at the foot is Ask Frank's alone now. Help shows its topics only.
+- Ask Frank's start has Try Asking. For the team: "Which posts are waiting for client approval, and which go live soonest?", "What have clients asked us to change this week?", and "What is [a teammate] working on, and what's waiting on them?", whose name is a dropdown of the workspace's active team (useTeamMembers). Each is one Frank can answer from what it's given: stages and dates, comments word for word for the most recent posts, and each post's lead and team.
+- For a client's people, about reviewing: "How do I approve a post?", "How do I comment on one part of an image?", "Do I need an account to review posts?", and no teammate.
+- Picking one puts it in the box to send or change, so nothing is asked, or counted, by accident. The intro above was shortened now that the examples show what to ask.
+- The teammate's name shows in its sentence when picked, the dropdown as wide as the name. Clicking the sentence then puts it in the box (direct instruction: it had gone straight into the box as the name was picked). Until a name's picked, clicking the sentence moves to the dropdown instead.
+- No dotted line under the name, which shows in Frank's blue alone (direct instruction). On a phone the examples are the phone's body size, 16px, so the name, which a phone keeps at 16px, matches its sentence.
+- Ask sits under the box, as wide as it, both 40px (direct instruction), the note under both.
+
+**Verified**: looked at at 1440px and 390px. Picking a teammate filled the box with their name and focused it. `ask-frank` checks the team's examples, the box filled and focused from one, a picked name shown in the sentence with the box left alone until the sentence is clicked, no box in Help, and a client's own examples with no dropdown. `ask-frank-conversations`, `ask-frank-data`, `header` and `frank-tour` pass.
+
+## Ask Frank its own button, and from Search (1.153.0)
+
+Asked whether Ask Frank needed its own place, such as a bot in the bottom right. I advised against the bottom-right bubble: it would cover the comment box, Post, the table's right-hand columns and the phone's bars, and it reads as a support chat. Asked directly to do both alternatives offered:
+- Ask Frank has its own header button, Frank's mark and its name, before Help (its mark alone on a phone). It opens Ask Frank's own start: a line on what to ask, then Your Conversations, or "No conversations yet". The ? is now Help, opening the topics. One panel either way, its header saying Ask Frank or Help. A conversation open when the panel closed is still there when Ask Frank opens it again.
+- Search's last result, always, is what's typed with an "Ask Frank" pill. Picking it opens Ask Frank and asks it as a new conversation.
+
+Frank Tour's last step and the Ask Frank Help topic name the two buttons. The specs that opened the topics with "Ask Frank" now use Help.
+
+**Verified**: looked at the header at 1440px, 390px and 360px (no sideways scroll on a phone), Ask Frank's start, and Search with its Ask Frank row. A Search question was asked as a new conversation (no conversation id sent). `ask-frank` gains a test for both buttons, the start's empty state and Search's Ask Frank. `ask-frank`, `ask-frank-data`, `ask-frank-conversations`, `header`, `frank-tour`, `mobile-shell`, `phone-bar`, `tips` and `review-link-help` pass. Seven screenshot baselines updated after their diffs showed only the header's new button (and, on `dashboard.png`, the day's Last Activity date; on `settings-knowledge.png`, a known flake, Knowledge's menu as it is since earlier releases).
+
+## Ask Frank's conversation laid out more simply (1.153.0)
+
+Asked directly, four changes:
+- Ask is as tall as the box beside it: both 40px, the box's line height fixed so a one-line question matches on a computer and a phone (it had been 37.6px against 36px, and 41.2px against 40px).
+- New Conversation sits under the conversation's name, on the left, and its ••• is at the right of the name.
+- The note about where answers come from moved under the box and was shortened: "Answers come from Help and your workspace's work. Frank can get things wrong, so check anything important." (a client's people: "Answers come from Help."). It shows in a conversation, not on Ask Frank's home.
+- In a conversation, the box says "Continue discussing with Frank"; a new one keeps "Ask Frank anything".
+- Your Conversations shows each one's day and time ("1 Dec, 10:00", with the year when it isn't this one), not the time alone for today's.
+
+**Verified**: measured at 1440px and 390px: the box and Ask both 40px. Looked at both with a named conversation: the name with its ••• at the right, New Conversation under it, the note under the box. `ask-frank`, `ask-frank-data` (now checking the note's new words), `ask-frank-conversations` (now checking a conversation's day and time) and `review-link-help` pass.
+
 ## Ask Frank's conversations, kept, renamed and deleted (1.152.0)
 
 Asked directly: a way to start a new conversation with Ask Frank, and to rename and delete conversations. Decided directly: kept on the person's account, until they delete them. phase204 adds `ask_conversations` and `ask_messages`, readable and changeable by their owner alone (RLS on `auth.uid()`; Owners, Admins and teammates read none of it), and a conversation can't be moved to another person or workspace. The route saves each question with its answer once answered, read and written through the asker's own session, into a new conversation named after its first question (up to 60 characters) when there's none. It reads the conversation so far from what's saved, so another person's can't be continued (404). If saving fails, the answer says so under it instead of failing silently. Ask Frank's home lists Your Conversations, newest first (five, then Show All), each opened by its name with Rename and Delete in its ••• menu. A conversation shows its name over it (two lines at most), its menu, and New Conversation. Asking from anywhere but a conversation starts a new one. Delete asks first. The Ask Frank Help topic says where conversations are kept and who can read them. Also: Ask Frank's data step now leaves out the hidden sample client, with its projects and posts, as Analytics does. Trying it by hand, Frank had named the sample's archived post.

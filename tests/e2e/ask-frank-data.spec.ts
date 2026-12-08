@@ -35,7 +35,7 @@ test("a data answer says it's looking, links its posts and says it used an AI re
   await panel.getByRole("button", { name: "Ask", exact: true }).click();
   // Their own time zone sent, for "today".
   await expect.poll(() => asked.timeZone).toBe(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
-  await expect(panel.locator(".ask-note")).toContainText("and from your workspace's clients, projects and posts");
+  await expect(panel.locator(".ask-note")).toHaveText("Answers come from Help and your workspace's work. Frank can get things wrong, so check anything important.");
   const a = panel.locator(".ask-a");
   await expect(a.locator(".ask-used")).toHaveText("Used 1 of your workspace’s AI requests");
   await a.getByRole("link", { name: "E2E Test Creative" }).click();

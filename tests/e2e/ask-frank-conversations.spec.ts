@@ -44,6 +44,8 @@ test("conversations are listed, reopened, carried on, renamed, started new and d
   const list = panel.getByRole("list", { name: "Your conversations" });
   // Newest first.
   await expect(list.locator(".ask-convo-open b")).toHaveText(["Posts waiting", "Inviting people"], { timeout: 20_000 });
+  // Each with its day and time (direct instruction, 8 Dec 2026).
+  await expect(list.locator(".ask-convo-open", { hasText: "Inviting people" }).locator("span")).toHaveText(/^1 Dec, \d{2}:\d{2}( [AP]M)?$/i);
 
   // Reopened: its questions and answers, and carried on in it.
   await list.locator(".ask-convo-open", { hasText: "Inviting people" }).click();

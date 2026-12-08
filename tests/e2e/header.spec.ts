@@ -107,7 +107,7 @@ test("a client's own people find no Settings pages, but their Knowledge", async 
 test("Ask Frank opens from the header: topics, categories, articles and search", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/dashboard`);
-  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   const help = page.getByRole("complementary", { name: "Ask Frank" });
   await expect(help).toContainText("Explore Topics");
 
@@ -137,7 +137,7 @@ test("Ask Frank opens from the header: topics, categories, articles and search",
 test("Ask Frank's client-view article is the team's, and signed in or link the client's", async ({ page, browser, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/dashboard`);
-  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   const help = page.getByRole("complementary", { name: "Ask Frank" });
   await help.getByRole("button", { name: "Your Team" }).click();
   await help.getByRole("button", { name: /What Your Clients See When They Sign In/ }).click();
@@ -152,7 +152,7 @@ test("Ask Frank's client-view article is the team's, and signed in or link the c
   const c = await ctx.newPage();
   await frank.loginAsClient(c);
   await c.goto(`${APP_URL}/dashboard`);
-  await c.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await c.getByRole("button", { name: "Help", exact: true }).click();
   const chelp = c.getByRole("complementary", { name: "Ask Frank" });
   await chelp.getByRole("button", { name: "Reviews and Approvals" }).click();
   await chelp.getByRole("button", { name: /Signed In or Using a Review Link/ }).click();

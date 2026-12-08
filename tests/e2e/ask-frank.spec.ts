@@ -68,6 +68,9 @@ test("a client reviewer can ask too, with no Show Me offered", async ({ page, fr
   await frank.loginAsClient(page);
   await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
   const panel = page.getByRole("complementary", { name: "Ask Frank" });
+  // A client's own things to try, and no teammate to pick.
+  await expect(panel.locator("button.ask-try")).toHaveText(["How do I approve a post?", "How do I comment on one part of an image?", "Do I need an account to review posts?"]);
+  await expect(panel.getByLabel("Pick a teammate")).toHaveCount(0);
   await panel.getByLabel("Ask Frank anything").fill("How do I comment?");
   await expect(panel.getByRole("button", { name: "Ask", exact: true })).toBeEnabled({ timeout: 20_000 });
   await panel.getByRole("button", { name: "Ask", exact: true }).click();
@@ -83,4 +86,58 @@ test("only people in the workspace can ask, and only with a question", async ({ 
     data: { agencyId: "00000000-0000-0000-0000-000000000000", question: "Hello?" },
   });
   expect(elsewhere.status()).toBe(403);
+});
+
+// Ask Frank its own button, Help the ?, and Search's last result asks Frank
+// (direct instruction, 8 Dec 2026).
+test("Ask Frank has its own button, Help is the ?, and Search can ask Frank", async ({ page, frank }) => {
+  let asked: { question?: string; conversationId?: string } = {};
+  await page.route("**/api/ai/ask-frank", async (route) => {
+    asked = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: "application/x-ndjson", body: JSON.stringify({ type: "done", text: "Three posts." }) + "\n" });
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  const panel = page.getByRole("complementary", { name: "Ask Frank" });
+  await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
+  await expect(panel.locator(".help-h")).toContainText("Ask Frank");
+  await expect(panel.locator(".ask-intro")).toContainText("or about your clients, projects and posts");
+  await expect(panel.locator(".help-none")).toHaveText("No conversations yet. Ask below to start one.");
+  // Try Asking (direct instruction, 8 Dec 2026): each puts its question in
+  // the box; one names a teammate, picked from the team.
+  const box = panel.getByLabel("Ask Frank anything");
+  await expect(panel.locator("button.ask-try")).toHaveText([
+    "Which posts are waiting for client approval, and which go live soonest?",
+    "What have clients asked us to change this week?",
+  ]);
+  await panel.locator("button.ask-try").nth(1).click();
+  await expect(box).toHaveValue("What have clients asked us to change this week?");
+  await expect(box).toBeFocused();
+  // A teammate picked shows in the sentence first, the box unchanged; the
+  // sentence then puts it in the box (direct instruction, 8 Dec 2026).
+  await box.fill("");
+  await panel.getByLabel("Pick a teammate").selectOption({ label: "E2E Staff" });
+  await expect(panel.getByLabel("Pick a teammate")).toHaveValue("E2E Staff");
+  await expect(box).toHaveValue("");
+  await panel.locator(".ask-try-who").click({ position: { x: 10, y: 10 } });
+  await expect(box).toHaveValue("What is E2E Staff working on, and what's waiting on them?");
+  await expect(box).toBeFocused();
+  await box.fill("");
+  // Help: its topics, and no box (direct instruction, 8 Dec 2026).
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+  await expect(panel.locator(".help-h")).toContainText("Help");
+  await expect(panel).toContainText("Explore Topics");
+  await expect(box).toHaveCount(0);
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+  await expect(panel).toBeHidden();
+
+  // Typed in Search: Ask Frank last, asked as a new conversation.
+  await page.getByLabel("Search pages, clients, projects and posts").fill("E2E posts waiting");
+  const last = page.locator(".gsearch-hit").last();
+  await expect(last).toHaveText(/“E2E posts waiting”\s*Ask Frank/);
+  await last.click();
+  await expect(panel.locator(".ask-q")).toHaveText("E2E posts waiting");
+  await expect(panel.locator(".ask-a")).toContainText("Three posts.");
+  expect(asked).toMatchObject({ question: "E2E posts waiting" });
+  expect(asked.conversationId).toBeUndefined();
 });
