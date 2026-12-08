@@ -16,7 +16,7 @@ async function seedClient(frank: Frank, name: string, joined: boolean) {
   const email = `e2e-member-${Date.now()}-${randomBytes(3).toString("hex")}@example.invalid`;
   const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw error;
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: data.user.id, email, name });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: data.user.id, email, name });
   const { data: m, error: mErr } = await admin
     .from("memberships")
     .insert({

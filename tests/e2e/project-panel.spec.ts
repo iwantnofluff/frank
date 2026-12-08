@@ -21,7 +21,7 @@ async function teammate(browser: Browser, agencyId: string) {
   const password = "E2e-Second-Test-1234!";
   const { data: u } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   const id = u.user!.id;
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id, email, name: "Raj Second" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id, email, name: "Raj Second" });
   const { data: m } = await admin
     .from("memberships")
     .insert({ agency_id: agencyId, user_id: id, role: "admin", accepted_at: new Date().toISOString() })
@@ -206,10 +206,12 @@ test("a role set in Project Settings shows after the name in the Team column", a
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   const cell = page.locator("tr[data-row] .lead").first();
-  await expect(cell).toHaveText("E2E Staff", { timeout: 20_000 });
+  // Their role type until one's set here (phase205): the fixture's is Content.
+  await expect(cell).toHaveText("E2E Staff(Content)", { timeout: 20_000 });
   await expect(page.locator("th", { hasText: "Team" }).first()).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const role = page.getByLabel("E2E Staff's project role");
+  await expect(role).toHaveAttribute("placeholder", "Content");
   await role.fill("Designer");
   await role.press("Enter");
   await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
@@ -220,12 +222,12 @@ test("a role set in Project Settings shows after the name in the Team column", a
   await expect(cell.locator(".lead-role")).toHaveText("(Designer)");
   expect((await admin.from("project_roles").select("role").eq("project_id", frank.projectId)).data).toEqual([{ role: "Designer" }]);
 
-  // Cleared: nothing shows.
+  // Cleared: their role type again.
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("E2E Staff's project role").fill("");
   await page.getByLabel("E2E Staff's project role").press("Enter");
   await page.keyboard.press("Escape");
-  await expect(cell.locator(".lead-role")).toHaveCount(0);
+  await expect(cell.locator(".lead-role")).toHaveText("(Content)");
   expect((await admin.from("project_roles").select("role").eq("project_id", frank.projectId)).data).toEqual([]);
 
   // A Client can't set one.

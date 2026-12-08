@@ -22,10 +22,12 @@ export interface MyProfile {
   tips_last_at: string | null;
   // When Frank Tour was shown to them (phase144); null, not yet.
   tour_seen_at: string | null;
+  // Their role type (phase205); null until picked.
+  team_role: string | null;
 }
 
 const PROFILE_COLUMNS =
-  "id, email, name, first_name, last_name, designation, bio, avatar_asset_id, releases_seen, tips_every_hours, tips_seen, tips_last_at, tour_seen_at";
+  "id, email, name, first_name, last_name, designation, bio, avatar_asset_id, releases_seen, tips_every_hours, tips_seen, tips_last_at, tour_seen_at, team_role";
 
 export function myProfileQuery(userId: string | undefined) {
   return {
@@ -56,6 +58,8 @@ async function invalidateProfileViews(queryClient: ReturnType<typeof useQueryCli
     queryClient.invalidateQueries({ queryKey: ["my-profile"] }),
     queryClient.invalidateQueries({ queryKey: ["team-members"] }),
     queryClient.invalidateQueries({ queryKey: ["comments"] }),
+    // A role type shows on projects (phase205).
+    queryClient.invalidateQueries({ queryKey: ["project-roles"] }),
   ]);
 }
 
@@ -68,16 +72,33 @@ export function useUpdateProfile() {
       last_name: string;
       designation: string;
       bio: string;
+      // The team's (phase205); left as it is when not given.
+      team_role?: string;
     }) => {
       const supabase = createClient();
+      const { team_role, ...rest } = input;
       const { data, error } = await supabase
         .from("users")
-        .update(input)
+        .update(team_role ? { ...rest, team_role } : rest)
         .eq("id", user!.id)
         .select(PROFILE_COLUMNS);
       if (error) throw error;
       if (!data?.length) throw new Error("Couldn't save your profile");
       return data[0] as MyProfile;
+    },
+    onSuccess: () => invalidateProfileViews(queryClient),
+  });
+}
+
+// Your role type alone (phase205), from the one-time prompt.
+export function useSetTeamRole() {
+  const queryClient = useQueryClient();
+  const { data: user } = useCurrentUser();
+  return useMutation({
+    mutationFn: async (teamRole: string) => {
+      const { data, error } = await createClient().from("users").update({ team_role: teamRole }).eq("id", user!.id).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Couldn't save your role type");
     },
     onSuccess: () => invalidateProfileViews(queryClient),
   });

@@ -298,7 +298,7 @@ test("a post's Team offers only the project's team: a User not added to it isn't
     const email = `e2e-user-${name.toLowerCase()}-${stamp}@example.invalid`;
     const { data, error } = await admin.auth.admin.createUser({ email, password: "E2e-User-Test-1234!", email_confirm: true });
     if (error) throw error;
-    await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: data.user.id, email, name: `${name} User` });
+    await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: data.user.id, email, name: `${name} User` });
     const { data: m, error: mError } = await admin
       .from("memberships")
       .insert({ agency_id: frank.agencyId, user_id: data.user.id, role: "user", accepted_at: new Date().toISOString() })

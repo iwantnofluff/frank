@@ -13,7 +13,7 @@ async function teammate(browser: Browser, agencyId: string, name: string) {
   const password = "E2e-Second-Test-1234!";
   const { data: u } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   const id = u.user!.id;
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id, email, name });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id, email, name });
   const { data: m } = await admin
     .from("memberships")
     .insert({ agency_id: agencyId, user_id: id, role: "admin", accepted_at: new Date().toISOString() })

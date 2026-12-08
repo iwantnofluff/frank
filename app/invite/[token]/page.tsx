@@ -39,6 +39,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     last_name: "",
     designation: "",
     bio: "",
+    team_role: "",
   });
   // The names the inviter gave (phase44) start the form, once it's loaded;
   // they can still be changed.
@@ -76,7 +77,8 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     const tidy = normaliseProfile(profile);
     if (invite.needsPassword) {
       setProfile(tidy);
-      const problem = profileProblem(tidy);
+      // A role type for the team (phase205), not a client's people.
+      const problem = profileProblem(tidy, !invite.clientName);
       if (problem) return setError(problem);
       if (password.length < MIN_PASSWORD_LENGTH) {
         return setError(`Use at least ${MIN_PASSWORD_LENGTH} characters for your password`);
@@ -178,7 +180,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
               <span>Email</span>
               <input type="email" value={invite.email} readOnly disabled />
             </label>
-            <ProfileFields values={profile} onChange={setProfile} variant="auth" />
+            <ProfileFields values={profile} onChange={setProfile} variant="auth" askRole={!invite.clientName} />
             <label className="authfield">
               <span>Password</span>
               <input

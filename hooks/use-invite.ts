@@ -41,6 +41,7 @@ export function useAcceptInvite(token: string) {
       last_name?: string;
       designation?: string;
       bio?: string;
+      team_role?: string;
       password?: string;
     }) => {
       const res = await fetch("/api/invite/accept", {

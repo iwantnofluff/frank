@@ -25,7 +25,7 @@ async function staffSession(frank: Frank) {
 async function seedMember(frank: Frank, role: string, name: string, pending = false) {
   const email = `e2e-below-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.invalid`;
   const { data } = await admin.auth.admin.createUser({ email, email_confirm: true });
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: data.user!.id, email, name });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: data.user!.id, email, name });
   const { data: m } = await admin
     .from("memberships")
     .insert({

@@ -10,6 +10,7 @@ import { MentionPop } from "./MentionPop";
 import { TipCard } from "./TipCard";
 import { TipSpotlight } from "./TipSpotlight";
 import { FrankTour } from "./FrankTour";
+import { RoleTypePrompt } from "./RoleTypePrompt";
 import { SampleClock } from "./SampleClock";
 import { SettingsReturn } from "./SettingsReturn";
 import { BRAND } from "@/lib/brand";
@@ -55,6 +56,7 @@ export function AppShell({
           <TipSpotlight />
         </Suspense>
         <FrankTour />
+        <RoleTypePrompt />
         <SampleClock />
         {/* Where Settings' X goes back to. */}
         <Suspense fallback={null}>

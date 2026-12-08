@@ -15,7 +15,7 @@ async function makePlatformAdmin() {
   const email = `e2e-platform-admin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.invalid`;
   const { data } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
   const id = data.user!.id;
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id, email, name: "E2E Platform Admin" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id, email, name: "E2E Platform Admin" });
   await admin.from("platform_admins").insert({ user_id: id });
   return {
     email,
@@ -44,7 +44,7 @@ test("the admin finds a person, sees their role, clients, projects and pending i
   const second = await frank.createContinuousProject();
   const email = `e2e-admin-view-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.invalid`;
   const { data: created } = await admin.auth.admin.createUser({ email, email_confirm: true });
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: created.user!.id, email, name: "Vera Viewed", designation: "Copywriter" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: created.user!.id, email, name: "Vera Viewed", designation: "Copywriter" });
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const { data: m } = await admin
     .from("memberships")

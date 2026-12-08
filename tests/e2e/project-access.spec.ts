@@ -84,7 +84,7 @@ async function seedUser(frank: Frank) {
   const email = `e2e-onproj-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.invalid`;
   const password = "E2e-OnProj-1234!";
   const { data } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: data.user!.id, email, name: "Proj User" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: data.user!.id, email, name: "Proj User" });
   const { data: m } = await admin
     .from("memberships")
     .insert({ agency_id: frank.agencyId, user_id: data.user!.id, role: "user", accepted_at: new Date().toISOString() })

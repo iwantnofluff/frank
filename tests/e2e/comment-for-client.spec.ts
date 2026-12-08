@@ -17,7 +17,7 @@ async function teamUser(frank: Frank) {
   const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw error;
   const userId = data.user.id;
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: userId, email, name: "Project User" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: userId, email, name: "Project User" });
   const { data: m, error: mErr } = await admin
     .from("memberships")
     .insert({ agency_id: frank.agencyId, user_id: userId, role: "user", accepted_at: new Date().toISOString() })

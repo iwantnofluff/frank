@@ -17,7 +17,7 @@ import { initials } from "@/lib/initials";
 import { errorMessage } from "@/lib/errors";
 import { DeletePermanentlyDialog } from "@/components/ui/DeletePermanentlyDialog";
 import { useMyMembership } from "@/hooks/use-my-membership";
-import { useProjectRoles, useSetProjectRole } from "@/hooks/use-project-roles";
+import { useProjectRoleParts, useSetProjectRole } from "@/hooks/use-project-roles";
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { ROLE_LABELS, rolesICanInvite, seesAllClients } from "@/lib/roles";
 import { InviteMemberModal } from "@/components/team/InviteMemberModal";
@@ -295,18 +295,21 @@ function ProjectPeople({
   // Each person's role on the project (phase85), a column of its own now
   // (direct instruction): Lead, Content, Designer… The team's, not
   // clients'. Saved as each box is left.
-  const { data: roles } = useProjectRoles(projectId);
+  // Their role type shows until one's set here (phase205): in the box as
+  // its placeholder, so typing over it sets this project's own.
+  const { data: roleParts } = useProjectRoleParts(projectId);
+  const roles = roleParts?.set;
   const setRole = useSetProjectRole(projectId);
   const projectRole = (userId: string, name: string) =>
     !canManage ? (
-      <span className="pt-prole">{roles?.[userId] || "—"}</span>
+      <span className="pt-prole">{roles?.[userId] || roleParts?.types[userId] || "—"}</span>
     ) : (
       <input
         className="bin one pt-prole-in"
         // Keyed by the saved role, so a save elsewhere shows here.
         key={roles?.[userId] ?? ""}
         defaultValue={roles?.[userId] ?? ""}
-        placeholder="e.g. Designer"
+        placeholder={roleParts?.types[userId] ?? "e.g. Designer"}
         maxLength={40}
         aria-label={`${name}'s project role`}
         onBlur={(e) => {
@@ -324,7 +327,7 @@ function ProjectPeople({
       <div className="msection-h">People</div>
       <p className="msection-d">
         {canManage
-          ? "Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. A Project Role shows after the person's name in the table's Team column. Tick Post Default for whoever should be on every new post's Team. Changes apply straight away."
+          ? "Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick Post Default for whoever should be on every new post's Team. Changes apply straight away."
           : "Everyone on this project. Owners and Admins choose who's on it."}
       </p>
       {/* A table (direct instruction): its name, role (a dropdown for a User

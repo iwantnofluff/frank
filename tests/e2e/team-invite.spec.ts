@@ -35,7 +35,7 @@ async function seedInvite(frank: Frank, opts: { expiresInMs: number }) {
   const { data: created, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw error;
   const userId = created.user.id;
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: userId, email, name: "placeholder" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: userId, email, name: "placeholder" });
   const { data: m, error: mErr } = await admin
     .from("memberships")
     .insert({ agency_id: frank.agencyId, user_id: userId, role: "admin", accepted_at: null })
@@ -175,6 +175,10 @@ test("accepting an invite collects a title-cased profile and photo, signs in, an
   await page.getByLabel("Designation").blur();
   await expect(page.getByLabel("Designation")).toHaveValue("Head of Design");
   await page.getByLabel(/Short bio/).fill("Makes things look good.");
+  // A role type, asked of the team (phase205, decided directly 8 Dec 2026).
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.locator(".autherr")).toHaveText("Pick your role type");
+  await page.getByLabel("Role type").selectOption({ label: "Design" });
 
   await page.getByLabel("Profile photo").setInputFiles({
     name: "me.png",
@@ -205,10 +209,11 @@ test("accepting an invite collects a title-cased profile and photo, signs in, an
   expect(m!.accepted_at).not.toBeNull();
   const { data: u } = await admin
     .from("users")
-    .select("name, first_name, last_name, designation, bio, avatar_asset_id")
+    .select("name, first_name, last_name, designation, bio, avatar_asset_id, team_role")
     .eq("id", invite.userId)
     .single();
   expect(u).toMatchObject({
+    team_role: "design",
     name: "Invited Person",
     first_name: "Invited",
     last_name: "Person",

@@ -20,7 +20,7 @@ async function seedAdmin(frank: Frank) {
   const email = `e2e-admin2-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.invalid`;
   const password = "E2e-Admin2-1234!";
   const { data } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: data.user!.id, email, name: "Second Admin" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: data.user!.id, email, name: "Second Admin" });
   const { data: m } = await admin
     .from("memberships")
     .insert({ agency_id: frank.agencyId, user_id: data.user!.id, role: "admin", accepted_at: new Date().toISOString() })
@@ -102,6 +102,8 @@ test("an Owner invites a User and a Client from Team, and the Client joins throu
     await expect(cp.getByLabel("First name")).toHaveValue("Cleo");
     await expect(cp.getByLabel("Last name")).toHaveValue("Client");
     await cp.getByLabel("Designation").fill("Marketing Lead");
+    // A client's people aren't asked a role type (phase205).
+    await expect(cp.getByLabel("Role type")).toHaveCount(0);
     await cp.getByLabel("Password").fill("E2e-Client-1234!");
     await cp.getByRole("button", { name: "Create account" }).click();
     await cp.waitForURL(/\/dashboard$/, { timeout: 20_000 });
@@ -168,7 +170,7 @@ test("every Admin invites Users and Clients, never an Admin or an Owner — the 
   // refuses it (phase63's team-or-client rule would refuse a Client first).
   const outsiderEmail = `e2e-outsider-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.invalid`;
   const { data: outsider } = await admin.auth.admin.createUser({ email: outsiderEmail, email_confirm: true });
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: outsider.user!.id, email: outsiderEmail, name: "Outsider" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: outsider.user!.id, email: outsiderEmail, name: "Outsider" });
   const direct = await c
     .from("memberships")
     .insert({ agency_id: frank.agencyId, user_id: outsider.user!.id, role: "owner", invited_by: second.userId });

@@ -8016,6 +8016,18 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Role types, shown on every project (1.154.0)
+
+Asked directly: fill in everyone's Project Role from what they give when signing up or in, still editable per project, with a dropdown of generic kinds so different job titles fit. Decided directly:
+- **The list:** Account Management, Strategy, Content, Design, Production, Marketing, Leadership, Other (`lib/team-roles.ts`). It's stored as `users.team_role` (phase205), beside the free-text designation, which stays.
+- **Where it's picked:** on accepting a team invite (required, beside designation; a client's people aren't asked, and the accept route checks it too), on My Profile (the team's), and once on sign-in for anyone on a team without one. That last one is a one-question window with nothing to close it but answering, after Frank Tour if that's running.
+- **On projects:** each person's role type shows as their role on every project, in the table's Team column and as the placeholder in Project Settings' People, unless a Project Role is set for them there, which overrides it on that project alone. Clearing it brings the role type back. A changed role type reaches every project at once.
+- **Existing roles:** every role typed on projects so far was cleared, so all show role types (decided directly). A copy is kept in `project_roles_before_phase205` (RLS on, no policies), to put back if wanted. Until each person picks a role type, their projects show no role.
+
+The Help topic on a post's Team and Project Settings' description say this. Test accounts the specs make are given a role type, so the one-time window doesn't cover their pages.
+
+**Verified**: `team-roles` (new): someone on the team without a role type is asked on sign-in, Escape doesn't close it, Save waits for a pick, it's saved and not asked again; a client's person isn't asked. On a project, the Team column shows the role type, a role set there overrides it, clearing it brings it back, and a change on My Profile shows on the project. Through real sessions, no one sets another person's role type, and nothing off the list is taken. `team-invite` checks a team invite asks for it and saves it; `client-invites` that a client's doesn't. `project-panel` now expects the role type, as the box's placeholder and in the column, before a role is set and after it's cleared. phase205 on staging kept staging's 2 roles in the copy and cleared them; on live, its 48. The full suite ran: 508 passed and 13 failed. Ten of the failures passed rerun one at a time, or are the known ones (the live mention pop-up, admin users' filter, a client's photo upload). `default-columns`' two tests fail without this change too: a new Content Planner's table shows Slides, Alt Text and Team, which they expect hidden. That's left open here, a separate fix.
+
 ## Ask Frank and Help each open with a line, no repeated title (1.153.1)
 
 Asked directly: Ask Frank's start no longer repeats "Ask Frank" under the header, and opens with "Ask how to do something in Frank, or about your team, clients, projects and posts." A client's people still get "Ask how to do something in Frank." Help's start has a line of its own to match: "Find out how to do something in Frank: search the topics, or browse them below."

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.154.0",
+    date: "2026-12-08",
+    title: "Role types",
+    changes: [
+      "Everyone on your team picks a role type: Account Management, Strategy, Content, Design, Production, Marketing, Leadership or Other. You'll be asked once when you next sign in, and can change it on My Profile.",
+      "Every project shows each person's role type after their name in the Team column, unless a role is set for them on that project in its Settings.",
+    ],
+  },
+  {
     version: "1.153.1",
     date: "2026-12-08",
     title: "Update Team and Add Feedback in the table",

@@ -18,7 +18,7 @@ test("Add or Invite People in Project Settings adds a teammate and invites someo
   const { data: u } = await admin.auth.admin.createUser({ email, password: "E2e-Project-Add-1234!", email_confirm: true });
   const userId = u.user!.id;
   try {
-    await admin.from("users").insert({ id: userId, email, name: "Pia Teammate", tour_seen_at: TOUR_SEEN });
+    await admin.from("users").insert({ id: userId, email, name: "Pia Teammate", tour_seen_at: TOUR_SEEN, team_role: "content" });
     const { data: m } = await admin
       .from("memberships")
       .insert({ agency_id: frank.agencyId, user_id: userId, role: "user", accepted_at: new Date().toISOString() })

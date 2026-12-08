@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { lookupInvite } from "@/lib/invites/lookup";
 import { BIO_MAX, MIN_PASSWORD_LENGTH } from "@/lib/invites/constants";
+import { isTeamRole } from "@/lib/team-roles";
 
 function fail(error: string, status: number) {
   return NextResponse.json({ error }, { status });
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
     last_name?: string;
     designation?: string;
     bio?: string;
+    team_role?: string;
     password?: string;
   } | null;
   if (!body?.token) return fail("This invite link isn't valid", 400);
@@ -33,6 +35,9 @@ export async function POST(request: Request) {
     if (!first) return fail("Enter your first name", 400);
     if (!last) return fail("Enter your last name", 400);
     if (!designation) return fail("Enter your designation", 400);
+    // The team's role type (phase205); a client's people have none.
+    const teamRole = invite.clientName ? null : body.team_role;
+    if (!invite.clientName && !isTeamRole(teamRole)) return fail("Pick your role type", 400);
     if (bio.length > BIO_MAX) return fail(`Keep your bio under ${BIO_MAX} characters`, 400);
     if (password.length < MIN_PASSWORD_LENGTH) {
       return fail(`Use at least ${MIN_PASSWORD_LENGTH} characters for your password`, 400);
@@ -43,7 +48,7 @@ export async function POST(request: Request) {
     // also rebuilds users.name from the two halves.
     const { error: profileError } = await admin
       .from("users")
-      .update({ first_name: first, last_name: last, designation, bio: bio || null })
+      .update({ first_name: first, last_name: last, designation, bio: bio || null, ...(teamRole ? { team_role: teamRole } : {}) })
       .eq("id", invite.userId);
     if (profileError) return fail(profileError.message, 500);
   }

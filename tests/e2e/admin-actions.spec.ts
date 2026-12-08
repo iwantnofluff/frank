@@ -16,7 +16,7 @@ async function makePlatformAdmin() {
   const email = `e2e-platform-admin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.invalid`;
   const { data } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
   const id = data.user!.id;
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id, email, name: "Support Sam" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id, email, name: "Support Sam" });
   await admin.from("platform_admins").insert({ user_id: id });
   return {
     email,
@@ -52,7 +52,7 @@ test("the admin resends an invite and changes a role, each with a reason that's 
   // An invited User, the way the app leaves one.
   const email = `e2e-support-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.invalid`;
   const { data: u } = await admin.auth.admin.createUser({ email, email_confirm: true });
-  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, id: u.user!.id, email, name: "Ivy Invited" });
+  await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id: u.user!.id, email, name: "Ivy Invited" });
   const staffId = await userIdOf(frank.staffEmail);
   const { data: m } = await admin
     .from("memberships")

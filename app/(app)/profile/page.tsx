@@ -18,6 +18,7 @@ import {
   type ProfileValues,
 } from "@/components/profile/ProfileFields";
 import { errorMessage } from "@/lib/errors";
+import { useIsStaff } from "@/hooks/use-is-staff";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { initials } from "@/lib/initials";
 import { validateAvatar } from "@/lib/upload-avatar";
@@ -28,6 +29,7 @@ function toValues(p: MyProfile): ProfileValues {
     last_name: p.last_name ?? "",
     designation: p.designation ?? "",
     bio: p.bio ?? "",
+    team_role: p.team_role ?? "",
   };
 }
 
@@ -59,13 +61,15 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
   const removePhoto = useRemoveAvatar();
 
   const [values, setValues] = useState<ProfileValues>(() => toValues(profile));
+  // A role type is the team's (phase205), not a client's people's.
+  const { isStaff } = useIsStaff();
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   async function handleSave() {
     const tidy = normaliseProfile(values);
     setValues(tidy);
-    const p = profileProblem(tidy);
+    const p = profileProblem(tidy, isStaff);
     setProblem(p);
     setSaved(false);
     if (p) return;
@@ -106,6 +110,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           setSaved(false);
         }}
         variant="page"
+        askRole={isStaff}
       />
 
       {problem && <p className="autherr">{problem}</p>}
