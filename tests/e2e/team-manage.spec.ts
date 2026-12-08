@@ -548,6 +548,9 @@ test("someone on two clients shows once with both, and the team's role types sho
   await expect(page.getByRole("menuitem", { name: "Remove from E2E Test Client" })).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // The fixture's staff: Content, then their designation.
-  await expect(page.locator('.crow[data-kind="team"]', { hasText: "E2E Staff" })).toContainText("Content · Head of Design");
+  // The fixture's staff: their role type alone, not their designation too
+  // (direct instruction, 8 Dec 2026).
+  const staffRow = page.locator('.crow[data-kind="team"]', { hasText: "E2E Staff" });
+  await expect(staffRow).toContainText("Content");
+  await expect(staffRow).not.toContainText("Head of Design");
 });

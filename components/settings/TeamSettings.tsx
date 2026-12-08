@@ -431,11 +431,10 @@ export function TeamSettings({ view }: { view: View }) {
                   />
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14.7, fontWeight: 500 }}>{m.user?.name ?? "—"}</div>
-                    {/* Their role type, then designation (direct instruction, 8 Dec 2026). */}
-                    {(teamRoleLabel(m.user?.team_role) || m.user?.designation) && (
-                      <div style={{ fontSize: 13.2, color: "var(--muted)" }}>
-                        {[teamRoleLabel(m.user?.team_role), m.user?.designation].filter(Boolean).join(" · ")}
-                      </div>
+                    {/* Their role type alone, not their designation as well
+                        (direct instruction, 8 Dec 2026). */}
+                    {teamRoleLabel(m.user?.team_role) && (
+                      <div style={{ fontSize: 13.2, color: "var(--muted)" }}>{teamRoleLabel(m.user?.team_role)}</div>
                     )}
                   </div>
                 </div>

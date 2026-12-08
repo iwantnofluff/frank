@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.154.2",
+    date: "2026-12-08",
+    title: "Role type alone in Users",
+    changes: ["In Settings → Team → Users, each team member's role type shows under their name on its own, without their designation as well."],
+  },
+  {
     version: "1.154.1",
     date: "2026-12-08",
     title: "One row per person in Users",

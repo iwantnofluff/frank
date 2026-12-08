@@ -8016,6 +8016,12 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Team → Users: role type alone under each name (1.154.2)
+
+Asked directly: not the designation as well, only what's in the dropdown. Under each team member's name in Team → Users is their role type alone. Anyone who hasn't picked one yet shows nothing there until they do (they're asked on their next sign-in). Designation stays on their profile and in the account menu.
+
+**Verified**: `team-manage` checks the staff member's row shows Content and not their designation. `settings-team.png` unchanged (its member has no designation).
+
 ## Team → Users: a client's person once, and role types under names (1.154.1)
 
 Reported directly: someone who is a Client of two clients showed twice in Workspace Settings → Team → Users, with the same name and email. A client's people get one membership a client (phase59), and the table listed memberships. It now lists people: one row each, their clients one a line (any not joined yet marked invited), added on the earliest, Active if they've joined any. Their menu holds each client's own action: Remove from that client once joined, else Resend or Revoke that client's invite, each naming the client when there's more than one. The Client count counts people. Asked directly as well: under each team member's name, their role type then designation ("Content · Head of Design").
