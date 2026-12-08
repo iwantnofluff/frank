@@ -496,6 +496,19 @@ test("project calendar — a post past its date is red, and Pending opens its Ed
   await row.getByRole("button", { name: "Add Concept", exact: true }).click();
   await expect(page.locator("#nbConcept")).toBeFocused();
   expect(page.url()).toContain(`/projects/${frank.projectId}`);
+
+  // A team set: Update Team, as the Post Name's (direct instruction, 8 Dec
+  // 2026), opening the window at the Team.
+  await page.keyboard.press("Escape");
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  await admin.from("creatives").update({ lead_user_id: staffId, team_user_ids: [staffId] }).eq("id", past);
+  await page.reload();
+  await page.waitForSelector(".tblwrap, .empty");
+  await goToMonth(page, thisMonth);
+  const team = row.locator("td", { has: page.locator(".teamcell") });
+  await expect(team.locator(".lead")).toContainText(["E2E Staff"]);
+  await team.getByRole("button", { name: "Update Team", exact: true }).click();
+  await expect(page.locator("#nbTeam")).toBeFocused();
 });
 
 test("project calendar — a client sees Pending as words, not a button", async ({ page, frank }) => {

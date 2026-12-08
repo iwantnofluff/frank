@@ -1635,14 +1635,22 @@ export function ProjectCalendarTable({
                                   {/* Everyone on the post (phase87), one a line, each with
                                       their role on the project if set. */}
                                   {c.team.length ? (
-                                    <span className="teamcell">
-                                      {c.team.map((t) => (
-                                        <span className="lead" key={t.id}>
-                                          {t.name}
-                                          {roles?.[t.id] && <span className="lead-role">({roles[t.id]})</span>}
+                                    <>
+                                      <span className="teamcell">
+                                        {c.team.map((t) => (
+                                          <span className="lead" key={t.id}>
+                                            {t.name}
+                                            {roles?.[t.id] && <span className="lead-role">({roles[t.id]})</span>}
+                                          </span>
+                                        ))}
+                                      </span>
+                                      {/* As the Post Name's (direct instruction, 8 Dec 2026). */}
+                                      {isStaff && (
+                                        <span className="cc-after">
+                                          <EditContent onFill={fill(c, "team").onFill} label="Team" />
                                         </span>
-                                      ))}
-                                    </span>
+                                      )}
+                                    </>
                                   ) : (
                                     <MissingContent expected={true} {...fill(c, "team")} />
                                   )}

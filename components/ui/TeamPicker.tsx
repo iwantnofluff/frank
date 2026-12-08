@@ -21,7 +21,9 @@ export function TeamPicker({
   const nameOf = (uid: string) => options.find((o) => o.id === uid)?.name ?? "Someone";
   const rest = options.filter((o) => !value.includes(o.id));
   return (
-    <div className={`teampick${compact ? " compact" : ""}`}>
+    // With everyone on the post there's no + Add to go to: the field itself
+    // takes the focus then, so Update Team still lands on it.
+    <div className={`teampick${compact ? " compact" : ""}`} id={rest.length ? undefined : id} tabIndex={rest.length ? undefined : -1}>
       {value.map((uid) => (
         <span className="tchip" key={uid}>
           {nameOf(uid)}
