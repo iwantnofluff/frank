@@ -18225,7 +18225,7 @@ button.help-link {
 }
 /* Ask Frank's start: what to ask, then your conversations. */
 .ask-intro {
-  margin: 6px 0 18px;
+  margin: 0 0 18px;
   font-size: 13.7px;
   line-height: 1.5;
 }

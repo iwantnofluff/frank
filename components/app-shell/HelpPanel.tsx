@@ -582,10 +582,10 @@ export function HelpPanel({
             ask, then your conversations, newest first (phase204). */}
         {view.kind === "asks" && (
           <div className="ask-home">
-            <h2 className="help-title">Ask Frank</h2>
+            {/* The header names it; no title again (direct instruction, 8 Dec 2026). */}
             <p className="ask-intro">
               {known
-                ? "Ask how to do something in Frank, or about your clients, projects and posts."
+                ? "Ask how to do something in Frank, or about your team, clients, projects and posts."
                 : "Ask how to do something in Frank."}
             </p>
             <p className="help-k">Try Asking</p>
@@ -676,6 +676,8 @@ export function HelpPanel({
 
         {view.kind === "home" && (
           <>
+            {/* As Ask Frank's start has (direct instruction, 8 Dec 2026). */}
+            <p className="ask-intro">Find out how to do something in Frank: search the topics, or browse them below.</p>
             <p className="help-k">Find Answers Quickly</p>
             <label className="help-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">

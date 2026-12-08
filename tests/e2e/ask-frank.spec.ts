@@ -101,7 +101,9 @@ test("Ask Frank has its own button, Help is the ?, and Search can ask Frank", as
   const panel = page.getByRole("complementary", { name: "Ask Frank" });
   await page.getByRole("button", { name: "Ask Frank", exact: true }).click();
   await expect(panel.locator(".help-h")).toContainText("Ask Frank");
-  await expect(panel.locator(".ask-intro")).toContainText("or about your clients, projects and posts");
+  // No title again under the header's (direct instruction, 8 Dec 2026).
+  await expect(panel.locator(".ask-intro")).toHaveText("Ask how to do something in Frank, or about your team, clients, projects and posts.");
+  await expect(panel.locator(".ask-home .help-title")).toHaveCount(0);
   await expect(panel.locator(".help-none")).toHaveText("No conversations yet. Ask below to start one.");
   // Try Asking (direct instruction, 8 Dec 2026): each puts its question in
   // the box; one names a teammate, picked from the team.
@@ -128,6 +130,7 @@ test("Ask Frank has its own button, Help is the ?, and Search can ask Frank", as
   await expect(panel.locator(".help-h")).toContainText("Help");
   await expect(panel).toContainText("Explore Topics");
   await expect(box).toHaveCount(0);
+  await expect(panel.locator(".ask-intro")).toHaveText("Find out how to do something in Frank: search the topics, or browse them below.");
   await page.getByRole("button", { name: "Help", exact: true }).click();
   await expect(panel).toBeHidden();
 
