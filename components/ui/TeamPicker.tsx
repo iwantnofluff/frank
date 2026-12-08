@@ -12,13 +12,16 @@ export function TeamPicker({
   compact = false,
 }: {
   id?: string;
-  options: { id: string; name: string }[];
+  // Each with their role on the project, shown after the name (direct
+  // instruction, 8 Dec 2026), in the list and on their chip.
+  options: { id: string; name: string; role?: string | null }[];
   value: string[];
   onChange: (ids: string[]) => void;
   // In a table cell: smaller, on one line.
   compact?: boolean;
 }) {
   const nameOf = (uid: string) => options.find((o) => o.id === uid)?.name ?? "Someone";
+  const roleOf = (uid: string) => options.find((o) => o.id === uid)?.role ?? null;
   const rest = options.filter((o) => !value.includes(o.id));
   return (
     // With everyone on the post there's no + Add to go to: the field itself
@@ -27,6 +30,7 @@ export function TeamPicker({
       {value.map((uid) => (
         <span className="tchip" key={uid}>
           {nameOf(uid)}
+          {roleOf(uid) && <span className="tchip-role">({roleOf(uid)})</span>}
           <button
             type="button"
             aria-label={`Take ${nameOf(uid)} off this post`}
@@ -51,7 +55,7 @@ export function TeamPicker({
           <option value="">{compact ? "+ Add" : value.length ? "+ Add someone" : "Nobody yet: + Add someone"}</option>
           {rest.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.name}
+              {o.role ? `${o.name} (${o.role})` : o.name}
             </option>
           ))}
         </select>

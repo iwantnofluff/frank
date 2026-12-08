@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.154.3",
+    date: "2026-12-08",
+    title: "Bigger pins that glow; roles in Team",
+    changes: [
+      "Pins and areas on the artwork are twice the size, and glow until their comment is resolved, on posts and review links.",
+      "In a post's window, Team shows each person's role after their name, on the people picked and in + Add someone.",
+    ],
+  },
+  {
     version: "1.154.2",
     date: "2026-12-08",
     title: "Role type alone in Users",

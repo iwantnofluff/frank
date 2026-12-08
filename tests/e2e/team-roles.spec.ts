@@ -94,3 +94,34 @@ test("only you set your own role type, and only from the list", async ({ frank }
   expect((await staff.from("users").update({ team_role: "wizard" }).eq("id", staffId)).error).not.toBeNull();
   expect((await staff.from("users").update({ team_role: "marketing" }).eq("id", staffId).select("team_role")).data).toEqual([{ team_role: "marketing" }]);
 });
+
+// In the post's window, Team shows each person's role after their name, on
+// their chip and in + Add someone (direct instruction, 8 Dec 2026).
+test("the post's Team shows each person's role after their name", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  await admin.from("creatives").update({ lead_user_id: staffId, team_user_ids: [staffId] }).eq("id", frank.creativeId);
+  // A second Admin, on every project, with a role type of their own.
+  const email = `e2e-role-${Date.now()}@example.invalid`;
+  const { data: u } = await admin.auth.admin.createUser({ email, password: "Passw0rd!x9", email_confirm: true });
+  await admin.from("users").insert({ id: u.user!.id, email, name: "Dana Design", team_role: "design" });
+  await admin.from("memberships").insert({ agency_id: frank.agencyId, user_id: u.user!.id, role: "admin", accepted_at: new Date().toISOString() });
+  try {
+    await frank.loginAsStaff(page);
+    await page.setViewportSize({ width: 2600, height: 800 });
+    await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await page.waitForSelector(".tblwrap, .empty");
+    const team = page.locator("tr[data-row]", { hasText: "E2E Test Creative" }).locator("td", { has: page.locator(".teamcell") });
+    for (let i = 0; i < 6 && !(await team.count()); i++) {
+      await page.getByRole("button", { name: /next/i }).first().click();
+      await page.waitForTimeout(300);
+    }
+    await team.getByRole("button", { name: "Update Team", exact: true }).click();
+    await expect(page.locator(".teampick .tchip")).toHaveText(["E2E Staff(Content)"]);
+    await expect(page.locator("#nbTeam option")).toContainText(["Dana Design (Design)"]);
+  } finally {
+    await admin.from("memberships").delete().eq("user_id", u.user!.id);
+    await admin.from("users").delete().eq("id", u.user!.id);
+    await admin.auth.admin.deleteUser(u.user!.id);
+  }
+});

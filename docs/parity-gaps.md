@@ -8016,6 +8016,18 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## A post's Team shows each person's role (1.154.3)
+
+Asked directly: in the post's window, the Team dropdown and the people already picked beside it show each person's role after their name. It's their role on the project: the one set there, else their role type (phase205). On their chip it's "E2E Staff (Content)", the role quieter; in + Add someone, "Dana Design (Design)". Someone with neither shows their name alone. The table's new-post row keeps its picker as it was.
+
+**Verified**: looked at the chip. `team-roles` gains a test with a second Admin who has their own role type: the staff member's chip reads "E2E Staff (Content)" and + Add someone lists "Dana Design (Design)". `new-brief`'s check of the offered names now expects their roles. `project-calendar`, `new-brief` and `team-roles` pass.
+
+## Pins and areas twice the size, glowing until resolved (1.154.3)
+
+Asked directly: the marks a pin or area leaves on the artwork were too small; twice the size, and animated until resolved. A pin is 48px (was 24) and an area's number 40px (was 20), on the post's page and review links alike, still pointing at the same spot. The post page's phone preview draws them smaller, as it does the artwork. Until its comment's resolved, each pulses: a soft blue ring that swells and fades every 1.8 seconds, and an area's outline is tinted. Resolved ones are still. For anyone whose device asks for less motion, it's a still ring instead. A review link now says which comments are resolved (`resolved`, from `resolved_at`), so a guest's link stops the glow too.
+
+**Verified**: with one open pin, one resolved pin and an open area: on the post page and the review link, the open ones run the glow and the resolved one doesn't. The ring sampled over time grew from 0 to 14px and faded. On a 390px phone the pin is 48px on artwork 356px wide, looked at. `review-link-pins` gains this as a test. `carousel`, `comment-for-client`, `video-review`, `shared-review-public` and `creative-review` (its screenshots unchanged: no pins on them) pass.
+
 ## Team → Users: role type alone under each name (1.154.2)
 
 Asked directly: not the designation as well, only what's in the dropdown. Under each team member's name in Team → Users is their role type alone. Anyone who hasn't picked one yet shows nothing there until they do (they're asked on their next sign-in). Designation stays on their profile and in the account menu.

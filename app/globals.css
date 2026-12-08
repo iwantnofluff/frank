@@ -1831,6 +1831,10 @@ body.lightrail .search input::placeholder {
   font-size: 13.2px;
   white-space: nowrap;
 }
+/* Their role on the project after the name, quieter (direct instruction). */
+.tchip-role {
+  color: var(--muted);
+}
 .tchip button {
   display: grid;
   place-items: center;

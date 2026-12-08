@@ -319,5 +319,6 @@ test("a post's Team offers only the project's team: a User not added to it isn't
   // The fixture's Admin (on every project) and the User added to it; never
   // the one who isn't (direct instruction).
   const add = page.getByLabel("Add someone to this post's team");
-  await expect(add.locator("option")).toHaveText(["Nobody yet: + Add someone", "E2E Staff", "Onproject User"]);
+  // Each with their role after their name (direct instruction, 8 Dec 2026).
+  await expect(add.locator("option")).toHaveText(["Nobody yet: + Add someone", "E2E Staff (Content)", "Onproject User (Content)"]);
 });
