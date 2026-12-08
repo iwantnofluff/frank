@@ -9412,14 +9412,16 @@ a.inlink {
 /* Until its comment's resolved, it glows (direct instruction, 8 Dec
    2026): a soft ring that swells and fades. Still for anyone who's asked
    for less motion. */
+/* Outward only (direct instruction, 8 Dec 2026: it went back in too): it
+   grows as it fades, then starts again from the middle, already faded out
+   so the restart isn't seen. */
 @keyframes annot-glow {
-  0%,
-  100% {
+  0% {
     box-shadow:
       0 2px 6px rgba(0, 0, 0, 0.35),
       0 0 0 0 rgba(0, 123, 255, 0.55);
   }
-  60% {
+  100% {
     box-shadow:
       0 2px 6px rgba(0, 0, 0, 0.35),
       0 0 0 14px rgba(0, 123, 255, 0);
@@ -9427,7 +9429,7 @@ a.inlink {
 }
 .annot-pin.open,
 .annot-region.open .annot-n {
-  animation: annot-glow 1.8s ease-out infinite;
+  animation: annot-glow 1.6s ease-out infinite;
 }
 .annot-region.open {
   box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.15);
