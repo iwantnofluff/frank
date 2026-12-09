@@ -136,6 +136,8 @@ export type FocusTarget =
   // A video's Thumbnail slot (phase118), from the table's Add Thumbnail.
   | "thumbnail"
   | "imageOnText"
+  // A video's Thumbnail Text on Image (direct instruction, 9 Dec 2026).
+  | "thumbnailText"
   | "copy"
   | "alt"
   | "notes"
@@ -158,6 +160,7 @@ const FOCUS: Record<Exclude<FocusTarget, `cx:${string}`>, { tab: Tab; selector: 
   artwork: { tab: "upload", selector: ".mtabbody .cslot-add" },
   thumbnail: { tab: "upload", selector: '[aria-label="Add the thumbnail"], [aria-label="Replace the thumbnail"]' },
   imageOnText: { tab: "production", selector: '[data-focus="imageOnText"] textarea' },
+  thumbnailText: { tab: "production", selector: "#nbThumbText" },
   copy: { tab: "upload", selector: '[data-focus="copy"] textarea, [data-focus="copy"] input' },
   alt: { tab: "upload", selector: '[data-focus="alt"] textarea, [data-focus="alt"] input' },
 };

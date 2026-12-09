@@ -51,7 +51,7 @@ test("continuous calendar — the template's columns, named as in the New Post w
   // The default order (decided directly, phase140): Due Date, Publish
   // Date, then the rest; every column shows on a project that hides none.
   // Destination, Funnel, TG and Final Creative gone.
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 17/17");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 18/18");
   // Each heading's name, without its <small> subtitle.
   const headings = await page.locator("thead tr").first().locator("th").evaluateAll((ths) =>
     ths
@@ -63,7 +63,8 @@ test("continuous calendar — the template's columns, named as in the New Post w
       .filter(Boolean),
   );
   expect(headings).toEqual([
-    "Due Date", "Publish Date", "Language", "Asset Name", "Format", "Caption/Copy", "Text on Image", "Creative", "Status", "Team",
+    // Thumbnail Text after Text on Image (direct instruction, 9 Dec 2026).
+    "Due Date", "Publish Date", "Language", "Asset Name", "Format", "Caption/Copy", "Text on Image", "Thumbnail Text", "Creative", "Status", "Team",
     "Concept", "Slides", "VO", "Notes for Designer", "Alt Text", "WIIFM Direction", "Principles",
   ]);
 });

@@ -89,11 +89,22 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   await copyName.press("Enter");
   await expect(page.getByLabel("Show Caption")).toBeVisible();
   const rows = group.locator(".coled-row");
-  await rows.filter({ has: page.getByLabel("Show VO") }).locator(".coled-grip").dragTo(rows.filter({ has: page.getByLabel("Show Caption") }));
+  // Both in view, under the pinned heading, before the mouse goes down: a
+  // drag that scrolls the list first picks up whatever row moved under it.
+  const vo = rows.filter({ has: page.getByLabel("Show VO") });
+  const caption = rows.filter({ has: page.getByLabel("Show Caption") });
+  await vo.evaluate((el) => el.scrollIntoView({ block: "end" }));
+  await expect(caption).toBeInViewport();
+  const from = (await vo.locator(".coled-grip").boundingBox())!;
+  const to = (await caption.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 40, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
 
-  // Two of its own: Thumbnail Text, shown; Shoot Date, hidden.
+  // Two of its own: Cover Words, shown; Shoot Date, hidden.
   await page.getByRole("button", { name: "+ Add Column" }).click();
-  await page.getByLabel("Column name").fill("Thumbnail Text");
+  await page.getByLabel("Column name").fill("Cover Words");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: "+ Add Column" }).click();
   await page.getByLabel("Column name").fill("Shoot Date");
@@ -105,7 +116,7 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
 
   const projectId = page.url().split("/projects/")[1].split(/[?#]/)[0];
   const { data: cols } = await admin.from("custom_columns").select("id, label, type").eq("project_id", projectId).order("position");
-  expect(cols!.map((c) => [c.label, c.type])).toEqual([["Thumbnail Text", "text"], ["Shoot Date", "date"]]);
+  expect(cols!.map((c) => [c.label, c.type])).toEqual([["Cover Words", "text"], ["Shoot Date", "date"]]);
   const shoot = cols!.find((c) => c.label === "Shoot Date")!;
   const { data: proj } = await admin.from("projects").select("default_hidden_columns, default_column_order, column_labels").eq("id", projectId).single();
   // What was unticked.
@@ -128,22 +139,22 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
     .poll(async () => (await admin.from("custom_columns").select("type").eq("project_id", projectId).eq("label", "Long Notes").maybeSingle()).data?.type, { timeout: 15_000 })
     .toBe("long_text");
   // Renaming there changes the project's column; dragging reorders the table.
-  const thumbName = pop.getByLabel("Name of Thumbnail Text");
-  await thumbName.fill("Thumb Text");
+  const thumbName = pop.getByLabel("Name of Cover Words");
+  await thumbName.fill("Cover Text");
   await thumbName.press("Enter");
-  await expect.poll(async () => (await admin.from("custom_columns").select("label").eq("id", cols![0].id).single()).data?.label).toBe("Thumb Text");
+  await expect.poll(async () => (await admin.from("custom_columns").select("label").eq("id", cols![0].id).single()).data?.label).toBe("Cover Text");
   // Escape puts a name back and leaves the picker open.
-  const renamed = pop.getByLabel("Name of Thumb Text");
+  const renamed = pop.getByLabel("Name of Cover Text");
   await renamed.fill("Not this");
   await renamed.press("Escape");
-  await expect(renamed).toHaveValue("Thumb Text");
+  await expect(renamed).toHaveValue("Cover Text");
   const popRows = pop.locator(".coled-row");
   const names = async () => (await popRows.locator(".coled-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value || e.textContent)));
-  await expect.poll(async () => (await names()).slice(-3)).toEqual(["Thumb Text", "Shoot Date", "Long Notes"]);
-  await popRows.filter({ has: page.getByLabel("Show Shoot Date") }).locator(".coled-grip").dragTo(popRows.filter({ has: page.getByLabel("Show Thumb Text") }));
-  await expect.poll(async () => (await names()).slice(-3)).toEqual(["Shoot Date", "Thumb Text", "Long Notes"]);
+  await expect.poll(async () => (await names()).slice(-3)).toEqual(["Cover Text", "Shoot Date", "Long Notes"]);
+  await popRows.filter({ has: page.getByLabel("Show Shoot Date") }).locator(".coled-grip").dragTo(popRows.filter({ has: page.getByLabel("Show Cover Text") }));
+  await expect.poll(async () => (await names()).slice(-3)).toEqual(["Shoot Date", "Cover Text", "Long Notes"]);
   // Escape didn't save the discarded name, even once the field lost focus.
-  expect((await admin.from("custom_columns").select("label").eq("id", cols![0].id).single()).data?.label).toBe("Thumb Text");
+  expect((await admin.from("custom_columns").select("label").eq("id", cols![0].id).single()).data?.label).toBe("Cover Text");
 
   // A User can't add one (the database refuses).
   await admin.from("memberships").update({ role: "user" }).eq("user_id", staffId).eq("agency_id", frank.agencyId);
@@ -184,6 +195,8 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
     "Language", "Product", "Ad Name", "Principles", "TG", "Objective", "Funnel", "Format", "Status", "Headline",
     "Ad Copy", "Text on Image", "Creative", "Concept", "VO", "Notes for Designer", "WIIFM Direction",
     "Time", "Slides", "Internal Feedback", "Client Feedback", "Alt Text", "Team",
+    // Added since the type's order was saved (9 Dec 2026), so last.
+    "Thumbnail Text",
   ]);
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Dropdown");
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Large Text");

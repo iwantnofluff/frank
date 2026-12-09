@@ -26,8 +26,8 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   const names = (g: typeof planner) => g.locator(".ptype-row input.ps-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
   await expect.poll(() => names(planner), { timeout: 20_000 }).toEqual(["Social Media", "Paid Campaign", "Launch", "Other"]);
   expect(await names(project)).toEqual(["Amazon", "Web", "Email", "Print and Events", "Other"]);
-  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Paid Campaign") }).locator(".ptype-cols")).toHaveText("23 columns, 6 of its own");
-  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Social Media") }).locator(".ptype-cols")).toHaveText("17 columns");
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Paid Campaign") }).locator(".ptype-cols")).toHaveText("24 columns, 6 of its own");
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Social Media") }).locator(".ptype-cols")).toHaveText("18 columns");
 
   // Added, then moved up above Other.
   await planner.getByRole("button", { name: "Add Type" }).click();
@@ -77,7 +77,7 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await win.getByRole("button", { name: "Add", exact: true }).click();
   await win.getByRole("button", { name: "Save" }).click();
   await expect(win).toHaveCount(0);
-  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Influencer") }).locator(".ptype-cols")).toHaveText("17 columns, 1 of its own");
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Influencer") }).locator(".ptype-cols")).toHaveText("18 columns, 1 of its own");
 
   // Other removed from the list.
   await page.getByRole("button", { name: "Remove Other" }).first().click();
@@ -117,7 +117,7 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await win2.getByRole("button", { name: "Remove Handle" }).click();
   await win2.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("group", { name: "Content Planner" }).locator(".ptype-row", { has: page.getByLabel("Name of Influencer") }).locator(".ptype-cols")).toHaveText(
-    "17 columns",
+    "18 columns",
   );
   const { data: after } = await admin.from("projects").select("column_labels, default_hidden_columns").eq("id", projectId).single();
   expect(after).toEqual({ column_labels: made!.column_labels, default_hidden_columns: made!.default_hidden_columns });

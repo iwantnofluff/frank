@@ -116,6 +116,7 @@ const ADD_LABELS: Partial<Record<FocusTarget, string>> = {
   artwork: "Creative",
   thumbnail: "Thumbnail",
   imageOnText: "Text on Image",
+  thumbnailText: "Thumbnail Text",
   copy: "Caption",
   alt: "Alt Text",
   format: "Format",
@@ -188,6 +189,9 @@ export const TOGGLABLE_COLUMNS = [
   // The copy before the visual it goes with (direct instruction).
   { key: "postCopy", label: "Caption/Copy", sub: "Post copy checked by Frank", width: 330 },
   { key: "imageOnText", label: "Text on Image", sub: "Image text checked by Frank", width: 220 },
+  // A video's words on its cover (direct instruction, 9 Dec 2026: every
+  // field in the post's window is in the table).
+  { key: "thumbnailText", label: "Thumbnail Text", sub: "Words on a video's thumbnail", width: 200 },
   // The latest creative version's file name, with its preview on hover
   // (direct instruction; the preview moved here off Post Name).
   { key: "artwork", label: "Creative", sub: "Latest post visual", width: 200 },
@@ -1626,7 +1630,7 @@ export function ProjectCalendarTable({
                                   {/* None yet (phase114): Add Format for the
                                       team, opening the post at the picker. */}
                                   {postFormats(c).length ? (
-                                    <FormatChips ids={postFormats(c)} />
+                                    <FormatChips ids={postFormats(c)} sizes={c.sizes} />
                                   ) : (
                                     <MissingContent expected {...fill(c, "format")} />
                                   )}
@@ -1825,6 +1829,35 @@ export function ProjectCalendarTable({
                                       {addThumb}
                                       {finals}
                                     </span>
+                                  )}
+                                </td>
+                              );
+                            }
+                            case "thumbnailText": {
+                              // A video's words on its thumbnail (phase118), in
+                              // the table as in the window (direct instruction,
+                              // 9 Dec 2026). A dash for anything not video.
+                              if (!hasVideoFormat(postFormats(c))) return <td key={key}><span className="tdim">—</span></td>;
+                              const thumbVersions = productionVersions?.[c.id]?.thumbnail_text ?? [];
+                              return (
+                                <td key={key} className="cellw">
+                                  {c.thumbnail_text?.trim() ? (
+                                    <span className="copyc">
+                                      {thumbVersions[0] && <span className="cc-v">V{thumbVersions[0].versionNo}</span>}
+                                      <ClampText
+                                        expanded={expandedRow === c.id}
+                                        onToggle={() => toggleRow(c.id)}
+                                        after={<EditContent onFill={fill(c, "thumbnailText").onFill} label="Thumbnail Text" />}
+                                      >
+                                        {c.thumbnail_text}
+                                      </ClampText>
+                                      <EarlierVersions
+                                        label="Thumbnail Text"
+                                        rows={(isStaff ? thumbVersions : []).map((v) => ({ versionNo: v.versionNo, text: v.body, node: v.body }))}
+                                      />
+                                    </span>
+                                  ) : (
+                                    <MissingContent expected {...fill(c, "thumbnailText")} />
                                   )}
                                 </td>
                               );

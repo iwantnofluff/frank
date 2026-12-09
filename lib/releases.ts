@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.155.1",
+    date: "2026-12-09",
+    title: "Columns, laid out as a table",
+    changes: [
+      "Column Management, a table's Columns and the New Project window list columns as a table: Column, Made by, Type and Tab & Section, its heading kept in view as it scrolls.",
+      "Every one of Frank's columns says where it is in a post's window; the ones you add can be moved there.",
+      "The table has a Thumbnail Text column for a video's cover words, and a format's own size shows under it in Format, so everything in a post's window is in the table too.",
+    ],
+  },
+  {
     version: "1.155.0",
     date: "2026-12-09",
     title: "Place your own fields",

@@ -39,9 +39,13 @@ test("adding a column asks to save a new view; an added column can be deleted, t
   await page.getByRole("button", { name: /^Columns/ }).click();
   await expect(pop.locator(".coled-x")).toHaveCount(1);
   await expect(pop.getByRole("button", { name: "Remove Shoot Notes" })).toBeVisible();
-  // Marked as added, and only it (direct instruction, 3 Dec 2026).
-  await expect(pop.locator(".coled-added")).toHaveCount(1);
-  await expect(pop.locator(".coled-row", { hasText: "Added" }).locator(".coled-name")).toHaveValue("Shoot Notes");
+  // Made by: you for the added one, Frank for the rest (direct instruction,
+  // 9 Dec 2026: a column of its own, not a tag on the name).
+  await expect(pop.locator(".coled-by", { hasText: "You" })).toHaveCount(1);
+  await expect(pop.locator(".coled-row", { has: page.locator(".coled-by", { hasText: "You" }) }).locator(".coled-name")).toHaveValue("Shoot Notes");
+  // Where each is in a post's window: Frank's fixed, the added one a picker.
+  await expect(pop.locator(".coled-row", { has: page.getByLabel("Name of Caption/Copy") }).locator(".coled-place")).toHaveText("Content");
+  await expect(pop.getByLabel("Where Shoot Notes shows in a post")).toHaveValue("other");
   await pop.getByRole("button", { name: "Remove Shoot Notes" }).click();
   const confirm = page.getByRole("dialog", { name: "Delete Column?" });
   await expect(confirm).toContainText("Shoot Notes goes from this project's table for everyone");

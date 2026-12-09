@@ -3554,6 +3554,22 @@ a.fd-ref:hover {
   gap: 4px;
   min-width: 0;
 }
+/* A format's own size, under its chip (direct instruction, 9 Dec 2026). */
+.fmtchips.sized {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fmtsized {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.fmtsize {
+  font-size: 11.7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
 /* The Status pill's text size and padding (direct instruction), kept in
    step with CHIP_FONT_PX and CHIP_PAD_X in FormatChips.tsx, which size the
    Format column to fit. */
@@ -6383,10 +6399,16 @@ select.sort:hover {
   display: flex;
   flex-direction: column;
 }
-.coled-row {
-  display: flex;
+/* A table (direct instruction, 9 Dec 2026): every row, and the heading
+   over them, on the same grid (--coled-cols, set by ColumnEditor). */
+.coled-row,
+.coled-head {
+  display: grid;
+  grid-template-columns: var(--coled-cols);
   align-items: center;
-  gap: 10px;
+  column-gap: 12px;
+}
+.coled-row {
   padding: 6px 10px 6px 4px;
   border-radius: 6px;
   border-top: 2px solid transparent;
@@ -6439,44 +6461,72 @@ select.sort:hover {
 }
 /* An added column's tag in Frank's blue, the other pills' size and shape
    (direct instruction, 4 Dec 2026: the grey one was easy to miss). */
-.coled-added {
-  flex: none;
-  padding: 1px 6px;
-  border-radius: 3.4px;
-  background: var(--blue-bg);
-  color: var(--blue);
-  font-size: 10.4px;
-  font-weight: 600;
-  line-height: 15px;
-}
 .coled-type {
-  flex: none;
+  min-width: 0;
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* A column's name, and under it where it shows in a post's window
-   (phase206). */
-.coled-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+.coled-head .coled-h-name {
+  padding-left: 7px;
 }
-.coled-secrow {
+/* Kept in sight as a long list scrolls (direct instruction, 9 Dec 2026);
+   its list leaves room for it (scroll-padding-top), so a row brought into
+   view, a dragged one too, stops below it, not under it. */
+.coled-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  padding: 8px 10px 8px 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  font-size: 11.7px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.coled-namecell {
   display: flex;
   align-items: center;
-  gap: 6px;
-  /* In line with the name, inside its box's padding. */
-  padding-left: 7px;
+  gap: 8px;
+  min-width: 0;
+}
+.coled-namecell .coled-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The rename box as wide as the name, not the row. */
+.coled-namecell .coled-name-in {
+  field-sizing: content;
+  min-width: 48px;
+  max-width: 100%;
+}
+.coled-secslot {
+  min-width: 0;
+}
+/* Made by and a fixed place: quiet text, as Type (direct instruction,
+   9 Dec 2026). */
+.coled-by,
+.coled-place {
+  min-width: 0;
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* In line with a picker's text, inside its padding. */
+.coled-place {
+  padding-left: 5px;
 }
 .coled-sec {
   flex: none;
-  max-width: 170px;
+  width: 100%;
   font: inherit;
   font-size: 12px;
   color: var(--ink);
@@ -6599,15 +6649,29 @@ body.qcomment .rv-team aside > .composer .btn.dictate.dictate-phone {
 .modal .coled {
   max-height: min(38vh, 360px);
   overflow-y: auto;
+  scroll-padding-top: 40px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 4px;
+  /* None on top: the pinned heading sits flush with the box's top edge,
+     nothing scrolling past above it (reported directly, 9 Dec 2026). */
+  padding: 0 4px 4px;
+  /* Clear of the description above it (direct instruction, 9 Dec 2026). */
+  margin-top: 16px;
   margin-bottom: 10px;
 }
 /* The table's Columns picker, wide enough for names and types. */
 .colpop.wide {
   width: 440px;
   max-width: calc(100vw - 32px);
+}
+/* Wide enough for Made by, Type and Tab & Section beside the names
+   (phase206). */
+.colpop.wide:has(.coled) {
+  width: 700px;
+}
+/* Room for the column table's pinned heading as it scrolls. */
+.colpop.wide .cp-b:has(.coled) {
+  scroll-padding-top: 40px;
 }
 /* A Large Text column's box in the table and the post window. */
 .cxin.cxin-long {

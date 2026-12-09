@@ -27,6 +27,9 @@ export interface CreativeListRow {
   sizes: FormatSizes;
   // Text on Image, one entry per slide (phase57: on the post, not versions).
   slide_text: string[];
+  // A video's words on its thumbnail (phase118), a table column too (direct
+  // instruction, 9 Dec 2026: every field in the window is in the table).
+  thumbnail_text: string | null;
   // A video post's VO script (phase88).
   voiceover: string | null;
   approach_notes: string[] | null;
@@ -64,7 +67,7 @@ export function useCreatives(projectId: string) {
       const { data: rows, error } = await supabase
         .from("creatives")
         .select(
-          "id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, archived_at",
+          "id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, thumbnail_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, archived_at",
         )
         .eq("project_id", projectId)
         .order("position");

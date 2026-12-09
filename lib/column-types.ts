@@ -14,6 +14,7 @@ const BUILT_IN_TYPES: Record<string, string> = {
   conceptRef: "Large Text and links",
   voiceover: "Large Text",
   imageOnText: "Copy",
+  thumbnailText: "Copy",
   postCopy: "Copy",
   copy: "Copy",
   altText: "Copy",

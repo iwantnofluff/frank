@@ -8016,6 +8016,47 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## The window and the table kept in step, and the column table's heading pinned (1.155.1)
+
+Asked directly: "there can never be a field in Edit post and not in Table", and the column table's heading sticky.
+- **Compared field by field:** every field and section on the window's Brief, Production and Content tabs, on a Reel that's also a Carousel, against the table. Two were in the window only:
+  - **Thumbnail Text on Image**, a video's words on its cover. Now a column, Thumbnail Text, after Text on Image, in both tables. It shows the latest version and the earlier ones (the team's), Add or Update opening the window at it. Anything not a video gets a dash. It's at the end of projects whose order was saved before, and the window's place for it is Production.
+  - **Size**, a format's own size, which only the artwork's shape used. Now under its format's chip in the Format column, when it isn't the format's default (only those are saved), as "1080 × 1080 · 1:1".
+- **The guard:** `window-table-sync` (new) names every field and section in the window with the table column that shows it. It fails on one added to the window without being named, so it can't happen quietly again. It checks each named column is in the table, and that every one of Frank's columns says where it is in the window. Tried with Size left out: it failed, naming Size.
+- **Not part of this:** a project's own fields are table columns by making. Checks is Frank's checks of the work, not fields.
+- **The heading pinned:** the column table's heading stays at the top as the list scrolls, and the list leaves room for it (scroll-padding-top), in Column Management, the New Project window and the table's Columns picker. A test drag in the New Project window first scrolled the list with the mouse held down, so the drag picked up another row. The test now brings both rows into view first: a real drag doesn't scroll before it moves.
+
+Reported directly then: rows showed above the pinned heading as the list scrolled. The box's 4px top padding left a strip above where the heading stuck. The box has no top padding now, so the heading sits flush with its top edge (measured: 0px between them, scrolled 37px and 150px).
+
+**Verified**: looked at the pinned heading scrolled, a size under its format, and the Thumbnail Text cell. Counts and lists that grew by the new column were updated (`project-types`: Social Media 18 and Paid Campaign 24 columns; `new-project`; `project-calendar`: 21/21, the screenshot after its diff showed only the Columns count; `continuous-calendar`). `new-project`'s own test column was renamed from Thumbnail Text to Cover Words, as it now shares that name. `window-table-sync`, `project-calendar`, `continuous-calendar`, `new-project`, `project-types`, `table-columns`, `field-sections`, `view-filters`, `mobile-project`, `format-sizes` and `new-brief` pass.
+
+## Made by, and every column's Tab & Section (1.155.1)
+
+Asked directly, three changes to the column editor:
+- **The heading:** "Shows in a post" reads "Tab & Section", as asked.
+- **Frank's own columns** show where they are in the post's window, fixed (`BUILT_IN_PLACES`, `lib/field-sections.ts`):
+  - **Brief · Details:** Time and Publish Date, Language, Post Name, Format, Slides and Team.
+  - **Brief · Concept:** Concept.
+  - **Brief · Design:** Notes for Designer.
+  - **Brief · Other Fields:** Principles.
+  - **Production:** VO and Text on Image.
+  - **Content:** Creative, Caption/Copy and Alt Text.
+  - **Checks:** WIIFM Direction.
+  - **Not in the window:** Status ("Its Status pill") and the feedback columns ("Comments").
+  
+  The ones that can be placed keep their picker. So the column's there in all three editors, the New Project window included.
+- **Added, a column of its own:** in Paid Campaign every column is the type's default, so an "Added" tag read wrongly. It's now a Made by column: Frank for his own, You for one the workspace or project added. The table's Columns picker is 700px wide to fit it.
+
+**Verified**: looked at Column Management (Paid Campaign) and the table's Columns picker. `table-columns`, which looked for the Added tag, now checks the added column is the one Made by You, Caption/Copy's place reads Content, and the added column's picker is at Other Fields. `field-sections`, `project-types`, `new-project` and `view-filters` pass.
+
+## The column editor as a table (1.155.1)
+
+Asked directly, after Shows in sat on a line under each name: Shows in as a column, Added beside each name, a heading for every column, and the whole cleaned up. The column editor (Column Management, a table's Columns picker and the New Project window) is now a table: headings Column, Type and Shows in a post over the columns they name (Shows in only where there's a field to place), each row on the same grid. Type has a fixed 150px column, a long type ending in … with the whole in its tooltip. The rename box is only as wide as the name. (Headings kept at the top were left out at first, as they put a test's drag a few rows off; pinned since, below.) The table's Columns picker widens from 440px to 620px when there's a field to place.
+
+In Column Management and the New Project window the table's box sits 16px below the description above it (asked directly: it was flush to it).
+
+**Verified**: looked at all three: Column Management, the table's Columns picker and the New Project window, every row lined up under its heading. The gap measured 16px. `field-sections`, `project-types`, `new-project` and `table-columns` pass.
+
 ## A project's own fields placed anywhere in the post's window (1.155.0)
 
 Asked directly: a way to move a field from Other Fields to another tab or section. Decided directly: any section, and a type's place reaches every project of the type. Each column a project or its type adds now has **Shows in**, under its name: Brief · Details, Brief · Concept, Brief · Design, Brief · Other Fields, Production (at its end), or Content (after Copy). Checks isn't offered: it's Frank's. Frank's own columns can't be moved.
@@ -8023,7 +8064,7 @@ Asked directly: a way to move a field from Other Fields to another tab or sectio
 - **On one project:** set in its table's Columns picker. It's stored as `custom_columns.modal_section` (phase206) and overrides the type there. Choosing the type's place again stores nothing, so the type's later changes reach it again.
 - **Unset:** as before, a type's own in Details, a project's own in Other Fields.
 
-While a post is being made only the Brief is open, so a field placed on Production or Content waits under Other Fields until then. A field off the Brief is saved with its tab's Save and Close as well as the Brief's Update, and its table cell opens the window on its tab, at it. Owners and Admins only, as for renaming a column; the database already refuses anyone else. The New Project window has no Shows in: a column added there goes to Other Fields, movable afterwards from the table. Column Management's description and Help's Brief topic say where it's set. Shows in sits on its own line under the name, as the Columns picker is too narrow beside it (it squeezed the name).
+While a post is being made only the Brief is open, so a field placed on Production or Content waits under Other Fields until then. A field off the Brief is saved with its tab's Save and Close as well as the Brief's Update, and its table cell opens the window on its tab, at it. Owners and Admins only, as for renaming a column; the database already refuses anyone else. The New Project window has no Shows in: a column added there goes to Other Fields, movable afterwards from the table. Column Management's description and Help's Brief topic say where it's set. Shows in sat on its own line under the name at first, as the Columns picker was too narrow beside it (it squeezed the name); it's since a column in a table of them (above).
 
 **Verified**: `field-sections` (new): a type's column placed in Production shows there and not on the Brief, is saved with Save and Close, and is moved on the project to Content from the Columns picker (stored), shown there with its value. Set back to Production it stores nothing, and its cell's Update opens the window on Production, focused on it. In Column Management, Frank's own columns have no Shows in. Its own column moved to Concept is saved on the type, and the project's field then sits between Concept and Design. Looked at Shows in in the Columns picker and Column Management. `project-types`, `new-project`, `table-columns`, `new-brief`, `project-calendar` and `continuous-calendar` pass. `default-columns`' two tests fail as before this change (recorded above).
 

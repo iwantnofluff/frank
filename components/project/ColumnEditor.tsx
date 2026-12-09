@@ -1,7 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FIELD_SECTIONS } from "@/lib/field-sections";
+import {
+  BUILT_IN_PLACES,
+  FIELD_SECTIONS,
+  fieldSectionLabel,
+} from "@/lib/field-sections";
 
 export interface EditorColumn {
   key: string;
@@ -53,7 +57,10 @@ export function ColumnEditor({
   // The line on the side it lands: above the row it's over when moving
   // up, below when moving down.
   const keys = columns.map((c) => c.key);
-  const side = dragKey && overKey && keys.indexOf(overKey) > keys.indexOf(dragKey) ? "after" : "before";
+  const side =
+    dragKey && overKey && keys.indexOf(overKey) > keys.indexOf(dragKey)
+      ? "after"
+      : "before";
 
   function drop(target: string) {
     if (!dragKey || dragKey === target) return;
@@ -65,8 +72,46 @@ export function ColumnEditor({
     onReorder(keys);
   }
 
+  // Where each shows in a post's window (phase206): a picker for one that
+  // can be placed, else where it is, fixed for Frank's own (direct
+  // instruction, 9 Dec 2026).
+  const placing =
+    !!sectionOf && !!onSection && columns.some((c) => sectionOf(c.key));
+  const placeOf = (key: string) =>
+    BUILT_IN_PLACES[key] ?? fieldSectionLabel(sectionOf?.(key)) ?? null;
+  const removing = !!onRemove && columns.some((c) => canRemove(c.key));
+  // A table (direct instruction, 9 Dec 2026): a heading over every column,
+  // each row lined up under it. Fixed widths, so every row's line up (each
+  // row is a grid of its own).
+  const template = [
+    "16px",
+    ...(onToggle ? ["16px"] : []),
+    "minmax(0, 1fr)",
+    "64px",
+    "150px",
+    "160px",
+    ...(removing ? ["20px"] : []),
+  ].join(" ");
+
   return (
-    <div className="coled" role="group" aria-label="Columns">
+    <div
+      className={`coled${placing ? " placing" : ""}`}
+      role="group"
+      aria-label="Columns"
+      style={{ "--coled-cols": template } as React.CSSProperties}
+    >
+      <div className="coled-head" aria-hidden="true">
+        <span />
+        {onToggle && <span />}
+        {/* In line with the names, inside the rename box's padding. */}
+        <span className={onRename ? "coled-h-name" : undefined}>Column</span>
+        {/* Frank's own, or one added (direct instruction, 9 Dec 2026: its
+            own column, not a tag on the name). */}
+        <span>Made by</span>
+        <span>Type</span>
+        <span>Tab &amp; Section</span>
+        {removing && <span />}
+      </div>
       {columns.map((c) => (
         <div
           key={c.key}
@@ -101,52 +146,59 @@ export function ColumnEditor({
               onChange={() => onToggle(c.key)}
             />
           )}
-          {/* Its name, and under it where it shows in a post (phase206). */}
-          <div className="coled-main">
+          <span className="coled-namecell">
             {onRename ? (
-              <NameField label={c.label} onRename={(label) => onRename(c.key, label)} />
+              <NameField
+                label={c.label}
+                onRename={(label) => onRename(c.key, label)}
+              />
             ) : (
               <span className="coled-name">{c.label}</span>
             )}
-            {sectionOf && onSection && sectionOf(c.key) && (
-              <label className="coled-secrow">
-                Shows in
-                <select
-                  className="coled-sec"
-                  aria-label={`Where ${c.label} shows in a post`}
-                  value={sectionOf(c.key) ?? ""}
-                  onChange={(e) => onSection(c.key, e.target.value)}
-                  // Not the row's drag.
-                  onMouseDown={(e) => e.stopPropagation()}
-                >
-                  {FIELD_SECTIONS.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+          </span>
+          <span className="coled-by">{isAdded(c.key) ? "You" : "Frank"}</span>
+          <span className="coled-type" title={c.typeLabel}>
+            {c.typeLabel}
+          </span>
+          {/* Where it shows in a post's window (phase206): a picker, else
+              where it is. */}
+          <span className="coled-secslot">
+            {placing && sectionOf!(c.key) ? (
+              <select
+                className="coled-sec"
+                aria-label={`Where ${c.label} shows in a post`}
+                value={sectionOf!(c.key) ?? ""}
+                onChange={(e) => onSection!(c.key, e.target.value)}
+                // Not the row's drag.
+                onMouseDown={(e) => e.stopPropagation()}
+              >
+                {FIELD_SECTIONS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="coled-place">{placeOf(c.key) ?? "—"}</span>
             )}
-          </div>
-          {/* Added for this project, rather than one of Frank's own
-              (direct instruction, 3 Dec 2026): the same columns that can
-              be taken out. */}
-          {isAdded(c.key) && (
-            <span className="coled-added" title="Added for this project. The others are Frank's own.">
-              Added
-            </span>
-          )}
-          <span className="coled-type">{c.typeLabel}</span>
-
-          {onRemove && canRemove(c.key) && (
-            <button type="button" className="coled-x" aria-label={`Remove ${c.label}`} onClick={() => onRemove(c.key)}>
-              {/* Drawn, not the × character, so it sits in the middle of
-                  its square (direct instruction). */}
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 7l10 10M17 7L7 17" />
-              </svg>
-            </button>
-          )}
+          </span>
+          {removing &&
+            (canRemove(c.key) ? (
+              <button
+                type="button"
+                className="coled-x"
+                aria-label={`Remove ${c.label}`}
+                onClick={() => onRemove!(c.key)}
+              >
+                {/* Drawn, not the × character, so it sits in the middle of
+                    its square (direct instruction). */}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 7l10 10M17 7L7 17" />
+                </svg>
+              </button>
+            ) : (
+              <span />
+            ))}
         </div>
       ))}
     </div>
@@ -155,7 +207,13 @@ export function ColumnEditor({
 
 // A column's name, editable in place: saved when left or on Enter, put
 // back on Escape or if emptied.
-function NameField({ label, onRename }: { label: string; onRename: (label: string) => void }) {
+function NameField({
+  label,
+  onRename,
+}: {
+  label: string;
+  onRename: (label: string) => void;
+}) {
   const [draft, setDraft] = useState(label);
   const [was, setWas] = useState(label);
   // Set by Escape, so the blur straight after doesn't save: it would still

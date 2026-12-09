@@ -33,3 +33,36 @@ export function fieldSectionOf(
   if (fromType) return isFieldSection(fromType.section) ? fromType.section : "details";
   return "other";
 }
+
+// Where Frank's own columns are, fixed (direct instruction, 9 Dec 2026:
+// hard coded beside the ones that can be placed), in both tables. Not in
+// the window: Status (its pill) and the feedback columns (the comments).
+export const BUILT_IN_PLACES: Record<string, string> = {
+  time: "Brief · Details",
+  publishDate: "Brief · Details",
+  date: "Brief · Details",
+  language: "Brief · Details",
+  creative: "Brief · Details",
+  type: "Brief · Details",
+  slides: "Brief · Details",
+  lead: "Brief · Details",
+  concept: "Brief · Concept",
+  conceptRef: "Brief · Concept",
+  notes: "Brief · Design",
+  principles: "Brief · Other Fields",
+  voiceover: "Production",
+  imageOnText: "Production",
+  thumbnailText: "Production",
+  artwork: "Content",
+  postCopy: "Content",
+  copy: "Content",
+  altText: "Content",
+  approach: "Checks",
+  status: "Its Status pill",
+  internalFeedback: "Comments",
+  clientFeedback: "Comments",
+};
+
+export function fieldSectionLabel(id: string | null | undefined): string | null {
+  return FIELD_SECTIONS.find((f) => f.id === id)?.label ?? null;
+}
