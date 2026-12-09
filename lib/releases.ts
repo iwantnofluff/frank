@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.154.5",
+    date: "2026-12-09",
+    title: "No On-screen Hook",
+    changes: ["Instagram and Facebook Reels no longer have an On-screen Hook field: a Reel's words on screen go in its Text on Image."],
+  },
+  {
     version: "1.154.4",
     date: "2026-12-08",
     title: "One click to a pin",

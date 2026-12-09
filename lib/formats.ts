@@ -54,14 +54,16 @@ export const FORMATS: FormatDefinition[] = [
   // Social — organic
   { id: "ig_feed", category: "Social — organic", label: "Instagram Post", aspectRatio: "3:4", copyFields: ["caption", "alt"] },
   { id: "ig_carousel", category: "Social — organic", label: "Instagram Carousel", aspectRatio: "3:4", copyFields: ["caption", "alt"] },
-  { id: "ig_reel", category: "Social — organic", label: "Instagram Reel", aspectRatio: "9:16", copyFields: ["caption", "hook"] },
+  // No On-screen Hook (direct instruction, 9 Dec 2026): a Reel's words on
+  // screen are its Text on Image.
+  { id: "ig_reel", category: "Social — organic", label: "Instagram Reel", aspectRatio: "9:16", copyFields: ["caption"] },
   { id: "ig_story", category: "Social — organic", label: "Instagram Story", aspectRatio: "9:16", copyFields: [] },
   { id: "fb_feed", category: "Social — organic", label: "Facebook Post", aspectRatio: "1.91:1", copyFields: ["caption"] },
   // Facebook's carousels and Reel (direct instruction, 27 Nov 2026). Not in
   // the prototype. A Video Carousel is a carousel whose slides are videos.
   { id: "fb_carousel", category: "Social — organic", label: "Facebook Carousel", aspectRatio: "1:1", copyFields: ["caption"] },
   { id: "fb_video_carousel", category: "Social — organic", label: "Facebook Video Carousel", aspectRatio: "1:1", copyFields: ["caption"] },
-  { id: "fb_reel", category: "Social — organic", label: "Facebook Reel", aspectRatio: "9:16", copyFields: ["caption", "hook"] },
+  { id: "fb_reel", category: "Social — organic", label: "Facebook Reel", aspectRatio: "9:16", copyFields: ["caption"] },
   { id: "fb_story", category: "Social — organic", label: "Facebook Story", aspectRatio: "9:16", copyFields: [] },
   { id: "li_image", category: "Social — organic", label: "LinkedIn Single Image", aspectRatio: "1.91:1", copyFields: ["caption"] },
   { id: "li_doc", category: "Social — organic", label: "LinkedIn Carousel (Document)", aspectRatio: "1:1", copyFields: ["caption"] },

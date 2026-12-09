@@ -61,13 +61,19 @@ test("copySummary: every field plain, never labelled, a blank line apart, in the
   // Not Alt Text (direct instruction).
   assert.equal(copySummary({ alt: "A bottle", caption: "Hello\n\nMore" }, ["ig_feed"]), "Hello\n\nMore");
   // No field names (direct instruction: no "Primary Text:").
-  assert.equal(copySummary({ caption: "Hi", hook: "Wait for it" }, ["ig_reel"]), "Hi\n\nWait for it");
-  assert.equal(copySummary({ hook: "Wait", headline: "Not this format" }, ["ig_reel"]), "Wait");
+  assert.equal(copySummary({ title: "Hi", description: "Wait for it" }, ["yt_video"]), "Hi\n\nWait for it");
+  assert.equal(copySummary({ title: "Wait", headline: "Not this format" }, ["yt_video"]), "Wait");
+  // A Reel has no On-screen Hook (direct instruction, 9 Dec 2026): one
+  // saved before isn't shown.
+  assert.equal(copySummary({ caption: "Hi", hook: "Wait for it" }, ["ig_reel"]), "Hi");
   assert.equal(copySummary({ primary: "Another test" }, ["li_sponsored"]), "Another test");
   assert.equal(copySummary({}, ["ig_feed"]), "");
-  assert.deepEqual(copySummaryParts({ hook: "Wait", caption: "Hello" }, ["ig_reel"]), {
-    caption: "Hello",
-    others: [{ label: "On-screen Hook", text: "Wait" }],
+  assert.deepEqual(copySummaryParts({ description: "Wait", title: "Hello" }, ["yt_video"]), {
+    caption: null,
+    others: [
+      { label: "Title", text: "Hello" },
+      { label: "Description", text: "Wait" },
+    ],
   });
 });
 

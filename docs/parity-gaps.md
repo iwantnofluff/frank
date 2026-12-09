@@ -8016,6 +8016,31 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## No On-screen Hook on Reels; the table and the window compared (1.154.5)
+
+Asked directly: remove the On-screen Hook field. It was a copy field of Instagram and Facebook Reels only (`lib/formats.ts`), beside the Caption; a Reel's words on screen are its Text on Image. It's gone from both formats, so it's no longer in the window's Copy, the table's Caption/Copy (which shows every copy field a format has), Draft with Frank's drafts or Proofread. Hooks saved before stay in their copy versions but aren't shown.
+
+Asked too whether the window and the table always match, and whether a new column reaches the window. Compared field by field:
+- **In both:**
+  - Post Name, Format, Slides, Publish Date and Time (Due Date for a Project), Team and Language;
+  - Concept, Notes for Designer, WIIFM Direction, Principles, VO and Text on Image;
+  - Creative, Caption/Copy (every copy field) and Alt Text.
+  
+  Each filled or empty table cell opens the window at its field (Update and Add).
+- **New columns:** every column added to a project, by Column Management or + Add Column, is in the window under Other Fields, and its cell opens the window there. That already happens.
+- **The table's only:**
+  - Week and Day, worked out from the date;
+  - Status, changed from its pill on the table and the post;
+  - Internal and Client Feedback, which are the comments.
+- **The window's only:**
+  - References, which show under Notes for Designer in the table;
+  - Final Asset and Final Thumbnail, which show as buttons under Creative;
+  - the Thumbnail and its Text on Image, which show in the Creative cell.
+
+Nothing yet stops a future column being added to the table's code without a field in the window; that's offered as a check, not built.
+
+**Verified**: unit tests updated: a Reel's copy summary leaves out a hook saved before, and two-field copy is checked on YouTube Video instead. `artwork-names`, `analytics`, `check-creative`, `carousel`, `continuous-calendar`, `copy-chat`, `concepts`, `copy-save-in-place`, `final-asset`, `live-dates`, `mobile-project`, `mobile-post`, `new-brief` and `old-versions` pass. One `mobile-project` test failed once; it passed rerun, and fails without this change too, so it's flaky timing.
+
 ## One click on a comment goes to its pin (1.154.4)
 
 Reported directly: clicking a comment to go to its pin or area took two clicks. Two causes, by trying it. On a review link, clicking a comment did nothing; only its small "Pin 2" badge picked the pin, so it took a second click. Now anywhere on the comment does, on a computer and a phone (not its own buttons, links or boxes, such as Edit). On a phone, on the post's page and the link, picking it lit the pin but then scrolled the page to the comment, leaving the pin off the top of the screen, and clicking again didn't bring it back. A comment with a pin or area picked from the list now brings the artwork into view instead, and its badge does the same. On a computer the post's page already took one click and still does.
