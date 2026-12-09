@@ -110,7 +110,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { VoicePostFields } from "@/lib/ai/voice-post";
 import { itemWord } from "@/lib/item-word";
 import { useProjectTypes } from "@/hooks/use-project-types";
-import { madeByType } from "@/lib/project-type-columns";
+import { fieldSectionOf, fieldSectionTab, type FieldSection } from "@/lib/field-sections";
 import { useAssetLink, useSaveAssetLink } from "@/hooks/use-asset-links";
 
 const KNOWLEDGE_SECTION_LABELS: Record<string, string> = Object.fromEntries(
@@ -1526,12 +1526,45 @@ export function CreativeModal(props: CreativeModalProps) {
     return i < 0 ? Number.MAX_SAFE_INTEGER : i;
   };
   const inTableOrder = [...(customColumns ?? [])].sort((a, b) => at(a.id) - at(b.id));
-  const ownFields = inTableOrder.filter((c) => madeByType(c.key, projectType?.columns?.added));
-  const otherFields = inTableOrder.filter((c) => !ownFields.includes(c));
+  // Where each shows (phase206, decided directly 9 Dec 2026): placed on
+  // the project, else by its type, else as before. While the post's being
+  // made only the Brief is open, so one placed on another tab waits under
+  // Other Fields.
+  const placedIn = (c: (typeof inTableOrder)[number]) => {
+    const section = fieldSectionOf(c, projectType?.columns?.added);
+    return !creativeId && fieldSectionTab(section) !== "brief" ? "other" : section;
+  };
+  const fieldsIn = (section: FieldSection) => inTableOrder.filter((c) => placedIn(c) === section);
+  const ownFields = fieldsIn("details");
+  const otherFields = fieldsIn("other");
+  // The project's own fields, each its own write as from the table: from
+  // the Brief's Update, and Production's and Content's Save and Close.
+  async function saveCxIfChanged() {
+    if (!creativeId || !customColumns?.length) return;
+    for (const col of customColumns) {
+      const value = cx[col.key] ?? null;
+      if (value !== (savedCx[col.key] ?? null)) await updateCx.mutateAsync({ creativeId, key: col.key, value });
+    }
+    setSavedCx(cx);
+  }
+  // Each as a field, its name over it.
+  const cxFields = (cols: typeof inTableOrder) =>
+    cols.map((col) => (
+      <div className="field" key={col.id} data-cx={col.key}>
+        <label>{col.label}</label>
+        <CxCell column={col} value={cx[col.key] ?? null} onSave={(value) => setCx((prev) => ({ ...prev, [col.key]: value }))} />
+      </div>
+    ));
+  // A project field's tab, for opening the window at it from the table.
+  const tabOf = (t: FocusTarget): Tab => {
+    if (!t.startsWith("cx:")) return focusOf(t).tab;
+    const col = inTableOrder.find((c) => c.key === t.slice(3));
+    return col ? (fieldSectionTab(placedIn(col)) as Tab) : "brief";
+  };
 
   const initialFocus = isCreate ? undefined : props.initialFocus;
   const [activeTab, setActiveTab] = useState<Tab>(
-    isCreate ? "brief" : initialFocus ? focusOf(initialFocus).tab : (props.initialTab ?? "upload"),
+    isCreate ? "brief" : initialFocus ? tabOf(initialFocus) : (props.initialTab ?? "upload"),
   );
   // Once, as it opens: the cursor in the field asked for, scrolled to.
   useEffect(() => {
@@ -1711,14 +1744,7 @@ export function CreativeModal(props: CreativeModalProps) {
       }
       setSavedFields(next);
     }
-    // The project's own fields, each its own write as from the table.
-    if (creativeId && customColumns?.length) {
-      for (const col of customColumns) {
-        const value = cx[col.key] ?? null;
-        if (value !== (savedCx[col.key] ?? null)) await updateCx.mutateAsync({ creativeId, key: col.key, value });
-      }
-      setSavedCx(cx);
-    }
+    await saveCxIfChanged();
     if (updatedNoteTimeout.current) clearTimeout(updatedNoteTimeout.current);
     setShowUpdatedNote(true);
     updatedNoteTimeout.current = setTimeout(() => setShowUpdatedNote(false), 3000);
@@ -2410,6 +2436,8 @@ export function CreativeModal(props: CreativeModalProps) {
       setCloseAsk("proofreading");
       return;
     }
+    // The project's fields placed on Production or Content (phase206).
+    await saveCxIfChanged();
     const savedCopy = await saveCopyIfChanged();
     await saveAssetIfChanged();
     await saveThumbLinkIfChanged();
@@ -2726,12 +2754,7 @@ export function CreativeModal(props: CreativeModalProps) {
             {nameError && <p className="autherr">{nameError}</p>}
           </div>
 
-          {ownFields.map((col) => (
-            <div className="field" key={col.id} data-cx={col.key}>
-              <label>{col.label}</label>
-              <CxCell column={col} value={cx[col.key] ?? null} onSave={(value) => setCx((prev) => ({ ...prev, [col.key]: value }))} />
-            </div>
-          ))}
+          {cxFields(ownFields)}
 
           <div className="field">
             <label htmlFor="nbFmt">
@@ -2908,6 +2931,7 @@ export function CreativeModal(props: CreativeModalProps) {
               </p>
             )}
           </div>
+          {cxFields(fieldsIn("concept"))}
           {/* Design (direct instruction: its own section, not under Concept):
               Notes for Designer, overall then by slide, in versions as the
               Content tab's copy is (phase117), saved on their own. */}
@@ -3142,6 +3166,8 @@ export function CreativeModal(props: CreativeModalProps) {
             </div>
           )}
 
+          {cxFields(fieldsIn("design"))}
+
           {/* Everything else the brief records (direct instruction: not
               under Concept or between the notes): Other Content's
               Principles, and the project's own fields. */}
@@ -3335,6 +3361,14 @@ export function CreativeModal(props: CreativeModalProps) {
               Edit on the Brief
             </button>
           </div>
+          {/* The project's own fields placed here (phase206). */}
+          {fieldsIn("production").length > 0 && (
+            <>
+              <div className="msection-h">Project Fields</div>
+              <p className="msection-d">Saved with Save and Close.</p>
+              {cxFields(fieldsIn("production"))}
+            </>
+          )}
         </div>
       )}
       {activeTab === "upload" && creativeId && !formats.length && (
@@ -3634,6 +3668,15 @@ export function CreativeModal(props: CreativeModalProps) {
             </>
           )}
           </>
+          )}
+
+          {/* The project's own fields placed after Copy (phase206). */}
+          {fieldsIn("content").length > 0 && (
+            <>
+              <div className="msection-h">Project Fields</div>
+              <p className="msection-d">Saved with Save and Close.</p>
+              {cxFields(fieldsIn("content"))}
+            </>
           )}
 
           {uploadError && <p className="autherr">{uploadError}</p>}

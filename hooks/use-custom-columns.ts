@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 export interface CustomColumnOption {
@@ -36,6 +36,8 @@ export interface CustomColumnRow {
   type: CustomColumnType;
   options: CustomColumnOption[] | null;
   position: number;
+  // Where it shows in a post's window, placed on this project (phase206).
+  modal_section: string | null;
 }
 
 export function useCustomColumns(projectId: string) {
@@ -45,7 +47,7 @@ export function useCustomColumns(projectId: string) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("custom_columns")
-        .select("id, key, label, type, options, position")
+        .select("id, key, label, type, options, position, modal_section")
         .eq("project_id", projectId)
         .is("archived_at", null)
         .order("position");
@@ -54,5 +56,20 @@ export function useCustomColumns(projectId: string) {
       return data;
     },
     enabled: !!projectId,
+  });
+}
+
+// Where one of the project's columns shows in a post's window (phase206):
+// placed on this project, or null to follow its type again. Owners and
+// Admins; refused for anyone else.
+export function useSetColumnSection(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ columnId, section }: { columnId: string; section: string | null }) => {
+      const { data, error } = await createClient().from("custom_columns").update({ modal_section: section }).eq("id", columnId).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Only Owners and Admins can move a field.");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["custom-columns", projectId] }),
   });
 }

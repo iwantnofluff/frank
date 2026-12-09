@@ -262,7 +262,7 @@ function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () =>
     >
       <p className="sub" style={{ marginTop: 0 }}>
         The columns a {type.name} project has: drag to reorder, rename any, remove any, or add your own. Which of them a
-        project shows is chosen as it&rsquo;s made. Projects already made keep their own.
+        project shows is chosen as it&rsquo;s made. Projects already made keep their own, except where a column of its own shows in a post: that reaches every project of the type, unless one has moved it.
       </p>
       <TypeColumnsEditor delivery={type.delivery} draft={draft} onChange={setDraft} />
       {save.error && <p className="autherr">{errorMessage(save.error, "Couldn't save the columns")}</p>}

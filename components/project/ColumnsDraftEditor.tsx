@@ -60,6 +60,10 @@ export function TypeColumnsEditor({ delivery, draft, onChange }: { delivery: Del
         columns={columns}
         onReorder={(order) => onChange({ ...draft, order })}
         onRename={rename}
+        // Its own columns' place in a post's window (phase206), reaching
+        // every project of the type.
+        sectionOf={(key) => (draft.added[key] ? (draft.added[key].section ?? "details") : null)}
+        onSection={(key, section) => onChange({ ...draft, added: { ...draft.added, [key]: { ...draft.added[key], section } } })}
         canRemove={() => true}
         isAdded={(key) => key.startsWith("new:")}
         onRemove={(key) =>

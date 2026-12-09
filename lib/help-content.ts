@@ -361,7 +361,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Design: Notes for Designer, for your team only: one overall note, and one for each slide on a carousel. [Design with Frank](help:design-with-frank), at the foot of the window, can write them with you. A line that starts with a label and a colon (Layout:, Style:, Guardrails:) shows the label as a heading, and lines starting with - as a list; click the notes to type in them.",
           "Notes for Designer are saved as versions, like the copy: Save Notes V1 the first time, then Save to V1 to change it or Save as V2 to start a new one. Earlier versions stay in their tabs, read only. Update asks for the notes to be saved first; on a new post, Create Post saves them as V1.",
           "Save Concept saves the Concept without the rest of the window; the References, under Notes for Designer, have their own Save References. On a new post they wait for Create Post.",
-          "Other Fields: any columns the project adds of its own, saved with Update.",
+          "Other Fields: any columns the project adds of its own, saved with Update. Owners and Admins can show any such column somewhere else instead, from Shows in under its name in [the table's](project:) Columns, or for every project of a type in Column Management: in Details, Concept, Design or Other Fields on the Brief, at the end of Production, or after Copy on Content. Wherever it is, it's saved with that tab's Update or Save and Close.",
         ],
       },
       { kind: "h", text: "Production" },

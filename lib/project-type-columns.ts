@@ -12,6 +12,8 @@ export interface DraftColumn {
   label: string;
   type: DraftColumnType;
   options: { value: string; label: string; colour?: string }[] | null;
+  // Where it shows in a post's window (phase206); unset, Details.
+  section?: string;
 }
 
 // A type's columns: Frank's by key and its own as "new:<n>" in `added`, in
@@ -47,7 +49,12 @@ export function typeColumns(builtInKeys: string[], stored: unknown): TypeColumns
   const added: Record<string, DraftColumn> = {};
   for (const [key, col] of Object.entries(s.added && typeof s.added === "object" ? s.added : {})) {
     if (key.startsWith("new:") && col && typeof col.label === "string" && col.label.trim() && typeof col.type === "string") {
-      added[key] = { label: col.label, type: col.type, options: Array.isArray(col.options) ? col.options : null };
+      added[key] = {
+        label: col.label,
+        type: col.type,
+        options: Array.isArray(col.options) ? col.options : null,
+        ...(typeof col.section === "string" ? { section: col.section } : {}),
+      };
     }
   }
   const removed = (Array.isArray(s.removed) ? s.removed : []).filter((k): k is string => typeof k === "string" && builtInKeys.includes(k));
@@ -87,7 +94,12 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, "_").
 // Campaign's Product to Headline, say): these sit in the post window's
 // Details (decided directly, 4 Dec 2026), any other under Other Fields.
 export function madeByType(columnKey: string, typeAdded: Record<string, DraftColumn> | undefined): boolean {
-  if (!typeAdded) return false;
+  return !!typeColumnFor(columnKey, typeAdded);
+}
+
+// The type's own column a project's column came from, if any.
+export function typeColumnFor(columnKey: string, typeAdded: Record<string, DraftColumn> | undefined): DraftColumn | undefined {
+  if (!typeAdded) return undefined;
   const base = columnKey.replace(/_[a-z0-9]+$/, "");
-  return Object.values(typeAdded).some((c) => slug(c.label) === base);
+  return Object.values(typeAdded).find((c) => slug(c.label) === base);
 }

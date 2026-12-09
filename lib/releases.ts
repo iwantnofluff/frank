@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.155.0",
+    date: "2026-12-09",
+    title: "Place your own fields",
+    changes: [
+      "Any column you add has Shows in, under its name: where it shows in a post's window, on the Brief (Details, Concept, Design or Other Fields), at the end of Production, or after Copy on Content.",
+      "Set it in Column Management for every project of a type, or in a table's Columns picker for that project alone.",
+    ],
+  },
+  {
     version: "1.154.5",
     date: "2026-12-09",
     title: "No On-screen Hook",

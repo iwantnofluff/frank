@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { FIELD_SECTIONS } from "@/lib/field-sections";
 
 export interface EditorColumn {
   key: string;
@@ -23,6 +24,8 @@ export function ColumnEditor({
   onRemove,
   canRemove = (key) => key.startsWith("new:"),
   isAdded = canRemove,
+  sectionOf,
+  onSection,
 }: {
   columns: EditorColumn[];
   hidden?: Set<string>;
@@ -40,6 +43,10 @@ export function ColumnEditor({
   // Which carry "Added" (not one of Frank's own): by default those that
   // can be taken out.
   isAdded?: (key: string) => boolean;
+  // Where a column shows in a post's window (phase206, decided directly 9
+  // Dec 2026): null for one that can't be placed (Frank's own columns).
+  sectionOf?: (key: string) => string | null;
+  onSection?: (key: string, section: string) => void;
 }) {
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
@@ -94,11 +101,33 @@ export function ColumnEditor({
               onChange={() => onToggle(c.key)}
             />
           )}
-          {onRename ? (
-            <NameField label={c.label} onRename={(label) => onRename(c.key, label)} />
-          ) : (
-            <span className="coled-name">{c.label}</span>
-          )}
+          {/* Its name, and under it where it shows in a post (phase206). */}
+          <div className="coled-main">
+            {onRename ? (
+              <NameField label={c.label} onRename={(label) => onRename(c.key, label)} />
+            ) : (
+              <span className="coled-name">{c.label}</span>
+            )}
+            {sectionOf && onSection && sectionOf(c.key) && (
+              <label className="coled-secrow">
+                Shows in
+                <select
+                  className="coled-sec"
+                  aria-label={`Where ${c.label} shows in a post`}
+                  value={sectionOf(c.key) ?? ""}
+                  onChange={(e) => onSection(c.key, e.target.value)}
+                  // Not the row's drag.
+                  onMouseDown={(e) => e.stopPropagation()}
+                >
+                  {FIELD_SECTIONS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
           {/* Added for this project, rather than one of Frank's own
               (direct instruction, 3 Dec 2026): the same columns that can
               be taken out. */}
@@ -108,6 +137,7 @@ export function ColumnEditor({
             </span>
           )}
           <span className="coled-type">{c.typeLabel}</span>
+
           {onRemove && canRemove(c.key) && (
             <button type="button" className="coled-x" aria-label={`Remove ${c.label}`} onClick={() => onRemove(c.key)}>
               {/* Drawn, not the × character, so it sits in the middle of

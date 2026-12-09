@@ -28,6 +28,8 @@ export function ColumnsPopover({
   onRename,
   onRemove,
   canRemove,
+  sectionOf,
+  onSection,
   onClose,
   footer,
 }: {
@@ -47,6 +49,9 @@ export function ColumnsPopover({
   // instruction); the standard columns can only be hidden.
   onRemove?: (key: string) => void;
   canRemove?: (key: string) => boolean;
+  // Where the project's own columns show in a post's window (phase206).
+  sectionOf?: (key: string) => string | null;
+  onSection?: (key: string, section: string) => void;
   onClose: () => void;
   // Below the list: adding a column, for Owners and Admins (phase96).
   footer?: React.ReactNode;
@@ -100,6 +105,8 @@ export function ColumnsPopover({
           onRename={onRename}
           onRemove={onRemove}
           canRemove={canRemove}
+          sectionOf={sectionOf}
+          onSection={onSection}
         />
       </div>
       {footer && <div className="cp-f">{footer}</div>}

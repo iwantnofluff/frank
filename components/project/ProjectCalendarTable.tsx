@@ -1,5 +1,9 @@
 "use client";
 
+import { useProjectTypes } from "@/hooks/use-project-types";
+import { useSetColumnSection } from "@/hooks/use-custom-columns";
+import { fieldSectionOf } from "@/lib/field-sections";
+
 import { GripIcon } from "@/components/project/ColumnEditor";
 import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
@@ -430,6 +434,11 @@ export function ProjectCalendarTable({
   // The feedback columns' headers say whose (direct instruction): the
   // workspace's team, and the client.
   const { data: thisProject } = useProject(projectId);
+  // Its type's own columns, whose place in a post's window reaches this
+  // project unless placed here (phase206).
+  const { data: projectTypes } = useProjectTypes();
+  const typeAdded = projectTypes?.find((t) => t.delivery === thisProject?.delivery && t.name === thisProject?.type)?.columns?.added;
+  const setColumnSection = useSetColumnSection(projectId);
   const possessive = (n: string | null | undefined) => (n ? `${n}\u2019s` : null);
   const feedbackSub = (key: string) =>
     key === "internalFeedback"
@@ -2023,6 +2032,27 @@ export function ProjectCalendarTable({
               : undefined
           }
           canRemove={(key) => key.startsWith("cx:")}
+          // Where each of the project's own columns shows in a post's
+          // window (phase206, decided directly 9 Dec 2026); its type's
+          // place again stores nothing, so the type's later changes reach it.
+          sectionOf={
+            canAddColumns
+              ? (key) => {
+                  const col = key.startsWith("cx:") ? customColumnByKey.get(key) : undefined;
+                  return col ? fieldSectionOf(col, typeAdded) : null;
+                }
+              : undefined
+          }
+          onSection={
+            canAddColumns
+              ? (key, section) => {
+                  const col = customColumnByKey.get(key);
+                  if (!col) return;
+                  const inherited = fieldSectionOf({ ...col, modal_section: null }, typeAdded);
+                  setColumnSection.mutate({ columnId: col.id, section: section === inherited ? null : section });
+                }
+              : undefined
+          }
           visibility={columnVisibility}
           frozenCount={FROZEN_COLUMNS.length}
           footer={

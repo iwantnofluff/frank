@@ -1,5 +1,9 @@
 "use client";
 
+import { useProjectTypes } from "@/hooks/use-project-types";
+import { useSetColumnSection } from "@/hooks/use-custom-columns";
+import { fieldSectionOf } from "@/lib/field-sections";
+
 import { GripIcon } from "@/components/project/ColumnEditor";
 import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
@@ -209,7 +213,7 @@ const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key);
 
 // Principles, shaped as a project field so it shows as one: read in the
 // cell, edited in the post's window (direct instruction).
-const PRINCIPLES_COLUMN: CustomColumnRow = { id: "principles", key: "principles", label: "Principles", type: "text", options: null, position: 0 };
+const PRINCIPLES_COLUMN: CustomColumnRow = { id: "principles", key: "principles", label: "Principles", type: "text", options: null, position: 0, modal_section: null };
 
 // A saved (or default) order can be missing a key that exists right now —
 // a custom column added since the view was saved, say — and can carry a
@@ -317,6 +321,11 @@ export function ContinuousCalendarTable({
   const { data: roles } = useProjectRoles(projectId);
   // Its client, for the client's starred languages (phase191).
   const { data: thisProject } = useProject(projectId);
+  // Its type's own columns, whose place in a post's window reaches this
+  // project unless placed here (phase206).
+  const { data: projectTypes } = useProjectTypes();
+  const typeAdded = projectTypes?.find((t) => t.delivery === thisProject?.delivery && t.name === thisProject?.type)?.columns?.added;
+  const setColumnSection = useSetColumnSection(projectId);
   const today = useMemo(() => new Date(), []);
   const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : today));
   useFocusRow(focusPostId);
@@ -1902,6 +1911,27 @@ export function ContinuousCalendarTable({
               : undefined
           }
           canRemove={(key) => key.startsWith("cx:")}
+          // Where each of the project's own columns shows in a post's
+          // window (phase206, decided directly 9 Dec 2026); its type's
+          // place again stores nothing, so the type's later changes reach it.
+          sectionOf={
+            canAddColumns
+              ? (key) => {
+                  const col = key.startsWith("cx:") ? customColumnByKey.get(key) : undefined;
+                  return col ? fieldSectionOf(col, typeAdded) : null;
+                }
+              : undefined
+          }
+          onSection={
+            canAddColumns
+              ? (key, section) => {
+                  const col = customColumnByKey.get(key);
+                  if (!col) return;
+                  const inherited = fieldSectionOf({ ...col, modal_section: null }, typeAdded);
+                  setColumnSection.mutate({ columnId: col.id, section: section === inherited ? null : section });
+                }
+              : undefined
+          }
           visibility={columnVisibility}
           frozenCount={FROZEN_COLUMNS.length}
           footer={

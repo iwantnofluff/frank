@@ -8016,6 +8016,17 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## A project's own fields placed anywhere in the post's window (1.155.0)
+
+Asked directly: a way to move a field from Other Fields to another tab or section. Decided directly: any section, and a type's place reaches every project of the type. Each column a project or its type adds now has **Shows in**, under its name: Brief · Details, Brief · Concept, Brief · Design, Brief · Other Fields, Production (at its end), or Content (after Copy). Checks isn't offered: it's Frank's. Frank's own columns can't be moved.
+- **On a project type:** set in Column Management. It's stored with the type's own column (its `section`) and reaches every project of the type, as the type's column is linked to each project's copy by name.
+- **On one project:** set in its table's Columns picker. It's stored as `custom_columns.modal_section` (phase206) and overrides the type there. Choosing the type's place again stores nothing, so the type's later changes reach it again.
+- **Unset:** as before, a type's own in Details, a project's own in Other Fields.
+
+While a post is being made only the Brief is open, so a field placed on Production or Content waits under Other Fields until then. A field off the Brief is saved with its tab's Save and Close as well as the Brief's Update, and its table cell opens the window on its tab, at it. Owners and Admins only, as for renaming a column; the database already refuses anyone else. The New Project window has no Shows in: a column added there goes to Other Fields, movable afterwards from the table. Column Management's description and Help's Brief topic say where it's set. Shows in sits on its own line under the name, as the Columns picker is too narrow beside it (it squeezed the name).
+
+**Verified**: `field-sections` (new): a type's column placed in Production shows there and not on the Brief, is saved with Save and Close, and is moved on the project to Content from the Columns picker (stored), shown there with its value. Set back to Production it stores nothing, and its cell's Update opens the window on Production, focused on it. In Column Management, Frank's own columns have no Shows in. Its own column moved to Concept is saved on the type, and the project's field then sits between Concept and Design. Looked at Shows in in the Columns picker and Column Management. `project-types`, `new-project`, `table-columns`, `new-brief`, `project-calendar` and `continuous-calendar` pass. `default-columns`' two tests fail as before this change (recorded above).
+
 ## No On-screen Hook on Reels; the table and the window compared (1.154.5)
 
 Asked directly: remove the On-screen Hook field. It was a copy field of Instagram and Facebook Reels only (`lib/formats.ts`), beside the Caption; a Reel's words on screen are its Text on Image. It's gone from both formats, so it's no longer in the window's Copy, the table's Caption/Copy (which shows every copy field a format has), Draft with Frank's drafts or Proofread. Hooks saved before stay in their copy versions but aren't shown.
