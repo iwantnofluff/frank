@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.155.2",
+    date: "2026-12-09",
+    title: "Every column in a post's window",
+    changes: [
+      "A post's window now has a place for every column in the table. A field its formats don't use, such as VO or Thumbnail Text on a static ad, Slides on a single image, or Copy on a Story, shows greyed with why.",
+    ],
+  },
+  {
     version: "1.155.1",
     date: "2026-12-09",
     title: "Columns, laid out as a table",

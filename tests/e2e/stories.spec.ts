@@ -46,7 +46,10 @@ test("a story post takes a number of stories, an upload and Text on Image for ea
   // there too, phase118).
   await expect(page.locator('.cslots[aria-label="Slides"] .cslot')).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Add story 2" })).toBeVisible();
-  await expect(page.locator(".msection-h", { hasText: /^Copy$/ })).toHaveCount(0);
+  // No copy to write: its place, greyed, saying why (direct instruction,
+  // 9 Dec 2026: the window has every column the table has).
+  await expect(page.locator(".msection-h.unused", { hasText: /^Copy$/ })).toBeVisible();
+  await expect(page.locator('[data-focus="copy"]')).toHaveCount(0);
   // Text on Image, a box per story, on Production (direct instruction).
   await page.getByRole("tab", { name: "Production" }).click();
   await expect(page.locator(".msection-h", { hasText: /^Text on Image$/ })).toBeVisible();

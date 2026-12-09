@@ -85,7 +85,8 @@ test("a Reel with no thumbnail has Add Thumbnail in the table, for the team, ope
   await page.waitForSelector(".tblwrap, .empty", { timeout: 60_000 });
   await goToMonth(page, "March 2027");
   const row = page.locator("tr[data-row]", { hasText: "E2E Test Creative" });
-  await row.getByRole("button", { name: "Add Thumbnail" }).click();
+  // Not Add Thumbnail Text, the thumbnail's words (9 Dec 2026).
+  await row.getByRole("button", { name: "Add Thumbnail", exact: true }).click();
   await expect(page.getByRole("button", { name: "Add the thumbnail" })).toBeFocused({ timeout: 15_000 });
 
   // Saved, the button goes.
@@ -93,7 +94,7 @@ test("a Reel with no thumbnail has Add Thumbnail in the table, for the team, ope
   await page.getByRole("button", { name: "Save Thumbnail V1" }).click();
   await expect(page.getByText("Saved as version 1.")).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press("Escape");
-  await expect(row.getByRole("button", { name: "Add Thumbnail" })).toHaveCount(0, { timeout: 15_000 });
+  await expect(row.getByRole("button", { name: "Add Thumbnail", exact: true })).toHaveCount(0, { timeout: 15_000 });
 
   // A client never sees it.
   await admin.from("thumbnail_versions").delete().eq("creative_id", frank.creativeId);

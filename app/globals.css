@@ -6392,6 +6392,23 @@ select.sort:hover {
   border-top: 1px solid var(--line);
   padding: 8px;
 }
+/* A field the post's formats don't use, in its place in the window and
+   greyed, with why (direct instruction, 9 Dec 2026: the window has every
+   column the table has). */
+.field.unused label,
+.msection-h.unused {
+  color: var(--muted);
+}
+.unused-note {
+  margin: 0;
+  font-size: 13.2px;
+  color: var(--muted);
+  font-style: italic;
+}
+.msection-h.unused + .unused-note {
+  margin-bottom: 14px;
+}
+
 /* The column editor (ColumnEditor; direct instruction), in the New Project
    window's Columns step and the table's Columns picker: a drag grip, a
    tick, the name (editable for Owners and Admins) and its type. */

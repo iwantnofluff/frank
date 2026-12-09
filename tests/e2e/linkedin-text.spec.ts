@@ -43,9 +43,13 @@ test("a LinkedIn Text Post is made in the New Post window, asks for no artwork, 
   // Content: the Copy, no Creative. Production: no Text on Image.
   await page.getByRole("tab", { name: "Content" }).click();
   await expect(page.locator(".msection-h", { hasText: /^Copy$/ })).toBeVisible();
-  await expect(page.locator(".msection-h", { hasText: /^Creative$/ })).toHaveCount(0);
+  // Creative and Text on Image in their places, greyed, with nothing to
+  // upload or write (direct instruction, 9 Dec 2026).
+  await expect(page.locator(".msection-h.unused", { hasText: /^Creative$/ })).toBeVisible();
+  await expect(page.locator(".cslot-add")).toHaveCount(0);
   await page.getByRole("tab", { name: "Production" }).click();
-  await expect(page.locator(".msection-h", { hasText: /^Text on Image$/ })).toHaveCount(0);
+  await expect(page.locator(".msection-h.unused", { hasText: /^Text on Image$/ })).toBeVisible();
+  await expect(page.locator('[data-focus="imageOnText"]')).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.locator(".modal")).toHaveCount(0);
 

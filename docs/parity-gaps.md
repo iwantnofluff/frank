@@ -8016,6 +8016,21 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Every table column in the window, whatever the post (1.155.2)
+
+Reported directly: a Paid Campaign planner's table has Thumbnail Text, but its post's window had no such field. The 1.155.1 guard checked one way only (every field in the window is in the table) and on a Reel that's also a Carousel, where every field shows. A field the post's formats don't use was left out of the window, while the table keeps its column, a dash in that row. Checked now for every kind of post, the table's columns missing from the window were:
+- **Slides:** not a carousel or Stories.
+- **VO and Thumbnail Text:** not a video.
+- **Alt Text:** a format without one, Meta's ads and Stories among them.
+- **Creative and Text on Image:** a words-only post such as a LinkedIn Text Post.
+- **Copy:** formats with none, Stories.
+
+Decided directly: each is now in its place in the window, greyed, with a line saying why, such as "For video formats. Add one in Format to write it." There's nothing to type into until the formats use it.
+
+`window-table-sync` now checks both ways (every field in the window is in the table, and every table column has its place in the window), on five kinds of post: a Reel and Carousel, a Meta Feed Ad, an Instagram Post, a LinkedIn Text Post and an Instagram Story. Status and the feedback columns are left out of the second, as they're not in the window. Also named: a Paid Campaign post's copy fields (Primary Text, Headline, Description, Call to Action) and a Story's "Stories" and "Notes for Designer, by story". Tried with the greyed Thumbnail Text taken out on a Meta Feed Ad: it failed.
+
+**Verified**: looked at a Meta Feed Ad's Production and Brief: Thumbnail Text, VO and Slides greyed with why. Specs that said these were absent (`voiceover`, `linkedin-text`, `stories`) now check they're there greyed, with nothing to type into. `thumbnails` asks for Add Thumbnail exactly, as Add Thumbnail Text matched too. Every spec touching the window passes, 115 of them.
+
 ## The window and the table kept in step, and the column table's heading pinned (1.155.1)
 
 Asked directly: "there can never be a field in Edit post and not in Table", and the column table's heading sticky.

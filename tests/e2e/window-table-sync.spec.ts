@@ -23,12 +23,14 @@ const IN_TABLE: Record<string, string> = {
   Format: "Format",
   Size: "Format",
   Slides: "Slides",
+  Stories: "Slides",
   "Publish Date": "Publish Date",
   Time: "Time",
   Team: "Team",
   Language: "Language",
   "Notes for Designer": "Notes for Designer",
   "Notes for Designer, by slide": "Notes for Designer",
+  "Notes for Designer, by story": "Notes for Designer",
   "References, Assets, Links": "Notes for Designer",
   // Production
   "Thumbnail Text on Image": "Thumbnail Text",
@@ -43,50 +45,66 @@ const IN_TABLE: Record<string, string> = {
   Link: "Creative",
   Copy: "Caption/Copy",
   Caption: "Caption/Copy",
+  "Primary Text": "Caption/Copy",
+  Headline: "Caption/Copy",
+  Description: "Caption/Copy",
+  "Call to Action": "Caption/Copy",
   "Alt Text": "Alt Text",
+  // Checks (read for this only: the rest of Checks is Frank's checks)
+  "WIIFM Direction": "WIIFM Direction",
 };
 
-test("every field in the post's window is in the table", async ({ page, frank }) => {
-  test.setTimeout(90_000);
-  // A Reel and a Carousel: every kind of field the window has.
-  await admin.from("creatives").update({ format: "ig_reel", formats: ["ig_reel", "ig_carousel"] }).eq("id", frank.creativeId);
-  await page.setViewportSize({ width: 1600, height: 1000 });
-  await frank.loginAsStaff(page);
-  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
-  await page.getByRole("button", { name: "Edit", exact: true }).click({ timeout: 20_000 });
-  const win = page.getByRole("dialog");
-  const seen = new Set<string>();
-  for (const tab of ["Brief", "Production", "Content"]) {
-    await win.getByRole("tab", { name: tab }).click();
-    await expect(win.locator(".mtabbody .msection-h").first()).toBeVisible();
-    const names = await win.locator(".mtabbody").evaluate((b) =>
-      [
-        ...b.querySelectorAll(".msection-h"),
-        ...[...b.querySelectorAll(".field > label, .field > span:first-child")].filter((e) => !e.closest("[data-cx]")),
-      ].map((e) => (e.textContent ?? "").split("(")[0].trim()),
+// Table columns with no place in the window: its pill, and the comments.
+const NOT_IN_WINDOW = new Set(["Status", "Internal Feedback", "Client Feedback"]);
+
+// Each kind of post: a Reel that's also a Carousel (every field in use), a
+// Meta Feed Ad, an Instagram Post and a LinkedIn Text Post (fields their
+// formats don't use are
+// there, greyed: reported directly, 9 Dec 2026, Thumbnail Text missing on
+// a Paid Campaign's post).
+for (const formats of [["ig_reel", "ig_carousel"], ["meta_feed"], ["ig_feed"], ["li_text"], ["ig_story"]])
+  test(`the post's window and the table match: ${formats.join(" + ")}`, async ({ page, frank }) => {
+    test.setTimeout(90_000);
+    await admin.from("creatives").update({ format: formats[0], formats }).eq("id", frank.creativeId);
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await frank.loginAsStaff(page);
+    await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+    await page.getByRole("button", { name: "Edit", exact: true }).click({ timeout: 20_000 });
+    const win = page.getByRole("dialog");
+    const seen = new Set<string>();
+    for (const tab of ["Brief", "Production", "Content", "Checks"]) {
+      await win.getByRole("tab", { name: tab }).click();
+      await expect(win.locator(".mtabbody .msection-h").first()).toBeVisible();
+      const names = await win.locator(".mtabbody").evaluate((b) =>
+        [
+          ...b.querySelectorAll(".msection-h"),
+          ...[...b.querySelectorAll(".field > label, .field > span:first-child")].filter((e) => !e.closest("[data-cx]")),
+        ].map((e) => (e.textContent ?? "").split("(")[0].trim()),
+      );
+      // Checks is read only for WIIFM Direction.
+      for (const n of names) if (n && (tab !== "Checks" || n in IN_TABLE)) seen.add(n);
+    }
+    // Every field in the window is in the table…
+    const missing = [...seen].filter((n) => !(n in IN_TABLE));
+    expect(missing, "in the post's window with no table column named for it").toEqual([]);
+
+    // …and every table column is in the window.
+    await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await page.getByRole("button", { name: /^Columns/ }).click({ timeout: 20_000 });
+    const pop = page.locator(".colpop");
+    const columns = await pop.locator(".coled-row").evaluateAll((rows) =>
+      rows.map((r) => ((r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? r.querySelector(".coled-name")?.textContent ?? "").trim()),
     );
-    for (const n of names) if (n) seen.add(n);
-  }
-  const missing = [...seen].filter((n) => !(n in IN_TABLE));
-  expect(missing, "in the post's window with no table column named for it").toEqual([]);
+    const covered = new Set([...seen].map((n) => IN_TABLE[n]).filter(Boolean));
+    const notInWindow = columns.filter((c) => !NOT_IN_WINDOW.has(c) && !covered.has(c));
+    expect(notInWindow, "a table column with no place in the post's window").toEqual([]);
 
-  // Each named column is a column of the table.
-  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
-  await page.getByRole("button", { name: /^Columns/ }).click({ timeout: 20_000 });
-  const pop = page.locator(".colpop");
-  const columns = await pop.locator(".coled-row").evaluateAll((rows) =>
-    rows.map((r) => ((r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? r.querySelector(".coled-name")?.textContent ?? "").trim()),
-  );
-  // Week, Publish Date and Day stay put at the table's start.
-  const all = new Set([...columns, "Publish Date"]);
-  for (const column of new Set(Object.values(IN_TABLE).filter(Boolean))) expect(all.has(column), `${column} is a table column`).toBe(true);
-
-  // And every one of Frank's columns says where it is in the window.
-  const unplaced = await pop.locator(".coled-row").evaluateAll((rows) =>
-    rows
-      .filter((r) => r.querySelector(".coled-by")?.textContent === "Frank")
-      .filter((r) => (r.querySelector(".coled-place")?.textContent ?? "—") === "—")
-      .map((r) => (r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value),
-  );
-  expect(unplaced).toEqual([]);
-});
+    // And every one of Frank's columns says where it is in the window.
+    const unplaced = await pop.locator(".coled-row").evaluateAll((rows) =>
+      rows
+        .filter((r) => r.querySelector(".coled-by")?.textContent === "Frank")
+        .filter((r) => (r.querySelector(".coled-place")?.textContent ?? "—") === "—")
+        .map((r) => (r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value),
+    );
+    expect(unplaced).toEqual([]);
+  });

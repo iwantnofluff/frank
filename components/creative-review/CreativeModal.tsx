@@ -2778,6 +2778,14 @@ export function CreativeModal(props: CreativeModalProps) {
 
           <FormatSizeFields formats={formats} value={sizes} onChange={setSizes} />
 
+          {/* Every table column has its place here, greyed where the post's
+              formats don't use it (direct instruction, 9 Dec 2026). */}
+          {!frames && formats.length > 0 && (
+            <div className="field unused">
+              <label>Slides</label>
+              <p className="unused-note">For carousels and Stories. Add one in Format to set it.</p>
+            </div>
+          )}
           {frames && (
             <div className="field">
               <label htmlFor="nbSlides">
@@ -3222,6 +3230,12 @@ export function CreativeModal(props: CreativeModalProps) {
               creative, in the order it's made. A video's Thumbnail Text on
               Image (phase118) and VO, then the Text on Image, then the
               Notes for Designer as last saved on the Brief, read only. */}
+          {!isVideo && (
+            <>
+              <div className="msection-h unused">Thumbnail Text on Image</div>
+              <p className="unused-note">For video formats. Add one in Format to write it.</p>
+            </>
+          )}
           {isVideo && (
             <>
               <div className="msection-h">Thumbnail Text on Image</div>
@@ -3257,6 +3271,12 @@ export function CreativeModal(props: CreativeModalProps) {
           {/* A video's VO script (phase88, direct instruction): its own
               section after the Creative, laid out as Text on Image below
               it, saved on the post with its own Save. */}
+          {!isVideo && (
+            <>
+              <div className="msection-h unused">VO</div>
+              <p className="unused-note">For video formats. Add one in Format to write it.</p>
+            </>
+          )}
           {isVideo && (
             <>
               <div className="msection-h">VO</div>
@@ -3290,6 +3310,12 @@ export function CreativeModal(props: CreativeModalProps) {
             </>
           )}
 
+          {textPost && (
+            <>
+              <div className="msection-h unused">Text on Image</div>
+              <p className="unused-note">Not for a words-only post: it has no artwork.</p>
+            </>
+          )}
           {/* Not for a words-only post (LinkedIn Text Post, SMS…). */}
           {!textPost && (
           <>
@@ -3399,7 +3425,14 @@ export function CreativeModal(props: CreativeModalProps) {
       )}
       {activeTab === "upload" && creativeId && !!formats.length && (
         <div className="mtabbody">
-          {/* A words-only post has no artwork to upload. */}
+          {/* A words-only post has no artwork to upload: its place here,
+              greyed (direct instruction, 9 Dec 2026). */}
+          {textPost && (
+            <>
+              <div className="msection-h unused">Creative</div>
+              <p className="unused-note">Not for a words-only post: it has no artwork.</p>
+            </>
+          )}
           {!textPost && (
           <>
           <div className="msection-h">Creative</div>
@@ -3535,8 +3568,19 @@ export function CreativeModal(props: CreativeModalProps) {
             </>
           )}
 
-          {/* Hidden when the formats have no copy, a story's (direct
-              instruction): their words are the Text on Image above. */}
+          {/* No copy for these formats, a story's (direct instruction):
+              their words are the Text on Image. Its place here, and Alt
+              Text's, greyed (direct instruction, 9 Dec 2026). */}
+          {!includesCopy && (
+            <>
+              <div className="msection-h unused">Copy</div>
+              <p className="unused-note">These formats have no copy: their words are the Text on Image.</p>
+              <div className="field unused">
+                <label>Alt Text</label>
+                <p className="unused-note">These formats have no alt text.</p>
+              </div>
+            </>
+          )}
           {includesCopy && (
           <>
           <div className="msection-h">{copyHeading}</div>
@@ -3620,6 +3664,14 @@ export function CreativeModal(props: CreativeModalProps) {
                 {spec.key === "alt" && copyFieldButton("alt", "Alt Text")}
                 </Fragment>
               ))}
+              {/* The table's Alt Text column has its place here, greyed for
+                  a format without one (direct instruction, 9 Dec 2026). */}
+              {!copyFieldSpecs.some((f) => f.key === "alt") && (
+                <div className="field unused">
+                  <label>Alt Text</label>
+                  <p className="unused-note">This format has no alt text.</p>
+                </div>
+              )}
 
               <div className="field btnrow">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

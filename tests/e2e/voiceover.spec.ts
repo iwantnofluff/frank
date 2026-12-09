@@ -71,7 +71,10 @@ test("a post with no video format has no VO, and a client's table has no VO colu
   const modal = page.locator(".scrim .modal").first();
   await modal.getByRole("tab", { name: "Production" }).click();
   await expect(modal.locator(".msection-h", { hasText: /^Text on Image$/ })).toBeVisible();
-  await expect(modal.locator(".msection-h", { hasText: /^VO$/ })).toHaveCount(0);
+  // Its place there, greyed, saying why (direct instruction, 9 Dec 2026:
+  // the window has every column the table has), with nothing to write in.
+  await expect(modal.locator(".msection-h.unused", { hasText: /^VO$/ })).toBeVisible();
+  await expect(modal.locator("#nbVo")).toHaveCount(0);
 
   const client = await page.context().browser()!.newContext();
   const cp = await client.newPage();
