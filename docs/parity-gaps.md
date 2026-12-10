@@ -8016,6 +8016,22 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Analytics' Projects name their client (1.156.3)
+
+Asked directly: Settings → Analytics → Projects shows each project as "Client · Project", since project names repeat across clients (each client's "January", say). The Project filter above is unchanged.
+
+**Verified**: looked at the table, which shows "E2E Test Client · E2E Test Project". `analytics.spec.ts` now checks it, and all 5 tests pass.
+
+## Settings' X keeps a strip of its own (1.156.3)
+
+Reported directly: Settings' X, pinned top right, sat over the page as it scrolled (on Credit Usage, over a pack's "473 left"). A background behind it was considered and not used, as it would still cover what scrolls under it. Decided directly instead: every Settings page, Workspace and Client, keeps a strip down its right, 62px from the edge, that the X sits in and nothing reaches. Updates, Instagram and Support Activity, which have no page padding of their own, get the same strip. Pages capped at 760px wide only change when the window is narrow. On Plans, Monthly and Annual now move below the Test mode note together when there isn't room for both on one line. Before, at 900px, they ran past the edge of the page.
+
+Not fixed here: at 900px, Team → Users' table is too narrow for its columns (emails break a letter a line), and Invite Member runs past the page's edge. That was already so before this change.
+
+**Verified**: a throwaway spec opened every Settings page, Workspace and Client, at 1800, 1440, 1100 and 900px, and measured the right edge of every piece of text, button, input and panel against the X. All are clear of it, except Team → Users at 900px (above) and Analytics' table, which scrolls sideways within its own box. Looked at Credit Usage, Updates scrolled, Plans at 900px and Team → Users at 900px before and after. `settings-team.png` and `settings-knowledge.png` were regenerated after looking at their diffs: the right-hand content moves 44px left, nothing else.
+
+Also fixed: Credit Usage threw a hydration error, where the server and the browser drew its first frame differently. The page was wrapped whole in a Suspense, added in 1.156.0 so it could read ?topup from the address. That held its first draw back until its data had arrived. Now only a small reader of ?topup waits. Next's issue overlay had repeated the page's text, which tripped `credit-usage`'s "a User can't see it".
+
 ## Client statuses: the agency's list shown, and what a client's own lacks (1.156.2)
 
 Reported directly: a status added in Settings → Statuses didn't appear in a client's Client Settings → Statuses. That client had its own list, a copy that changes to the agency's don't reach, and a client following the agency's list showed no statuses on its page at all, so the two pages never looked alike. Decided directly:

@@ -287,7 +287,15 @@ export default function AnalyticsPage() {
                 />
               </Section>
               <Section title="Projects" sub="The same, project by project">
-                <GroupTable rows={view.byProject} name={(id) => nameOf(data?.projects, id)} first="Project" />
+                <GroupTable
+                  rows={view.byProject}
+                  // The client first (direct instruction): project names repeat across clients.
+                  name={(id) => {
+                    const project = data?.projects.find((p) => p.id === id);
+                    return project ? `${nameOf(data?.clients, project.clientId)} · ${project.name}` : "—";
+                  }}
+                  first="Project"
+                />
               </Section>
               <Section title="People" sub="By who leads each post (or made it, without a lead)">
                 <GroupTable rows={view.byPerson} name={(id) => nameOf(data?.people, id)} first="Person" />

@@ -74,6 +74,8 @@ test("an Admin sees speed, quality, feedback and the clients and people tables",
   await expect(page.locator(".an-bar", { hasText: "Tone and Brand" })).toContainText("1");
   await expect(page.locator(".an-bar", { hasText: "Negative" })).toContainText("1");
   await expect(page.locator(".an-table").first()).toContainText("E2E Test Client");
+  // Projects name their client first.
+  await expect(section("Projects").locator(".an-table")).toContainText("E2E Test Client · E2E Test Project");
   // Our promise: the at-risk post reached the client after its live date.
   await expect(section("Our promise").locator(".an-list")).toContainText("Analytics At Risk");
   await expect(section("Our promise").locator(".an-list")).toContainText("after going live");

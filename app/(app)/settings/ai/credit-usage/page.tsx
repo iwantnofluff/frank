@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -29,16 +29,16 @@ const dayMonthYear = (iso: string) => new Date(iso).toLocaleDateString("en-GB", 
 const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const taskLabel = (t: string | null) => (t ? (TASK_LABELS[t as AiTask] ?? t) : "Earlier requests");
 
-// The address is read for ?topup, which a static page has to wait for.
-export default function CreditUsagePage() {
-  return (
-    <Suspense>
-      <CreditUsage />
-    </Suspense>
-  );
+// Reads ?topup from the address, which a static page has to wait for. On
+// its own, so the page around it isn't held back (it drew differently in
+// the browser than on the server, a hydration error).
+function TopUpAsked({ onAsked }: { onAsked: (asked: boolean) => void }) {
+  const asked = useSearchParams().has("topup");
+  useEffect(() => onAsked(asked), [asked, onAsked]);
+  return null;
 }
 
-function CreditUsage() {
+export default function CreditUsagePage() {
   const { data: agency } = useMyAgency();
   const { data: me, isLoading: meLoading } = useMyMembership(agency?.agencyId);
   const isAdmin = !!me && !me.client_id && seesAllClients(me.role);
@@ -58,7 +58,7 @@ function CreditUsage() {
   if (arrived) setWaitingFor(null);
   const canBuy = isAdmin && !!agency && agency.plan !== "free";
   // Opened from the AI limit message's link (?topup), or Top Up.
-  const asked = useSearchParams().has("topup");
+  const [asked, setAsked] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const [opened, setTopUp] = useState(false);
@@ -70,6 +70,9 @@ function CreditUsage() {
 
   return (
     <div className="pad creditusage">
+      <Suspense>
+        <TopUpAsked onAsked={setAsked} />
+      </Suspense>
       <SettingsHead
         title="Credit Usage"
         description="How much of your monthly AI allowance has been used. For Owners and Admins."

@@ -11345,6 +11345,14 @@ body.qcomment .m-bar .rv-account {
 .set-close:hover {
   background: var(--surface);
 }
+/* A strip down the right for it, so the page never scrolls under it. */
+.setwrap:has(> .set-close) > .setmain > .pad {
+  padding-right: 62px;
+}
+/* A page without a .pad of its own (Updates, Instagram). */
+.setwrap:has(> .set-close) > .setmain:not(:has(> .pad)) {
+  padding-right: 62px;
+}
 .setwrap:has(.setnav.collapsed) {
   grid-template-columns: 42px 1px minmax(0, 1fr);
 }
@@ -11426,6 +11434,9 @@ body.qcomment .m-bar .rv-account {
   /* 20px above the plan cards, 30px below what's above (direct
      instruction; was 18px). */
   margin: 30px 0 20px;
+  /* When narrow, the Monthly and Annual pair moves under the notes, whole. */
+  flex-wrap: wrap;
+  row-gap: 10px;
 }
 .planbar .sub {
   margin: 0;

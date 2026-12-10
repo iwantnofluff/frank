@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.156.3",
+    date: "2026-12-10",
+    title: "Settings' X out of the way",
+    changes: [
+      "Settings' X, top right, has a strip of its own, so nothing on the page scrolls under it.",
+      "Analytics' Projects table names each project's client first.",
+      "On Plans, Monthly and Annual move under the notes when the window is narrow, rather than running past the page's edge.",
+    ],
+  },
+  {
     version: "1.156.2",
     date: "2026-12-10",
     title: "Clearer client statuses",
