@@ -3384,7 +3384,8 @@ a.fd-ref:hover {
 /* Only where the bar would otherwise wrap (narrower than 1300px), just
    "+", its name in its tooltip. */
 @media (max-width: 1300px) {
-  .stage-h .newpost .newpost-l {
+  .stage-h .newpost .newpost-l,
+  .vselbar .newpost .newpost-l {
     display: none;
   }
 }
@@ -4197,6 +4198,11 @@ select.sort:hover {
   text-overflow: ellipsis;
   max-width: 100%;
 }
+/* On a post's page, clear of the back link and the corner's buttons
+   (CreativeReviewPage sets --title-max). */
+.canvas-wrap .pnav-cur b {
+  max-width: min(100%, var(--title-max, 100%));
+}
 /* 252px (direct instruction: 50% wider), giving way to the earlier 168px
    where the canvas is narrower, before only the arrows show. */
 .pnav {
@@ -4337,12 +4343,26 @@ select.sort:hover {
   gap: 10px;
   margin-right: 5px;
 }
-/* A narrower window: just its icon, named on hover, as + New is "+", so
-   the bar stays on one line. */
-@media (max-width: 1100px) {
-  .vmenu-l {
-    display: none;
-  }
+/* Share, + and Edit together, in the toolbar or, where it would wrap, in
+   the post's corner above Versions (CreativeReviewPage's crowd). */
+.tacts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.vselbar .tacts .btn,
+.vselbar .vmenu .btn {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  font-size: 13.9px;
+  white-space: nowrap;
+}
+/* In the corner, nothing after Versions or the buttons: no gap to keep. */
+.vselbar .vmenu {
+  margin-right: 0;
 }
 .vreset {
   font-size: 12px;

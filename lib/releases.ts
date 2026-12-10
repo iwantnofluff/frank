@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.157.1",
+    date: "2026-12-10",
+    title: "A post's toolbar on one line",
+    changes: [
+      "In a narrower window, Versions moves to the post's top right, above Fullscreen, rather than the toolbar going onto two lines; Share, + and Edit follow it if there's still no room.",
+      "A long post name stops short of the buttons beside it, its whole name on hover.",
+    ],
+  },
+  {
     version: "1.157.0",
     date: "2026-12-10",
     title: "Versions in one menu",

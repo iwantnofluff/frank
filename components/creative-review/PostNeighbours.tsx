@@ -138,7 +138,7 @@ export function PostNeighbours({
               </>
             )}
           </span>
-          <b>{name}</b>
+          <b title={name}>{name}</b>
           {/* Its type and format too (direct instruction), and Old Version in
               red after a separator while an earlier artwork or copy version
               is showing (direct instruction). */}

@@ -26,9 +26,10 @@ test("staff advances a creative to Client Review, making it visible through a sh
   await page.goto(`/creatives/${creativeId}`);
   await page.waitForSelector(".stage-h");
 
-  // One dropdown, naming the stage the post is in.
+  // One dropdown, naming the stage the post is in: "2." alone until the
+  // statuses load, then the status the post took on arriving, "2a.".
   const status = page.locator(".stagesel").getByRole("button", { name: /^Status of / });
-  await expect(status).toHaveText(/^2\./);
+  await expect(status).toHaveText(/^2[a-z]?\./);
   await pickStatus(page, /^4\./);
   await expect(status).toHaveText(/^4\./, { timeout: 15_000 });
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { itemWord } from "@/lib/item-word";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCreative } from "@/hooks/use-creative";
 import { VersionsMenu } from "@/components/creative-review/VersionsMenu";
@@ -524,6 +524,60 @@ export function CreativeReviewPage({ id }: { id: string }) {
     setToiVersionId(null);
     setVoVersionId(null);
   }
+  // The toolbar never wraps (direct instruction, 10 Dec 2026): where it
+  // would, Versions moves down to the post's top-right corner, above
+  // Fullscreen, then Share, + and Edit too. Tried widest first before each
+  // paint, so it's never seen on two lines: 0 all in the bar, 1 Versions
+  // in the corner, 2 the buttons too. Tried again from 0 whenever the bar's
+  // width, Reset or who's here changes.
+  const stageHRef = useRef<HTMLDivElement>(null);
+  const [crowd, setCrowd] = useState(0);
+  const [barW, setBarW] = useState(0);
+  const fitKey = `${barW}|${anyOld}|${hereToo.length}|${isStaff}`;
+  const [crowdFor, setCrowdFor] = useState(fitKey);
+  if (crowdFor !== fitKey) {
+    setCrowdFor(fitKey);
+    setCrowd(0);
+  }
+  const hasStageH = !!creative && !creativeLoading && !phone;
+  // The post's name, centred over the phone, kept clear of the corners:
+  // the back link on the left, the corner's buttons on the right (direct
+  // instruction: they'd crossed). Cut short with "…" past that.
+  const canvasWrapRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const wrap = canvasWrapRef.current;
+    if (!wrap) return;
+    const fit = () => {
+      const side = Math.max(
+        wrap.querySelector<HTMLElement>(":scope > .vselbar")?.offsetWidth ?? 0,
+        wrap.querySelector<HTMLElement>(":scope > .revback")?.offsetWidth ?? 0,
+      );
+      wrap.style.setProperty("--title-max", `${Math.max(120, wrap.clientWidth - 2 * (side + 16))}px`);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(wrap);
+    for (const el of wrap.querySelectorAll(":scope > .vselbar, :scope > .revback")) observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasStageH]);
+  useLayoutEffect(() => {
+    const bar = stageHRef.current;
+    if (!bar) return;
+    const observer = new ResizeObserver(([entry]) => setBarW(Math.round(entry.contentRect.width)));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [hasStageH]);
+  useLayoutEffect(() => {
+    const bar = stageHRef.current;
+    if (!bar) return;
+    const tools = bar.querySelector<HTMLElement>(":scope > .tools");
+    const first = bar.firstElementChild as HTMLElement | null;
+    if (!tools || !first || first === tools) return;
+    // On a row of its own (below the Status's), or its own buttons on two.
+    const t = tools.getBoundingClientRect();
+    const wraps = t.top >= first.getBoundingClientRect().bottom - 2 || t.height > 40;
+    if (wraps && crowd < 2) setCrowd(crowd + 1);
+  }, [crowd, fitKey]);
   // Comments made on another version of these words aren't marked on these.
   const onShownProd = (c: { voiceover_version_id: string | null; slide_text_version_id: string | null }, field: "voiceover" | "slide_text") => {
     const made = field === "voiceover" ? c.voiceover_version_id : c.slide_text_version_id;
@@ -861,6 +915,138 @@ export function CreativeReviewPage({ id }: { id: string }) {
     );
   }
 
+  // Versions, and Share, + and Edit: in the toolbar, or, where it would
+  // wrap, in the post's corner (crowd, above).
+  // The versions in one menu, beside Share (direct instruction, 10 Dec
+  // 2026), Reset beside it while any is an earlier one. The team's: a
+  // client sees only the latest.
+  const versionsMenu = (
+      <VersionsMenu old={anyOld} flashAt={flash?.at ?? null} onReset={resetVersions}>
+      {isStaff && (
+      <>
+      <div className={`vsel${flash?.which.includes("creative") ? " vflash" : ""}`} key={`c${flash?.at ?? 0}`}>
+        <label htmlFor="vCreative">Creative</label>
+        <select
+          id="vCreative"
+          value={activeCreativeVersion?.id ?? ""}
+          onChange={(e) => setCreativeVersionId(e.target.value)}
+          disabled={!creativeVersions?.length}
+          className={oldCreative ? "vold" : undefined}
+        >
+          {creativeVersions?.length ? (
+            creativeVersions.map((v, i) => (
+              <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                V{v.version_no}
+              </option>
+            ))
+          ) : (
+            <option value="">—</option>
+          )}
+        </select>
+      </div>
+      {/* A video's thumbnail versions (phase118, direct instruction),
+          between Creative and Copy; the chosen one is the video's
+          cover in the phone. */}
+      {isVideoPost && !!thumbnailVersions?.length && (
+        <div className="vsel">
+          <label htmlFor="vThumb">Thumbnail</label>
+          <select id="vThumb" value={activeThumbnail?.id ?? ""} onChange={(e) => setThumbnailId(e.target.value)}>
+            {thumbnailVersions.map((v) => (
+              <option key={v.id} value={v.id}>
+                V{v.versionNo}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div className={`vsel${flash?.which.includes("copy") ? " vflash" : ""}`} key={`p${flash?.at ?? 0}`}>
+        <label htmlFor="vCopy">Copy</label>
+        <select
+          id="vCopy"
+          value={activeCopyVersion?.id ?? ""}
+          onChange={(e) => setCopyVersionId(e.target.value)}
+          disabled={!copyVersions?.length}
+          className={oldCopy ? "vold" : undefined}
+        >
+          {copyVersions?.length ? (
+            copyVersions.map((v, i) => (
+              <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                V{v.version_no}
+              </option>
+            ))
+          ) : (
+            <option value="">—</option>
+          )}
+        </select>
+      </div>
+      </>
+      )}
+      {/* Text on Image's and the VO's versions (phase161, direct
+          instruction): the team's, while the placeholder shows
+          their words; the VO's on a video post only. */}
+      {showToiPicker && (
+        <div className={`vsel${flash?.which.includes("toi") ? " vflash" : ""}`} key={`t${flash?.at ?? 0}`}>
+          <label htmlFor="vToi">Text on Image</label>
+          <select id="vToi" value={activeToi?.id ?? ""} onChange={(e) => setToiVersionId(e.target.value)} className={oldToi ? "vold" : undefined}>
+            {toiVersions.map((v, i) => (
+              <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                V{v.versionNo}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {showVoPicker && (
+        <div className={`vsel${flash?.which.includes("vo") ? " vflash" : ""}`} key={`v${flash?.at ?? 0}`}>
+          <label htmlFor="vVo">VO</label>
+          <select id="vVo" value={activeVo?.id ?? ""} onChange={(e) => setVoVersionId(e.target.value)} className={oldVo ? "vold" : undefined}>
+            {voVersions.map((v, i) => (
+              <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                V{v.versionNo}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      </VersionsMenu>
+  );
+  const postActions = (
+    <div className="tacts">
+        {/* Share for review, a button beside + Post (direct
+            instruction), at any status (phase150): the account
+            manager decides whether to send it. */}
+        <button
+          type="button"
+          className="btn primary"
+          aria-label="Share for review"
+          onClick={() => setShareOpen(true)}
+        >
+          Share
+        </button>
+        {creative.projects && (
+          <button
+            type="button"
+            className="btn primary newpost"
+            title={`New ${itemWord(creative.projects.delivery).one}`}
+            aria-label={`New ${itemWord(creative.projects.delivery).one}`}
+            // To the project's table, the New Post window open there
+            // (direct instruction).
+            onClick={() => router.push(`/projects/${creative.projects!.id}?new=1`)}
+          >
+            +<span className="newpost-l"> New</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn primary"
+          data-tour="edit"
+          onClick={() => setCreativeModalTab("upload")}
+        >
+          Edit
+        </button>
+    </div>
+  );
+
   return (
     <div className={`review${showComments ? "" : " nocomments"}${cmtsHidden ? " cmtshidden" : ""}${expanded && showComments && !cmtsHidden ? " fscmts" : ""}${expanded && cmtsHidden ? " fsrail" : ""}`}>
 
@@ -869,7 +1055,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
           re-scales the phone) and the post's versions — so it appears once,
           at its real size (direct instruction: no jumping height). */}
       <div className={`stage${membershipLoading || creativeVersions === undefined ? " stage-wait" : ""}`}>
-        <div className="stage-h">
+        <div className="stage-h" ref={stageHRef}>
           {/* One Status dropdown, as on the table (direct instruction, in
               place of the six stage pills): every stage, each followed by
               its statuses. A client sees the post's stage, not changeable. */}
@@ -908,137 +1094,15 @@ export function CreativeReviewPage({ id }: { id: string }) {
             {isStaff && (
               <>
                 <span className="toolsep" />
-                {/* The versions in one menu, beside Share (direct
-                    instruction, 10 Dec 2026), Reset beside it while any is
-                    an earlier one. The team's: a client sees only the
-                    latest. */}
-                <VersionsMenu old={anyOld} flashAt={flash?.at ?? null} onReset={resetVersions}>
-                {isStaff && (
-                <>
-                <div className={`vsel${flash?.which.includes("creative") ? " vflash" : ""}`} key={`c${flash?.at ?? 0}`}>
-                  <label htmlFor="vCreative">Creative</label>
-                  <select
-                    id="vCreative"
-                    value={activeCreativeVersion?.id ?? ""}
-                    onChange={(e) => setCreativeVersionId(e.target.value)}
-                    disabled={!creativeVersions?.length}
-                    className={oldCreative ? "vold" : undefined}
-                  >
-                    {creativeVersions?.length ? (
-                      creativeVersions.map((v, i) => (
-                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                          V{v.version_no}
-                        </option>
-                      ))
-                    ) : (
-                      <option value="">—</option>
-                    )}
-                  </select>
-                </div>
-                {/* A video's thumbnail versions (phase118, direct instruction),
-                    between Creative and Copy; the chosen one is the video's
-                    cover in the phone. */}
-                {isVideoPost && !!thumbnailVersions?.length && (
-                  <div className="vsel">
-                    <label htmlFor="vThumb">Thumbnail</label>
-                    <select id="vThumb" value={activeThumbnail?.id ?? ""} onChange={(e) => setThumbnailId(e.target.value)}>
-                      {thumbnailVersions.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          V{v.versionNo}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                <div className={`vsel${flash?.which.includes("copy") ? " vflash" : ""}`} key={`p${flash?.at ?? 0}`}>
-                  <label htmlFor="vCopy">Copy</label>
-                  <select
-                    id="vCopy"
-                    value={activeCopyVersion?.id ?? ""}
-                    onChange={(e) => setCopyVersionId(e.target.value)}
-                    disabled={!copyVersions?.length}
-                    className={oldCopy ? "vold" : undefined}
-                  >
-                    {copyVersions?.length ? (
-                      copyVersions.map((v, i) => (
-                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                          V{v.version_no}
-                        </option>
-                      ))
-                    ) : (
-                      <option value="">—</option>
-                    )}
-                  </select>
-                </div>
-                </>
-                )}
-                {/* Text on Image's and the VO's versions (phase161, direct
-                    instruction): the team's, while the placeholder shows
-                    their words; the VO's on a video post only. */}
-                {showToiPicker && (
-                  <div className={`vsel${flash?.which.includes("toi") ? " vflash" : ""}`} key={`t${flash?.at ?? 0}`}>
-                    <label htmlFor="vToi">Text on Image</label>
-                    <select id="vToi" value={activeToi?.id ?? ""} onChange={(e) => setToiVersionId(e.target.value)} className={oldToi ? "vold" : undefined}>
-                      {toiVersions.map((v, i) => (
-                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                          V{v.versionNo}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                {showVoPicker && (
-                  <div className={`vsel${flash?.which.includes("vo") ? " vflash" : ""}`} key={`v${flash?.at ?? 0}`}>
-                    <label htmlFor="vVo">VO</label>
-                    <select id="vVo" value={activeVo?.id ?? ""} onChange={(e) => setVoVersionId(e.target.value)} className={oldVo ? "vold" : undefined}>
-                      {voVersions.map((v, i) => (
-                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                          V{v.versionNo}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                </VersionsMenu>
-                {/* Share for review, a button beside + Post (direct
-                    instruction), at any status (phase150): the account
-                    manager decides whether to send it. */}
-                <button
-                  type="button"
-                  className="btn primary"
-                  aria-label="Share for review"
-                  onClick={() => setShareOpen(true)}
-                >
-                  Share
-                </button>
-                {creative.projects && (
-                  <button
-                    type="button"
-                    className="btn primary newpost"
-                    title={`New ${itemWord(creative.projects.delivery).one}`}
-                    aria-label={`New ${itemWord(creative.projects.delivery).one}`}
-                    // To the project's table, the New Post window open there
-                    // (direct instruction).
-                    onClick={() => router.push(`/projects/${creative.projects!.id}?new=1`)}
-                  >
-                    +<span className="newpost-l"> New</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="btn primary"
-                  data-tour="edit"
-                  onClick={() => setCreativeModalTab("upload")}
-                >
-                  Edit
-                </button>
+                {crowd < 1 && versionsMenu}
+                {crowd < 2 && postActions}
               </>
             )}
           </div>
         </div>
         {/* The sections as icons in the centre panel's top-left corner
             (direct instruction: in place of the left column). */}
-        <div className="canvas-wrap">
+        <div className="canvas-wrap" ref={canvasWrapRef}>
         {/* Back to the project's table, on this post's row (direct
             instruction), above the sections; or to the Concept Generator's
             In the Table, when opened from there. */}
@@ -1055,6 +1119,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
             pills and buttons room). A client sees only the latest, so no
             pickers (direct instruction, 26 Nov 2026). */}
         <div className="vselbar">
+              {/* Where the toolbar would wrap: Share, + and Edit, then
+                  Versions, above Fullscreen (direct instruction). */}
+              {isStaff && crowd >= 2 && postActions}
+              {isStaff && crowd >= 1 && versionsMenu}
               {/* The phone full size (direct instruction): at the top,
                   "Fullscreen" then its button, square. */}
               {activeSection === "content" && (
