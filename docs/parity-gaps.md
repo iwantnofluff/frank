@@ -8016,6 +8016,14 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## The caption at its old size on a laptop (1.156.6)
+
+Reported directly after 1.156.5: the caption had got smaller on the user's laptop. It was meant to stay the size it was there, and only get smaller in a smaller window and larger in a larger one. 1.156.5 had drawn it at Instagram's 14.2px within the phone, which is about 11.3px as seen on a laptop. It's now 17.2px within the phone: 13.7px as seen where the post page's phone is at its largest, which it is in a laptop's window (0.935 x 0.85). It's smaller in a shorter window, but never below 11px as seen (direct instruction), and larger in Fullscreen (17.8px on a 1000px-high window). Under about 870px high on the post page it's held at 11px, and there it takes more lines than in a taller window. The review link's phone is drawn larger, 0.935 at most, so the same caption reads at about 16px there on a laptop. One size within the phone keeps the post the same on both. The iPad and Frank's own notes are unchanged.
+
+A word that only just fits a line can move to the next one at some scales, because text isn't measured perfectly in proportion at every size. With this caption that happened at 950 and 800px high, though it still took 5 lines. The test now checks the number of lines, not where each one breaks.
+
+**Verified**: measured as seen: 13.7px at 1000px high and 11.7px at 900, both 5 lines; held at 11px at 850 and 800 (6 lines) and at 650 (7 lines); 17.8px in Fullscreen (5 lines). Looked at the phone at 1000 and 650px high. The test now checks the same lines at 1100 and 900, 13.7px at 1100, and 11px at 640. `platform-templates`, `copy-only-post`, `linkedin-text`, `creative-review` and `shared-review-public` pass, with no screenshot changes.
+
 ## The caption scales with the phone (1.156.5)
 
 Reported directly: on a smaller screen the phone shrinks, but the caption inside it didn't, so it wrapped differently than on a larger one. The phone is drawn at an iPhone 15's size and scaled to fit the window, from 0.935 down to 0.51 on a post's page. The caption and a post's text (Facebook, LinkedIn) were kept at 13.7px on screen whatever that scale (direct instruction, 1.18.2), so in a small phone they were half as large again for it, and broke onto more lines. Decided directly, over a floor of about 11px: they now scale with the phone, as the artwork does, so they wrap as on a real phone at any window size. On the shortest windows that's about 7px on screen; the phone opens full size, and the copy panel has the words. Frank's own notes keep their size: "No artwork yet" with its text on image, and "No copy yet" with Write Copy. The iPad is unchanged. Its text stays at 13.7px as seen, since it scales down to 0.3 and its text would be unreadable.

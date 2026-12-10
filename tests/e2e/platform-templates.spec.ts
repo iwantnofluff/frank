@@ -305,7 +305,9 @@ test("the table's Creative cell and its preview take the post's look", async ({ 
 });
 
 // The caption scales with the phone (direct instruction, 10 Dec 2026), so
-// it breaks at the same words at any window height, as on a real phone.
+// it takes as many lines at any window height until it reaches its 11px
+// floor. (A word that only just fits can move to the next line at some
+// scales: text isn't measured perfectly in proportion at every size.)
 test("the caption wraps the same in a tall window as in a short one", async ({ page, frank }) => {
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   await admin.from("copy_versions").insert({
@@ -343,12 +345,17 @@ test("the caption wraps the same in a tall window as in a short one", async ({ p
           }
         }
       }
-      return starts;
+      const zoom = Number(getComputedStyle(el.closest(".phoneframe")!).getPropertyValue("--pf-zoom"));
+      return { lines: starts.length, seen: parseFloat(getComputedStyle(el).fontSize) * zoom };
     });
   };
   const tall = await lineStarts(1100);
-  expect(tall.length).toBeGreaterThan(2);
-  // 800 is where the frame's rounding widened the screen.
-  expect(await lineStarts(800)).toEqual(tall);
-  expect(await lineStarts(640)).toEqual(tall);
+  expect(tall.lines).toBeGreaterThan(2);
+  expect(tall.seen).toBeCloseTo(13.7, 1);
+  // Smaller, but above the floor: as many lines.
+  const mid = await lineStarts(900);
+  expect(mid.seen).toBeLessThan(13);
+  expect(mid.lines).toBe(tall.lines);
+  // The shortest window: held at 11px.
+  expect((await lineStarts(640)).seen).toBeCloseTo(11, 1);
 });

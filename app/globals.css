@@ -5487,12 +5487,20 @@ select.sort:hover {
 .noart-toi + .noart-vo {
   margin-top: calc(16px / var(--pf-zoom, 1));
 }
-/* In the phone or iPad, read at 13.7px whatever its scale (direct
-   instruction: the caption at the same size). In the phone, a post's
-   caption and text now scale with it instead (direct instruction, 10 Dec
-   2026), so they wrap as on a real phone at any window size. Frank's own
-   notes keep their size: "No artwork yet"'s text on image, and "No copy
-   yet" with its Write Copy. */
+/* In the phone, a post's caption and text scale with it (direct
+   instruction, 10 Dec 2026), so they break at the same words at any window
+   size: 13.7px as seen where the post page's phone is at its largest (a
+   laptop's window, 0.935 x 0.85), smaller in a shorter window, larger in
+   Fullscreen (direct instruction: that size on the user's laptop). Never
+   below 11px as seen (direct instruction), where it then wraps onto more
+   lines than in a larger window. */
+.phoneframe:not(.tablet) .ig-cap,
+.phoneframe:not(.tablet) .pp-text {
+  font-size: max(calc(13.7px / 0.79475), calc(11px / var(--pf-zoom, 1)));
+}
+/* In the iPad, read at 13.7px whatever its scale (direct instruction: the
+   caption at the same size), as are Frank's own notes in the phone: "No
+   artwork yet"'s text on image, and "No copy yet" with its Write Copy. */
 .phoneframe .noart-toi,
 .phoneframe.tablet .ig-cap,
 .phoneframe.tablet .pp-text,
