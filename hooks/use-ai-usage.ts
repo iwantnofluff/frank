@@ -25,7 +25,7 @@ export function useAiUsage(enabled: boolean) {
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await supabase
           .from("ai_usage_events")
-          .select("created_at, user_id, task")
+          .select("created_at, user_id, task, weight")
           .gte("created_at", monthStart(now).toISOString())
           // Ask Frank's questions don't count towards the limit (phase147).
           // Nor the one-off language fill (phase190).

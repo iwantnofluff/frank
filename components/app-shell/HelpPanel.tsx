@@ -36,6 +36,7 @@ import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { errorMessage } from "@/lib/errors";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 // Help's topics (home) and Ask Frank's own start, your conversations
 // (asks; direct instruction, 8 Dec 2026: its own button in the header).
@@ -802,7 +803,9 @@ export function HelpPanel({
                 <div className={`ask-a${t.error ? " err" : ""}`} key={i}>
                   {t.text ? (
                     t.error ? (
-                      <p>{t.text}</p>
+                      <p>
+                        <AiErrorText text={t.text} />
+                      </p>
                     ) : (
                       <>
                         <Answer

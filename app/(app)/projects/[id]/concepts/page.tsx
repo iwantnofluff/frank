@@ -46,6 +46,7 @@ import { CONCEPT_PLATFORMS, MAX_CONCEPTS } from "@/lib/concepts";
 import { monthLabel } from "@/lib/monthly-strategy";
 import { DateField } from "@/components/ui/DateField";
 import { errorMessage } from "@/lib/errors";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 // The concept generator (phase176, its build brief): a Content Planner's
 // concepts (decided directly: they're the project's, not the client's).
@@ -483,7 +484,7 @@ function NewIdeas({
           {uploadError && <p className="autherr">{uploadError}</p>}
           <p className="concept-hint">Frank also reads the client&rsquo;s Knowledge files. It notes what matters in them all, and that note guides every step after.</p>
         </div>
-        {generate.error && <p className="autherr">{errorMessage(generate.error, "Couldn't suggest ideas")}</p>}
+        {generate.error && <p className="autherr"><AiErrorText text={errorMessage(generate.error, "Couldn't suggest ideas")} /></p>}
       </form>
     </Modal>
   );
@@ -534,7 +535,7 @@ function IdeasStage({
       ) : (
         open.length > 0 && <p className="concept-hint stage-lead">Tick the ideas you like and write them up together, or write one up on its own.</p>
       )}
-      {writeUp.error && <p className="autherr">{errorMessage(writeUp.error, "Couldn't write them up")}</p>}
+      {writeUp.error && <p className="autherr"><AiErrorText text={errorMessage(writeUp.error, "Couldn't write them up")} /></p>}
       {open.length === 0 && (
         <div className="empty stage-empty">
           <b>No ideas waiting</b>
@@ -623,7 +624,7 @@ function IdeaSet({ projectId, request, canDelete }: { projectId: string; request
           <RowActionsMenu title="Request options" items={items} />
         </span>
       </div>
-      {(hide.error || more.error) && <p className="autherr">{errorMessage(hide.error ?? more.error, "Couldn't do that")}</p>}
+      {(hide.error || more.error) && <p className="autherr"><AiErrorText text={errorMessage(hide.error ?? more.error, "Couldn't do that")} /></p>}
       {givenOpen && <ReferenceGiven request={request} />}
       {datesOpen && (
         <ul className="concept-dates">

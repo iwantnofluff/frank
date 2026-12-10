@@ -112,6 +112,7 @@ import { itemWord } from "@/lib/item-word";
 import { useProjectTypes } from "@/hooks/use-project-types";
 import { fieldSectionOf, fieldSectionTab, type FieldSection } from "@/lib/field-sections";
 import { useAssetLink, useSaveAssetLink } from "@/hooks/use-asset-links";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 const KNOWLEDGE_SECTION_LABELS: Record<string, string> = Object.fromEntries(
   KNOWLEDGE_SECTIONS.map((s) => [s.key, s.label]),
@@ -522,7 +523,7 @@ function ArtworkCheck({
         <button type="button" className="btn sm primary" disabled={running || !canRun} onClick={run}>
           {running ? "Checking…" : CHECK_LABELS[kind]}
         </button>
-        {error && <span className="berr">{error}</span>}
+        {error && <span className="berr"><AiErrorText text={error} /></span>}
       </div>
       {!running && disabledReason && <p className="msection-empty" style={{ marginBottom: 6 }}>{disabledReason}</p>}
       {running && <CheckWait />}
@@ -760,7 +761,7 @@ function LiveCheck({
         <button type="button" className="btn sm primary" disabled={running || !canRun} onClick={run}>
           {running ? "Checking…" : CHECK_LABELS[kind]}
         </button>
-        {error && <span className="berr">{error}</span>}
+        {error && <span className="berr"><AiErrorText text={error} /></span>}
       </div>
       {!running && disabledReason && <p className="msection-empty" style={{ marginBottom: 6 }}>{disabledReason}</p>}
       {running && <CheckWait />}
@@ -910,7 +911,7 @@ function VoCheckWindow({
         {running ? (
           <CheckWait />
         ) : error ? (
-          <p className="autherr">{error}</p>
+          <p className="autherr"><AiErrorText text={error} /></p>
         ) : result ? (
           <>
             <div className={`checkfind ${result.same ? "ok" : "warn"}`}>
@@ -1108,7 +1109,7 @@ function MonthCheckWindow({
         ) : saved.isPending ? (
           <p className="msection-empty">Frank is working…</p>
         ) : run.isError ? (
-          <p className="autherr">{errorMessage(run.error, "Couldn't check the month")}</p>
+          <p className="autherr"><AiErrorText text={errorMessage(run.error, "Couldn't check the month")} /></p>
         ) : saved.isError ? (
           <p className="autherr">{errorMessage(saved.error, "Couldn't load the last review")}</p>
         ) : review && row ? (
@@ -3782,7 +3783,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {refreshWiifmNote.isPending ? (
             <p className="sub">Updating…</p>
           ) : refreshWiifmNote.isError ? (
-            <p className="autherr">{errorMessage(refreshWiifmNote.error, "Couldn't update the WIIFM direction")}</p>
+            <p className="autherr"><AiErrorText text={errorMessage(refreshWiifmNote.error, "Couldn't update the WIIFM direction")} /></p>
           ) : approachNotes.length > 0 ? (
             <div className="field">
               {approachNotes.map((note, i) => (

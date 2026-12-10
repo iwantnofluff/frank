@@ -2,19 +2,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateDraft, type AiUsage } from "./generate-draft";
 import type { Attachment } from "./attachment";
 import { isReadOnly } from "@/lib/plans";
+import { creditDecision, type AllowanceStatus } from "./credits";
 
 export interface AiTaskResult {
   ok: boolean;
   status: number;
   text?: string;
   error?: string;
-}
-
-function monthStartIso(): string {
-  const d = new Date();
-  d.setUTCDate(1);
-  d.setUTCHours(0, 0, 0, 0);
-  return d.toISOString();
 }
 
 // Shared by every route that calls a provider on an agency's behalf
@@ -60,6 +54,12 @@ export type AiTask =
 // The one-off language fill (decided directly, phase190) neither.
 const UNCOUNTED_TASKS: AiTask[] = ["ask_frank", "detect_language_backfill"];
 
+// At the limit, with nothing left to top up from. Shown as it is, and with
+// a Top Up link where it's shown (components/ai/AiErrorText.tsx).
+export function limitMessage(allowance: number): string {
+  return `This workspace has used its ${allowance.toLocaleString("en")} AI requests for this month. Owners and Admins can top up in Settings → AI Governance → Credit Usage, or it resets on the 1st.`;
+}
+
 export async function runAiTask(
   supabase: SupabaseClient,
   agencyId: string,
@@ -74,10 +74,13 @@ export async function runAiTask(
   // A model of the feature's own rather than the workspace's (Ask Frank's
   // smaller one).
   model?: string,
+  // What it counts for (phase207): 2 for an Ask Frank data question in a
+  // large workspace.
+  weight: 1 | 2 = 1,
 ): Promise<AiTaskResult> {
   const { data: agency, error: agencyError } = await supabase
     .from("agencies")
-    .select("ai_default_model, ai_monthly_request_cap, plan, trial_ends_at")
+    .select("ai_default_model, plan, trial_ends_at")
     .eq("id", agencyId)
     .single();
   if (agencyError || !agency) {
@@ -93,22 +96,21 @@ export async function runAiTask(
   }
 
   // What counts: every request but the uncounted kind (Ask Frank), which
-  // isn't held to the limit either.
-  const { count, error: countError } = await supabase
-    .from("ai_usage_events")
-    .select("id", { count: "exact", head: true })
-    .eq("agency_id", agencyId)
-    .gte("created_at", monthStartIso())
-    .or(`task.is.null,task.not.in.(${UNCOUNTED_TASKS.join(",")})`);
-  if (countError) {
-    return { ok: false, status: 500, error: "Couldn't check this workspace's usage" };
-  }
-  if (!UNCOUNTED_TASKS.includes(task) && (count ?? 0) >= agency.ai_monthly_request_cap) {
-    return {
-      ok: false,
-      status: 429,
-      error: `This workspace has reached its monthly AI limit (${agency.ai_monthly_request_cap}). It resets on the 1st.`,
-    };
+  // isn't held to the limit either. The month's allowance first, then
+  // top-up credits (phase207).
+  const counted = !UNCOUNTED_TASKS.includes(task);
+  let fromCredits = 0;
+  if (counted) {
+    const { data: rows, error: statusError } = await supabase.rpc("ai_allowance_status", { p_agency: agencyId });
+    const status = (rows as AllowanceStatus[] | null)?.[0];
+    if (statusError || !status) {
+      return { ok: false, status: 500, error: "Couldn't check this workspace's usage" };
+    }
+    const decision = creditDecision(status, weight);
+    if (!decision.allowed) {
+      return { ok: false, status: 429, error: limitMessage(status.allowance) };
+    }
+    fromCredits = decision.fromCredits;
   }
 
   let text: string;
@@ -133,6 +135,8 @@ export async function runAiTask(
       input_tokens: usage?.input ?? null,
       cache_read_tokens: usage?.cacheRead ?? null,
       output_tokens: usage?.output ?? null,
+      weight,
+      from_credits: fromCredits,
     });
   if (logError) {
     // The call already succeeded and the caller is waiting on its result —
@@ -140,6 +144,13 @@ export async function runAiTask(
     // harmful than throwing away a result the agency already effectively
     // paid for.
     console.error("ai_usage_events insert failed", logError);
+  }
+  // Past the allowance: spent from the soonest-expiring packs. Not spent
+  // (another request took the last at the same moment) is logged, not
+  // charged to this one, whose answer is already made.
+  if (fromCredits > 0) {
+    const { data: spent, error: spendError } = await supabase.rpc("use_ai_credits", { p_agency: agencyId, p_n: fromCredits });
+    if (spendError || spent !== true) console.error("use_ai_credits failed", spendError ?? "not enough left");
   }
 
   return { ok: true, status: 200, text };

@@ -6,6 +6,9 @@ export interface UsageRow {
   created_at: string;
   user_id: string;
   task: string | null;
+  // What it counted for (phase207): 2 for a data question in a large
+  // workspace. Absent, 1.
+  weight?: number;
 }
 
 export interface UsageSummary {
@@ -36,11 +39,12 @@ export function summariseUsage(rows: UsageRow[], now: Date): UsageSummary {
   for (const r of rows) {
     const at = new Date(r.created_at);
     if (at < start || at >= resetsOn) continue;
-    used++;
+    const w = r.weight ?? 1;
+    used += w;
     const d = at.getUTCDate();
-    byDay[d - 1].requests++;
-    tasks.set(r.task, (tasks.get(r.task) ?? 0) + 1);
-    people.set(r.user_id, (people.get(r.user_id) ?? 0) + 1);
+    byDay[d - 1].requests += w;
+    tasks.set(r.task, (tasks.get(r.task) ?? 0) + w);
+    people.set(r.user_id, (people.get(r.user_id) ?? 0) + w);
   }
   const most = <K>(m: Map<K, number>) => [...m].sort((a, b) => b[1] - a[1]);
   return {

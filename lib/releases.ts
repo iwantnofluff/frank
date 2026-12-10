@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.156.0",
+    date: "2026-12-10",
+    title: "AI request top-ups",
+    changes: [
+      "Credit Usage shows your top-up credits: each pack bought, what's left of it and when it expires. Owners and Admins on a paid plan will be able to buy packs of 100, 500 or 1,000 AI requests there with Top Up, once they go on sale shortly.",
+      "A pack is used once the month's allowance runs out, the soonest-expiring first, so drafting and checks carry on. Packs carry over from month to month and last 12 months.",
+      "From 80% of the allowance, Credit Usage says so, and the message at the limit links to Top Up.",
+      "An Ask Frank question about your workspace's data counts as two requests once the workspace has more than 500 posts.",
+    ],
+  },
+  {
     version: "1.155.3",
     date: "2026-12-10",
     title: "Roomier column table",

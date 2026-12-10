@@ -5,6 +5,7 @@ import { applySubscription } from "@/lib/billing/apply-subscription";
 import type { PaddleSubscription } from "@/lib/billing/rules";
 import { emailPlatformAdmins } from "@/lib/admin/email-platform-admins";
 import { planById } from "@/lib/plans";
+import { packFromTransaction, type PaddleTransaction } from "@/lib/billing/ai-pack";
 
 // Paddle's notifications (phase39) — the only thing that changes an
 // agency's plan after a payment. Public (no session); trusted only once
@@ -29,8 +30,9 @@ export async function POST(request: Request) {
   const { data: seen } = await admin.from("paddle_events").select("event_id").eq("event_id", event.event_id).maybeSingle();
   if (seen) return NextResponse.json({ ok: true, duplicate: true });
 
-  // Every subscription.* event carries the whole subscription; anything
-  // else (transactions) is Paddle's business — receipts, retries — not ours.
+  // Every subscription.* event carries the whole subscription; other
+  // transactions are Paddle's business (receipts, retries), not ours, but
+  // for a pack of AI requests (below).
   if (event.event_type.startsWith("subscription.")) {
     const sub = event.data as PaddleSubscription;
     const result = await applySubscription(admin, sub, event.occurred_at);
@@ -48,6 +50,16 @@ export async function POST(request: Request) {
       const was = planById(result.previousPlan)?.name ?? result.previousPlan;
       const now = planById(result.plan)?.name ?? result.plan;
       await emailPlatformAdmins(admin, "plan_changes", `${name} moved from ${was} to ${now}`, `${name} is now on ${now} (was ${was}), through Paddle.`);
+    }
+  }
+
+  // A pack of AI requests paid for (phase207): added once, however often
+  // Paddle sends it (one pack per transaction, unique).
+  if (event.event_type === "transaction.completed") {
+    const pack = packFromTransaction(event.data as PaddleTransaction, event.occurred_at);
+    if (pack) {
+      const { error: packError } = await admin.from("ai_credit_packs").insert(pack);
+      if (packError && packError.code !== "23505") throw packError;
     }
   }
 

@@ -8016,6 +8016,45 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## AI request top-ups (1.156.0)
+
+Decided directly: a workspace can buy packs of AI requests (100 for $29, 500 for $119, 1,000 for $219) once its monthly allowance isn't enough. Prices were set with room over what a request costs Frank, about 2× even for a pack spent entirely on the heaviest common requests, after Paddle's fee. phase207 adds:
+- **Packs:** `ai_credit_packs`, one per Paddle payment (unique transaction id), readable by the workspace's team, written only by the server.
+- **Weights:** a weight on each request in `ai_usage_events` (1 or 2), and how much of it top-up credits paid for (`from_credits`).
+- **Two functions:** `ai_allowance_status` (used this month by weight, the allowance, credits left) and `use_ai_credits`, which spends credits atomically and locked, soonest-expiring pack first, all or none. Both are for the workspace's own people or the server, and neither is open to signed-out visitors.
+
+The rules, decided directly:
+- **Order:** the month's allowance first, then packs, the soonest-expiring first.
+- **Expiry:** packs carry over and expire 12 months after they're bought. They're kept through plan changes and aren't refunded.
+- **Who can buy:** Owners and Admins, on paid plans only.
+- **Data questions:** an Ask Frank question about the workspace's data counts as 2 once the workspace has more than 500 posts, from the allowance and packs alike.
+
+Every AI feature goes through `runAiTask`, so the limit now allows a request when what's left of the allowance plus the credits covers its weight. Credits are spent after the answer, for whatever the allowance couldn't cover. If another request took the last credit at the same moment, it's logged and not charged; the answer is already made. At the limit, the message says Owners and Admins can top up in Settings → AI Governance → Credit Usage. Wherever an AI feature shows that message, the place is a link that opens the Top Up window.
+
+Credit Usage shows:
+- what's used, by weight;
+- a notice from 80% of the allowance with Top Up, when there are no credits to fall back on;
+- Top-up credits, with each pack's requests left and expiry;
+- Top Up, which opens a window with the three packs, then Paddle's checkout.
+
+The meter isn't red when the allowance is used up but credits remain, as nothing has stopped. The pack checkout (`/api/billing/ai-pack`) makes a one-off Paddle transaction naming the workspace. The webhook adds the pack on `transaction.completed`, sizing it from the price paid, never from what the checkout said, and recording what was paid before tax. Receipts are ordinary Paddle transactions, so they list under Billing → Invoices. Frank Admin's workspace Overview has a Top-ups line: packs, requests bought and used, paid before tax, and what the requests credits paid for cost Frank.
+
+Not done, deliberately:
+- **Paddle prices:** the three prices aren't set in the sandbox or live catalog yet. Until they are, Top Up says top-ups aren't on sale yet, and a real purchase, plus the webhook's one-pack-per-payment check against a real notification, is still to do.
+- **Invoices for some workspaces:** Billing → Invoices lists transactions for the workspace's Paddle customer. A paid workspace whose plan Frank set by hand has none recorded, so a pack bought by card there wouldn't list until one is.
+- **Frank Admin's request counts:** they still count each request once (`admin_ai_usage_by_month`). A data question that counted as 2 shows as 1 there, while its cost is right.
+- **Auto top-up:** for example, buying another pack below a set level. Left for later, as agreed.
+
+**Verified**: rehearsed phase207 on staging in a transaction that rolled back, with packs added and spent: 60 taken from the soonest-expiring pack first, then the next, the expired one untouched, and 200 refused with only 90 left. Then applied to staging. In the real app on staging data:
+- at the limit, a request was refused with the new message;
+- with a 10-request pack, a real request (the language check, on the small model) went through, the pack showed 1 used, and the request was logged with 1 from credits;
+- the limit message in Draft with Frank shows its link underlined, and the link opens Top Up;
+- Credit Usage at 85% showed the notice, and with packs it listed them (one expired) with 340 left;
+- a User, a Free workspace and a client's person were each refused a pack, and a size not on sale was refused;
+- Frank Admin's line read "1 pack, 500 requests bought, 3 used. Paid $119.00 before tax; the requests they paid for cost Frank about $0.19."
+
+`credit-usage` has four new tests: the notice and the pack list, the link opening Top Up, who can buy, and credits spent soonest-expiring first, all or none, through a signed-in member, with nobody outside able to read or spend them. Unit tests cover the allowance-then-credits rule (100 credits buy 100 requests), the 500-post weight, pack sizes, the 80% notice, turning a Paddle payment into a pack, weights in the usage summary, and Frank Admin's sums.
+
 ## More room between the column table's columns (1.155.3)
 
 Asked directly: the column table's columns (Column, Made by, Type, Tab & Section) a little further apart. Their gap is 24px, was 12px, in Column Management, the New Project window and the table's Columns picker; the names give up the room.

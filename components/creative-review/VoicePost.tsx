@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { itemWord } from "@/lib/item-word";
 import type { VoicePostCurrent, VoicePostFields } from "@/lib/ai/voice-post";
 import { recognitionCtor, speechError, type Recognition } from "./speech";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 type Phase = "idle" | "listening" | "thinking" | "done";
 
@@ -182,7 +183,7 @@ export function VoicePost({
           </span>
         </div>
       )}
-      {error && <p className="autherr">{error}</p>}
+      {error && <p className="autherr"><AiErrorText text={error} /></p>}
     </div>
   );
 }

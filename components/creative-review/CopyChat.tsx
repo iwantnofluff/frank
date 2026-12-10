@@ -11,6 +11,7 @@ import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useClientDetail } from "@/hooks/use-client";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { feedbackReach, postsReach } from "@/lib/ai/copy-chat-context";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 // A draft's fields, each with its own Use This (direct instruction):
 // every copy field on its own (Caption, Alt Text…), and Text on Image as
@@ -364,7 +365,7 @@ export function CopyChat({
               </div>
             </div>
           )}
-          {send.error && <p className="autherr">{errorMessage(send.error, "Frank didn't answer")}</p>}
+          {send.error && <p className="autherr"><AiErrorText text={errorMessage(send.error, "Frank didn't answer")} /></p>}
           {skipped.length > 0 && (
             <p className="cchat-note">Too large to include this time: {skipped.join(", ")}.</p>
           )}

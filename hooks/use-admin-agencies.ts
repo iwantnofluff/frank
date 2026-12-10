@@ -1,5 +1,6 @@
 "use client";
 
+import type { TopUps } from "@/lib/admin/ai-topups";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 // The platform admin area's data (phase37), through /api/admin/agencies —
@@ -39,6 +40,8 @@ export interface AdminAgency {
   ai_cost_this_month: number;
   ai_unpriced_this_month: number;
   ai_by_task: { task: string; label: string; requests: number; dollars: number; unpriced: number }[];
+  // AI top-ups bought (phase207), all time; null for none.
+  ai_topups: TopUps | null;
   // Frank's own or a test workspace (phase130).
   is_internal: boolean;
 }

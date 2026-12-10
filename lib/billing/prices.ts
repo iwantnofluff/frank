@@ -31,3 +31,20 @@ export function planForPrice(priceId: string, env: PaddleEnv = paddleEnv()): { p
   }
   return null;
 }
+
+// AI request packs' Paddle prices (phase207), one-off: by requests in the
+// pack. Filled in once each catalog has them; a pack without a price can't
+// be bought there.
+const PACK_PRICES: Record<PaddleEnv, Partial<Record<number, string>>> = {
+  sandbox: {},
+  production: {},
+};
+
+export function packPriceFor(requests: number, env: PaddleEnv = paddleEnv()): string | null {
+  return PACK_PRICES[env][requests] ?? null;
+}
+
+export function packForPrice(priceId: string, env: PaddleEnv = paddleEnv()): number | null {
+  const hit = Object.entries(PACK_PRICES[env]).find(([, id]) => id === priceId);
+  return hit ? Number(hit[0]) : null;
+}

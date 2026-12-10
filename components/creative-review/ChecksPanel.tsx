@@ -5,6 +5,7 @@ import { useRefreshWiifmNote } from "@/hooks/use-refresh-wiifm-note";
 import { errorMessage } from "@/lib/errors";
 import type { CopyVersionRow } from "@/hooks/use-copy-versions";
 import { copyFieldsFor, formatsLabel, postFormats, COPY_FIELD_LABELS } from "@/lib/formats";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 // Informational only, same as BriefPanel — mirrors the read-only half of
 // CreativeModal's own Checks tab (Latest Copy Version, WIIFM Direction).
@@ -76,7 +77,7 @@ export function ChecksPanel({
               )}
             </p>
             {refresh.isError && (
-              <p className="autherr">{errorMessage(refresh.error, "Couldn't write the WIIFM direction")}</p>
+              <p className="autherr"><AiErrorText text={errorMessage(refresh.error, "Couldn't write the WIIFM direction")} /></p>
             )}
           </>
         ) : (

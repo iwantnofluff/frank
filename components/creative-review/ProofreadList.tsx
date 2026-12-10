@@ -7,6 +7,7 @@ import { useProofreadRules } from "@/hooks/use-proofread-rules";
 import { applySuggestion, isProse, openSuggestions, paragraphSuggestions, type ProofreadSuggestion } from "@/lib/proofread";
 import { proofreadField, resolveRules, type ResolvedRules } from "@/lib/proofread-rules";
 import { errorMessage } from "@/lib/errors";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 // Before exact suggestions were marked, these kinds were only ever exact.
 const EXACT_KINDS = new Set(["paragraph", "spacing", "repeat", "word", "capital"]);
@@ -59,7 +60,7 @@ export function ProofreadList({
         </span>
       </p>
     );
-  if (error) return <p className="autherr">{errorMessage(error, "Frank couldn't proofread it")}</p>;
+  if (error) return <p className="autherr"><AiErrorText text={errorMessage(error, "Frank couldn't proofread it")} /></p>;
   if (!data) return null;
   const ignored = new Set(data.ignored);
   const ai = openSuggestions(data.suggestions.filter((s) => !isExact(s)), data.ignored, current);

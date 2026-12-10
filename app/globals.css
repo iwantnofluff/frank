@@ -1429,6 +1429,15 @@ body.lightrail .search input::placeholder {
   font-size: 13.7px;
   color: var(--rose);
 }
+/* A link in an error (the AI limit's way to top up, phase207): the error's
+   colour, underlined so it reads as one. */
+.autherr a,
+.berr a,
+.ask-a.err a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .authcard .btn.primary {
   margin-top: 4px;
 }
@@ -14555,6 +14564,51 @@ button.hbrand-add:hover {
 }
 .cu-days .an-trend-col.future {
   opacity: 0.45;
+}
+/* Credit Usage's top-ups (phase207): the 80% notice with Top Up at its
+   end, the section's Top Up at the heading's end, and each pack a row in
+   a box, what's left and when it expires on the right. */
+.note.cu-low {
+  align-items: center;
+  justify-content: space-between;
+  margin: -16px 0 28px;
+}
+.note.cu-low .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.cu-topups-h .btn {
+  margin-left: auto;
+  align-self: center;
+  white-space: nowrap;
+}
+.note.cu-paid {
+  margin: 12px 0 0;
+}
+.cu-topups-empty {
+  margin-top: 12px;
+}
+.cu-packs {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.cu-pack-r {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  white-space: nowrap;
+}
+.cu-pack-left {
+  font-size: 13.7px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cu-pack-exp {
+  font-size: 12.7px;
+  color: var(--muted);
 }
 
 /* Settings → Invoice Settings: city, state, postcode and country two to a

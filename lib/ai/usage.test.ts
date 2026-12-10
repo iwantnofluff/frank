@@ -55,3 +55,14 @@ test("no requests: zero used, every day still listed", () => {
   assert.equal(s.byDay.length, 30);
   assert.deepEqual(s.byTask, []);
 });
+
+test("a request counts its weight (phase207), everywhere it's counted", () => {
+  const s = summariseUsage([{ ...row("2026-11-02T08:00:00Z", "a", "ask_frank_data"), weight: 2 }, row("2026-11-02T09:00:00Z")], now);
+  assert.equal(s.used, 3);
+  assert.equal(s.byDay[1].requests, 3);
+  assert.deepEqual(s.byTask, [
+    { task: "ask_frank_data", requests: 2 },
+    { task: "proofread", requests: 1 },
+  ]);
+  assert.deepEqual(s.byPerson, [{ userId: "a", requests: 3 }]);
+});

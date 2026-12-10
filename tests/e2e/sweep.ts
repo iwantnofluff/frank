@@ -223,6 +223,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // surfaced before real classify-comment-triggered AI calls existed:
     // no earlier spec logged a row here.
     ["ai_usage_events", () => admin.from("ai_usage_events").delete().eq("agency_id", agencyId)],
+    // phase207: AI request packs, referencing agencies and users alike.
+    ["ai_credit_packs", () => admin.from("ai_credit_packs").delete().eq("agency_id", agencyId)],
     // phase50: written by a trigger whenever a spec changes the plan.
     // Cascades with the agency, but swept by name so a failure says so.
     ["plan_changes", () => admin.from("plan_changes").delete().eq("agency_id", agencyId)],

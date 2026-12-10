@@ -7,6 +7,7 @@ import { addressError } from "@/lib/address";
 import { sendEmail } from "@/lib/email/send-email";
 import { agencyOrigin } from "@/lib/admin/agency-origin";
 import { byTask, monthKey, sumBy, type UsageSummaryRow } from "@/lib/admin/ai-usage";
+import { summariseTopUps, type TopUpEventRow, type TopUpPackRow } from "@/lib/admin/ai-topups";
 
 const count = (rows: { agency_id: string }[] | null, id: string) => (rows ?? []).filter((r) => r.agency_id === id).length;
 
@@ -20,7 +21,7 @@ export async function GET() {
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
 
-  const [agencies, staff, clients, posts, ai, owners, requests, billing, storage] = await Promise.all([
+  const [agencies, staff, clients, posts, ai, owners, requests, billing, storage, packs, topUpEvents] = await Promise.all([
     admin
       .from("agencies")
       .select("id, name, subdomain, plan, seat_limit, client_limit, storage_limit_bytes, trial_ends_at, ai_monthly_request_cap, extra_seats, extra_clients, extra_ai_requests, extra_storage_bytes, created_at, suspended_at, archived_at, is_internal")
@@ -41,6 +42,23 @@ export async function GET() {
       .order("created_at", { ascending: false }),
     admin.from("agency_billing").select("agency_id, paddle_subscription_id, status"),
     admin.rpc("admin_storage_by_agency"),
+    // AI top-ups (phase207): every pack, and every request credits paid
+    // for, paged past a read's 1,000 rows.
+    admin.from("ai_credit_packs").select("agency_id, requests, used, paid_cents, currency, expires_at"),
+    (async () => {
+      const rows: TopUpEventRow[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await admin
+          .from("ai_usage_events")
+          .select("agency_id, model, input_tokens, cache_read_tokens, output_tokens, weight, from_credits")
+          .gt("from_credits", 0)
+          .order("created_at")
+          .range(from, from + 999);
+        if (error) return { data: null, error };
+        rows.push(...data);
+        if (data.length < 1000) return { data: rows, error: null };
+      }
+    })(),
   ]);
   const ownerIds = [...new Set((owners.data ?? []).map((o) => o.user_id as string))];
   const { data: ownerUsers } = ownerIds.length
@@ -50,6 +68,9 @@ export async function GET() {
 
   if (ai.error) return NextResponse.json({ error: ai.error.message }, { status: 500 });
   if (storage.error) return NextResponse.json({ error: storage.error.message }, { status: 500 });
+  if (packs.error) return NextResponse.json({ error: packs.error.message }, { status: 500 });
+  if (topUpEvents.error) return NextResponse.json({ error: topUpEvents.error.message }, { status: 500 });
+  const topUps = summariseTopUps((packs.data ?? []) as TopUpPackRow[], topUpEvents.data ?? []);
 
   // What each agency has stored, as its storage limit counts it (phase41):
   // the files themselves, not what the assets table says about them.
@@ -77,6 +98,7 @@ export async function GET() {
         ai_cost_this_month: aiOf.get(a.id)?.dollars ?? 0,
         ai_unpriced_this_month: aiOf.get(a.id)?.unpriced ?? 0,
         ai_by_task: byTask(aiRows.filter((r) => r.agency_id === a.id)),
+        ai_topups: topUps.get(a.id) ?? null,
         pending_request: (() => {
           const r = (requests.data ?? []).find((x) => x.agency_id === a.id);
           return r ? { id: r.id, plan: r.requested_plan, interval: r.billing_interval, created_at: r.created_at } : null;

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { runAiTask } from "@/lib/ai/run-ai-task";
+import { dataQuestionWeight } from "@/lib/ai/credits";
 import {
   ASK_FRANK_MODEL,
   NEEDS_DATA,
@@ -195,6 +196,9 @@ export async function POST(request: Request) {
           [askFrankDataBase(), facts, askFrankDataQuestion(history, question)],
           [],
           (text) => send({ type: "text", text }),
+          undefined,
+          // 2 requests in a large workspace (phase207).
+          dataQuestionWeight(rows.posts.length + rows.postsLeftOut),
         );
         if (!data.ok || !data.text) send({ type: "error", error: data.error ?? "Frank didn't answer" });
         else await finish(keepKnownLinks(data.text, rows), true);

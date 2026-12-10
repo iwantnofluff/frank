@@ -17,6 +17,7 @@ import { useMyAgency } from "@/hooks/use-my-agency";
 import { useClientDetail } from "@/hooks/use-client";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { feedbackReach } from "@/lib/ai/copy-chat-context";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -566,7 +567,7 @@ export function DesignDirection({
               </div>
             </div>
           )}
-          {request.error && <p className="autherr">{errorMessage(request.error, "Frank didn't answer")}</p>}
+          {request.error && <p className="autherr"><AiErrorText text={errorMessage(request.error, "Frank didn't answer")} /></p>}
           {choose.error && <p className="autherr">{errorMessage(choose.error, "Couldn't mark this direction")}</p>}
           {skipped.length > 0 && <p className="cchat-note">Too large to include this time: {skipped.join(", ")}.</p>}
           <div ref={endRef} />

@@ -234,6 +234,19 @@ function AgencyForm({ agency }: { agency: AdminAgency }) {
           : ""}
         .
       </p>
+      {agency.ai_topups && (
+        <p className="msection-d">
+          Top-ups: {plural(agency.ai_topups.packs, "pack")}, {num(agency.ai_topups.bought)} requests bought,{" "}
+          {num(agency.ai_topups.used)} used. Paid{" "}
+          {agency.ai_topups.paid.length
+            ? agency.ai_topups.paid
+                .map((p) => new Intl.NumberFormat("en", { style: "currency", currency: p.currency }).format(p.cents / 100))
+                .join(" and ")
+            : "nothing recorded"}{" "}
+          before tax; the requests they paid for cost Frank about {money(agency.ai_topups.dollars)}
+          {agency.ai_topups.unpriced > 0 ? ` (${plural(agency.ai_topups.unpriced, "request")} can't be priced)` : ""}.
+        </p>
+      )}
       {agency.ai_by_task.length > 0 && (
         <section className="panel" aria-label="AI by feature">
           {agency.ai_by_task.map((t) => (

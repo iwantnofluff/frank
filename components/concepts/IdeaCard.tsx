@@ -5,6 +5,7 @@ import { useUpdateConcept, useWriteUpIdeas, useWritingIdeas, type ConceptRow } f
 import { DOWN_TAGS } from "@/lib/concepts";
 import { conceptWhen } from "./ConceptCard";
 import { errorMessage } from "@/lib/errors";
+import { AiErrorText } from "@/components/ai/AiErrorText";
 
 // An idea before it's written up (phase179, decided directly): its day,
 // format, a short title and the idea, the chain it's built through folded
@@ -144,7 +145,7 @@ export function IdeaCard({
           </>
         )}
       </div>
-      {writeUp.error && <p className="autherr">{errorMessage(writeUp.error, "Couldn't write it up")}</p>}
+      {writeUp.error && <p className="autherr"><AiErrorText text={errorMessage(writeUp.error, "Couldn't write it up")} /></p>}
       {update.error && <p className="autherr">{errorMessage(update.error, "Couldn't save that")}</p>}
     </article>
   );
