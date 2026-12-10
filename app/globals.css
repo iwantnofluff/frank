@@ -6423,7 +6423,8 @@ select.sort:hover {
   display: grid;
   grid-template-columns: var(--coled-cols);
   align-items: center;
-  column-gap: 12px;
+  /* Room between the columns (direct instruction, 9 Dec 2026: was 12px). */
+  column-gap: 24px;
 }
 .coled-row {
   padding: 6px 10px 6px 4px;

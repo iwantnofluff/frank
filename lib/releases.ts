@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.155.3",
+    date: "2026-12-10",
+    title: "Roomier column table",
+    changes: ["Column Management, a table's Columns and the New Project window space their columns further apart."],
+  },
+  {
     version: "1.155.2",
     date: "2026-12-09",
     title: "Every column in a post's window",

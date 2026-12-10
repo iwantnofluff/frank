@@ -8016,6 +8016,12 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## More room between the column table's columns (1.155.3)
+
+Asked directly: the column table's columns (Column, Made by, Type, Tab & Section) a little further apart. Their gap is 24px, was 12px, in Column Management, the New Project window and the table's Columns picker; the names give up the room.
+
+**Verified**: looked at Column Management and the table's Columns picker. `new-project`, `project-types`, `table-columns` and `field-sections` pass.
+
 ## Every table column in the window, whatever the post (1.155.2)
 
 Reported directly: a Paid Campaign planner's table has Thumbnail Text, but its post's window had no such field. The 1.155.1 guard checked one way only (every field in the window is in the table) and on a Reel that's also a Carousel, where every field shows. A field the post's formats don't use was left out of the window, while the table keeps its column, a dash in that row. Checked now for every kind of post, the table's columns missing from the window were:
