@@ -11441,6 +11441,15 @@ body.qcomment .m-bar .rv-account {
   align-items: center;
   gap: 10px;
 }
+/* Billing Overview's line for a plan that isn't paid through Paddle, in the
+   panel's own padding, ruled off from the AI top-ups line under it. */
+.panel > .bill-note {
+  margin: 0;
+  padding: var(--d-set-y) 15px;
+}
+.panel > .bill-note:not(:last-child) {
+  border-bottom: 1px solid var(--line);
+}
 .plangrid {
   display: grid;
   /* auto-fit, not auto-fill: the five plans share the whole width rather

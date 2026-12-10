@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.156.1",
+    date: "2026-12-10",
+    title: "Top-ups on Billing Overview",
+    changes: [
+      "Billing Overview shows your AI top-up credits, with Top Up beside them and a link to Credit Usage, where your packs are listed.",
+      "Packs of 100, 500 and 1,000 AI requests can now be bought with Top Up.",
+    ],
+  },
+  {
     version: "1.156.0",
     date: "2026-12-10",
     title: "AI request top-ups",

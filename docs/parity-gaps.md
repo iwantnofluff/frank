@@ -8016,6 +8016,14 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## AI top-ups on Billing Overview (1.156.1)
+
+Asked whether Credit Usage belongs in Billing; decided directly to keep it in AI Governance, as most of it is who uses AI and on what, and add a line to Billing Overview instead. "AI top-up credits" shows the credits left, Top Up (the same window as Credit Usage's), and a link to Credit Usage, where the packs are listed. It's for Owners and Admins on any paid plan, whether it's paid through Paddle or a plan Frank set, and not on Free. The sentence Billing Overview shows for a plan Frank set, or for Free, now sits in the box's padding, ruled off from the line under it; it was flush to the box's edge.
+
+The sandbox's three pack prices are in (`lib/billing/prices.ts`): the "AI Requests" product, one-time, quantity fixed at 1, read back from Paddle as 100 for $29, 500 for $119 and 1,000 for $219. Live has none yet, so live's Top Up still says top-ups aren't on sale. Still to do: a paid sandbox purchase on staging, which needs the webhook sending `transaction.completed` (Frank's Paddle key can't read notification settings, so this is checked in the dashboard), and checking that its pack arrives once and its receipt lists in Invoices.
+
+**Verified**: looked at Billing Overview for a plan Frank set and for one paid through Paddle, with Top Up opened. Locally, Top Up's checkout for the 500 pack made a Paddle sandbox transaction for that price, $119.00, naming the workspace, the pack and who bought it. `billing` has a new test: 40 credits shown on both, the link to Credit Usage, Top Up's three packs, and no line on Free. `billing` passes, 7 of 7.
+
 ## AI request top-ups (1.156.0)
 
 Decided directly: a workspace can buy packs of AI requests (100 for $29, 500 for $119, 1,000 for $219) once its monthly allowance isn't enough. Prices were set with room over what a request costs Frank, about 2× even for a pack spent entirely on the heaviest common requests, after Paddle's fee. phase207 adds:

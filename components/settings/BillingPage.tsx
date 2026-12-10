@@ -7,6 +7,7 @@ import { useBilling } from "@/hooks/use-billing";
 import { SettingsHead } from "./SettingsHead";
 import { planById } from "@/lib/plans";
 import { seesAllClients } from "@/lib/roles";
+import { TopUpRow } from "./TopUpRow";
 
 const day = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -42,11 +43,11 @@ export function BillingPage({
   } else if (!billing?.paddle_customer_id) {
     body =
       agency.plan === "free" ? (
-        <p className="sub">
+        <p className="sub bill-note">
           {agency.name} is on Free, so there&rsquo;s nothing to pay. <Link href="/settings/billing/plans">See the plans</Link>.
         </p>
       ) : (
-        <p className="sub">{agency.name}&rsquo;s plan is arranged with Frank, who sends its invoices directly.</p>
+        <p className="sub bill-note">{agency.name}&rsquo;s plan is arranged with Frank, who sends its invoices directly.</p>
       );
   } else {
     body = (
@@ -94,10 +95,16 @@ export function BillingPage({
     );
   }
 
+  // AI top-ups (phase207), on any paid plan, Paddle's or one Frank set.
+  const topUps = overview && isAdmin && !!agency && !isLoading && agency.plan !== "free";
+
   return (
     <div className="pad" style={{ maxWidth: 760 }}>
       <SettingsHead title={title} description={description} />
-      <div className="panel">{body}</div>
+      <div className="panel">
+        {body}
+        {topUps && <TopUpRow agencyId={agency.agencyId} />}
+      </div>
     </div>
   );
 }

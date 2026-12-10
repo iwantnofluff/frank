@@ -222,3 +222,38 @@ test("Invoice Settings on Free says there's nothing to set up", async ({ page, f
   await expect(page.getByText(/paying through Paddle, so there are no invoices to set up/)).toBeVisible();
   await expect(page.locator(".setnav-item", { hasText: "Invoice Settings" }).locator(".setnav-soon")).toHaveCount(0);
 });
+
+// AI top-ups on Billing Overview (decided directly, 10 Dec 2026): the
+// credits left and Top Up, on any paid plan, Paddle's or one Frank set.
+test("Billing Overview shows AI top-up credits with Top Up, on paid plans only", async ({ page, frank }) => {
+  await admin.from("ai_credit_packs").insert({
+    agency_id: frank.agencyId,
+    requests: 100,
+    used: 60,
+    paddle_transaction_id: `txn_e2e_billing_${frank.agencyId}`,
+    expires_at: new Date(Date.now() + 86400000 * 200).toISOString(),
+  });
+  const row = page.locator(".srow", { hasText: "AI top-up credits" });
+  await frank.loginAsStaff(page);
+
+  // A plan Frank set: no Paddle customer, but top-ups all the same.
+  await page.goto(`${APP_URL}/settings/billing/overview`);
+  await expect(row).toContainText("40 left");
+  await page.screenshot({ path: `${process.env.SHOT_DIR ?? "test-results"}/billing-topups-frank-set.png`, animations: "disabled" });
+
+  await seedPaying(frank);
+  await page.reload();
+  await expect(page.locator(".srow", { hasText: "Next payment" })).toBeVisible();
+  await expect(row).toContainText("40 left");
+  await expect(row.getByRole("link", { name: "See Credit Usage" })).toHaveAttribute("href", "/settings/ai/credit-usage");
+  await row.getByRole("button", { name: "Top Up" }).click();
+  await expect(page.getByRole("dialog", { name: "Top Up AI Requests" }).getByRole("radio")).toHaveCount(3);
+  await page.screenshot({ path: `${process.env.SHOT_DIR ?? "test-results"}/billing-topups-paying.png`, animations: "disabled" });
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  await admin.from("agency_billing").delete().eq("agency_id", frank.agencyId);
+  await admin.from("agencies").update({ plan: "free", trial_ends_at: new Date(Date.now() + 86400000 * 10).toISOString() }).eq("id", frank.agencyId);
+  await page.reload();
+  await expect(page.getByText("is on Free, so there’s nothing to pay")).toBeVisible();
+  await expect(row).toHaveCount(0);
+});
