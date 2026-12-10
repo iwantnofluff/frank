@@ -42,3 +42,11 @@ test("not yet paid, or more than one thing bought: no pack", () => {
     null,
   );
 });
+
+test("the sandbox catalog's pack prices, each to its size", async () => {
+  const { packForPrice, packPriceFor } = await import("./prices.ts");
+  assert.equal(packForPrice("pri_01m9fabertx9nt4r55phq8j0py", "sandbox"), 100);
+  assert.equal(packForPrice("pri_01m9facx65snrccjahfw3n4zb4", "sandbox"), 500);
+  assert.equal(packForPrice("pri_01m9fadzgqkah0jqptamejg7e2", "sandbox"), 1000);
+  assert.equal(packPriceFor(100, "production"), null);
+});

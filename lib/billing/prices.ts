@@ -36,7 +36,12 @@ export function planForPrice(priceId: string, env: PaddleEnv = paddleEnv()): { p
 // pack. Filled in once each catalog has them; a pack without a price can't
 // be bought there.
 const PACK_PRICES: Record<PaddleEnv, Partial<Record<number, string>>> = {
-  sandbox: {},
+  // The "AI Requests" product, set up on 10 Dec 2026: one-time, one a time.
+  sandbox: {
+    100: "pri_01m9fabertx9nt4r55phq8j0py",
+    500: "pri_01m9facx65snrccjahfw3n4zb4",
+    1000: "pri_01m9fadzgqkah0jqptamejg7e2",
+  },
   production: {},
 };
 
