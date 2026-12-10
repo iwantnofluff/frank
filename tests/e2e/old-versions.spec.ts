@@ -48,32 +48,50 @@ test("a comment on an earlier version says which, and picking it shows that vers
   await expect(newCard.locator(".cmt-f .vtag")).toHaveText("CR V2");
   await expect(newCard.locator(".vtag-old")).toHaveCount(0);
   await expect(page.locator(".cmt", { hasText: "Shorter please" }).locator(".cmt-f .vtag-old")).toHaveText("CO V1");
-  // The newest showing: no Old Version.
+  // The versions in one menu (direct instruction, 10 Dec 2026), opened
+  // with Versions; Reset beside it only while one is earlier.
+  const versionsBtn = page.getByRole("button", { name: "Versions" });
+  const reset = page.getByRole("button", { name: "Reset" });
+  const menu = page.getByRole("dialog", { name: "Versions" });
+  // The newest showing: no Old Version, no Reset.
   await expect(page.locator(".pnav-old")).toHaveCount(0);
-  await expect(page.locator("#vCreative")).toHaveValue(art[2]);
-  await expect(page.locator("#vCreative")).not.toHaveClass(/vold/);
+  await expect(reset).toHaveCount(0);
+  await versionsBtn.click();
+  await expect(menu.locator("#vCreative")).toHaveValue(art[2]);
+  await expect(menu.locator("#vCreative")).not.toHaveClass(/vold/);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
 
-  // Picking the older comment: its versions show, their pickers lit.
+  // Picking the older comment: its versions show, Versions lit, Reset beside it.
   await oldCard.locator(".cbody").click();
-  await expect(page.locator("#vCreative")).toHaveValue(art[1]);
-  await expect(page.locator("#vCopy")).toHaveValue(copy[1]);
-  await expect(page.locator(".vsel.vflash")).toHaveCount(2);
+  await expect(page.locator(".vmenu-btn.vflash")).toHaveCount(1);
+  await expect(reset).toBeVisible();
   await expect(page.locator(".pnav-old")).toHaveText("Old Version");
   await expect(page.locator(".pnav-fmtline .pnav-sep")).toHaveCount(1);
-  await expect(page.locator("#vCreative")).toHaveClass(/vold/);
-  await expect(page.locator("#vCreative option.vold")).toHaveText(["V1"]);
+  await versionsBtn.click();
+  await expect(menu.locator("#vCreative")).toHaveValue(art[1]);
+  await expect(menu.locator("#vCopy")).toHaveValue(copy[1]);
+  await expect(menu.locator("#vCreative")).toHaveClass(/vold/);
+  await expect(menu.locator("#vCreative option.vold")).toHaveText(["V1"]);
   // The light goes after a moment.
-  await expect(page.locator(".vsel.vflash")).toHaveCount(0, { timeout: 5_000 });
+  await expect(page.locator(".vmenu-btn.vflash")).toHaveCount(0, { timeout: 5_000 });
 
-  // Back to the newest: Old Version goes.
-  await page.locator("#vCreative").selectOption(art[2]);
-  await page.locator("#vCopy").selectOption(copy[2]);
+  // Reset: the latest of both, Old Version and Reset gone.
+  await reset.click();
+  await expect(reset).toHaveCount(0);
   await expect(page.locator(".pnav-old")).toHaveCount(0);
-  // Only the copy older: still Old Version.
-  await page.locator("#vCopy").selectOption(copy[1]);
+  await versionsBtn.click();
+  await expect(menu.locator("#vCreative")).toHaveValue(art[2]);
+  await expect(menu.locator("#vCopy")).toHaveValue(copy[2]);
+  // Only the copy older: Old Version and Reset again.
+  await menu.locator("#vCopy").selectOption(copy[1]);
   await expect(page.locator(".pnav-old")).toHaveText("Old Version");
-  await expect(page.locator("#vCopy")).toHaveClass(/vold/);
-  await expect(page.locator("#vCreative")).not.toHaveClass(/vold/);
+  await expect(reset).toBeVisible();
+  await expect(menu.locator("#vCopy")).toHaveClass(/vold/);
+  await expect(menu.locator("#vCreative")).not.toHaveClass(/vold/);
+  // Picked back to the newest by hand: Reset goes too.
+  await menu.locator("#vCopy").selectOption(copy[2]);
+  await expect(reset).toHaveCount(0);
 });
 
 test("a plain comment records the artwork and copy versions showing, and its tag names both", async ({ page, frank }) => {
@@ -85,9 +103,11 @@ test("a plain comment records the artwork and copy versions showing, and its tag
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await page.getByRole("button", { name: "Versions" }).click();
   await expect(page.locator("#vCreative")).toHaveValue(art!.id);
   // Both showing before posting: the copy's versions arrive on their own.
   await expect(page.locator("#vCopy")).toHaveValue(copy!.id);
+  await page.keyboard.press("Escape");
   await page.getByPlaceholder("Add a comment…").fill("Plain one");
   await page.locator(".composer").getByRole("button", { name: "Post" }).click();
   const tag = page.locator(".cmt", { hasText: "Plain one" }).locator(".cmt-f .vtag");

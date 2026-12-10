@@ -86,13 +86,16 @@ test("the phone opens full size over the page, on the same slide, and closes wit
   await expect(count).toHaveText(/^2\s*\/\s*3$/);
   const small = (await frame.boundingBox())!.height;
 
-  // On the right under Copy: square, as tall as the version pickers.
+  // At the top right of the post (Versions is beside Share, direct
+  // instruction, 10 Dec 2026): square, 28px.
   const open = page.getByRole("button", { name: "See the phone full size" });
   const b = (await open.boundingBox())!;
-  const copy = (await page.locator("#vCopy").boundingBox())!;
-  expect(b.height).toBe(copy.height);
+  expect(b.height).toBe(28);
   expect(b.width).toBe(b.height);
-  expect(b.y).toBeGreaterThan(copy.y);
+  const share = (await page.getByRole("button", { name: "Share for review" }).boundingBox())!;
+  const versions = (await page.getByRole("button", { name: "Versions" }).boundingBox())!;
+  expect(versions.y).toBe(share.y);
+  expect(versions.x).toBeLessThan(share.x);
   await expect(page.locator(".vsel", { has: open })).toContainText("Fullscreen");
   await open.click();
   const dialog = page.getByRole("dialog", { name: "The post full size" });

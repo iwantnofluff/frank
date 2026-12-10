@@ -5,6 +5,7 @@ import { itemWord } from "@/lib/item-word";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCreative } from "@/hooks/use-creative";
+import { VersionsMenu } from "@/components/creative-review/VersionsMenu";
 import { useCreativeVersions, versionSlides } from "@/hooks/use-creative-versions";
 import { dayMonth, ARTWORK_KEEP_DAYS } from "@/lib/artwork-removal";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
@@ -511,6 +512,18 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const showVoPicker = prodShown && voVersions.length > 0 && hasVideoFormat(postFormats(creative ?? { format: null, formats: null }));
   const oldToi = showToiPicker && oldToiPicked;
   const oldVo = showVoPicker && oldVoPicked;
+  // A thumbnail other than the newest with a picture (the one shown by
+  // default). Any of these showing an earlier version: Reset (direct
+  // instruction, 10 Dec 2026) puts them all back to the latest.
+  const oldThumb = !!thumbnailId && activeThumbnail?.id !== thumbnailVersions?.find((v) => v.asset)?.id;
+  const anyOld = oldCreative || oldCopy || oldToi || oldVo || oldThumb;
+  function resetVersions() {
+    setCreativeVersionId(null);
+    setCopyVersionId(null);
+    setThumbnailId(null);
+    setToiVersionId(null);
+    setVoVersionId(null);
+  }
   // Comments made on another version of these words aren't marked on these.
   const onShownProd = (c: { voiceover_version_id: string | null; slide_text_version_id: string | null }, field: "voiceover" | "slide_text") => {
     const made = field === "voiceover" ? c.voiceover_version_id : c.slide_text_version_id;
@@ -895,6 +908,98 @@ export function CreativeReviewPage({ id }: { id: string }) {
             {isStaff && (
               <>
                 <span className="toolsep" />
+                {/* The versions in one menu, beside Share (direct
+                    instruction, 10 Dec 2026), Reset beside it while any is
+                    an earlier one. The team's: a client sees only the
+                    latest. */}
+                <VersionsMenu old={anyOld} flashAt={flash?.at ?? null} onReset={resetVersions}>
+                {isStaff && (
+                <>
+                <div className={`vsel${flash?.which.includes("creative") ? " vflash" : ""}`} key={`c${flash?.at ?? 0}`}>
+                  <label htmlFor="vCreative">Creative</label>
+                  <select
+                    id="vCreative"
+                    value={activeCreativeVersion?.id ?? ""}
+                    onChange={(e) => setCreativeVersionId(e.target.value)}
+                    disabled={!creativeVersions?.length}
+                    className={oldCreative ? "vold" : undefined}
+                  >
+                    {creativeVersions?.length ? (
+                      creativeVersions.map((v, i) => (
+                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                          V{v.version_no}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">—</option>
+                    )}
+                  </select>
+                </div>
+                {/* A video's thumbnail versions (phase118, direct instruction),
+                    between Creative and Copy; the chosen one is the video's
+                    cover in the phone. */}
+                {isVideoPost && !!thumbnailVersions?.length && (
+                  <div className="vsel">
+                    <label htmlFor="vThumb">Thumbnail</label>
+                    <select id="vThumb" value={activeThumbnail?.id ?? ""} onChange={(e) => setThumbnailId(e.target.value)}>
+                      {thumbnailVersions.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          V{v.versionNo}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className={`vsel${flash?.which.includes("copy") ? " vflash" : ""}`} key={`p${flash?.at ?? 0}`}>
+                  <label htmlFor="vCopy">Copy</label>
+                  <select
+                    id="vCopy"
+                    value={activeCopyVersion?.id ?? ""}
+                    onChange={(e) => setCopyVersionId(e.target.value)}
+                    disabled={!copyVersions?.length}
+                    className={oldCopy ? "vold" : undefined}
+                  >
+                    {copyVersions?.length ? (
+                      copyVersions.map((v, i) => (
+                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                          V{v.version_no}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">—</option>
+                    )}
+                  </select>
+                </div>
+                </>
+                )}
+                {/* Text on Image's and the VO's versions (phase161, direct
+                    instruction): the team's, while the placeholder shows
+                    their words; the VO's on a video post only. */}
+                {showToiPicker && (
+                  <div className={`vsel${flash?.which.includes("toi") ? " vflash" : ""}`} key={`t${flash?.at ?? 0}`}>
+                    <label htmlFor="vToi">Text on Image</label>
+                    <select id="vToi" value={activeToi?.id ?? ""} onChange={(e) => setToiVersionId(e.target.value)} className={oldToi ? "vold" : undefined}>
+                      {toiVersions.map((v, i) => (
+                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                          V{v.versionNo}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {showVoPicker && (
+                  <div className={`vsel${flash?.which.includes("vo") ? " vflash" : ""}`} key={`v${flash?.at ?? 0}`}>
+                    <label htmlFor="vVo">VO</label>
+                    <select id="vVo" value={activeVo?.id ?? ""} onChange={(e) => setVoVersionId(e.target.value)} className={oldVo ? "vold" : undefined}>
+                      {voVersions.map((v, i) => (
+                        <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
+                          V{v.versionNo}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                </VersionsMenu>
                 {/* Share for review, a button beside + Post (direct
                     instruction), at any status (phase150): the account
                     manager decides whether to send it. */}
@@ -950,94 +1055,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
             pills and buttons room). A client sees only the latest, so no
             pickers (direct instruction, 26 Nov 2026). */}
         <div className="vselbar">
-              {isStaff && (
-              <>
-              <div className={`vsel${flash?.which.includes("creative") ? " vflash" : ""}`} key={`c${flash?.at ?? 0}`}>
-                <label htmlFor="vCreative">Creative</label>
-                <select
-                  id="vCreative"
-                  value={activeCreativeVersion?.id ?? ""}
-                  onChange={(e) => setCreativeVersionId(e.target.value)}
-                  disabled={!creativeVersions?.length}
-                  className={oldCreative ? "vold" : undefined}
-                >
-                  {creativeVersions?.length ? (
-                    creativeVersions.map((v, i) => (
-                      <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                        V{v.version_no}
-                      </option>
-                    ))
-                  ) : (
-                    <option value="">—</option>
-                  )}
-                </select>
-              </div>
-              {/* A video's thumbnail versions (phase118, direct instruction),
-                  between Creative and Copy; the chosen one is the video's
-                  cover in the phone. */}
-              {isVideoPost && !!thumbnailVersions?.length && (
-                <div className="vsel">
-                  <label htmlFor="vThumb">Thumbnail</label>
-                  <select id="vThumb" value={activeThumbnail?.id ?? ""} onChange={(e) => setThumbnailId(e.target.value)}>
-                    {thumbnailVersions.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        V{v.versionNo}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <div className={`vsel${flash?.which.includes("copy") ? " vflash" : ""}`} key={`p${flash?.at ?? 0}`}>
-                <label htmlFor="vCopy">Copy</label>
-                <select
-                  id="vCopy"
-                  value={activeCopyVersion?.id ?? ""}
-                  onChange={(e) => setCopyVersionId(e.target.value)}
-                  disabled={!copyVersions?.length}
-                  className={oldCopy ? "vold" : undefined}
-                >
-                  {copyVersions?.length ? (
-                    copyVersions.map((v, i) => (
-                      <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                        V{v.version_no}
-                      </option>
-                    ))
-                  ) : (
-                    <option value="">—</option>
-                  )}
-                </select>
-              </div>
-              </>
-              )}
-              {/* Text on Image's and the VO's versions (phase161, direct
-                  instruction): the team's, while the placeholder shows
-                  their words; the VO's on a video post only. */}
-              {showToiPicker && (
-                <div className={`vsel${flash?.which.includes("toi") ? " vflash" : ""}`} key={`t${flash?.at ?? 0}`}>
-                  <label htmlFor="vToi">Text on Image</label>
-                  <select id="vToi" value={activeToi?.id ?? ""} onChange={(e) => setToiVersionId(e.target.value)} className={oldToi ? "vold" : undefined}>
-                    {toiVersions.map((v, i) => (
-                      <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                        V{v.versionNo}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {showVoPicker && (
-                <div className={`vsel${flash?.which.includes("vo") ? " vflash" : ""}`} key={`v${flash?.at ?? 0}`}>
-                  <label htmlFor="vVo">VO</label>
-                  <select id="vVo" value={activeVo?.id ?? ""} onChange={(e) => setVoVersionId(e.target.value)} className={oldVo ? "vold" : undefined}>
-                    {voVersions.map((v, i) => (
-                      <option key={v.id} value={v.id} className={i > 0 ? "vold" : "vnow"}>
-                        V{v.versionNo}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {/* The phone full size (direct instruction): under Copy,
-                  "Fullscreen" then its button, square, as tall as the pickers. */}
+              {/* The phone full size (direct instruction): at the top,
+                  "Fullscreen" then its button, square. */}
               {activeSection === "content" && (
                 <div className="vsel">
                   <label htmlFor="vExpand">Fullscreen</label>

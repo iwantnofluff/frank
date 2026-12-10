@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.157.0",
+    date: "2026-12-10",
+    title: "Versions in one menu",
+    changes: [
+      "On a post's page, its versions (Creative, Copy, a video's Thumbnail, Text on Image and VO) are in one Versions menu beside Share.",
+      "While any shows an earlier version, Reset beside Versions brings back the latest of all of them. Clicking a comment made on an earlier version shows Reset too.",
+      "Fullscreen sits on its own at the top right of the post.",
+    ],
+  },
+  {
     version: "1.156.6",
     date: "2026-12-10",
     title: "Captions at their laptop size",

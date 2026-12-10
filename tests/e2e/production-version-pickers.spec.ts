@@ -52,23 +52,28 @@ test("the team picks Text on Image and VO versions on the placeholder, and comme
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   const toi = page.locator("#vToi");
   const vo = page.locator("#vVo");
-  // After Copy, the latest of each, the latest words showing.
+  const versions = page.getByRole("button", { name: "Versions" });
+  // In the Versions menu, after Copy, the latest of each, the latest words showing.
+  await versions.click();
   await expect(toi).toHaveValue(v.toi2);
   await expect(vo).toHaveValue(v.vo2);
-  const labels = await page.locator(".vselbar .vsel label").allTextContents();
+  const labels = await page.locator(".vmenu-pop .vsel label").allTextContents();
   expect(labels.indexOf("Text on Image")).toBe(labels.indexOf("Copy") + 1);
   expect(labels.indexOf("VO")).toBe(labels.indexOf("Text on Image") + 1);
   await expect(page.locator(".noart-toi").first()).toContainText("Save 20% now");
   await expect(page.locator(".pnav-old")).toHaveCount(0);
+  await page.keyboard.press("Escape");
 
   // The comment says its Text on Image version, red; picking it brings V1
-  // up, its picker lit, the earlier words shown and marked.
+  // up, Versions lit, the earlier words shown and marked.
   const oldCard = page.locator(".cmt", { hasText: "Was 10% right?" });
   await expect(oldCard.locator(".cmt-f .vtag-old")).toHaveText("TOI V1");
   await expect(oldCard.locator(".cmt-f .vtag")).toHaveAttribute("title", /Text on Image V1/);
   await oldCard.locator(".cbody").click();
+  await expect(page.locator(".vmenu-btn.vflash")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
+  await versions.click();
   await expect(toi).toHaveValue(v.toi1);
-  await expect(page.locator(".vsel.vflash")).toHaveCount(1);
   await expect(toi).toHaveClass(/vold/);
   await expect(page.locator(".pnav-old")).toHaveText("Old Version");
   await expect(page.locator(".noart-toi").first()).toContainText("Save 10% today");
@@ -95,6 +100,7 @@ test("a client has no Text on Image or VO pickers, and nor does a post with artw
   await frank.loginAsClient(cp);
   await cp.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   await expect(cp.locator(".noart-toi").first()).toContainText("Save 20% now");
+  await expect(cp.getByRole("button", { name: "Versions" })).toHaveCount(0);
   await expect(cp.locator("#vToi")).toHaveCount(0);
   await expect(cp.locator("#vVo")).toHaveCount(0);
   await ctx.close();
@@ -102,6 +108,7 @@ test("a client has no Text on Image or VO pickers, and nor does a post with artw
   await frank.createArtworkVersion(frank.creativeId, 1, "art.png");
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await page.getByRole("button", { name: "Versions" }).click();
   await expect(page.locator("#vCreative")).toBeEnabled();
   await expect(page.locator("#vToi")).toHaveCount(0);
   await expect(page.locator("#vVo")).toHaveCount(0);

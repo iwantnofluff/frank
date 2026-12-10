@@ -4316,11 +4316,57 @@ select.sort:hover {
     box-shadow: 0 0 0 0 transparent;
   }
 }
+/* Or the Versions button (VersionsMenu), which holds the pickers. */
+.vmenu-btn.vflash {
+  animation: vflash 2.2s var(--ease-out);
+}
 @media (prefers-reduced-motion: reduce) {
-  .vsel.vflash select {
+  .vsel.vflash select,
+  .vmenu-btn.vflash {
     animation: none;
     box-shadow: 0 0 0 3px var(--action);
   }
+}
+/* The review page's versions in one menu beside Share (VersionsMenu,
+   direct instruction, 10 Dec 2026): Reset to its right, small and red, while any
+   shows an earlier version; in the menu, each picker's name on the left
+   and its versions on the right. */
+.vmenu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 5px;
+}
+/* A narrower window: just its icon, named on hover, as + New is "+", so
+   the bar stays on one line. */
+@media (max-width: 1100px) {
+  .vmenu-l {
+    display: none;
+  }
+}
+.vreset {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rose);
+  background: none;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+.vreset:hover {
+  text-decoration: underline;
+}
+/* As wide as its longest row (direct instruction: it was wider than it
+   needed), the names 20px clear of their pickers. */
+.vmenu-pop {
+  width: max-content;
+}
+.vmenu-pop .vsel {
+  justify-content: space-between;
+  gap: 20px;
+}
+.vmenu-pop .vsel + .vsel {
+  margin-left: 0;
 }
 /* The version a comment was made on, after its Public or Private pill
    (direct instruction): grey on the newest, red on an earlier one. */
