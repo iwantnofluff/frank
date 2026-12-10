@@ -7,7 +7,8 @@ import { useViewportFit } from "@/hooks/use-viewport-fit";
 // A post's versions in one button (direct instruction, 10 Dec 2026), as a
 // table's Filters are (FiltersMenu): Creative, Thumbnail, Copy, Text on
 // Image and VO, each as its picker was, in a small menu. While any shows an
-// earlier version, Reset beside it puts them all back to the latest. The
+// earlier version, Reset before it (direct instruction) puts them all back
+// to the latest. The
 // button lights up for a moment when a comment brings up another version.
 export function VersionsMenu({
   old,
@@ -47,6 +48,11 @@ export function VersionsMenu({
 
   return (
     <div className="vmenu">
+      {old && (
+        <button type="button" className="vreset" onClick={onReset} title="Show the latest of every version">
+          Reset
+        </button>
+      )}
       <button
         ref={triggerRef}
         key={flashAt ?? 0}
@@ -66,11 +72,6 @@ export function VersionsMenu({
         </svg>
         <span className="vmenu-l">Versions</span>
       </button>
-      {old && (
-        <button type="button" className="vreset" onClick={onReset} title="Show the latest of every version">
-          Reset
-        </button>
-      )}
       {pop.shown && (
         <div className={`colpop on filterspop vmenu-pop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Versions">
           <div className="cp-b">{children}</div>

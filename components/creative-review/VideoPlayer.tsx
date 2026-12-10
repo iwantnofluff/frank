@@ -41,6 +41,7 @@ export function VideoPlayer({
   overlay,
   ratio,
   expandable = false,
+  startFull = false,
   cover,
   frameAction,
   onFrameApi,
@@ -70,6 +71,9 @@ export function VideoPlayer({
   // that fills the phone's screen with it, as the app does — the phone's,
   // not the computer's (direct instruction).
   expandable?: boolean;
+  // Opened already filling the phone's screen (direct instruction, 10 Dec
+  // 2026: a Reel in the drawn phone), Collapse taking it back to the post.
+  startFull?: boolean;
   // Use a paused frame (direct instruction: a Reel's thumbnail from its
   // video): a button in the bar while paused, then a check of the frame
   // before `onUse` takes it. The team's, where the post has a thumbnail.
@@ -110,7 +114,7 @@ export function VideoPlayer({
     e.stopPropagation();
     goTo(time + (e.key === "ArrowRight" ? 1 : -1) / 30);
   }
-  const [fullAsked, setFull] = useState(false);
+  const [fullAsked, setFull] = useState(expandable && startFull);
   // Back to its own size while a pin or area is being placed (pauseNow), so
   // the mark lands where it's put (direct instruction, 7 Dec 2026).
   const full = fullAsked && !pauseNow;
@@ -172,6 +176,20 @@ export function VideoPlayer({
     setTime(v.currentTime);
   }
 
+  // A drag along the timeline (or a click, a drag that doesn't move).
+  const scrub = useRef<{ wasPlaying: boolean } | null>(null);
+  function scrubTo(e: React.PointerEvent<HTMLDivElement>) {
+    const v = ref.current;
+    if (!v || !duration) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    v.currentTime = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * duration;
+    setTime(v.currentTime);
+  }
+  function endScrub() {
+    if (scrub.current?.wasPlaying) void ref.current?.play();
+    scrub.current = null;
+  }
+
   function toggle() {
     const v = ref.current;
     if (!v) return;
@@ -195,7 +213,17 @@ export function VideoPlayer({
     <div className={`vplayer${full ? " full" : ""}`} style={{ "--vr": r } as CSSProperties} onKeyDown={stepKeys}>
       {/* Sized from the shape, not from the loaded video (.vframe): as wide
           as fits, no taller than 62% of the screen, or a Story's screen. */}
-      <div className="vframe" style={{ "--vr": r } as CSSProperties}>
+      <div
+        className="vframe"
+        style={{ "--vr": r } as CSSProperties}
+        // A click anywhere on the video plays or pauses it (direct
+        // instruction, 10 Dec 2026), but for a pin or box, a button, or
+        // while one is being placed.
+        onClick={(e) => {
+          if (pauseNow || (e.target as HTMLElement).closest("button, a, .annot-pin, .annot-region, .annot-layer.active")) return;
+          toggle();
+        }}
+      >
         {/* Stays in view below the phone's top bar while the video
             scrolls under it (direct instruction), until the video's gone. */}
         {(expandable || quick) && (
@@ -257,6 +285,27 @@ export function VideoPlayer({
           // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL
           <img className="vcover" src={cover} alt="" aria-hidden="true" />
         )}
+        {/* Play or Pause, large, in the middle, on hover (direct
+            instruction, 10 Dec 2026), in place of the bar's. */}
+        <button
+          type="button"
+          className={`vbig${paused ? " paused" : ""}`}
+          aria-label={paused ? "Play" : "Pause"}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggle();
+          }}
+        >
+          {paused ? (
+            <svg viewBox="0 0 24 24">
+              <path d="M7 5l12 7-12 7z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24">
+              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+            </svg>
+          )}
+        </button>
         {overlay?.(time, paused)}
         {/* Safe Zones, when the post page's Fullscreen has them on. */}
         <VideoSafeZones />
@@ -270,17 +319,6 @@ export function VideoPlayer({
             </text>
           </svg>
         </button>
-        <button type="button" className="vplay" aria-label={paused ? "Play" : "Pause"} onClick={toggle}>
-          {paused ? (
-            <svg viewBox="0 0 24 24">
-              <path d="M7 5l12 7-12 7z" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24">
-              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
-            </svg>
-          )}
-        </button>
         <div
           className="vtrack"
           role="slider"
@@ -290,11 +328,24 @@ export function VideoPlayer({
           aria-valuenow={Math.round(time)}
           aria-valuetext={formatVideoTime(time)}
           tabIndex={0}
-          onClick={(e) => {
+          // Clicked or dragged along anywhere (direct instruction, 10 Dec
+          // 2026): the video goes there, playing on if it was playing.
+          onPointerDown={(e) => {
             if ((e.target as HTMLElement).closest(".vmark")) return;
-            const r = e.currentTarget.getBoundingClientRect();
-            goTo(((e.clientX - r.left) / r.width) * duration);
+            const v = ref.current;
+            if (!v) return;
+            scrub.current = { wasPlaying: !v.paused };
+            v.pause();
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {}
+            scrubTo(e);
           }}
+          onPointerMove={(e) => {
+            if (scrub.current) scrubTo(e);
+          }}
+          onPointerUp={endScrub}
+          onPointerCancel={endScrub}
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft") goTo(time - 1);
             if (e.key === "ArrowRight") goTo(time + 1);

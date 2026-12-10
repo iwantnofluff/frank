@@ -769,12 +769,17 @@ export function CreativeReviewPage({ id }: { id: string }) {
           cover={slidePosition === 1 ? (thumbnailUrl ?? null) : null}
           ratio={formatRatio(shownFormat, creative.sizes)}
           expandable={isReelFormat(shownFormat)}
+          // Filling the drawn phone's screen from the start (direct
+          // instruction, 10 Dec 2026); not on a phone, whose screen it is.
+          startFull={!phone}
           // Fullscreen's Use as Thumbnail reads the paused frame (direct
           // instruction: there only, not on the video's own bar).
           onFrameApi={expanded && thumbFromFrame ? setFrameApi : undefined}
           markers={videoMarkers}
           highlightedCommentId={highlightedCommentId}
-          onMarker={setHighlightedCommentId}
+          // As a pin picked: the comments come back if folded away (direct
+          // instruction, 10 Dec 2026).
+          onMarker={highlightComment}
           seek={videoSeek}
           pauseNow={toolMode !== null}
           onMoment={setVideoMoment}

@@ -4334,7 +4334,7 @@ select.sort:hover {
   }
 }
 /* The review page's versions in one menu beside Share (VersionsMenu,
-   direct instruction, 10 Dec 2026): Reset to its right, small and red, while any
+   direct instruction, 10 Dec 2026): Reset before it, small and red, while any
    shows an earlier version; in the menu, each picker's name on the left
    and its versions on the right. */
 .vmenu {
@@ -10818,6 +10818,59 @@ body.qcomment .m-bar .rv-account {
   box-sizing: border-box;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
 }
+/* Play or Pause in the middle of the video (VideoPlayer, direct
+   instruction, 10 Dec 2026): five times the bar's old 16px icon, on hover.
+   Under the comments' pins and boxes (.annot-layer, 4), which stay
+   clickable over it; the layer itself lets clicks through to the video
+   while nothing's being placed, so a click anywhere plays or pauses. */
+.vframe > .annot-layer:not(.active) {
+  pointer-events: none;
+}
+.vframe > .annot-layer:not(.active) .annot-pin,
+.vframe > .annot-layer:not(.active) .annot-region {
+  pointer-events: auto;
+}
+.vbig {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-std);
+}
+.vbig svg {
+  width: 80px;
+  height: 80px;
+  fill: currentColor;
+}
+.vframe:hover .vbig,
+.vbig:focus-visible {
+  opacity: 1;
+}
+/* No hover on a touch screen: there while paused. */
+@media (hover: none) {
+  .vbig.paused {
+    opacity: 1;
+  }
+}
+/* Not while a pin or area is being placed. */
+.vframe:has(.annot-layer.active) .vbig {
+  display: none;
+}
+.vframe {
+  cursor: pointer;
+}
+.vframe:has(.annot-layer.active) {
+  cursor: crosshair;
+}
 /* A little taller than at first (direct instruction): easier to hit. */
 .vbar {
   display: flex;
@@ -10828,8 +10881,8 @@ body.qcomment .m-bar .rv-account {
   color: #fff;
 }
 .vplay {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: 4px;
@@ -10884,10 +10937,11 @@ body.qcomment .m-bar .rv-account {
   height: 16px;
   fill: currentColor;
 }
-/* Back 10 seconds: a turning arrow with "10" in it. */
+/* Back 10 seconds: a turning arrow with "10" in it. Larger (direct
+   instruction, 10 Dec 2026; was 22px). */
 .vplay svg.vback {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
 }
 .vback text {
   font-size: 7.4px;
@@ -10897,9 +10951,12 @@ body.qcomment .m-bar .rv-account {
 .vtrack {
   position: relative;
   flex: 1;
-  height: 8px;
+  /* Thicker (direct instruction, 10 Dec 2026; was 8px). */
+  height: 12px;
   margin-left: 4px;
-  border-radius: 4px;
+  border-radius: 6px;
+  /* Dragged along with a finger too, without scrolling the page. */
+  touch-action: none;
   background: rgba(255, 255, 255, 0.25);
   cursor: pointer;
 }
@@ -10912,16 +10969,16 @@ body.qcomment .m-bar .rv-account {
   left: 0;
   top: 0;
   bottom: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: #fff;
   pointer-events: none;
 }
 .vmark {
   position: absolute;
   top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
   transform: translateY(-50%);
   border-radius: 3px;
   background: var(--action);
@@ -10989,8 +11046,43 @@ body.qcomment .m-bar .rv-account {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+/* In the phone, a comment's card on the timeline twice the size (direct
+   instruction, 10 Dec 2026: too small to read), its words as large as the
+   caption's. */
+/* Nearly the screen's width, so it spans the bar, 12px in from either
+   side, wherever its mark is (centred on the mark, it ran off the
+   screen). It sits in the timeline, which starts after the bar's 12px
+   padding, Back 10 seconds (34px), the 8px gap and its own 4px; the bar
+   is the phone's 393px. */
+.phoneframe .vpeek {
+  left: calc(12px - (12px + 34px + 8px + 4px)) !important;
+  width: calc(393px - 24px);
+  max-width: none;
+  transform: none;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+.phoneframe .vpeek-h {
+  gap: 9px;
+  margin-bottom: 8px;
+}
+.phoneframe .vpeek-h b {
+  font-size: calc(13.7px / 0.79475);
+}
+.phoneframe .vpeek-h .t {
+  font-size: 15px;
+}
+.phoneframe .vpeek-h .who {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+.phoneframe .vpeek p {
+  font-size: calc(13.7px / 0.79475);
+}
 .vtime {
-  font-size: 11.7px;
+  /* Larger (direct instruction, 10 Dec 2026; was 11.7px). */
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.8);
   flex-shrink: 0;

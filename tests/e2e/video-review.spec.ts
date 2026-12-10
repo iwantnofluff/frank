@@ -371,8 +371,19 @@ test("a Reel's video expands to fill the phone and back, on the post page and a 
   await admin.from("creatives").update({ format: "ig_reel" }).eq("id", frank.creativeId);
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  // Opened already filling the phone's screen (direct instruction, 10 Dec
+  // 2026): the phone's screen exactly, not the browser's full screen.
+  const collapse = page.getByRole("button", { name: "Collapse video" });
+  await expect(collapse).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+  {
+    const player = (await page.locator(".vplayer.full").boundingBox())!;
+    const screen = (await page.locator(".pf-screen").boundingBox())!;
+    for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(player[k] - screen[k])).toBeLessThan(2);
+  }
+  await collapse.click();
   const expand = page.getByRole("button", { name: "Expand video" });
-  await expect(expand).toBeVisible({ timeout: 20_000 });
+  await expect(expand).toBeVisible();
   // Sticky (direct instruction): scrolled until the video's top is under
   // the phone's top bar, the button stays just below the bar.
   const belowBar = () =>
@@ -403,9 +414,10 @@ test("a Reel's video expands to fill the phone and back, on the post page and a 
   await page.keyboard.press("Escape");
   await expect(page.locator(".vplayer.full")).toHaveCount(0);
 
+  // A review link on a computer opens it full too.
   const token = await frank.createSharedLink();
   await page.goto(`${APP_URL}/review/${token}`);
-  await expect(page.getByRole("button", { name: "Expand video" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Collapse video" }).filter({ visible: true })).toBeVisible({ timeout: 20_000 });
 });
 
 // A Reel on a review link on a phone (reported directly): the expand
@@ -543,13 +555,79 @@ test("on a phone, the team draws an area on a post with a finger; Pin works in F
   await page.locator("aside.cmts").getByRole("button", { name: "Pin comment" }).click();
   const fsLayer = page.locator(".ig-media .annot-layer.active").filter({ visible: true }).first();
   await expect(fsLayer).toBeVisible();
+  // The Reel, open full, goes back to its own size for the Pin (7 Dec
+  // 2026): measured once it's settled.
+  let lastFy = -1;
+  await expect.poll(async () => {
+    const y = (await fsLayer.boundingBox())!.y;
+    const same = Math.abs(y - lastFy) < 0.5;
+    lastFy = y;
+    return same;
+  }).toBe(true);
   const f = (await fsLayer.boundingBox())!;
   await page.mouse.click(f.x + f.width * 0.25, f.y + f.height * 0.75);
   await expect(page.locator("aside.cmts .cdraft")).toContainText("Pin");
-  // Where it was put, on the full-size phone.
+  // Where it was put on the video, on the full-size phone. Once placed,
+  // the Reel fills the phone again, the pin with it, so it's measured
+  // against the video as it is now.
   const pin = page.locator(".ig-media .annot-pin").filter({ visible: true }).first();
   await expect(pin).toBeVisible();
+  const now = (await pin.locator("xpath=ancestor::*[contains(@class,'annot-layer')][1]").boundingBox())!;
   const p = (await pin.boundingBox())!;
-  expect(Math.abs(p.x + p.width / 2 - (f.x + f.width * 0.25))).toBeLessThan(14);
-  expect(Math.abs(p.y + p.height / 2 - (f.y + f.height * 0.75))).toBeLessThan(14);
+  expect(Math.abs((p.x + p.width / 2 - now.x) / now.width - 0.25)).toBeLessThan(0.03);
+  expect(Math.abs((p.y + p.height / 2 - now.y) / now.height - 0.75)).toBeLessThan(0.03);
+});
+
+// The timeline is clicked or dragged anywhere, paused or playing, and the
+// video goes there, playing on if it was (direct instruction, 10 Dec 2026);
+// the label following the pointer says how to read the caption, Collapse
+// first while the Reel fills the phone.
+test("a Reel's timeline takes a click or a drag anywhere, and the pointer's label says how to read the caption", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await seedReel(page, frank);
+  await frank.createCopyVersion(frank.creativeId, 1, { caption: "Bakers know that a lot goes into one cake.\n\nEvery layer, every hour.\n\nOrder yours today." });
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  const video = page.locator(".vplayer video");
+  await expect(page.locator(".vplayer.full video")).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).duration || 0)).toBeGreaterThan(1);
+  const state = () => video.evaluate((v) => ({ at: (v as HTMLVideoElement).currentTime / (v as HTMLVideoElement).duration, playing: !(v as HTMLVideoElement).paused }));
+
+  // The label: Collapse first while it fills the phone, no tooltip of the
+  // video's own.
+  const phone = (await page.locator(".phoneframe").boundingBox())!;
+  await page.mouse.move(phone.x + phone.width / 2, phone.y + phone.height / 3);
+  await page.mouse.move(phone.x + phone.width / 2 + 5, phone.y + phone.height / 3 + 5);
+  await expect(page.locator(".scrollhint-tip")).toHaveText("Collapse and scroll to read the caption");
+  await expect(page.locator(".vframe")).not.toHaveAttribute("title");
+
+  const track = page.locator(".vtrack");
+  const t = (await track.boundingBox())!;
+  const y = t.y + t.height / 2;
+  // Paused: a click goes there, still paused.
+  await page.mouse.click(t.x + t.width * 0.7, y);
+  await expect.poll(async () => (await state()).at).toBeGreaterThan(0.6);
+  expect((await state()).playing).toBe(false);
+  // Playing: a click goes there and plays on.
+  await video.evaluate((v) => (v as HTMLVideoElement).play());
+  await page.mouse.click(t.x + t.width * 0.1, y);
+  const afterClick = await state();
+  expect(afterClick.at).toBeLessThan(0.35);
+  expect(afterClick.playing).toBe(true);
+  // Dragged along: it follows, then plays on from where it's let go.
+  await page.mouse.move(t.x + t.width * 0.1, y);
+  await page.mouse.down();
+  await page.mouse.move(t.x + t.width * 0.5, y, { steps: 5 });
+  await page.mouse.up();
+  const afterDrag = await state();
+  expect(afterDrag.at).toBeGreaterThan(0.4);
+  expect(afterDrag.playing).toBe(true);
+  await video.evaluate((v) => (v as HTMLVideoElement).pause());
+
+  // Collapsed: the caption's under it.
+  await page.getByRole("button", { name: "Collapse video" }).click();
+  await page.mouse.move(5, 5);
+  await page.mouse.move(phone.x + phone.width / 2, phone.y + phone.height / 3);
+  await expect(page.locator(".scrollhint-tip")).toHaveText("Scroll to read the caption");
 });

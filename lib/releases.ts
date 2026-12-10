@@ -13,6 +13,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.158.0",
+    date: "2026-12-10",
+    title: "Reels fill the phone",
+    changes: [
+      "A Reel opens filling the phone's screen, as in the app. Collapse, at its top right, shows it as a post with its caption.",
+      "Click anywhere on a video to play or pause it; a large Play or Pause shows in the middle as you point at it. The bar's own Play is gone.",
+      "The timeline is thicker and takes a click or a drag anywhere, a playing video playing on from there. Back 10 seconds and the time are larger.",
+      "Clicking a comment's mark on the timeline brings the comments back if they're hidden, and its card is larger, its words the caption's size.",
+      "Over the phone, the label says to scroll to read the caption, or, while a Reel fills the phone, to collapse it first.",
+      "Reset sits before Versions.",
+    ],
+  },
+  {
     version: "1.157.1",
     date: "2026-12-10",
     title: "A post's toolbar on one line",

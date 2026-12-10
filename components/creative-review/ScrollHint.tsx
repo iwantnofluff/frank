@@ -2,39 +2,58 @@
 
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { copyFieldsFor, hasVideoFormat } from "@/lib/formats";
+import { copyFieldsFor } from "@/lib/formats";
 
 // The note on scrolling a review's phone (direct instruction): no longer a
 // line under it, but a small label that follows the pointer while it's
-// over the phone, for any format that takes a caption, written yet or not;
-// a video's says it plays too. Only when the phone's screen has more to
-// scroll to; gone once it's scrolled, until the pointer comes back.
-// Nothing for a format with no caption.
+// over the phone, for any format that takes a caption, written yet or not.
+// Only when the phone's screen has more to scroll to; gone once it's
+// scrolled, until the pointer comes back. A Reel filling the phone's
+// screen covers its caption, so it says to collapse it first (direct
+// instruction, 10 Dec 2026). Nothing for a format with no caption.
 export function ScrollHint({ formats, children }: { formats: string[]; children: React.ReactNode }) {
   const label = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(false);
   // Where the pointer is, for the label's first frame as it appears.
   const [at, setAt] = useState({ x: 0, y: 0 });
+  // A video filling the phone's screen, its caption behind it.
+  const [full, setFull] = useState(false);
+  // Scrolled away (onWheel) until the pointer leaves.
+  const dismissed = useRef(false);
   if (!copyFieldsFor(formats).includes("caption")) return <>{children}</>;
+  // Shown when the phone's screen has more to scroll to, or a video fills
+  // it; checked as the pointer moves, since a Reel is expanded and
+  // collapsed under it.
+  const check = (e: React.MouseEvent<HTMLDivElement>) => {
+    const nowFull = !!e.currentTarget.querySelector(".vplayer.full");
+    const screen = e.currentTarget.querySelector<HTMLElement>(".pf-scroll");
+    const scrolls = !!screen && screen.scrollHeight > screen.clientHeight + 1;
+    const want = !dismissed.current && (nowFull || scrolls);
+    if (nowFull !== full) setFull(nowFull);
+    if (want !== shown) {
+      if (want) setAt({ x: e.clientX, y: e.clientY });
+      setShown(want);
+    }
+  };
   // Moved straight on the element, so following the pointer doesn't redraw
   // the phone.
-  const follow = (e: React.MouseEvent) => {
+  const follow = (e: React.MouseEvent<HTMLDivElement>) => {
     if (label.current) label.current.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 16}px)`;
+    check(e);
   };
   return (
     <div
       className="scrollhint-area"
       onMouseEnter={(e) => {
-        // Only when there's something to scroll to (direct instruction):
-        // the phone's screen taller inside than it shows.
-        const screen = e.currentTarget.querySelector<HTMLElement>(".pf-scroll");
-        if (!screen || screen.scrollHeight <= screen.clientHeight + 1) return;
-        setAt({ x: e.clientX, y: e.clientY });
-        setShown(true);
+        dismissed.current = false;
+        check(e);
       }}
       onMouseMove={follow}
       onMouseLeave={() => setShown(false)}
-      onWheel={() => setShown(false)}
+      onWheel={() => {
+        dismissed.current = true;
+        setShown(false);
+      }}
     >
       {children}
       {/* Drawn on the page itself, so a moved or scaled panel around the
@@ -50,7 +69,7 @@ export function ScrollHint({ formats, children }: { formats: string[]; children:
             <svg viewBox="0 0 24 24">
               <path d="M12 5v14M6 13l6 6 6-6" />
             </svg>
-            {hasVideoFormat(formats) ? "Scroll to read the caption or play the video" : "Scroll to read the caption"}
+            {full ? "Collapse and scroll to read the caption" : "Scroll to read the caption"}
           </span>,
           document.body,
         )}

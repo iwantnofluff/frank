@@ -8016,6 +8016,40 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Reels open full in the phone; a video's controls (1.158.0)
+
+Decided directly:
+- **Reels open full:** a Reel opens filling the drawn phone's screen, as Expand did, on the post page, its Fullscreen and a review link on a computer. Collapse, at its top right, shows it as a post with its caption. Placing a Pin or Area still shows it at its own size while the mark is placed (7 Dec 2026), and it fills the phone again after. On a real phone's review link it opens as before (agreed): the phone's own screen is the frame there.
+- **Click to play:** a click anywhere on a video plays or pauses it, but not on a pin or box, a button, or while a Pin or Area is being placed. For that, the idle comment layer over a video lets clicks through, with its pins and boxes still clickable.
+- **The big button:** Play or Pause shows in the middle of the video as you point at it. Its icon is 80px, five times the bar's old 16px, on a dark circle. On a touch screen it shows while paused.
+- **The bar:** its own Play is gone. The timeline is 12px thick (was 8px), its comment marks 18px (were 14px), Back 10 seconds 28px (was 22px) and the time 14px (was 11.7px), all at the phone's scale.
+
+- **The pointer's label:** the label that follows the pointer over the phone (ScrollHint) says "Scroll to read the caption", or, while a Reel fills the phone, "Collapse and scroll to read the caption" (direct instruction). It had said "Scroll to read the caption or play the video". It now shows while a Reel fills the phone too, when there's nothing to scroll, and changes as the Reel is expanded and collapsed under it. A browser tooltip on the video saying the same was tried and taken off (direct instruction: one label, not two).
+- **The timeline:** a click anywhere on it, paused or playing, takes the video there, and a playing one plays on. Before, a click always paused it. It can be dragged along too, by mouse or finger, the video following, then playing on from where it's let go if it was playing.
+- **Timeline marks:** clicking a comment's mark brings the comments back if they're folded away, on the post page as a picked pin does. The review link already did. In the phone, a mark's card is about twice the size, its words the caption's size (11.7px as seen on a 900px-high window, the same as the caption), and it spans the bar 12px in from either side. Centred on its mark, a card that size ran off the screen.
+
+These apply to every video, Reels or not: one player.
+
+**Verified**: in the app, a Reel opened full in the phone, its picture the phone's screen exactly. Pointing at the middle showed Play. A click off-centre played it, a second paused it, and the big button played it too. The bar has Back 10 seconds and no Play: timeline 12px, Back 10 seconds 28px and the time 14px, each at the phone's scale. Collapse showed the post with its caption. `video-review` now checks the Reel opening full, Collapse, Expand, Esc, and a review link on a computer opening it full. Its Pin-in-Fullscreen test measures the pin against the video, since the Reel fills the phone again once the pin is placed, and waits for the video to settle first. `safe-zones` checks the zones over the full Reel, playing, and then collapsed. These pass, with `thumbnail-frame` and `hide-comments`. Help is updated. A new `video-review` test checks the label's words in both states, no tooltip of the video's own, and a click paused, a click playing, and a drag. Also checked in the app: the card 12px in from the bar's sides with its words at the caption's size; and, with the comments hidden, a click on the mark bringing them back with that comment showing.
+
+## Full suite, end of 10 Dec 2026: two real failures, not fixed yet
+
+The full local suite, after 1.157.1 and with Reset before Versions in the working tree, ran 541 tests: 531 passed and 10 failed. Each failure was rerun on its own, and the three that might be code were run against staging too.
+- **Real, failing on staging too, not from today's changes (nothing today touched tables or a post's window):**
+  - `default-columns`, both tests: a new project's table shows columns that should start hidden. A Content Planner shows Slides; Other Content shows Caption/Copy, Text on Image and more. Likely from Column Management (1.155.x, 9 Dec), whose new project's Columns step now sets the hidden columns. To look into.
+  - `project-panel`'s "a post's Team holds several people": times out at 2 minutes, on staging too. To look into.
+- **Local only:** `comment-mentions`' live mention never pops up locally and passes on staging; the local database's live updates are the likely cause. `admin-users` (two test workspaces in its filter) and `profile`'s client photo upload were already failing locally with or without today's changes.
+- **Flaky:** the Frank Tour, `shared-review-public`'s login link and `shared-review-account` failed in the full run and passed on their own.
+- **Expected:** `dashboard.png` changes with the date (Last Activity), as every day. Not regenerated.
+
+No orphaned E2E Test Agency rows are left on staging.
+
+## Reset before Versions (1.158.0)
+
+Asked directly: Reset now comes before the Versions button, not after it, in the toolbar and in the post's corner alike.
+
+**Verified**: looked at it in the toolbar at 1440px and in the corner at 1000px, with an earlier Creative showing. `old-versions`, `production-version-pickers`, `review-back-expand` and `creative-review` pass.
+
 ## The toolbar on one line, its overflow in the corner (1.157.1)
 
 Asked directly after 1.157.0: in a narrower window the post's toolbar went onto two lines, and it mustn't. Versions now comes back down to the post's top-right corner, above Fullscreen, where the toolbar would otherwise wrap. If it still would, Share, + and Edit follow it, above Versions. Each goes back up as soon as there's room. The page decides before each paint: it tries everything in the toolbar first, then Versions in the corner, then the buttons, and keeps the first that fits on one line. So it depends on the real widths of what's there, not on fixed window sizes: Reset showing, who else is on the post, the comments panel. 1.157.0's icon-only Versions under 1100px is gone, and in the corner + New is "+", as in the toolbar under 1300px.

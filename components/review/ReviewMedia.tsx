@@ -40,6 +40,7 @@ export function ReviewMedia({
   shown,
   canPlace = false,
   marks,
+  reelFull = false,
 }: {
   active: SharedCreative;
   controller: ReviewController;
@@ -52,6 +53,8 @@ export function ReviewMedia({
   // The pins and areas on the version shown: the team's own list, Private
   // ones included, when they're signed in; else the link's.
   marks?: ReviewMark[];
+  // A Reel opens filling the drawn phone's screen (a computer's layout).
+  reelFull?: boolean;
 }) {
   // As the format it's shown as (FormatSwitch).
   const format = controller.shownFormat;
@@ -140,6 +143,9 @@ export function ReviewMedia({
           src={stableSrc!}
           ratio={formatRatio(format, active.sizes)}
           expandable={isReelFormat(format)}
+          // In the drawn phone on a computer, filling its screen from the
+          // start (direct instruction, 10 Dec 2026).
+          startFull={reelFull}
           // A video's thumbnail as its cover until it plays, as the
           // platform shows it (phase118, direct instruction): the first
           // slide only.

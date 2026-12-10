@@ -98,26 +98,26 @@ test("Safe Zones is in Fullscreen only, over a Reel's playing video, with the Re
   await expect(post.locator(".safezones")).toHaveCount(0);
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  // The video draws its own, in its frame.
-  const zones = post.locator('.vframe .safezones[data-kind="reel"]');
-  await expect(zones.locator(".safezone-covered")).toHaveText(["Back and create", "Buttons", "Name and caption"]);
-  // Exactly over the video's picture, and the video plays under it.
-  const frame = (await post.locator(".vframe").boundingBox())!;
-  const over = (await zones.boundingBox())!;
-  for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(over[k] - frame[k])).toBeLessThan(3);
-  await post.getByRole("button", { name: "Play" }).click();
-  await expect.poll(() => post.locator("video").evaluate((v) => (v as HTMLVideoElement).currentTime), { timeout: 10_000 }).toBeGreaterThan(0.3);
-  // The video expanded to fill the phone (reported directly: the zones
-  // stayed behind): they go with it, exactly over its frame.
-  await post.getByRole("button", { name: "Expand video" }).click();
+  // The Reel opens filling the phone (direct instruction, 10 Dec 2026),
+  // and the video draws its own zones, exactly over its frame (reported
+  // directly: they'd stayed behind when it filled the phone).
   const fullFrame = post.locator(".vplayer.full .vframe");
   await expect(fullFrame.locator(".safezone-covered")).toHaveText(["Back and create", "Buttons", "Name and caption"]);
   const big = (await fullFrame.boundingBox())!;
   const bigOver = (await fullFrame.locator(".safezones").boundingBox())!;
   for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(bigOver[k] - big[k])).toBeLessThan(3);
   await expect(fullFrame.locator(".safezones")).toBeVisible();
+  // It plays under them.
+  await post.getByRole("button", { name: "Play" }).click();
+  await expect.poll(() => post.locator("video").evaluate((v) => (v as HTMLVideoElement).currentTime), { timeout: 10_000 }).toBeGreaterThan(0.3);
+  // Back to the post: the zones in the video's own frame, exactly over it.
   await post.getByRole("button", { name: "Collapse video" }).click();
   await expect(post.locator(".vplayer.full")).toHaveCount(0);
+  const zones = post.locator('.vframe .safezones[data-kind="reel"]');
+  await expect(zones.locator(".safezone-covered")).toHaveText(["Back and create", "Buttons", "Name and caption"]);
+  const frame = (await post.locator(".vframe").boundingBox())!;
+  const over = (await zones.boundingBox())!;
+  for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(over[k] - frame[k])).toBeLessThan(3);
   // Feed Crop: the middle 1080×1440, the rest darkened, with or without
   // the zones.
   await page.getByRole("button", { name: "Feed Crop Off" }).click();

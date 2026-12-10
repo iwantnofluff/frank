@@ -215,7 +215,7 @@ export function DesktopReview({
                     frame="phone"
                     accountName={clientName}
                     avatarUrl={clientLogoUrl}
-                    media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} />}
+                    media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} reelFull />}
                     fields={active.copy?.fields}
                     commentButton={<CommentJump variant="desktop" />}
                     fallback={
