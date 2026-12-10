@@ -7523,6 +7523,11 @@ textarea.cxin {
   align-items: center;
   gap: 6px;
 }
+/* A status's switch, arrows and Remove at the row's right (direct
+   instruction), not straight after its name. */
+.ps-status > .ps-acts {
+  margin-left: auto;
+}
 .ps-btn {
   width: 26px;
   height: 26px;
@@ -11324,7 +11329,8 @@ body.qcomment .m-bar .rv-account {
    sections that open and close. */
 .setwrap {
   display: grid;
-  grid-template-columns: 250px 1px minmax(0, 1fr);
+  /* The menu as wide as its longest name (direct instruction; was 250px). */
+  grid-template-columns: max-content 1px minmax(0, 1fr);
   gap: 20px;
   min-height: 0;
   height: 100%;
@@ -11373,6 +11379,8 @@ body.qcomment .m-bar .rv-account {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
+  white-space: nowrap;
   width: 100%;
   padding: 9px 12px;
   border-radius: 8px;
@@ -11399,11 +11407,21 @@ body.qcomment .m-bar .rv-account {
   gap: 2px;
   margin: 0 0 6px 12px;
 }
-.setnav-item {
+.setnav-item,
+.setnav-sizer-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  white-space: nowrap;
+}
+/* SettingsNav's unseen copy of every page's name, setting its width. */
+.setnav-pages.setnav-sizer {
+  height: 0;
+  margin-top: -2px;
+  margin-bottom: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 .setnav-soon {
   font-size: 10.7px;

@@ -99,6 +99,18 @@ export function SettingsNav({
               </div>
             );
           })}
+          {/* Every page's name, unseen, so the menu is as wide as the
+              longest whichever section is open (closed ones aren't drawn). */}
+          <div className="setnav-pages setnav-sizer" aria-hidden="true">
+            {sections.flatMap((section) =>
+              section.pages.map((page) => (
+                <span key={page.href} className="reviewnav-item setnav-sizer-item">
+                  {page.label}
+                  {page.soon && <span className="setnav-soon">Soon</span>}
+                </span>
+              )),
+            )}
+          </div>
         </div>
       )}
     </nav>

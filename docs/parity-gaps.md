@@ -8016,6 +8016,20 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Statuses' controls at the right (1.156.4)
+
+Asked directly: on Statuses, Workspace and Client, each status's Hides its posts, arrows and Remove sat straight after its name, mid-row, with the rest of the row empty. They now sit at the row's right edge. The name keeps its width, and the controls line up down every stage, as do the arrows in stages without Hides its posts. Adding a status keeps Add and Cancel beside the new name.
+
+**Verified**: looked at Statuses at 1440 and 1000px. Every row's Remove ends at the row's right edge, and each row of controls is still one line. `stage-statuses` passes, all 3.
+
+## Settings' menu as wide as its longest name (1.156.4)
+
+Asked directly: the left menu of Workspace Settings, Profile and the admin area was a fixed 250px, mostly empty. It's now as wide as its longest name, section or page, with 24px before a section's chevron: 169px in Workspace Settings, 167px in the admin area, 129px in Profile. A closed section's pages aren't drawn, so an unseen copy of every page's name keeps the width the same whichever section is open. Client Settings already sized itself this way (its icon menu) and is unchanged.
+
+Not done yet: icons for Workspace Settings' sections, so its menu can fold to icons as Client Settings' does. The icon menu is built and switches on once every section has one. Icons come as supplied Noun Project SVGs (`project-details/nav-icons/`), and six are needed: General, Customisation, Team, AI Governance, Analytics and Billing. Knowledge and Connections can reuse Client Settings' suitcase and link.
+
+**Verified**: measured the menu on several pages of each. The width is the same whichever section is open, no name is cut off or on two lines, and folded it's 42px as before. Looked at Workspace Settings and the admin area. `settings-team.png` and `settings-knowledge.png` were regenerated after looking at them: the menu narrower, the page wider, nothing else. `settings`, `admin-settings`, `admin-workspaces`, `billing` and `credit-usage` pass. `admin-users` (two test workspaces in its Workspaces filter) and `profile`'s client photo upload fail locally with or without this change.
+
 ## Analytics' Projects name their client (1.156.3)
 
 Asked directly: Settings → Analytics → Projects shows each project as "Client · Project", since project names repeat across clients (each client's "January", say). The Project filter above is unchanged.

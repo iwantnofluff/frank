@@ -99,7 +99,7 @@ export function StatusListEditor({ list, canManage }: { list: StatusList | undef
               </div>
               <div className="ps-body">
               {list.map((s, i) => (
-                <div className="ps-row" key={s.id}>
+                <div className="ps-row ps-status" key={s.id}>
                   {canManage ? (
                     <>
                       <StatusName

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.156.4",
+    date: "2026-12-10",
+    title: "A narrower Settings menu",
+    changes: [
+      "Settings' left menu is as wide as its longest name, leaving more room for the page.",
+      "On Statuses, each status's Hides its posts, arrows and Remove sit at the right of its row.",
+    ],
+  },
+  {
     version: "1.156.3",
     date: "2026-12-10",
     title: "Settings' X out of the way",
