@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.156.2",
+    date: "2026-12-10",
+    title: "Clearer client statuses",
+    changes: [
+      "A client that uses your agency's statuses now lists them in its Statuses settings, read-only.",
+      "A client with its own statuses lists the agency's statuses it doesn't have, each with Add to put it in.",
+    ],
+  },
+  {
     version: "1.156.1",
     date: "2026-12-10",
     title: "Top-ups on Billing Overview",

@@ -119,7 +119,10 @@ test("a client switches to its own statuses and back, its posts following by nam
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${frank.clientId}/settings/statuses`);
   await expect(page.getByText("E2E Test Client uses your agency’s statuses")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("group", { name: "Internal Review" })).toHaveCount(0);
+  // The agency's list, shown read-only (direct instruction, 10 Dec 2026).
+  await expect(page.getByRole("group", { name: "Internal Review" }).locator(".ps-label", { hasText: "Hold" })).toBeVisible();
+  await expect(page.getByLabel("Name of Hold")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(0);
   await page.getByRole("button", { name: "Use Its Own" }).click();
 
   // A copy of the agency's, the post on the copy of its status.
@@ -137,6 +140,17 @@ test("a client switches to its own statuses and back, its posts following by nam
   await holdName.press("Enter");
   await expect.poll(async () => (await statuses(frank.agencyId, frank.clientId)).some((s) => s.label === "Paused")).toBe(true);
   expect((await statuses(frank.agencyId)).some((s) => s.label === "Hold")).toBe(true);
+
+  // The agency's Hold is now missing from the client's own: Add puts it at
+  // the end of its stage, and with nothing else missing the box goes.
+  const missing = page.getByRole("region", { name: "Not in E2E Test Client's statuses" });
+  await expect(missing.locator(".srow")).toHaveCount(1);
+  await expect(missing.locator(".srow")).toContainText("Hold");
+  await missing.getByRole("button", { name: "Add Hold to E2E Test Client's statuses" }).click();
+  await expect(missing).toHaveCount(0);
+  const internalOwn = (await statuses(frank.agencyId, frank.clientId)).filter((s) => s.stage === hold.stage);
+  expect(internalOwn.at(-1)!.label).toBe("Hold");
+  expect(internalOwn.at(-1)!.hides_post).toBe(hold.hides_post);
 
   // On the post: its Status dropdown names the client's.
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);

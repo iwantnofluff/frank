@@ -11436,6 +11436,12 @@ body.qcomment .m-bar .rv-account {
   color: var(--green);
 }
 /* Billing Overview's plan, with its Change button beside it (phase39). */
+/* Client Settings → Statuses: the line under "Not in …'s Statuses", and
+   its error, in the panel's padding. */
+.panel > .ms-note {
+  margin: 0;
+  padding: 10px 15px 0;
+}
 .planval {
   display: inline-flex;
   align-items: center;

@@ -8016,6 +8016,16 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## Client statuses: the agency's list shown, and what a client's own lacks (1.156.2)
+
+Reported directly: a status added in Settings → Statuses didn't appear in a client's Client Settings → Statuses. That client had its own list, a copy that changes to the agency's don't reach, and a client following the agency's list showed no statuses on its page at all, so the two pages never looked alike. Decided directly:
+- **A client following the agency's list:** its page shows that list under "uses your agency's statuses", stage by stage, read-only (the editor's existing read-only form). Changes are still made in Settings → Statuses.
+- **A client with its own list:** "Not in [Client]'s Statuses" lists the agency's statuses it lacks, meaning none of the same name, capitals and spaces aside, in the same stage. Add puts one at the end of its stage, hiding its posts if the agency's does (decided directly). Nothing else in the client's list changes and no post moves, and the box goes when nothing is missing. Owners and Admins get Add; anyone else sees the list.
+
+A status renamed in the client's own list shows the agency's original as missing. That's deliberate: they no longer match by name, which is also how Use the Agency's moves posts.
+
+**Verified**: looked at a client following the agency's list (its stages listed, nothing editable) and one with its own, with the renamed Hold listed as missing. `stage-statuses` now checks the read-only list, the missing Hold, and Add putting it last in Internal Review with the agency's hide setting, after which the box goes. All 3 pass. Unit tests cover the name match, the order and where an added one goes.
+
 ## AI top-ups on Billing Overview (1.156.1)
 
 Asked whether Credit Usage belongs in Billing; decided directly to keep it in AI Governance, as most of it is who uses AI and on what, and add a line to Billing Overview instead. "AI top-up credits" shows the credits left, Top Up (the same window as Credit Usage's), and a link to Credit Usage, where the packs are listed. It's for Owners and Admins on any paid plan, whether it's paid through Paddle or a plan Frank set, and not on Free. The sentence Billing Overview shows for a plan Frank set, or for Free, now sits in the box's padding, ruled off from the line under it; it was flush to the box's edge.

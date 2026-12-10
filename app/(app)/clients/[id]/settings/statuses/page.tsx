@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useState } from "react";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { StatusListEditor } from "@/components/settings/StatusListEditor";
+import { MissingStatuses } from "@/components/settings/MissingStatuses";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useClients } from "@/hooks/use-clients";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -15,7 +16,9 @@ import { seesAllClients } from "@/lib/roles";
 // Client Settings → Statuses (phase151, direct instruction): the client
 // uses the agency's statuses (Settings → Statuses) until it switches to its
 // own, which start as a copy of the agency's. Switching back puts its posts
-// on the agency's list, by name. Owners and Admins change them.
+// on the agency's list, by name. Owners and Admins change them. Following
+// the agency's, its list shows here read-only; with its own, the agency's
+// statuses it lacks show, to add (direct instruction, 10 Dec 2026).
 export default function ClientStatusesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: agency } = useMyAgency();
@@ -58,6 +61,7 @@ export default function ClientStatusesPage({ params }: { params: Promise<{ id: s
           </div>
         </section>
       )}
+      {own === false && agency && <StatusListEditor list={{ agencyId: agency.agencyId, clientId: null }} canManage={false} />}
       {own === true && agency && (
         <>
           <section className="panel">
@@ -86,6 +90,7 @@ export default function ClientStatusesPage({ params }: { params: Promise<{ id: s
               )}
             </div>
           </section>
+          <MissingStatuses agencyId={agency.agencyId} clientId={id} name={name} canManage={canEdit} />
           <StatusListEditor list={{ agencyId: agency.agencyId, clientId: id }} canManage={canEdit} />
         </>
       )}

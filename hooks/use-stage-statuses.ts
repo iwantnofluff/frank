@@ -108,7 +108,8 @@ function useStatusMutation<T>(run: (input: T) => Promise<unknown>) {
 }
 
 export function useAddStatus(list: StatusList | undefined) {
-  return useStatusMutation(async (input: { stage: number; label: string; position: number }) => {
+  // hides_post: copied with an agency status a client's own list lacks.
+  return useStatusMutation(async (input: { stage: number; label: string; position: number; hides_post?: boolean }) => {
     const supabase = createClient();
     const {
       data: { user },
