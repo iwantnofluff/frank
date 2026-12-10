@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.156.5",
+    date: "2026-12-10",
+    title: "Captions true to the phone",
+    changes: [
+      "A post's caption and text scale with the phone, smaller in a small window and larger in Fullscreen, so they wrap as on a real phone at any size.",
+    ],
+  },
+  {
     version: "1.156.4",
     date: "2026-12-10",
     title: "A narrower Settings menu",

@@ -303,3 +303,52 @@ test("the table's Creative cell and its preview take the post's look", async ({ 
   await expect(page.locator(".evpop.tabletpop [data-platform]")).toHaveAttribute("data-platform", "board", { timeout: 10_000 });
   await expect(page.locator(".evpop.tabletpop")).toHaveClass(/portrait/);
 });
+
+// The caption scales with the phone (direct instruction, 10 Dec 2026), so
+// it breaks at the same words at any window height, as on a real phone.
+test("the caption wraps the same in a tall window as in a short one", async ({ page, frank }) => {
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  await admin.from("copy_versions").insert({
+    creative_id: frank.creativeId,
+    version_no: 1,
+    source: "in_app_edit",
+    created_by: staffId,
+    fields: {
+      caption:
+        "Trials open this Saturday for every player under fourteen. Bring boots, water and a parent, and arrive fifteen minutes early so we can warm up together before the first session starts on the main pitch.",
+    },
+  });
+  await frank.loginAsStaff(page);
+  const lineStarts = async (height: number) => {
+    await page.setViewportSize({ width: 1440, height });
+    await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+    const cap = page.locator(".pf-scroll .ig-cap");
+    await expect(cap).toContainText("main pitch", { timeout: 20_000 });
+    // The phone settles on its size for the window first.
+    await page.waitForTimeout(500);
+    return cap.evaluate((el) => {
+      const starts: string[] = [];
+      let lastTop = -99;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const t = walker.currentNode as Text;
+        for (const m of t.data.matchAll(/\S+/g)) {
+          const r = document.createRange();
+          r.setStart(t, m.index!);
+          r.setEnd(t, m.index! + 1);
+          const top = r.getBoundingClientRect().top;
+          if (Math.abs(top - lastTop) > 2) {
+            starts.push(m[0]);
+            lastTop = top;
+          }
+        }
+      }
+      return starts;
+    });
+  };
+  const tall = await lineStarts(1100);
+  expect(tall.length).toBeGreaterThan(2);
+  // 800 is where the frame's rounding widened the screen.
+  expect(await lineStarts(800)).toEqual(tall);
+  expect(await lineStarts(640)).toEqual(tall);
+});

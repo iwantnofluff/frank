@@ -8016,6 +8016,14 @@ Reported directly: what Saved does wasn't in the Concept Generator's description
 
 **Verified**: `concepts.spec.ts` checks Save's hover text and Saved's explanation, and passes. Looked at Saved with one idea saved.
 
+## The caption scales with the phone (1.156.5)
+
+Reported directly: on a smaller screen the phone shrinks, but the caption inside it didn't, so it wrapped differently than on a larger one. The phone is drawn at an iPhone 15's size and scaled to fit the window, from 0.935 down to 0.51 on a post's page. The caption and a post's text (Facebook, LinkedIn) were kept at 13.7px on screen whatever that scale (direct instruction, 1.18.2), so in a small phone they were half as large again for it, and broke onto more lines. Decided directly, over a floor of about 11px: they now scale with the phone, as the artwork does, so they wrap as on a real phone at any window size. On the shortest windows that's about 7px on screen; the phone opens full size, and the copy panel has the words. Frank's own notes keep their size: "No artwork yet" with its text on image, and "No copy yet" with Write Copy. The iPad is unchanged. Its text stays at 13.7px as seen, since it scales down to 0.3 and its text would be unreadable.
+
+Measuring it turned up a second cause. At some scales the browser rounds the 12px frame down to whole pixels, which made the screen up to 3px wider and moved line breaks on its own. The phone's screen is now exactly 393px, centred in the frame.
+
+**Verified**: a 4-line caption measured at window heights from 1100 to 620: the same 4 lines, broken at the same words, at every height. Before, it was 9 lines at 1000, 13 at 800 and 15 at 620, and with the scaling alone, 800 still broke differently. A new test in `platform-templates.spec.ts` checks the line breaks at 1100, 800 and 640. It fails without the fix (4 lines against 6) and passes with it. Looked at the phone at two heights, its edges included, and at "No copy yet". `creative-review.png`, `upload-artwork-modal.png` and `shared-review-desktop.png` were regenerated after looking at their diffs: the phone's contents moved under a pixel, nothing else. `copy-only-post`, `linkedin-text`, `platform-templates`, `review-back-expand`, `safe-zones`, `video-review`, `creative-review`, `shared-review-public` and `comment-visibility` pass.
+
 ## Statuses' controls at the right (1.156.4)
 
 Asked directly: on Statuses, Workspace and Client, each status's Hides its posts, arrows and Remove sat straight after its name, mid-row, with the rest of the row empty. They now sit at the row's right edge. The name keeps its width, and the controls line up down every stage, as do the arrows in stages without Hides its posts. Adding a status keeps Add and Cancel beside the new name.
