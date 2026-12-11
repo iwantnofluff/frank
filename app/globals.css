@@ -10889,14 +10889,50 @@ body.qcomment .m-bar .rv-account {
   height: 80px;
   fill: currentColor;
 }
-.vframe:hover .vbig,
 .vbig:focus-visible {
   opacity: 1;
 }
-/* No hover on a touch screen: there while paused. */
-@media (hover: none) {
-  .vbig.paused {
+/* On hover only where there's a pointer to hover with: a phone keeps a
+   tapped video "hovered", which left the button on it while it played
+   (reported directly, 11 Dec 2026). */
+@media (hover: hover) {
+  .vframe:hover .vbig {
     opacity: 1;
+  }
+}
+/* No hover on a touch screen: shown for a moment each time it's played
+   or paused, then faded (direct instruction, 11 Dec 2026), so it never
+   stays over the picture. */
+@keyframes vbig-flash-a {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vbig-flash-b {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (hover: none) {
+  .vbig.flash-a {
+    animation: vbig-flash-a 1s var(--ease-out) forwards;
+  }
+  .vbig.flash-b {
+    animation: vbig-flash-b 1s var(--ease-out) forwards;
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: reduce) {
+  .vbig.flash-a,
+  .vbig.flash-b {
+    animation: none;
   }
 }
 /* Not while a pin or area is being placed. */

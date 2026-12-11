@@ -8040,6 +8040,20 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## The middle Play and Pause on a phone (1.160.5)
+
+Reported directly: on a phone, the big Play and Pause in the middle of a video could stay on it while it played. A phone keeps a tapped element "hovered" until something else is tapped, and the button showed on hover. It's now shown on hover only where there's a pointer that hovers. On a touch screen, decided directly over keeping it while paused or dropping it: each tap that plays or pauses shows it for about a second, then it fades, so it never stays over the picture.
+
+Each flash restarts by taking the next of two identically drawn animations, not by making the button again. The first try made it again, which lost the button's focus and with it the arrow keys' frame steps while paused; `thumbnail-frame` caught it.
+
+**Verified**: on an emulated phone (touch, no hover) on a review link, it wasn't shown before a tap. Straight after a tap that played the video it showed fully, and it had faded 1.4 seconds later. A second tap paused it and flashed it again, faded again after. `video-review`, `safe-zones` and `thumbnail-frame` (frame steps included) pass on a computer, where it still shows on hover. Help is updated.
+
+## The label over the phone on a Meta ad (1.160.5)
+
+Reported directly: the black label that follows the pointer over the phone (ScrollHint) showed on a Reel but not on a Meta ad. It was only for formats whose copy has a caption, and a Meta ad's main text is its primary text, its Caption A. It now shows for those as well, with the same words: "Collapse and scroll to read the caption" while the ad's video fills the phone, "Scroll to read the caption" otherwise.
+
+**Verified**: a Meta Feed Ad with a video and Caption A, in a throwaway spec. Pointing at the phone said "Collapse and scroll to read the caption" while its video filled the phone, and "Scroll to read the caption" once collapsed. `video-review`, `copy-variants` and `platform-templates` pass.
+
 ## A line between versions and variants in Versions; proofreading under Call to Action (1.160.4)
 
 Asked directly, after explaining the difference (Copy picks a saved version of all the copy; Caption and Headline pick which of that version's alternatives the phone shows). Versions now has a thin line between the saved versions (Creative, Copy and the rest) and a Meta ad's Caption and Headline, which come after it.

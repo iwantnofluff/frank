@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.5",
+    date: "2026-12-11",
+    title: "Phones and ads' videos",
+    changes: [
+      "On a phone, a video's Play or Pause shows in the middle for a moment as you tap, then fades, rather than staying over it.",
+      "A Meta ad shows the label over the phone that says to scroll for the caption, as a Reel does.",
+    ],
+  },
+  {
     version: "1.160.4",
     date: "2026-12-11",
     title: "Proofreading under the ad's copy",

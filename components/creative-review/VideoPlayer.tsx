@@ -190,9 +190,15 @@ export function VideoPlayer({
     scrub.current = null;
   }
 
+  // On a phone, each play or pause flashes the middle button (direct
+  // instruction, 11 Dec 2026): two names for the one animation, taken in
+  // turn, restart it without making the button again (that lost its focus,
+  // and with it the arrow keys' frame steps).
+  const [flashes, setFlashes] = useState(0);
   function toggle() {
     const v = ref.current;
     if (!v) return;
+    setFlashes((n) => n + 1);
     if (v.paused) void v.play();
     else v.pause();
   }
@@ -289,7 +295,7 @@ export function VideoPlayer({
             instruction, 10 Dec 2026), in place of the bar's. */}
         <button
           type="button"
-          className={`vbig${paused ? " paused" : ""}`}
+          className={`vbig${paused ? " paused" : ""}${flashes ? (flashes % 2 ? " flash-a" : " flash-b") : ""}`}
           aria-label={paused ? "Play" : "Pause"}
           onClick={(e) => {
             e.stopPropagation();

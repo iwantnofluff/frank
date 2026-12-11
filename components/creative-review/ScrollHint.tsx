@@ -20,7 +20,10 @@ export function ScrollHint({ formats, children }: { formats: string[]; children:
   const [full, setFull] = useState(false);
   // Scrolled away (onWheel) until the pointer leaves.
   const dismissed = useRef(false);
-  if (!copyFieldsFor(formats).includes("caption")) return <>{children}</>;
+  // A caption, or an ad's primary text, its Caption A (reported directly,
+  // 11 Dec 2026: a Meta ad had no label).
+  const fields = copyFieldsFor(formats);
+  if (!fields.includes("caption") && !fields.includes("primary")) return <>{children}</>;
   // Shown when the phone's screen has more to scroll to, or a video fills
   // it; checked as the pointer moves, since a Reel is expanded and
   // collapsed under it.
