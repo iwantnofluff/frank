@@ -8040,6 +8040,24 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## A Meta ad's caption and headline variants (1.160.0)
+
+Decided directly, step two of three (Frank's checks and drafting of them after):
+- **The fields:** a Meta Feed Ad, Stories / Reels Ad and Carousel Ad take Caption A–C and Headline A–E. Caption A is the Primary Text every Meta ad had, and Headline A its Headline, so existing ads' copy is their A. The window names them so on a Meta ad; elsewhere Primary Text and Headline are as they were. Other ad formats (LinkedIn, Google, YouTube) keep their one each (decided directly). The new ones are copy fields like any other (primary_b, primary_c, headline_b to headline_e), kept in the post's copy versions, so versioned, with no schema change. Captions B and C are boxes, as A is; headlines are lines.
+- **The table:** a column of Frank's for each, Caption A to Headline E, showing the latest copy's text and version. An empty one, on a Meta ad, offers Add Caption B and so on, opening the window at that field. Like Live Date, they're only some projects' (OPT_IN_COLUMNS): Paid Campaign's, any other only if added.
+- **Paid Campaign's default** (phase209) has them after Text on Image, in place of its own Headline column and Ad Copy. Both are taken out, to add back, and Ad Copy's "Ad Copy" name goes with it. Every workspace's Paid Campaign that was still as phase208 set it took the new default.
+- **The window and the table match:** on any post that isn't a Meta ad, one greyed line, "Caption A–C, Headline A–E: For Meta ads", is their place. Eight greyed fields would have been too many.
+- **The phone:** it shows A. Under it, Caption and Headline buttons offer A and each variant written, to show another (decided directly). They appear on the post's page and on a review link on a computer, and only once a variant beyond A is written. A review link on a real phone shows A.
+
+Not yet: Frank's checks and Draft with Frank for the variants (step three). Saving copy already proofreads every field the window has, so the variants are proofread as fields already. Whether Check WIIFM, Draft with Frank and the rest treat them as variants rather than separate copy is for step three.
+
+**Verified**: phase209 rehearsed and applied on staging (17 of 17 Paid Campaign types), and on live before the push (6 of 6); local test database rebuilt. A new `copy-variants.spec.ts` covers three things:
+- A Meta ad, its copy seeded (saving in the window proofreads with Frank). The phone shows A; Caption offers A and B and Headline A and C; picking B and C shows them. The window has the ten fields as written, and a review link offers the same pickers.
+- An Instagram Post has no pickers and the greyed line.
+- A Paid Campaign's table shows Caption B and Headline C, and Add Caption C opens the window focused at Caption C.
+
+Unit tests cover the fields and their names. `window-table-sync` maps each variant to its column, and the greyed line to all eight. `new-project`, `project-types`, `live-date`, `new-brief` and `project-calendar` were updated; Columns now counts 30, and `project-calendar.png` was regenerated after looking at its diff (the count). They pass, with `platform-templates`, `check-creative`, `proofread`, `proofread-close`, `proofread-rules`, `copy-chat`, `checks`, `carousel`, `carousel-pdf`, `table-columns` and `shared-review-public`. Looked at it in the app: the window, the table and the phone with B and C picked.
+
 ## Live Date, and Paid Campaign's columns (1.159.0)
 
 Decided directly, step one of three (with the copy variants after):

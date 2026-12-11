@@ -34,10 +34,14 @@ export interface ColumnsDraft {
 }
 
 // Frank's columns a type only has if it lists them (decided directly, 11
-// Dec 2026: Live Date, for Paid Campaign): any other type has them taken
+// Dec 2026: Live Date and a Meta ad's variants, for Paid Campaign): any other type has them taken
 // out, to add back if wanted, rather than joining it at the end as a new
 // column of Frank's otherwise would.
-export const OPT_IN_COLUMNS = ["liveDate"];
+export const OPT_IN_COLUMNS = [
+  "liveDate",
+  // A Meta ad's variants (decided directly, 11 Dec 2026), Paid Campaign's.
+  "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE",
+];
 
 // Every one of Frank's columns, as a type with none saved starts.
 export function allColumns(builtInKeys: string[]): TypeColumns {

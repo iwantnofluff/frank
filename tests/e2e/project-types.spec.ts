@@ -26,7 +26,7 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   const names = (g: typeof planner) => g.locator(".ptype-row input.ps-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
   await expect.poll(() => names(planner), { timeout: 20_000 }).toEqual(["Social Media", "Paid Campaign", "Launch", "Other"]);
   expect(await names(project)).toEqual(["Amazon", "Web", "Email", "Print and Events", "Other"]);
-  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Paid Campaign") }).locator(".ptype-cols")).toHaveText("21 columns, 6 of its own");
+  await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Paid Campaign") }).locator(".ptype-cols")).toHaveText("27 columns, 5 of its own");
   await expect(planner.locator(".ptype-row", { has: page.getByLabel("Name of Social Media") }).locator(".ptype-cols")).toHaveText("18 columns");
 
   // Added, then moved up above Other.
@@ -72,7 +72,9 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await win.getByRole("button", { name: "Remove Slides" }).click();
   await win.getByRole("group", { name: "Taken out" }).getByRole("button", { name: "Slides" }).click();
   // Live Date is only some types' (phase208): taken out, to add back.
-  await expect(win.getByRole("group", { name: "Taken out" }).getByRole("button")).toHaveText(["Live Date", "Format"]);
+  await expect(win.getByRole("group", { name: "Taken out" }).getByRole("button")).toHaveText([
+    "Live Date", "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E", "Format",
+  ]);
   await win.getByRole("button", { name: "Add Column" }).click();
   await win.getByLabel("Column name").fill("Handle");
   await win.getByRole("button", { name: "Add", exact: true }).click();
@@ -106,8 +108,11 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   expect(made!.type).toBe("Influencer");
   expect(made!.column_labels).toEqual({ creative: "Creator Post" });
   // Time unticked here; Format, taken out of the type, kept unticked for the table's picker.
-  // Live Date taken out of the type, so saved unticked (phase208).
-  expect([...made!.default_hidden_columns].sort()).toEqual(["liveDate", "time", "type"]);
+  // Live Date and a Meta ad's variants taken out of the type, so saved
+  // unticked (phase208, phase209).
+  expect([...made!.default_hidden_columns].sort()).toEqual(
+    ["liveDate", "time", "type", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE"].sort(),
+  );
   const { data: cols } = await admin.from("custom_columns").select("label, type").eq("project_id", projectId);
   expect(cols).toEqual([{ label: "Handle", type: "text" }]);
 

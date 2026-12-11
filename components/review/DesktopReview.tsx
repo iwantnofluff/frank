@@ -4,7 +4,8 @@ import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPrevie
 import { CommentsRail, HideCommentsButton, commentsHiddenNow, setCommentsHidden, useCommentsHidden, useCommentsShortcut } from "./CommentsToggle";
 import { useComments } from "@/hooks/use-comments";
 import { useOpenAtNewest } from "@/components/creative-review/open-at-newest";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { VariantPicker, hasVariantChoice, variantFields, VARIANT_PICKER_H } from "@/components/creative-review/VariantPicker";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { SharedFeedGrid } from "./SharedFeedGrid";
 import { CommentCount } from "./CommentCount";
@@ -82,6 +83,11 @@ export function DesktopReview({
   // Folded away (CommentsToggle), to the open count: the team's unresolved
   // threads, a visitor's every comment (all they see is open).
   const commentsHidden = useCommentsHidden();
+  // A Meta ad's caption and headline shown (VariantPicker): A to start.
+  const [captionVariant, setCaptionVariant] = useState("primary");
+  const [headlineVariant, setHeadlineVariant] = useState("headline");
+  const variantFormats = [controller.shownFormat].filter(Boolean) as string[];
+  const pickerShown = !!active && hasVariantChoice(active.copy?.fields, variantFormats);
   useCommentsShortcut(!!active);
   const { data: teamComments } = useComments(team && active ? active.id : "");
   const openComments = team ? (teamComments ?? []).filter((c) => !c.parent_id && !c.resolved_at).length : (active?.comments.length ?? 0);
@@ -194,7 +200,7 @@ export function DesktopReview({
                   desktop only; the phone layout is the phone itself). It
                   fits the window, and the post scrolls inside it. */}
               <ScrollHint formats={active ? postFormats(active) : []}>
-              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserve={RESERVE}>
+              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserve={RESERVE + (pickerShown ? VARIANT_PICKER_H : 0)}>
                 {/* The phone's "Posts" bar; not on an iPad. */}
                 {!tablet && (
                   <div className="lpv-bar">
@@ -216,7 +222,7 @@ export function DesktopReview({
                     accountName={clientName}
                     avatarUrl={clientLogoUrl}
                     media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} reelFull />}
-                    fields={active.copy?.fields}
+                    fields={variantFields(active.copy?.fields, captionVariant, headlineVariant)}
                     commentButton={<CommentJump variant="desktop" />}
                     fallback={
                       // No main text: the post's other copy (a listing's
@@ -229,6 +235,14 @@ export function DesktopReview({
                 </div>
               </PhoneFrame>
               </ScrollHint>
+              <VariantPicker
+                fields={active.copy?.fields}
+                formats={variantFormats}
+                caption={captionVariant}
+                headline={headlineVariant}
+                onCaption={setCaptionVariant}
+                onHeadline={setHeadlineVariant}
+              />
             </div>
           )}
         </div>

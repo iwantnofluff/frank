@@ -22,6 +22,24 @@ export interface FormatDefinition {
   copyFields: string[];
 }
 
+// A Meta ad's caption and headline variants, as copy fields: A is the
+// Primary Text and Headline (decided directly, 11 Dec 2026).
+export const CAPTION_VARIANTS = ["primary", "primary_b", "primary_c"] as const;
+export const HEADLINE_VARIANTS = ["headline", "headline_b", "headline_c", "headline_d", "headline_e"] as const;
+// Whether a post's formats take them.
+export function hasCopyVariants(ids: string[]): boolean {
+  return ids.some((id) => formatById(id)?.copyFields.includes("primary_b"));
+}
+// A copy field's name for a post: on a Meta ad, its Primary Text and
+// Headline are Caption A and Headline A, beside their B, C…
+export function copyFieldLabel(key: string, ids: string[]): string {
+  if (hasCopyVariants(ids)) {
+    if (key === "primary") return "Caption A";
+    if (key === "headline") return "Headline A";
+  }
+  return COPY_FIELD_LABELS[key] ?? key;
+}
+
 // Key -> human label, ported verbatim from the prototype's COPYLBL.
 export const COPY_FIELD_LABELS: Record<string, string> = {
   caption: "Caption",
@@ -31,7 +49,15 @@ export const COPY_FIELD_LABELS: Record<string, string> = {
   bullets: "Bullet Points",
   description: "Description",
   primary: "Primary Text",
+  // A Meta ad's variants (decided directly, 11 Dec 2026): Caption A is its
+  // Primary Text and Headline A its Headline (copyFieldLabel).
+  primary_b: "Caption B",
+  primary_c: "Caption C",
   headline: "Headline",
+  headline_b: "Headline B",
+  headline_c: "Headline C",
+  headline_d: "Headline D",
+  headline_e: "Headline E",
   cta: "Call to Action",
   body: "Body Copy",
   subject: "Subject Line",
@@ -77,9 +103,12 @@ export const FORMATS: FormatDefinition[] = [
   { id: "pin", category: "Social — organic", label: "Pinterest Pin", aspectRatio: "2:3", copyFields: ["title", "description"] },
 
   // Performance marketing
-  { id: "meta_feed", category: "Performance marketing", label: "Meta Feed Ad", aspectRatio: "4:5", copyFields: ["primary", "headline", "description", "cta"] },
-  { id: "meta_story", category: "Performance marketing", label: "Meta Stories / Reels Ad", aspectRatio: "9:16", copyFields: ["primary", "headline", "cta"] },
-  { id: "meta_carousel", category: "Performance marketing", label: "Meta Carousel Ad", aspectRatio: "4:5", copyFields: ["primary", "headline", "cta"] },
+  // Meta's ads take several captions and headlines (decided directly, 11
+  // Dec 2026): Caption A–C and Headline A–E, A being the Primary Text and
+  // Headline every Meta ad had.
+  { id: "meta_feed", category: "Performance marketing", label: "Meta Feed Ad", aspectRatio: "4:5", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "description", "cta"] },
+  { id: "meta_story", category: "Performance marketing", label: "Meta Stories / Reels Ad", aspectRatio: "9:16", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"] },
+  { id: "meta_carousel", category: "Performance marketing", label: "Meta Carousel Ad", aspectRatio: "4:5", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"] },
   { id: "g_display", category: "Performance marketing", label: "Google Display Banner", aspectRatio: "multi", copyFields: ["headline", "description"] },
   { id: "g_rsa", category: "Performance marketing", label: "Google Responsive Search Ad", aspectRatio: "—", copyFields: ["headline", "description"] },
   { id: "g_pmax", category: "Performance marketing", label: "Performance Max Asset Group", aspectRatio: "multi", copyFields: ["headline", "description", "cta"] },

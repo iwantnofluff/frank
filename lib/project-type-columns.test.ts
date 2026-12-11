@@ -37,7 +37,8 @@ test("typeColumns — Frank's since gone is dropped; one added since joins at th
 });
 
 test("typeColumns — Live Date is only a type's if it lists it; elsewhere it's taken out, to add back", () => {
-  assert.deepEqual(OPT_IN_COLUMNS, ["liveDate"]);
+  assert.equal(OPT_IN_COLUMNS[0], "liveDate");
+  assert.ok(OPT_IN_COLUMNS.includes("captionA") && OPT_IN_COLUMNS.includes("headlineE"));
   const withLive = ["liveDate", ...BUILT_IN];
   // None saved: every column but Live Date, which is taken out.
   assert.deepEqual(typeColumns(withLive, null), { order: BUILT_IN, labels: {}, added: {}, removed: ["liveDate"] });

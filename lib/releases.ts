@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.0",
+    date: "2026-12-11",
+    title: "Caption and headline variants",
+    changes: [
+      "A Meta ad (Feed, Stories / Reels or Carousel) takes Caption A to C and Headline A to E, A being the caption and headline it already had.",
+      "The phone shows A, with Caption and Headline buttons under it to show another, on the post's page and its review link.",
+      "A Paid Campaign's table has a column for each, in place of Headline and Ad Copy; any other project can add them from Columns.",
+    ],
+  },
+  {
     version: "1.159.0",
     date: "2026-12-11",
     title: "Live Date, and Paid Campaign's columns",

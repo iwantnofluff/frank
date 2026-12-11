@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind } from "./formats.ts";
+import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, hasCopyVariants } from "./formats.ts";
 
 test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel", () => {
   assert.equal(FORMATS.length, 46);
@@ -49,7 +49,8 @@ test("formatById finds a known format and returns undefined for an unknown one",
 test("several formats: labels joined, copy fields combined once each, older rows fall back", () => {
   assert.equal(formatsLabel(["meta_feed", "ig_feed"]), "Meta Feed Ad + Instagram Post");
   assert.deepEqual(copyFieldsFor(["ig_feed", "meta_feed", "lp"]), [
-    "caption", "alt", "primary", "headline", "description", "cta", "body",
+    "caption", "alt", "primary", "primary_b", "primary_c", "headline", "headline_b", "headline_c", "headline_d", "headline_e",
+    "description", "cta", "body",
   ]);
   assert.deepEqual(copyFieldsFor(["ig_story"]), []);
   assert.deepEqual(postFormats({ format: "ig_feed", formats: [] }), ["ig_feed"]);
@@ -222,4 +223,18 @@ test("formatKind — Stories are both, video formats video, the rest static", ()
   assert.equal(formatKind("ig_carousel"), "static");
   assert.equal(formatKind("ig_feed"), "static");
   assert.equal(formatKind("packaging"), "static");
+});
+
+test("a Meta ad's caption and headline variants: A is its Primary Text and Headline", () => {
+  assert.equal(hasCopyVariants(["meta_feed"]), true);
+  assert.equal(hasCopyVariants(["meta_story", "ig_feed"]), true);
+  assert.equal(hasCopyVariants(["li_sponsored"]), false);
+  assert.deepEqual(copyFieldsFor(["meta_story"]), [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"]);
+  assert.equal(copyFieldLabel("primary", ["meta_feed"]), "Caption A");
+  assert.equal(copyFieldLabel("primary_c", ["meta_feed"]), "Caption C");
+  assert.equal(copyFieldLabel("headline", ["meta_carousel"]), "Headline A");
+  assert.equal(copyFieldLabel("headline_e", ["meta_carousel"]), "Headline E");
+  // Elsewhere, as they were.
+  assert.equal(copyFieldLabel("primary", ["li_sponsored"]), "Primary Text");
+  assert.equal(copyFieldLabel("headline", ["g_rsa"]), "Headline");
 });

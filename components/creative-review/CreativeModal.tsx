@@ -55,7 +55,8 @@ import {
   postFormats,
   frameLimits,
   aspectRatioCss,
-  COPY_FIELD_LABELS,
+  copyFieldLabel,
+  hasCopyVariants,
   hasVideoFormat,
   storedSlideCount,
   wordsOnly,
@@ -147,12 +148,16 @@ export type FocusTarget =
   | "notes"
   | "principles"
   | "format"
-  | `cx:${string}`;
+  | `cx:${string}`
+  // One copy field (a Meta ad's Caption B, say), from its table column.
+  | `copy:${string}`;
 const focusOf = (t: FocusTarget): { tab: Tab; selector: string } =>
-  t.startsWith("cx:")
+  t.startsWith("copy:")
+    ? { tab: "upload", selector: `[data-copy-field="${t.slice(5)}"] textarea, [data-copy-field="${t.slice(5)}"] input` }
+    : t.startsWith("cx:")
     ? { tab: "brief", selector: `[data-cx="${t.slice(3)}"] textarea, [data-cx="${t.slice(3)}"] input, [data-cx="${t.slice(3)}"] select, [data-cx="${t.slice(3)}"] button` }
-    : FOCUS[t as keyof typeof FOCUS];
-const FOCUS: Record<Exclude<FocusTarget, `cx:${string}`>, { tab: Tab; selector: string }> = {
+    : FOCUS[t as Exclude<FocusTarget, `cx:${string}` | `copy:${string}`>];
+const FOCUS: Record<Exclude<FocusTarget, `cx:${string}` | `copy:${string}`>, { tab: Tab; selector: string }> = {
   notes: { tab: "brief", selector: "#nbNotes" },
   principles: { tab: "brief", selector: "#nbPrinciples" },
   name: { tab: "brief", selector: "#nbName" },
@@ -174,7 +179,7 @@ const FOCUS: Record<Exclude<FocusTarget, `cx:${string}`>, { tab: Tab; selector: 
 // split the prototype's own capField rendering makes (frank-prototype.html).
 const EMPTY_NOTES: DesignerNotes = { overall: "", slides: [] };
 
-const LONG_COPY_FIELDS = new Set(["caption", "description", "body", "notes", "primary", "bullets"]);
+const LONG_COPY_FIELDS = new Set(["caption", "description", "body", "notes", "primary", "primary_b", "primary_c", "bullets"]);
 
 // Saving used to insert a new copy_versions row unconditionally, even when
 // nothing about the fields had actually changed (e.g. opening the modal and
@@ -2329,7 +2334,7 @@ export function CreativeModal(props: CreativeModalProps) {
   // caption/alt, so a post that's both gets all six, each once. Several
   // formats (Instagram Story, Packaging, ...) need none at all.
   const copyFieldSpecs: CopyFieldSpec[] = useMemo(
-    () => copyFieldsFor(formats).map((key) => ({ key, label: COPY_FIELD_LABELS[key] ?? key })),
+    () => copyFieldsFor(formats).map((key) => ({ key, label: copyFieldLabel(key, formats) })),
     [formats],
   );
 
@@ -2338,6 +2343,12 @@ export function CreativeModal(props: CreativeModalProps) {
   // agency actually touched (a file picked, and/or copy fields, are each
   // independent — you don't have to choose one to work on at a time).
   const includesCopy = copyFieldSpecs.length > 0;
+  const variantsUnused = (
+    <div className="field unused">
+      <label>Caption A–C, Headline A–E</label>
+      <p className="unused-note">For Meta ads. Add one in Format to write them.</p>
+    </div>
+  );
   const uploadSaving = uploadCarousel.isPending || saveCopy.isPending;
 
   // Whether Copy/Creative each have something a save would actually
@@ -3619,6 +3630,7 @@ export function CreativeModal(props: CreativeModalProps) {
                 <label>Alt Text</label>
                 <p className="unused-note">These formats have no alt text.</p>
               </div>
+              {variantsUnused}
             </>
           )}
           {includesCopy && (
@@ -3662,7 +3674,7 @@ export function CreativeModal(props: CreativeModalProps) {
               {copyFieldSpecs.map((spec, i) => (
                 <Fragment key={spec.key}>
                 {/* The first field is where Copy's Pending lands; Alt Text's its own. */}
-                <div className="field" data-focus={spec.key === "alt" ? "alt" : i === 0 ? "copy" : undefined}>
+                <div className="field" data-focus={spec.key === "alt" ? "alt" : i === 0 ? "copy" : undefined} data-copy-field={spec.key}>
                   <label>{spec.label}</label>
                   {LONG_COPY_FIELDS.has(spec.key) ? (
                     <FitTextarea
@@ -3712,6 +3724,10 @@ export function CreativeModal(props: CreativeModalProps) {
                   <p className="unused-note">This format has no alt text.</p>
                 </div>
               )}
+              {/* A Meta ad's caption and headline variants, their table
+                  columns' place here, greyed for any other format (the
+                  window and the table always match). */}
+              {!hasCopyVariants(formats) && variantsUnused}
 
               <div className="field btnrow">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

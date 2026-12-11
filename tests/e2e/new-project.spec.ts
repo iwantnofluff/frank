@@ -1,5 +1,9 @@
 import { test, expect } from "./fixtures";
 
+// Frank's columns only some projects have (OPT_IN_COLUMNS): Live Date and
+// a Meta ad's variants, saved unticked at the end of any other.
+const OPT_IN = ["liveDate", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE"];
+
 test("creates a scheduled project end to end and lands on its page", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`/clients/${frank.clientId}`);
@@ -121,13 +125,17 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   const { data: proj } = await admin.from("projects").select("default_hidden_columns, default_column_order, column_labels").eq("id", projectId).single();
   // What was unticked.
   // Live Date, only some projects' (phase208), saved unticked too.
-  expect(proj!.default_hidden_columns.sort()).toEqual(["liveDate", "time", `cx:${shoot.id}`].sort());
+  expect(proj!.default_hidden_columns.sort()).toEqual(
+    ["liveDate", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE", "time", `cx:${shoot.id}`].sort(),
+  );
   expect(proj!.column_labels).toEqual({ postCopy: "Caption" });
   const order = proj!.default_column_order as string[];
   expect(order.indexOf("voiceover")).toBe(order.indexOf("postCopy") - 1);
-  // Its own columns last, before Live Date, saved unticked at the end (phase208).
-  expect(proj!.default_column_order.at(-1)).toBe("liveDate");
-  expect(proj!.default_column_order.slice(-3, -1)).toEqual(cols!.map((c) => `cx:${c.id}`));
+  // Its own columns last, before Live Date and the variants, saved
+  // unticked at the end (phase208, phase209).
+  const ownOrder = proj!.default_column_order.filter((k: string) => !OPT_IN.includes(k));
+  expect(proj!.default_column_order.slice(-9)).toEqual(OPT_IN);
+  expect(ownOrder.slice(-2)).toEqual(cols!.map((c) => `cx:${c.id}`));
   // The table starts as set: Caption renamed, VO above it; Time hidden.
   await page.waitForSelector(".tbl, .empty");
 
@@ -152,9 +160,11 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   await renamed.press("Escape");
   await expect(renamed).toHaveValue("Cover Text");
   const popRows = pop.locator(".coled-row");
-  // Live Date, saved unticked at the end (phase208), left aside here.
+  // Live Date and the variants, saved unticked at the end (phase208,
+  // phase209), left aside here.
+  const optInNames = ["Live Date", "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E"];
   const names = async () =>
-    (await popRows.locator(".coled-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value || e.textContent))).filter((n) => n !== "Live Date");
+    (await popRows.locator(".coled-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value || e.textContent))).filter((n) => !optInNames.includes(n ?? ""));
   await expect.poll(async () => (await names()).slice(-3)).toEqual(["Cover Text", "Shoot Date", "Long Notes"]);
   await popRows.filter({ has: page.getByLabel("Show Shoot Date") }).locator(".coled-grip").dragTo(popRows.filter({ has: page.getByLabel("Show Cover Text") }));
   await expect.poll(async () => (await names()).slice(-3)).toEqual(["Shoot Date", "Cover Text", "Long Notes"]);
@@ -196,12 +206,15 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
         .map((r) => (r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? ""),
     );
   // Its columns in its order, every one ticked to start (7 Dec 2026).
-  // Since 11 Dec 2026 (phase208): Live Date and Language first, Time,
-  // Slides, Thumbnail Text and Alt Text out, Team kept, names as they were.
+  // Since 11 Dec 2026 (phase208, phase209): Live Date and Language first,
+  // a Meta ad's Caption A–C and Headline A–E in place of Headline and Ad
+  // Copy, Time, Slides, Thumbnail Text and Alt Text out, Team kept, names
+  // as they were.
   expect(await shown()).toEqual([
     "Live Date", "Language", "Product", "Ad Name", "Principles", "TG", "Objective", "Funnel", "Format", "Status",
-    "Creative", "Concept", "Notes for Designer", "VO", "Text on Image", "Headline", "Ad Copy", "WIIFM Direction",
-    "Internal Feedback", "Client Feedback", "Team",
+    "Creative", "Concept", "Notes for Designer", "VO", "Text on Image",
+    "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E",
+    "WIIFM Direction", "Internal Feedback", "Client Feedback", "Team",
   ]);
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Dropdown");
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Large Text");
@@ -221,11 +234,11 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   const projectId = page.url().split("/projects/")[1].split(/[?#]/)[0];
   const { data: cols } = await admin.from("custom_columns").select("id, label, type, options").eq("project_id", projectId).order("position");
   expect(cols!.map((c) => [c.label, c.type])).toEqual([
-    ["Product", "text"], ["Principles", "dropdown"], ["TG", "long_text"], ["Objective", "dropdown"], ["Funnel", "dropdown"], ["Headline", "text"],
+    ["Product", "text"], ["Principles", "dropdown"], ["TG", "long_text"], ["Objective", "dropdown"], ["Funnel", "dropdown"],
   ]);
   expect((cols!.find((c) => c.label === "Principles")!.options as unknown[]).length).toBe(19);
   const { data: proj } = await admin.from("projects").select("type, column_labels").eq("id", projectId).single();
-  expect(proj).toEqual({ type: "Paid Campaign", column_labels: { creative: "Ad Name", postCopy: "Ad Copy" } });
+  expect(proj).toEqual({ type: "Paid Campaign", column_labels: { creative: "Ad Name" } });
 
   // The table's headings, in that order after Week, Publish Date and Day.
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
@@ -237,13 +250,15 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   await page.reload();
   await page.waitForSelector(".tbl");
   const heads = (await page.locator(".tbl thead th").allTextContents()).map((t) => t.trim()).filter(Boolean);
-  expect(heads.map((h) => h.split(/(?<=[a-z])(?=[A-Z])/)[0])).toEqual(expect.arrayContaining(["Product", "Principles", "TG", "Objective", "Funnel", "Headline"]));
+  expect(heads.map((h) => h.split(/(?<=[a-z])(?=[A-Z])/)[0])).toEqual(expect.arrayContaining(["Product", "Principles", "TG", "Objective", "Funnel"]));
   const at = (name: string) => heads.findIndex((h) => h.startsWith(name));
   expect(at("Language")).toBeLessThan(at("Product"));
   expect(at("Product")).toBeLessThan(at("Ad Name"));
   expect(at("Funnel")).toBeLessThan(at("Format"));
-  expect(at("Headline")).toBeLessThan(at("Ad Copy"));
-  // The post's window says what the table does: Ad Name, Ad Copy; the
+  expect(at("Text on Image")).toBeLessThan(at("Caption A"));
+  expect(at("Caption C")).toBeLessThan(at("Headline A"));
+  expect(at("Headline E")).toBeLessThan(at("WIIFM Direction"));
+  // The post's window says what the table does: Ad Name, Caption A…; the
   // planner's own fields in its Details, after the name, in the table's
   // order (decided directly), and no Other Fields left.
   await page.goto(`/creatives/${post!.id}`);
@@ -252,9 +267,10 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   await expect(page.locator('label[for="nbName"]')).toHaveText("Ad Name");
   const labels = (await page.locator(".modal .mtabbody .field > label").allTextContents()).map((t) => t.trim());
   const from = labels.indexOf("Ad Name");
-  expect(labels.slice(from, from + 8).map((l) => l.split(" (")[0])).toEqual(["Ad Name", "Product", "Principles", "TG", "Objective", "Funnel", "Headline", "Format"]);
+  expect(labels.slice(from, from + 7).map((l) => l.split(" (")[0])).toEqual(["Ad Name", "Product", "Principles", "TG", "Objective", "Funnel", "Format"]);
   await expect(page.locator(".modal")).not.toContainText("Other Fields");
   await expect(page.locator(".modal")).not.toContainText("Project Fields");
   await page.getByRole("tab", { name: "Content" }).click();
-  await expect(page.locator(".modal .msection-h", { hasText: "Ad Copy" })).toBeVisible();
+  await expect(page.locator(".modal .msection-h", { hasText: "Copy" })).toBeVisible();
+  await expect(page.locator('.modal [data-copy-field="primary_b"] > label')).toHaveText("Caption B");
 });

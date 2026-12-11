@@ -47,7 +47,7 @@ import { SaveViewModal } from "@/components/project/SaveViewModal";
 import { PermanentDeleteConfirm } from "@/components/project/PermanentDeleteConfirm";
 import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
-import { artworkNoun, copyNoun, copySummary, expectedContent, postFormats, hasVideoFormat } from "@/lib/formats";
+import { artworkNoun, copyNoun, copySummary, expectedContent, postFormats, hasVideoFormat, hasCopyVariants } from "@/lib/formats";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
 import { isOverdue } from "@/lib/post-live";
 import { EditPostWindow } from "@/components/project/EditPostWindow";
@@ -195,6 +195,17 @@ export const TOGGLABLE_COLUMNS = [
   { key: "status", label: "Status", sub: "Status of post", width: 184 },
   // The copy before the visual it goes with (direct instruction).
   { key: "postCopy", label: "Caption/Copy", sub: "Post copy checked by Frank", width: 330 },
+  // A Meta ad's caption and headline variants (decided directly, 11 Dec
+  // 2026): Paid Campaign's, any other project's only if added. Caption A
+  // is its Primary Text, Headline A its Headline.
+  { key: "captionA", label: "Caption A", sub: "Meta ad caption", width: 300 },
+  { key: "captionB", label: "Caption B", sub: "Meta ad caption", width: 300 },
+  { key: "captionC", label: "Caption C", sub: "Meta ad caption", width: 300 },
+  { key: "headlineA", label: "Headline A", sub: "Meta ad headline", width: 200 },
+  { key: "headlineB", label: "Headline B", sub: "Meta ad headline", width: 200 },
+  { key: "headlineC", label: "Headline C", sub: "Meta ad headline", width: 200 },
+  { key: "headlineD", label: "Headline D", sub: "Meta ad headline", width: 200 },
+  { key: "headlineE", label: "Headline E", sub: "Meta ad headline", width: 200 },
   { key: "imageOnText", label: "Text on Image", sub: "Image text checked by Frank", width: 220 },
   // A video's words on its cover (direct instruction, 9 Dec 2026: every
   // field in the post's window is in the table).
@@ -231,6 +242,18 @@ export const DEFAULT_HIDDEN_COLUMNS: string[] = ["slides", "altText", "lead"];
 
 const CUSTOM_COLUMN_WIDTH = 140;
 const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key);
+
+// Each variant column's copy field.
+const VARIANT_FIELDS: Record<string, string> = {
+  captionA: "primary",
+  captionB: "primary_b",
+  captionC: "primary_c",
+  headlineA: "headline",
+  headlineB: "headline_b",
+  headlineC: "headline_c",
+  headlineD: "headline_d",
+  headlineE: "headline_e",
+};
 
 // A live date as Publish Date reads ("12 Dec 26").
 function liveDay(iso: string) {
@@ -1972,6 +1995,38 @@ export function ProjectCalendarTable({
                                     </span>
                                   ) : (
                                     <MissingContent expected={exp.alt} {...fill(c, "alt")} />
+                                  )}
+                                </td>
+                              );
+                            }
+                            case "captionA":
+                            case "captionB":
+                            case "captionC":
+                            case "headlineA":
+                            case "headlineB":
+                            case "headlineC":
+                            case "headlineD":
+                            case "headlineE": {
+                              // One of a Meta ad's variants, from its latest copy.
+                              const field = VARIANT_FIELDS[key];
+                              const latest = copyVersionsByCreative?.[c.id]?.[0];
+                              const text = (latest?.fields?.[field] ?? "").trim();
+                              const name = TOGGLABLE_COLUMNS.find((t) => t.key === key)!.label;
+                              return (
+                                <td key={key} className="cellw">
+                                  {latest && text ? (
+                                    <span className="copyc">
+                                      <span className="cc-v">V{latest.versionNo}</span>
+                                      <ClampText
+                                        expanded={expandedRow === c.id}
+                                        onToggle={() => toggleRow(c.id)}
+                                        after={<EditContent onFill={fill(c, `copy:${field}`).onFill} label={name} />}
+                                      >
+                                        {text}
+                                      </ClampText>
+                                    </span>
+                                  ) : (
+                                    <MissingContent expected={hasCopyVariants(postFormats(c))} {...fill(c, `copy:${field}`)} addLabel={name} />
                                   )}
                                 </td>
                               );

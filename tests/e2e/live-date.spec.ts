@@ -42,7 +42,8 @@ test("a Paid Campaign's Live Date is entered in the post's window and shows in i
   // Paid Campaign's columns, in order, names as they were.
   expect((await headerKeys(page)).filter((k) => !k!.startsWith("cx:"))).toEqual([
     "week", "date", "day", "liveDate", "language", "creative", "type", "status", "artwork", "concept",
-    "notes", "voiceover", "imageOnText", "postCopy", "approach", "internalFeedback", "clientFeedback", "lead",
+    "notes", "voiceover", "imageOnText", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE",
+    "approach", "internalFeedback", "clientFeedback", "lead",
   ]);
   // Approved, it asks for one; the window opens at it.
   await page.getByRole("button", { name: "Add Live Date" }).click();

@@ -10818,6 +10818,32 @@ body.qcomment .m-bar .rv-account {
   box-sizing: border-box;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
 }
+/* A Meta ad's caption and headline variants, picked under the phone
+   (VariantPicker, decided directly 11 Dec 2026): a row each, centred, its
+   name then a chip per variant written. */
+.vpick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.vpick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vpick-l {
+  min-width: 62px;
+  font-size: 12.7px;
+  color: var(--muted);
+  text-align: right;
+  margin-right: 4px;
+}
+.vpick .chip {
+  min-width: 30px;
+  justify-content: center;
+}
 /* Play or Pause in the middle of the video (VideoPlayer, direct
    instruction, 10 Dec 2026): five times the bar's old 16px icon, on hover.
    Under the comments' pins and boxes (.annot-layer, 4), which stay

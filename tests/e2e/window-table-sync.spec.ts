@@ -14,7 +14,7 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 });
 
 // What the window shows, and the table column it's in.
-const IN_TABLE: Record<string, string> = {
+const IN_TABLE: Record<string, string | string[]> = {
   // Brief
   Details: "",
   Concept: "Concept",
@@ -48,6 +48,17 @@ const IN_TABLE: Record<string, string> = {
   Copy: "Caption/Copy",
   Caption: "Caption/Copy",
   "Primary Text": "Caption/Copy",
+  // A Meta ad's variants (decided directly, 11 Dec 2026), and their one
+  // greyed place on any other post.
+  "Caption A": ["Caption A", "Caption/Copy"],
+  "Caption B": "Caption B",
+  "Caption C": "Caption C",
+  "Headline A": ["Headline A", "Caption/Copy"],
+  "Headline B": "Headline B",
+  "Headline C": "Headline C",
+  "Headline D": "Headline D",
+  "Headline E": "Headline E",
+  "Caption A–C, Headline A–E": ["Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E"],
   Headline: "Caption/Copy",
   Description: "Caption/Copy",
   "Call to Action": "Caption/Copy",
@@ -97,7 +108,7 @@ for (const formats of [["ig_reel", "ig_carousel"], ["meta_feed"], ["ig_feed"], [
     const columns = await pop.locator(".coled-row").evaluateAll((rows) =>
       rows.map((r) => ((r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? r.querySelector(".coled-name")?.textContent ?? "").trim()),
     );
-    const covered = new Set([...seen].map((n) => IN_TABLE[n]).filter(Boolean));
+    const covered = new Set([...seen].flatMap((n) => IN_TABLE[n]).filter(Boolean));
     const notInWindow = columns.filter((c) => !NOT_IN_WINDOW.has(c) && !covered.has(c));
     expect(notInWindow, "a table column with no place in the post's window").toEqual([]);
 
