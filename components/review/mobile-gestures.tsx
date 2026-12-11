@@ -64,7 +64,7 @@ export function CommentCountJump({ count, scope }: { count: number; scope: "app"
       aria-label={`${count} ${count === 1 ? "comment" : "comments"}: go to the comment box`}
       onClick={() => {
         const box = document.querySelector<HTMLTextAreaElement>(
-          scope === "app" ? '.mpost textarea[placeholder="Add a comment…"]' : ".m-bar textarea, .rv-team aside > .composer textarea",
+          scope === "app" ? '.mpost textarea[data-box="main"]' : ".m-bar textarea, .rv-team aside > .composer textarea",
         );
         const near = box ?? document.querySelector(scope === "app" ? ".mpost .cmt" : ".m-cmt, .m-bar, .rv-team .cmt");
         near?.scrollIntoView({ behavior: "smooth", block: "center" });

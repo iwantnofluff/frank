@@ -15,7 +15,7 @@ export const QuickCommentContext = createContext(false);
 
 // The comment boxes a phone shows: the post's page in Frank, a review
 // link visitor's, and the team's own on a link. CSS floats the same ones.
-const BOX = '.mpost textarea[placeholder="Add a comment…"], .m-bar textarea, .rv-team aside > .composer textarea';
+const BOX = '.mpost textarea[data-box="main"], .m-bar textarea, .rv-team aside > .composer textarea';
 
 // Posted from any comment box (CommentsPanel's Composer, GuestComposer).
 export const COMMENT_POSTED = "frank:comment-posted";

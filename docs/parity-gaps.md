@@ -8032,6 +8032,14 @@ These apply to every video, Reels or not: one player.
 
 **Verified**: in the app, a Reel opened full in the phone, its picture the phone's screen exactly. Pointing at the middle showed Play. A click off-centre played it, a second paused it, and the big button played it too. The bar has Back 10 seconds and no Play: timeline 12px, Back 10 seconds 28px and the time 14px, each at the phone's scale. Collapse showed the post with its caption. `video-review` now checks the Reel opening full, Collapse, Expand, Esc, and a review link on a computer opening it full. Its Pin-in-Fullscreen test measures the pin against the video, since the Reel fills the phone again once the pin is placed, and waits for the video to settle first. `safe-zones` checks the zones over the full Reel, playing, and then collapsed. These pass, with `thumbnail-frame` and `hide-comments`. Help is updated. A new `video-review` test checks the label's words in both states, no tooltip of the video's own, and a click paused, a click playing, and a drag. Also checked in the app: the card 12px in from the bar's sides with its words at the caption's size; and, with the comments hidden, a click on the mark bringing them back with that comment showing.
 
+## A paused video's moment in the comment box (1.158.1)
+
+Decided directly: the "At 0:21" chip under the comment box is gone. While a video is paused, the box itself says "Add a comment at 0:21…", and while it plays, "Add a comment…". The chip was also a switch, "Not at 0:21", for posting without the moment. Asked, the user dropped it: a comment made while paused is always made at that moment. To comment without one, play the video. This is on the post page and on review links, a phone's included. A paused video not yet played reads "at 0:00", as the chip did.
+
+The phone layout's quick comment and its jump to the comment box found the post's own box by its words, "Add a comment…". They now find it by a marker of its own, since its words change.
+
+**Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
+
 ## Full suite, end of 10 Dec 2026: two real failures, not fixed yet
 
 The full local suite, after 1.157.1 and with Reset before Versions in the working tree, ran 541 tests: 531 passed and 10 failed. Each failure was rerun on its own, and the three that might be code were run against staging too.

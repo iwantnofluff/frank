@@ -194,7 +194,6 @@ function Composer({
   const [internal, setInternal] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [atMoment, setAtMoment] = useState(true);
   const [forClient, setForClient] = useState(false);
   const [source, setSource] = useState("");
   // Sent to Slack, ticked as it starts (phase162).
@@ -242,7 +241,7 @@ function Composer({
       await onSubmit(
         body.trim(),
         visibility,
-        moment !== null && atMoment && !draft ? moment : null,
+        moment !== null && !draft ? moment : null,
         mentionsIn(body.trim()),
         clientName && forClient ? { source: source || null } : null,
         slackWould ? slackOn : true,
@@ -295,7 +294,13 @@ function Composer({
         ref={box}
         className="bin"
         rows={2}
-        placeholder={draft ? "Say what this is about…" : placeholder}
+        // A paused video's moment in the box itself (direct instruction, 11
+        // Dec 2026), the comment always made at it: "Add a comment at 0:21…".
+        // The post's own box, not a reply's: found by this, as its words
+        // change with a paused video's moment (QuickComment, the phone's
+        // jump to it).
+        data-box={placeholder === "Add a comment…" ? "main" : undefined}
+        placeholder={draft ? "Say what this is about…" : moment !== null ? `${placeholder.replace(/…$/, "")} at ${formatVideoTime(moment)}…` : placeholder}
         value={body}
         onChange={(e) => onChange(e.target.value, e.target.selectionStart)}
         onKeyDown={(e) => {
@@ -304,21 +309,6 @@ function Composer({
         autoFocus={autoFocus}
       />
       <MentionPicker matches={matches} onPick={pick} />
-      {moment !== null && !draft && (
-        <button
-          type="button"
-          className="atchip"
-          aria-pressed={atMoment}
-          title={atMoment ? "Attached to this moment — click to post without it" : "Click to attach to this moment"}
-          onClick={() => setAtMoment((v) => !v)}
-        >
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-          {atMoment ? `At ${formatVideoTime(moment)}` : `Not at ${formatVideoTime(moment)}`}
-        </button>
-      )}
       {/* The options in a row, wrapping in a narrow panel, then Approve
           Concept and Post on their own line, at the left (direct
           instruction). */}

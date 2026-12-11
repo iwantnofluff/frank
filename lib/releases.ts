@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.158.1",
+    date: "2026-12-11",
+    title: "The moment in the comment box",
+    changes: [
+      "While a video is paused, the comment box says the moment itself (Add a comment at 0:21…), in place of the chip under it. A comment made then is made at that moment.",
+    ],
+  },
+  {
     version: "1.158.0",
     date: "2026-12-10",
     title: "Reels fill the phone",

@@ -277,30 +277,19 @@ export function GuestComposer({
           <textarea
             ref={box}
             className={inputClass}
-            placeholder={controller.mark ? "Say what this is about…" : "Add a comment…"}
+            // A paused video's moment in the box itself (direct instruction,
+            // 11 Dec 2026), the comment always made at it.
+            placeholder={
+              controller.mark
+                ? "Say what this is about…"
+                : controller.videoMoment !== null
+                  ? `Add a comment at ${formatVideoTime(controller.videoMoment)}…`
+                  : "Add a comment…"
+            }
             rows={2}
             value={commentDraft}
             onChange={(e) => setCommentDraft(e.target.value)}
           />
-          {/* A video paused at a moment: the comment is attached to it (phase34). */}
-          {controller.videoMoment !== null && !controller.mark && (
-            <button
-              type="button"
-              className="atchip"
-              aria-pressed={controller.attachMoment}
-              onClick={() =>
-                controller.setAttachMoment(!controller.attachMoment)
-              }
-            >
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 2" />
-              </svg>
-              {controller.attachMoment
-                ? `At ${formatVideoTime(controller.videoMoment)}`
-                : `Not at ${formatVideoTime(controller.videoMoment)}`}
-            </button>
-          )}
 
           {error && (
             <p className="autherr" style={{ marginTop: 6 }}>

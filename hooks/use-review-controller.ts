@@ -27,12 +27,11 @@ export function useReviewController(token: string) {
   const [passcode, setPasscode] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [commentDraft, setCommentDraft] = useState("");
-  // A video (phase34): the paused moment, whether the next comment is
-  // attached to it, the comment picked, and a request to jump to a moment.
+  // A video (phase34): the paused moment, which the next comment is made
+  // at, the comment picked, and a request to jump to a moment.
   const [videoMoment, setVideoMoment] = useState<number | null>(null);
   // The carousel slide that video is, if it's one of several.
   const [videoSlide, setVideoSlide] = useState<number | null>(null);
-  const [attachMoment, setAttachMoment] = useState(true);
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
   // Pin or Area picked, and the pin or area placed on the artwork, waiting
   // in the comment box for its words (phase184), for the client's people
@@ -159,8 +158,8 @@ export function useReviewController(token: string) {
         ? // On a video, its moment too (direct instruction, 7 Dec 2026).
           { mark, slide: mark.slide ?? null, atSeconds: mark.t ?? null }
         : {
-            atSeconds: videoMoment !== null && attachMoment ? videoMoment : null,
-            slide: videoMoment !== null && attachMoment ? videoSlide : null,
+            atSeconds: videoMoment,
+            slide: videoMoment !== null ? videoSlide : null,
           }),
     });
     if (result.status === "ok") {
@@ -239,8 +238,6 @@ export function useReviewController(token: string) {
     videoMoment,
     setVideoMoment,
     setVideoSlide,
-    attachMoment,
-    setAttachMoment,
     highlightedCommentId,
     setHighlightedCommentId,
     toolMode,

@@ -94,9 +94,9 @@ test("on the post page, comments made at a moment sit on the timeline and jump b
   const half = await videoTime(page, ".ig-media");
   expect(half).toBeGreaterThan(1.2);
   expect(half).toBeLessThan(1.8);
-  const chip = page.locator(".cmts .atchip, aside .atchip").first();
-  await expect(chip).toHaveText("At 0:01");
-  await page.getByPlaceholder("Add a comment…").last().fill("At the middle");
+  // The box says so itself (direct instruction, 11 Dec 2026).
+  await expect(page.getByPlaceholder("Add a comment at 0:01…").last()).toBeVisible();
+  await page.getByPlaceholder("Add a comment at 0:01…").last().fill("At the middle");
   await page.getByRole("button", { name: "Post", exact: true }).last().click();
   await expect(page.locator(".cmt", { hasText: "At the middle" })).toContainText("0:01");
 
@@ -105,11 +105,11 @@ test("on the post page, comments made at a moment sit on the timeline and jump b
   await page.locator(".ig-media .annot-layer").scrollIntoViewIfNeeded();
   const frame = (await page.locator(".ig-media .annot-layer").boundingBox())!;
   await page.mouse.click(frame.x + frame.width * 0.3, frame.y + frame.height * 0.4);
-  // Straight to the comments' own box (direct instruction), the moment's
-  // chip giving way to the pin's.
+  // Straight to the comments' own box (direct instruction), asking what
+  // the pin is about.
   const mainBox = page.locator("aside.cmts > .composer");
   await expect(mainBox.locator(".cdraft")).toHaveText("Pin 1 · 0:01");
-  await expect(mainBox.locator(".atchip")).toHaveCount(0);
+  await expect(mainBox.locator("textarea")).toHaveAttribute("placeholder", "Say what this is about…");
   await expect(mainBox.locator("textarea")).toBeFocused();
   await page.keyboard.type("Pin here");
   await mainBox.getByRole("button", { name: "Post", exact: true }).click();
@@ -159,9 +159,9 @@ test("on the review link, a guest can comment at a moment and jump back to it", 
   await clickTimelineAt(page, scope, 0.5);
   const at = await videoTime(page, scope);
   const phone = page.locator(".phone");
-  await expect(phone.locator(".atchip")).toHaveText("At 0:01");
+  await expect(phone.getByPlaceholder("Add a comment at 0:01…")).toBeVisible();
   await phone.locator("select").first().selectOption({ label: "Guest Viewer" });
-  await phone.getByPlaceholder("Add a comment…").fill("Guest at a moment");
+  await phone.getByPlaceholder("Add a comment at 0:01…").fill("Guest at a moment");
   await phone.getByRole("button", { name: "Post", exact: true }).click();
   await expect(phone.locator(".m-cmt:not(.pending)", { hasText: "Guest at a moment" })).toContainText("0:01", { timeout: 15_000 });
   // Posting reloads the review; the video stays where it was.
@@ -229,7 +229,8 @@ test("a carousel's video slide has its own timeline, and its comments stay on th
   // The dots sit above the video's controls.
   await expect(media.locator(".car-dots.over-video")).toHaveCount(1);
   await clickTimelineAt(page, ".ig-media", 0.5);
-  await page.getByPlaceholder("Add a comment…").last().fill("On the video slide");
+  // Paused, the box names the moment ("Add a comment at 0:01…").
+  await page.getByPlaceholder(/^Add a comment at 0:0\d…$/).last().fill("On the video slide");
   // Public, so the client sees it (and its marker) on the review link.
   await page.locator("aside.cmts > .composer").getByRole("checkbox", { name: "Private" }).uncheck();
   await page.getByRole("button", { name: "Post", exact: true }).last().click();
@@ -262,7 +263,7 @@ test("a carousel's video slide has its own timeline, and its comments stay on th
   await clickTimelineAt(page, scope, 0.25);
   const phone = page.locator(".phone");
   await phone.locator("select").first().selectOption({ label: "Guest Viewer" });
-  await phone.getByPlaceholder("Add a comment…").fill("Guest on slide two");
+  await phone.getByPlaceholder(/^Add a comment at 0:0\d…$/).fill("Guest on slide two");
   await phone.getByRole("button", { name: "Post", exact: true }).click();
   await expect(phone.locator(".m-cmt:not(.pending)", { hasText: "Guest on slide two" })).toBeVisible({ timeout: 15_000 });
   const { data: guest } = await admin.from("comments").select("anchor").eq("creative_id", frank.creativeId).eq("body", "Guest on slide two").single();

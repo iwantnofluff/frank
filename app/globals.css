@@ -11087,36 +11087,12 @@ body.qcomment .m-bar .rv-account {
   color: rgba(255, 255, 255, 0.8);
   flex-shrink: 0;
 }
-/* A comment at a moment in a video ("0:12"), and the composer's chip that
-   attaches a new comment to the paused moment. */
+/* A comment at a moment in a video ("0:12"). The paused moment a new one
+   is made at is in the comment box's own words (direct instruction, 11 Dec
+   2026), no longer a chip under it. */
 .anchor.time-a {
   background: #fff1e0;
   color: #b45309;
-}
-.atchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin: 6px 0 2px;
-  padding: 3px 8px;
-  border-radius: 5px;
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-  font-size: 12.2px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.atchip[aria-pressed="true"] {
-  border-color: #f2c48d;
-  background: #fff1e0;
-  color: #b45309;
-}
-.atchip svg {
-  width: 12px;
-  height: 12px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
 }
 .m-cmt.act {
   box-shadow: 0 0 0 2px var(--action-soft);
@@ -17203,11 +17179,6 @@ button.sortbtn:hover {
     width: 13px;
     height: 13px;
     margin-top: 0;
-  }
-  .mpost .composer .atchip,
-  .m-body .rv-team .composer .atchip {
-    font-size: 13.5px;
-    padding: 6px 11px;
   }
   .mpost .dictate-note,
   .m-body .rv-team .dictate-note,
