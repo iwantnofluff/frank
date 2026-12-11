@@ -12,7 +12,7 @@ import { clientContext, loadKnowledgeFiles } from "@/lib/ai/client-context";
 import { fetchImage, readPreview } from "@/lib/link-fetch";
 import { fetchableUrl } from "@/lib/link-preview";
 import { monthOf, STRATEGY_SELECT, strategyForPrompt, type StrategyRow } from "@/lib/monthly-strategy";
-import { COPY_FIELD_LABELS, formatsLabel, frameLimits, hasVideoFormat, postFormats } from "@/lib/formats";
+import { copyFieldLabel, formatsLabel, frameLimits, hasVideoFormat, postFormats } from "@/lib/formats";
 import { isPendingNote } from "@/lib/knowledge-sections";
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -330,7 +330,7 @@ export async function POST(request: Request) {
       .maybeSingle();
     return Object.entries((data?.fields as Record<string, unknown> | null) ?? {})
       .filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1].trim())
-      .map(([key, text]) => ({ label: COPY_FIELD_LABELS[key] ?? key, text }));
+      .map(([key, text]) => ({ label: copyFieldLabel(key, formats), text }));
   }
 
   const prompt = buildDesignDirectionPrompt({

@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, hasCopyVariants } from "./formats.ts";
+import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants } from "./formats.ts";
 
 test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel", () => {
   assert.equal(FORMATS.length, 46);
@@ -237,4 +237,11 @@ test("a Meta ad's caption and headline variants: A is its Primary Text and Headl
   // Elsewhere, as they were.
   assert.equal(copyFieldLabel("primary", ["li_sponsored"]), "Primary Text");
   assert.equal(copyFieldLabel("headline", ["g_rsa"]), "Headline");
+});
+
+test("Frank's note on a Meta ad's variants: only once there's more than A", () => {
+  assert.equal(copyVariantsNote(["meta_feed"], { primary: "Only A" }), null);
+  assert.match(copyVariantsNote(["meta_feed"], { primary: "A", headline_c: "C" }) ?? "", /alternative versions/);
+  assert.equal(copyVariantsNote(["ig_feed"], { primary_b: "B" }), null);
+  assert.equal(copyVariantsNote(["meta_story"], null), null);
 });

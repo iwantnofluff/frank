@@ -40,6 +40,16 @@ export function copyFieldLabel(key: string, ids: string[]): string {
   return COPY_FIELD_LABELS[key] ?? key;
 }
 
+// For Frank, beside a Meta ad's copy once it has more than one caption or
+// headline (decided directly, 11 Dec 2026): they're alternatives Meta
+// shows in rotation, each to be judged, and written, on its own.
+export function copyVariantsNote(ids: string[], fields: Record<string, string> | null | undefined): string | null {
+  if (!hasCopyVariants(ids) || !fields) return null;
+  const written = [...CAPTION_VARIANTS.slice(1), ...HEADLINE_VARIANTS.slice(1)].some((k) => !!fields[k]?.trim());
+  if (!written) return null;
+  return "Caption A, B and C are alternative versions of this ad's primary text, and Headline A to E of its headline: Meta shows them in rotation to find which works best. Judge each on its own as a complete ad with the others, and say which caption or headline each point is about.";
+}
+
 // Key -> human label, ported verbatim from the prototype's COPYLBL.
 export const COPY_FIELD_LABELS: Record<string, string> = {
   caption: "Caption",

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.1",
+    date: "2026-12-11",
+    title: "Frank and the variants",
+    changes: [
+      "On a Meta ad, Draft with Frank writes every caption and headline, each with its own angle on the same offer, headlines kept short.",
+      "Check WIIFM, Check Brand and the WIIFM note judge each caption and headline on its own and say which a point is about.",
+    ],
+  },
+  {
     version: "1.160.0",
     date: "2026-12-11",
     title: "Caption and headline variants",

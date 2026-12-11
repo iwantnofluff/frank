@@ -56,6 +56,7 @@ import {
   frameLimits,
   aspectRatioCss,
   copyFieldLabel,
+  copyVariantsNote,
   hasCopyVariants,
   hasVideoFormat,
   storedSlideCount,
@@ -2432,10 +2433,14 @@ export function CreativeModal(props: CreativeModalProps) {
 
   // What Check WIIFM/Check Brand actually check — the fields as they
   // stand right now in the editable draft, not the last saved version.
-  const copyTextForCheck = copyFieldSpecs
+  const copyLinesForCheck = copyFieldSpecs
     .map((spec) => (draftFields[spec.key] ? `${spec.label}: ${draftFields[spec.key]}` : null))
     .filter((line): line is string => !!line)
     .join("\n");
+  // A Meta ad's variants, said to be alternatives, for Check WIIFM and
+  // Check Brand (lib/formats.ts).
+  const variantsNoteForCheck = copyVariantsNote(formats, draftFields);
+  const copyTextForCheck = variantsNoteForCheck && copyLinesForCheck ? `${copyLinesForCheck}\n\n${variantsNoteForCheck}` : copyLinesForCheck;
 
 
   // Shared by the footer's Save (closes the modal after) and the inline

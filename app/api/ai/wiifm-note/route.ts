@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runAiTask } from "@/lib/ai/run-ai-task";
-import { copyFieldsFor, postFormats, COPY_FIELD_LABELS } from "@/lib/formats";
+import { copyFieldsFor, copyFieldLabel, copyVariantsNote, postFormats } from "@/lib/formats";
 import { buildWiifmPrompt, parseWiifmNotes } from "@/lib/ai/wiifm-prompt";
 
 // Ported the reasoning behind removing the manual "Approach notes — WIIFM
@@ -78,12 +78,15 @@ export async function POST(request: Request) {
   // A post with several formats has all their fields, combined.
   const copyFieldSpecs = copyFieldsFor(postFormats(creative)).map((key) => ({
     key,
-    label: COPY_FIELD_LABELS[key] ?? key,
+    label: copyFieldLabel(key, postFormats(creative)),
   }));
-  const copyText = copyFieldSpecs
+  const copyLines = copyFieldSpecs
     .map((spec) => (fields[spec.key] ? `${spec.label}: ${fields[spec.key]}` : null))
     .filter((line): line is string => !!line)
     .join("\n");
+  // A Meta ad's variants, said to be alternatives (lib/formats.ts).
+  const variantsNote = copyVariantsNote(postFormats(creative), fields);
+  const copyText = variantsNote && copyLines.trim() ? `${copyLines}\n\n${variantsNote}` : copyLines;
   if (!copyText.trim()) {
     return NextResponse.json({ error: "No copy to analyse yet" }, { status: 400 });
   }

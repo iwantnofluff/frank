@@ -260,6 +260,10 @@ export function buildCopyChatPromptParts(
     context.fields.some((f) => f.key === THUMB_TEXT_FIELD.key)
       ? "Thumbnail Text on Image is the few words on the video's cover: a hook that reads at thumbnail size, a handful of words, never a repeat of the first slide or line. Include it in every draft."
       : null,
+    // A Meta ad's variants (decided directly, 11 Dec 2026).
+    context.fields.some((f) => f.key === "primary_b")
+      ? "Caption A, B and C are alternative versions of the ad's primary text, and Headline A to E of its headline: Meta shows them in rotation to find which works best. Each must work on its own as a complete ad with the others, on the same offer, but take a clearly different angle or hook, never a rewording of another. Keep each headline short, about 40 characters, as Meta cuts it off past that. Write every one of them in every draft, and when reviewing, say which caption or headline each note is about."
+      : null,
     context.formatLabel.includes(" + ")
       ? `This post goes out as ${context.formatLabel}, and they share one set of fields: write one version of each field that works for all of them. Never split a field by platform ("IG: … LinkedIn: …").`
       : null,

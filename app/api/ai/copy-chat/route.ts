@@ -16,7 +16,7 @@ import {
   type CopyChatTurn,
 } from "@/lib/ai/copy-chat";
 import { monthOf, STRATEGY_SELECT, strategyForPrompt, type StrategyRow } from "@/lib/monthly-strategy";
-import { COPY_FIELD_LABELS, copyFieldsFor, formatsLabel, hasVideoFormat, postFormats } from "@/lib/formats";
+import { copyFieldLabel, copyFieldsFor, formatsLabel, hasVideoFormat, postFormats } from "@/lib/formats";
 import { clientContext, loadKnowledgeFiles } from "@/lib/ai/client-context";
 import { isPendingNote } from "@/lib/knowledge-sections";
 
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
   const fields =
     scope === "production"
       ? [...(video ? [THUMB_TEXT_FIELD, VO_FIELD] : []), ...slideTextFields((creative.slide_count as number | null) ?? null)]
-      : copyFieldsFor(formats).map((key) => ({ key, label: COPY_FIELD_LABELS[key] ?? key }));
+      : copyFieldsFor(formats).map((key) => ({ key, label: copyFieldLabel(key, formats) }));
 
   if (chatId) {
     const chat = existing;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runAiTask } from "@/lib/ai/run-ai-task";
-import { COPY_FIELD_LABELS } from "@/lib/formats";
+import { COPY_FIELD_LABELS, copyFieldLabel, postFormats } from "@/lib/formats";
 import { buildProofreadPrompt, paragraphSuggestions, parseProofread, type ProofreadSuggestion } from "@/lib/proofread";
 import { aiRules, checkedApart, proofreadField, resolveRules, type ProofreadRuleRow } from "@/lib/proofread-rules";
 import { isPendingNote } from "@/lib/knowledge-sections";
@@ -66,11 +66,17 @@ export async function POST(request: Request) {
 
   const { data: creative } = await supabase
     .from("creatives")
-    .select("agency_id, project:projects(client_id, clients(name))")
+    .select("agency_id, format, formats, project:projects(client_id, clients(name))")
     .eq("id", creativeId)
     .maybeSingle();
   if (!creative) return NextResponse.json({ error: "Post not found" }, { status: 404 });
   const agencyId = creative.agency_id as string;
+  // A copy field named as the window names it for this post (a Meta ad's
+  // Caption A, say).
+  if (kind === "copy") {
+    const formats = postFormats({ format: creative.format as string | null, formats: creative.formats as string[] | null });
+    for (const f of fields) f.label = copyFieldLabel(f.key, formats);
+  }
   const { data: membership } = await supabase
     .from("memberships")
     .select("client_id")

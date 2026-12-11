@@ -8040,6 +8040,16 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## Frank's drafting and checks of a Meta ad's variants (1.160.1)
+
+Step three of three (decided directly). The variants already reached every AI feature as copy fields. Now Frank is told what they are.
+- **Draft with Frank:** on a Meta ad, the prompt says Caption A–C and Headline A–E are alternatives Meta rotates. Each must work on its own and take a clearly different angle on the same offer, never a rewording. Headlines stay around 40 characters, every one is written in every draft, and a review says which variant each note is about. Still one request.
+- **Check WIIFM, Check Brand and the WIIFM note:** with a variant beyond A written, the copy they read ends with a note saying they're alternatives. Each is judged on its own, and the note asks which variant each point is about (`copyVariantsNote`, lib/formats.ts).
+- **Names:** Draft with Frank, the checks, the WIIFM note, Design with Frank and proofreading call the fields Caption A, Headline B and so on, as the window does (`copyFieldLabel`), not Primary Text and Headline. Proofreading already looked at each field on its own.
+- **Unchanged:** Check Creative doesn't read the copy, and the month review and Ask Frank read it as written.
+
+**Verified**: unit tests check that the drafting prompt carries the variants' guidance for a Meta ad and not for any other post, and that the note appears only once a variant beyond A is written. Real output, checked by hand in a throwaway spec (one request): a Meta Feed Ad's Draft with Frank wrote all three captions and five headlines. A was about keeping chocolate, B the afternoon craving, C a launch; the headlines ran 24 to 34 characters, the offer was in each, and the reply said which caption took which angle. `copy-chat`, `checks`, `proofread`, `proofread-close`, `proofread-rules`, `design-direction`, `copy-variants`, `check-creative`, `wiifm` and `platform-templates` pass. Help is updated.
+
 ## A Meta ad's caption and headline variants (1.160.0)
 
 Decided directly, step two of three (Frank's checks and drafting of them after):

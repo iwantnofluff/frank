@@ -193,3 +193,23 @@ test("a check's pointers open Draft with Frank, and the draft follows the person
   assert.equal(pointersOpening(" Fix this. ", { caption: " Hi ", headline: "" }, two), "Fix this.\n\nMy draft:\n\nCaption:\nHi");
   assert.equal(pointersOpening("Fix this.", {}, two), "Fix this.");
 });
+
+test("a Meta ad's variants: Frank is told they're alternatives, each its own angle, every one in every draft", () => {
+  const meta = {
+    ...context,
+    formatLabel: "Meta Feed Ad",
+    fields: [
+      { key: "primary", label: "Caption A" },
+      { key: "primary_b", label: "Caption B" },
+      { key: "headline", label: "Headline A" },
+      { key: "headline_b", label: "Headline B" },
+    ],
+  };
+  const prompt = buildCopyChatPrompt(meta, [], {});
+  assert.match(prompt, /alternative versions of the ad's primary text/);
+  assert.match(prompt, /clearly different angle or hook/);
+  assert.match(prompt, /Write every one of them in every draft/);
+  assert.match(prompt, /"primary_b" \(Caption B\)/);
+  // Not for any other post.
+  assert.doesNotMatch(buildCopyChatPrompt(context, [], {}), /alternative versions/);
+});
