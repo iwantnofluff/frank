@@ -4388,6 +4388,11 @@ select.sort:hover {
 .vmenu-pop .vsel + .vsel {
   margin-left: 0;
 }
+/* Between a post's saved versions and a Meta ad's variants. */
+.vmenu-sep {
+  height: 1px;
+  background: var(--line);
+}
 /* The version a comment was made on, after its Public or Private pill
    (direct instruction): grey on the newest, red on an earlier one. */
 .cmt-f .vtag {

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.4",
+    date: "2026-12-11",
+    title: "Proofreading under the ad's copy",
+    changes: [
+      "On an ad, Frank's proofreading shows under Call to Action, after all its copy, rather than under Caption A.",
+      "Versions has a thin line between the saved versions and an ad's Caption and Headline.",
+    ],
+  },
+  {
     version: "1.160.3",
     date: "2026-12-11",
     title: "Variants in Versions",

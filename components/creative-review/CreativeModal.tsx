@@ -2345,6 +2345,8 @@ export function CreativeModal(props: CreativeModalProps) {
   // agency actually touched (a file picked, and/or copy fields, are each
   // independent — you don't have to choose one to work on at a time).
   const includesCopy = copyFieldSpecs.length > 0;
+  // The copy field the proofreading goes under: the last but Alt Text.
+  const proofreadAfter = Math.max(0, copyFieldSpecs.findLastIndex((f) => f.key !== "alt"));
   const variantsUnused = (
     <div className="field unused">
       <label>Caption A–C, Headline A–E</label>
@@ -3705,9 +3707,11 @@ export function CreativeModal(props: CreativeModalProps) {
                     />
                   )}
                 </div>
-                {/* What was saved, proofread (phase121), straight under the
-                    first field, the caption (direct instruction). */}
-                {i === 0 && (
+                {/* What was saved, proofread (phase121), under the last
+                    field before Alt Text: the caption on a post, Call to
+                    Action on an ad (direct instruction, 11 Dec 2026; it was
+                    always under the first). */}
+                {i === proofreadAfter && (
                 <ProofreadList
                   versionId={latestCopyVersion?.id}
                   current={draftFields}

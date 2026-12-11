@@ -110,10 +110,16 @@ export function VariantSelects({
       </div>
     );
   };
+  const caption_ = row("vCaption", "Caption", CAPTION_VARIANTS, caption, onCaption);
+  const headline_ = row("vHeadline", "Headline", HEADLINE_VARIANTS, headline, onHeadline);
+  if (!caption_ && !headline_) return null;
   return (
     <>
-      {row("vCaption", "Caption", CAPTION_VARIANTS, caption, onCaption)}
-      {row("vHeadline", "Headline", HEADLINE_VARIANTS, headline, onHeadline)}
+      {/* A thin line between the saved versions above and the variants
+          (direct instruction, 11 Dec 2026). */}
+      <div className="vmenu-sep" role="separator" />
+      {caption_}
+      {headline_}
     </>
   );
 }

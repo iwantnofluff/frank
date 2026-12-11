@@ -8040,6 +8040,14 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## A line between versions and variants in Versions; proofreading under Call to Action (1.160.4)
+
+Asked directly, after explaining the difference (Copy picks a saved version of all the copy; Caption and Headline pick which of that version's alternatives the phone shows). Versions now has a thin line between the saved versions (Creative, Copy and the rest) and a Meta ad's Caption and Headline, which come after it.
+
+Also asked directly: a copy version's proofreading sits under the last copy field before Alt Text, so Call to Action on an ad, rather than always under the first field. It had sat under Caption A, in the middle of an ad's fields. A post's caption is still followed by it, as Alt Text is its only other field.
+
+**Verified**: looked at Versions on a Meta ad with Caption B and Headline C written: Creative and Copy, the line, then Caption and Headline. Proofreading's place, read off the window in a throwaway spec with a suggestion seeded: a Meta Feed Ad's after Call to Action; an Instagram Post's after Caption, before Alt Text; a post that's both, after Call to Action. `copy-variants`, `proofread`, `proofread-close`, `proofread-rules` and `new-brief` pass.
+
 ## A Meta ad's variants picked in Versions; TG a large box again (1.160.3)
 
 Asked directly:
