@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.7",
+    date: "2026-12-11",
+    title: "Planner named once",
+    changes: ["In the left rail, a project whose name already ends with Planner (or Project) isn't given the word twice: PPC Planner reads PPC Planner."],
+  },
+  {
     version: "1.160.6",
     date: "2026-12-11",
     title: "Play shown until played",

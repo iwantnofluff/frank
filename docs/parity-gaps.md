@@ -8040,6 +8040,12 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## A project's name in the rail, the word not repeated (1.160.7)
+
+Reported directly: the left rail names a project's table "<name> Planner" (or "<name> Project"), so a project called "PPC Planner" read "PPC Planner Planner". A name that already ends with the word now isn't given it again: "PPC Planner" reads "PPC Planner", and a project named just "Planner", "Planner". The word still always shows, as a long name stops at two lines.
+
+**Verified**: in the app, "E2E Test Project" read "E2E Test Project Planner" as before; renamed "PPC Planner", it read "PPC Planner". Checked "PPC Planner", "Planner", "Test5", "Spring Planners" and a double space against the rule.
+
 ## Play shown on a phone until the video is first played (1.160.6)
 
 Asked directly, after 1.160.5's flash: on a phone, the middle Play now stays on a video until it's first played, so it's clear the video plays. From the first tap it flashes and fades as in 1.160.5. A computer is as before, showing it on hover.

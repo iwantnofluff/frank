@@ -92,6 +92,10 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
   const projectId = knownProject ?? keptProject.id;
   const delivery = knownDelivery ?? keptProject.delivery;
   const projectName = knownProjectName ?? keptProject.name;
+  // "Test5 Planner", "Test5 Project": the word after the name, unless the
+  // name already ends with it ("PPC Planner").
+  const railWord = delivery === "continuous" ? "Project" : "Planner";
+  const railName = projectName?.replace(new RegExp(`(^|\\s+)${railWord}$`, "i"), "") ?? null;
 
   // Named for the client (direct instruction): "Casa Carigar Settings".
   const { data: clientRow } = useClientDetail(clientId ?? "");
@@ -129,10 +133,12 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
           // The project by name (direct instruction): "Test5 Planner" for
           // a Content Planner, "Test5 Project" for a Project. A long name
           // stops at two lines; Planner or Project always shows.
-          label={delivery === "continuous" ? (projectName ? `${projectName} Project` : "Project") : `${projectName ?? "Content"} Planner`}
+          // A name that already ends with the word ("PPC Planner") isn't
+          // given it twice (reported directly, 11 Dec 2026).
+          label={railName ? `${railName} ${railWord}` : projectName ? railWord : delivery === "continuous" ? "Project" : "Content Planner"}
           labelNode={
             <>
-              <span className="rlab-name">{projectName ?? "\u00a0"}</span> {delivery === "continuous" ? "Project" : "Planner"}
+              <span className="rlab-name">{railName || "\u00a0"}</span> {railWord}
             </>
           }
           icon={CalendarIcon}
