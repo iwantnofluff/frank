@@ -167,6 +167,48 @@ export function useEditSharedComment(token: string, passcode: string | null) {
   });
 }
 
+// A guest deletes their own comment (phase215, decided directly 11 Dec
+// 2026), with the key it was made with, as editing; gone from the list at
+// once, put back if it isn't deleted. Replies to it stay.
+export function useDeleteSharedComment(token: string, passcode: string | null) {
+  const queryClient = useQueryClient();
+  const keys = useGuestEditKeysStore((s) => s.keys);
+
+  return useMutation({
+    mutationFn: async (commentId: string) => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("delete_shared_comment", {
+        p_token: token,
+        p_passcode: passcode,
+        p_comment_id: commentId,
+        p_edit_key: keys[commentId] ?? null,
+      });
+      if (error) throw error;
+      const result = data as ActionResult;
+      if (result.status !== "ok") throw new Error("Couldn't delete it");
+      return result;
+    },
+    onMutate: async (commentId) => {
+      await queryClient.cancelQueries({ queryKey: ["shared-review", token] });
+      const previous = queryClient.getQueriesData<SharedReviewData>({ queryKey: ["shared-review", token] });
+      queryClient.setQueriesData<SharedReviewData>({ queryKey: ["shared-review", token] }, (data) => {
+        if (!data || data.status !== "ok") return data;
+        return {
+          ...data,
+          creatives: data.creatives.map((c) => ({ ...c, comments: c.comments.filter((m) => m.id !== commentId) })),
+        };
+      });
+      return { previous };
+    },
+    onError: (_error, _input, context) => {
+      for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["shared-review", token] });
+    },
+  });
+}
+
 export function useSubmitSharedApproval(token: string, passcode: string | null) {
   const queryClient = useQueryClient();
 

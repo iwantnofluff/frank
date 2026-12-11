@@ -8058,6 +8058,35 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A project's star on its own page (1.163.0)
+
+Asked directly: a project's star after its name on its table's page too, as on its client's page. It shows on pointing at the heading, and always once starred. Starring or unstarring there updates the rail at once. Not on a phone, where the page shows its own heading and there's no rail. Not on an archived project, as on the client's page.
+
+**Verified**: on a project's page, the star stays hidden until the heading is pointed at, then shows. Starred, it stays lit and the rail lists the project. `rail-stars` now checks the lit star on a starred project's page, and starring and unstarring another from its heading. It passes, with `nav-rail`, `client-workspace`, `project-calendar` (its baseline unchanged), `narrow-window` and `continuous-calendar`. Once, in a throwaway check, the dev overlay showed a hydration warning on the heading. It didn't come back in two more runs, with or without this change, with zero warnings after loading, starring, switching to a phone and reloading.
+
+## Replies show their time; everyone deletes their own comments (1.163.0)
+
+Asked directly: replies need a date and time, and clients need to edit and delete their own comments, in Frank and on review links. Decided directly: a client's deleted comment leaves the team's replies standing, and team members who aren't Owners can delete their own too.
+- **Reply times:** each reply shows its date and time at the right of its name, as a comment does. This is on a post's page and in the team's comments on a review link. A guest's list on a review link already showed every comment's time, replies included.
+- **Editing:** nothing changed. A signed-in client already edited their own (phase75). A guest edits from the browser they posted from, while the post is at Client Review.
+- **Deleting your own:** anyone, client or team, deletes a comment or reply they wrote (phase215, which loosens `comments_delete_owners_only` to "its author or an Owner"). The comment alone goes. If it had replies, the thread shows "Comment deleted" with its time, the replies under it, and Reply and Resolve still there. The dialog says the replies stay. Owners still delete anyone's comment, and its replies go with it (phase97), unchanged.
+- **Guests:** on a review link, a guest deletes their own comment from the browser that posted it, while the post is at Client Review, as with editing. `delete_shared_comment` checks the comment's edit key, as `edit_shared_comment` does.
+- **Not done:** a review link's guest list is flat, with no threads, so a guest's deleted comment simply leaves the list there; its replies still show. A deleted comment's words stay in the database, marked deleted, as an Owner's delete always left them.
+- **Open, not from this change:** `comment-mentions`' "a mention pops up … live" fails locally at the live pop-up, and fails the same with this work set aside. Not looked into yet.
+
+**Verified**: phase215 rehearsed on staging, then applied, and the local test database rebuilt. The new `comment-delete-own` tests each run through real sessions:
+- A client deletes their own comment from the post's page. The team's reply stays under "Comment deleted", and the database shows the comment deleted and the reply not. The client has no Delete on the team's reply and can't delete it directly.
+- An Admin deletes their own comment, gets no Delete on a client's, and the database refuses them with "Only its author or an Owner can delete a comment".
+- A guest deletes their own comment on a review link. Another browser gets no Delete, and a made-up key is refused.
+
+`comment-delete` and `comment-resolve` were updated to the new rule: an Admin now has Delete on their own reply. The `comment-visibility` baseline was regenerated after its diff showed only Delete added to the staff's own comments. Screenshots of the post's page at 1440 and on a phone, and a guest's comment on a phone, looked right: the reply time sits at the right, dropping under the name on a phone when the line is full. The other comment and review-link specs (`comment-edit`, `comment-for-client`, `comment-from`, `comment-slack-tick`, `comments-open-newest`, `review-link-help`, `review-link-pins`, `shared-review-account`, `shared-review-brief`, `shared-review-public`, `live-comments`, `mobile-post`, `user-rights`, `carousel`, `creative-review`) pass, along with the unit tests.
+
+## Planned Date in the post window's changed-meanwhile note (1.163.0)
+
+Found after 1.162.0: when someone else saves a post while it's open, the window lists what they changed. That list still called the planned date "Live date" for a Content Planner post and "Publish" for an Other Content one. Both now read "Planned Date". "Live date" was misleading beside the separate Live Date field.
+
+**Verified**: type-checked. No spec asserts on either label.
+
 ## The client page's star 2px lower (1.162.1)
 
 Asked directly after 1.162.0: the star after a project's name on its client's page sits 2px lower than 1.162.0 put it, 3px above the name's middle where it was 5px. The row's layout is unchanged.

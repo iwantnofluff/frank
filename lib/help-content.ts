@@ -538,7 +538,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Every project of yours, each in a table by month, with Table and Calendar views, and each post's own page.",
           "You comment as yourself, with your photo.",
           "Comment in Concept as well as Client Review: Approve Concept on a post's concept, and Approve when it's in Client Review if your agency lets you approve.",
-          "Pin a spot on the artwork, mark an area, or select words in the caption to comment on just those. Reply, edit, and resolve your own comments, and filter them.",
+          "Pin a spot on the artwork, mark an area, or select words in the caption to comment on just those. Reply, edit, delete and resolve your own comments, and filter them. Deleting your own leaves any replies under it, marked Comment deleted; Owners can delete anyone's, replies and all.",
           "Give feedback straight from the table, in its Client Feedback column.",
           "Read your brand's Knowledge (Discovery and Strategy) and its Strategy Overview on your client's page.",
           "Search for a project or page, and set your photo in My Profile.",
@@ -858,7 +858,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         items: [
           "Only while a post is in Concept or Client Review. At any other stage the comments panel isn't there.",
           "Always Public. They never see Private comments, and have no Private filter, On behalf of or @mentions.",
-          "They pin a spot, mark an area, select caption words, comment at a video's moment, reply, and edit and resolve their own comments.",
+          "They pin a spot, mark an area, select caption words, comment at a video's moment, reply, and edit, delete and resolve their own comments.",
           "Approve Concept while a post is in Concept, and Approve while it's in Client Review, unless [the client's Preferences](client:/settings/preferences) say the agency approves. Each leaves a comment in their name: Client Approved Concept, or Client Approved.",
           "Their name shows with the client's, such as Parth Dogra (Casa Carigar), and in Slack as the client's.",
         ],

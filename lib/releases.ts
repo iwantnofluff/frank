@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.163.0",
+    date: "2026-12-11",
+    title: "Delete your own comments",
+    changes: [
+      "Anyone can delete their own comment or reply, clients included; replies to it stay, under Comment deleted. Owners still delete anyone's, replies and all.",
+      "On a review link, a guest deletes their own comment from the browser they posted it from, while the post is in Client Review.",
+      "Replies show their date and time, as comments do.",
+      "A project's star shows after its name on its own page too: on hover, and always once starred.",
+      "When someone else saves a post you have open, the change to its date reads Planned Date.",
+    ],
+  },
+  {
     version: "1.162.1",
     date: "2026-12-11",
     title: "Star sits lower",

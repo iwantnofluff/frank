@@ -3,8 +3,9 @@ import { test, expect, APP_URL } from "./fixtures";
 
 // Deleting comments (phase97, direct instruction): the Primary Owner and
 // Owners delete anyone's comment, their team's or a client's, and its
-// replies go with it (decided directly). Nobody else can, in the page or
-// the database.
+// replies go with it (decided directly). Anyone else deletes only their
+// own (phase215, comment-delete-own.spec.ts), in the page and the
+// database.
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -30,7 +31,7 @@ async function comment(c: SupabaseClient, agencyId: string, creativeId: string, 
 const deletedAt = async (id: string) => (await admin.from("comments").select("deleted_at").eq("id", id).single()).data!.deleted_at;
 const tryDelete = (c: SupabaseClient, id: string) => c.from("comments").update({ deleted_at: new Date().toISOString() }).eq("id", id).select("id");
 
-test("an Owner deletes a client's comment and its replies; nobody else can", async ({ page, frank }) => {
+test("an Owner deletes a client's comment and its replies; nobody else can delete someone else's", async ({ page, frank }) => {
   test.setTimeout(120_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const setRole = (role: string) =>
@@ -44,24 +45,23 @@ test("an Owner deletes a client's comment and its replies; nobody else can", asy
   const reply = await comment(staff, frank.agencyId, frank.creativeId, "Team says on it", theirs);
   const ours = await comment(staff, frank.agencyId, frank.creativeId, "Team note to keep");
 
-  // An Admin, a client and a User are refused by the database.
-  for (const [who, c] of [["Admin", staff], ["client", client]] as const) {
-    const r = await tryDelete(c, who === "client" ? theirs : ours);
-    expect(r.error?.message ?? "", `${who} refused`).toContain("Only Owners can delete a comment");
-  }
+  // An Admin and a User are refused the client's by the database; the
+  // client can't reach the team's at all.
+  expect((await tryDelete(staff, theirs)).error?.message ?? "", "Admin refused").toContain("Only its author or an Owner can delete a comment");
+  expect((await tryDelete(client, ours)).data ?? [], "client refused").toHaveLength(0);
   const { data: m } = await setRole("user");
   await admin.from("staff_client_access").insert({ membership_id: m!.id, client_id: frank.clientId });
-  expect((await tryDelete(staff, ours)).error?.message ?? "").toContain("Only Owners can delete a comment");
+  expect((await tryDelete(staff, theirs)).error?.message ?? "").toContain("Only its author or an Owner can delete a comment");
   expect(await deletedAt(ours)).toBeNull();
   expect(await deletedAt(theirs)).toBeNull();
 
-  // An Admin's page offers no Delete.
+  // An Admin's page offers no Delete on the client's comment.
   await setRole("admin");
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   const card = page.locator(`#cmt-${theirs}`);
   await expect(card).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("button", { name: /^Delete (comment|reply)$/ })).toHaveCount(0);
+  await expect(card.getByRole("button", { name: "Delete comment" })).toHaveCount(0);
 
   // An Owner deletes the client's comment; its reply goes too.
   await setRole("owner");

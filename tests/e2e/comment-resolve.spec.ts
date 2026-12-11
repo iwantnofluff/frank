@@ -78,16 +78,16 @@ test("a reply's Edit and Delete sit at its right, and go while its thread is res
   await card.locator(".replybox").getByRole("button", { name: "Reply" }).click();
   const reply = card.locator(".reply", { hasText: "The reply" });
   const acts = reply.locator(".reply-acts");
-  // Edit (Delete is an Admin's, and this is a team User), at the reply's right.
-  await expect(acts.getByRole("button")).toHaveText(["Edit"]);
+  // Edit and Delete, their own (phase215), at the reply's right.
+  await expect(acts.getByRole("button")).toHaveText(["Edit", "Delete"]);
   const r = (await reply.boundingBox())!;
-  const edit = (await acts.getByRole("button", { name: "Edit comment" }).boundingBox())!;
-  expect(r.x + r.width - (edit.x + edit.width)).toBeLessThan(4);
+  const del = (await acts.getByRole("button", { name: "Delete reply" }).boundingBox())!;
+  expect(r.x + r.width - (del.x + del.width)).toBeLessThan(4);
 
   // Resolved: none on its replies; Reopen brings them back.
   await card.getByRole("button", { name: "Resolve" }).click();
   await expect(card).toHaveClass(/resolved/);
   await expect(reply.getByRole("button")).toHaveCount(0);
   await card.getByRole("button", { name: "Reopen" }).click();
-  await expect(acts.getByRole("button")).toHaveText(["Edit"]);
+  await expect(acts.getByRole("button")).toHaveText(["Edit", "Delete"]);
 });

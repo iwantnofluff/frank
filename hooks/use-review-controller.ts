@@ -13,6 +13,7 @@ import {
   useSubmitSharedApproval,
   useSubmitSharedRequestChanges,
   useEditSharedComment,
+  useDeleteSharedComment,
 } from "./use-shared-actions";
 import { useGuestIdentityStore } from "@/store/guest-identity-store";
 import { postFormats } from "@/lib/formats";
@@ -86,6 +87,7 @@ export function useReviewController(token: string) {
   const submitRequestChanges = useSubmitSharedRequestChanges(token, passcode);
   // A guest's own comment, edited (phase75).
   const editComment = useEditSharedComment(token, passcode);
+  const deleteComment = useDeleteSharedComment(token, passcode);
 
   // The list's sections (review-group.ts): the posts this link was made for
   // first (direct instruction: the link opened on another post waiting for
@@ -231,6 +233,7 @@ export function useReviewController(token: string) {
     approve,
     requestChanges,
     editComment,
+    deleteComment,
     posting: submitComment.isPending,
     approving: submitApproval.isPending,
     requestingChanges: submitRequestChanges.isPending,

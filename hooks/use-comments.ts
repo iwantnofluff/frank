@@ -34,6 +34,9 @@ export interface CommentRow {
   // the agency's team, or the client — its people, or a guest on a review
   // link.
   from: "agency" | "client";
+  // Deleted by its author with replies under it (phase215): shown as
+  // "Comment deleted", its replies kept.
+  deleted?: boolean;
 }
 
 export function useComments(creativeId: string) {
@@ -93,6 +96,49 @@ export function useComments(creativeId: string) {
       })) as unknown as CommentRow[];
     },
     enabled: !!creativeId,
+  });
+}
+
+// The comments, deleted by their authors, that replies still sit under
+// (phase215, decided directly 11 Dec 2026): what a thread needs to show as
+// "Comment deleted", not its words or who wrote it. Under the post's
+// comments' key, so whatever reloads those reloads these.
+export function useDeletedThreadHeads(creativeId: string, ids: string[]) {
+  return useQuery({
+    queryKey: ["comments", creativeId, "deleted-heads", ids],
+    queryFn: async (): Promise<CommentRow[]> => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("comments")
+        .select("id, visibility, creative_version_id, resolved_at, created_at")
+        .in("id", ids)
+        .is("parent_id", null)
+        .not("deleted_at", "is", null);
+      if (error) throw error;
+      return (data ?? []).map((r) => ({
+        id: r.id as string,
+        parent_id: null,
+        author_id: null,
+        guest_name: null,
+        body: "",
+        visibility: r.visibility as CommentRow["visibility"],
+        anchor: null,
+        creative_version_id: (r.creative_version_id as string | null) ?? null,
+        copy_version_id: null,
+        voiceover_version_id: null,
+        slide_text_version_id: null,
+        resolved_at: (r.resolved_at as string | null) ?? null,
+        created_at: r.created_at as string,
+        edited_at: null,
+        mentions: [],
+        for_client: false,
+        client_source: null,
+        author: null,
+        from: "client",
+        deleted: true,
+      }));
+    },
+    enabled: !!creativeId && ids.length > 0,
   });
 }
 

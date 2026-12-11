@@ -1272,10 +1272,10 @@ function briefChanges(
   if (!same(opened.reference_urls ?? [], theirs.referenceUrls)) out.push("References");
   if ((opened.slide_count ?? null) !== storedSlideCount(theirs.slideCount)) out.push(`Slides: ${theirs.slideCount ?? "none"}`);
   if (!same(opened.sizes ?? {}, theirs.sizes)) out.push("Sizes");
-  if ((opened.scheduled_at ?? null) !== theirs.scheduledAt) out.push(`Live date: ${day(theirs.scheduledAt)}`);
+  if ((opened.scheduled_at ?? null) !== theirs.scheduledAt) out.push(`Planned Date: ${day(theirs.scheduledAt)}`);
   if ((opened.destination ?? null) !== theirs.destination) out.push("Where it goes");
   if ((opened.due_on ?? null) !== theirs.dueOn) out.push(`Due: ${day(theirs.dueOn)}`);
-  if ((opened.publish_on ?? null) !== theirs.publishOn) out.push(`Publish: ${day(theirs.publishOn)}`);
+  if ((opened.publish_on ?? null) !== theirs.publishOn) out.push(`Planned Date: ${day(theirs.publishOn)}`);
   return out;
 }
 

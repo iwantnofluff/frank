@@ -29,7 +29,7 @@ import { useCreative } from "@/hooks/use-creative";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { useComments, type CommentRow } from "@/hooks/use-comments";
+import { useComments, useDeletedThreadHeads, type CommentRow } from "@/hooks/use-comments";
 import { useCreateComment } from "@/hooks/use-create-comment";
 import { useToggleCommentResolved } from "@/hooks/use-toggle-comment-resolved";
 import { useEditComment } from "@/hooks/use-edit-comment";
@@ -460,6 +460,7 @@ function CommentCard({
   onToggleVisibility,
   onEdit,
   onDelete,
+  canDelete,
   photos,
   fromName,
   versionTag = null,
@@ -492,9 +493,10 @@ function CommentCard({
   onToggleVisibility: (commentId: string, next: "private" | "public") => void;
   // Your own comment's new words (phase75).
   onEdit: (commentId: string, body: string, mentions?: string[]) => Promise<unknown>;
-  // Owners and the Primary Owner (phase97): asks first; a thread's
-  // replies go with it.
-  onDelete?: (comment: CommentRow, replyCount: number) => void;
+  // Asks first. Owners and the Primary Owner, anyone's (phase97), a
+  // thread's replies going with it; anyone, their own (phase215).
+  onDelete: (comment: CommentRow, replyCount: number) => void;
+  canDelete: (comment: CommentRow) => boolean;
   photos: Record<string, string> | undefined;
   // The agency's or the client's name, for after a comment's author.
   fromName: (c: CommentRow) => string | null;
@@ -528,22 +530,30 @@ function CommentCard({
       onClick={thread.anchor || selectable ? onSelect : undefined}
       style={thread.anchor || selectable ? { cursor: "pointer" } : undefined}
     >
-      <div className="cmt-h">
-        <PersonAvatar
-          className="who"
-          style={{ background: avatarColour(authorName) }}
-          initials={initialsOf(authorName)}
-          photoUrl={who.photo && thread.author?.avatar_asset_id ? photos?.[thread.author.avatar_asset_id] : null}
-          hasPhoto={who.photo}
-        />
-        <b>
-          {authorName}
-          {who.after}
-        </b>
-        <CommentWhen iso={thread.created_at} date={formatWhen(thread.created_at)} />
-      </div>
+      {thread.deleted ? (
+        // Deleted by its author, its replies kept (phase215).
+        <div className="cmt-h">
+          <i className="cmt-deleted">Comment deleted</i>
+          <CommentWhen iso={thread.created_at} date={formatWhen(thread.created_at)} />
+        </div>
+      ) : (
+        <div className="cmt-h">
+          <PersonAvatar
+            className="who"
+            style={{ background: avatarColour(authorName) }}
+            initials={initialsOf(authorName)}
+            photoUrl={who.photo && thread.author?.avatar_asset_id ? photos?.[thread.author.avatar_asset_id] : null}
+            hasPhoto={who.photo}
+          />
+          <b>
+            {authorName}
+            {who.after}
+          </b>
+          <CommentWhen iso={thread.created_at} date={formatWhen(thread.created_at)} />
+        </div>
+      )}
       {thread.anchor && <AnchorBadge anchor={thread.anchor} />}
-      <CommentBody
+      {!thread.deleted && <CommentBody
         body={thread.body}
         editedAt={thread.edited_at}
         editing={editingId === thread.id}
@@ -551,7 +561,7 @@ function CommentCard({
         onSave={(body, mentions) => onEdit(thread.id, body, mentions)}
         mentions={thread.mentions}
         team={team}
-      />
+      />}
 
       {/* Public or Private at the left, Reply first of the actions on the
           right (direct instruction). */}
@@ -559,7 +569,7 @@ function CommentCard({
         <VisibilityTag
           visibility={thread.visibility}
           isStaff={isStaff}
-          fixed={onVoThread || !!thread.resolved_at}
+          fixed={onVoThread || !!thread.resolved_at || !!thread.deleted}
           onToggle={() =>
             onToggleVisibility(thread.id, thread.visibility === "private" ? "public" : "private")
           }
@@ -593,7 +603,7 @@ function CommentCard({
               Resolve
             </button>
           )}
-          {onDelete && (
+          {!thread.deleted && canDelete(thread) && (
             <button
               type="button"
               aria-label="Delete comment"
@@ -623,18 +633,23 @@ function CommentCard({
                   hasPhoto={replyWho.photo}
                 />
                 <div className="rb">
-                  <b>
-                    {replyAuthor}
-                    {replyWho.after}
-                  </b>
-                  <VisibilityTag
-                    visibility={r.visibility}
-                    fixed={onVoThread || !!thread.resolved_at}
-                    isStaff={isStaff}
-                    onToggle={() =>
-                      onToggleVisibility(r.id, r.visibility === "private" ? "public" : "private")
-                    }
-                  />
+                  {/* Its name, pill and, at the right, when it was made
+                      (direct instruction, 11 Dec 2026), as a comment's. */}
+                  <div className="reply-h">
+                    <b>
+                      {replyAuthor}
+                      {replyWho.after}
+                    </b>
+                    <VisibilityTag
+                      visibility={r.visibility}
+                      fixed={onVoThread || !!thread.resolved_at}
+                      isStaff={isStaff}
+                      onToggle={() =>
+                        onToggleVisibility(r.id, r.visibility === "private" ? "public" : "private")
+                      }
+                    />
+                    <CommentWhen iso={r.created_at} date={formatWhen(r.created_at)} />
+                  </div>
                   <CommentBody
                     body={r.body}
                     editedAt={r.edited_at}
@@ -647,12 +662,12 @@ function CommentCard({
                   {/* At the right, spaced as the comment's own (direct
                       instruction); none while the thread is resolved:
                       Reopen brings them back. */}
-                  {!thread.resolved_at && !r.id.startsWith("pending-") && (r.author_id === currentUserId || onDelete) && (
+                  {!thread.resolved_at && !r.id.startsWith("pending-") && (r.author_id === currentUserId || canDelete(r)) && (
                     <div className="reply-acts">
                       {r.author_id === currentUserId && editingId !== r.id && (
                         <EditCommentButton onClick={() => setEditingId(r.id)} />
                       )}
-                      {onDelete && (
+                      {canDelete(r) && (
                         <button
                           type="button"
                           aria-label="Delete reply"
@@ -819,7 +834,7 @@ export function CommentsPanel({
   const editComment = useEditComment(creativeId);
   const toggleVisibility = useToggleCommentVisibility(creativeId);
   const deleteComment = useDeleteComment(creativeId);
-  // The comment an Owner has asked to delete, and how many replies go too.
+  // The comment asked to delete, and how many replies it has.
   const [deleting, setDeleting] = useState<{ comment: CommentRow; replies: number } | null>(null);
 
   const [filter, setFilter] = useState<Filter>("all");
@@ -871,12 +886,24 @@ export function CommentsPanel({
     () => (isStaff ? (teamData ?? []).filter((t) => t.user_id !== currentUser?.id) : []),
     [isStaff, teamData, currentUser?.id],
   );
-  // Owners and the Primary Owner delete any comment (phase97).
-  const canDelete = isStaff && (membership?.role === "owner" || membership?.role === "primary_owner");
+  // Owners and the Primary Owner delete any comment (phase97), a thread's
+  // replies with it; anyone deletes their own (phase215), that alone.
+  const isOwner = isStaff && (membership?.role === "owner" || membership?.role === "primary_owner");
+  const canDelete = (c: CommentRow) => isOwner || (!!currentUser?.id && c.author_id === currentUser.id);
+
+  // Threads whose comment its author deleted, with replies still under it.
+  const orphanParents = useMemo(() => {
+    const all = comments ?? [];
+    const tops = new Set(all.filter((c) => c.parent_id === null).map((c) => c.id));
+    return [...new Set(all.map((c) => c.parent_id).filter((id): id is string => !!id && !tops.has(id)))].sort();
+  }, [comments]);
+  const { data: deletedHeads } = useDeletedThreadHeads(creativeId, orphanParents);
 
   const { threads, repliesByParent, openCount } = useMemo(() => {
     const all = comments ?? [];
-    const topLevel = all.filter((c) => c.parent_id === null);
+    const topLevel = [...all.filter((c) => c.parent_id === null), ...(deletedHeads ?? []).filter((d) => orphanParents.includes(d.id))].sort(
+      (a, b) => a.created_at.localeCompare(b.created_at),
+    );
     const repliesByParent = new Map<string, CommentRow[]>();
     for (const c of all) {
       if (c.parent_id) {
@@ -887,7 +914,7 @@ export function CommentsPanel({
     }
     const openCount = topLevel.filter((t) => !t.resolved_at).length;
     return { threads: topLevel, repliesByParent, openCount };
-  }, [comments]);
+  }, [comments, deletedHeads, orphanParents]);
 
   const filtered = threads.filter((thread) => {
     const replies = repliesByParent.get(thread.id) ?? [];
@@ -987,7 +1014,8 @@ export function CommentsPanel({
               toggleVisibility.mutate({ commentId, visibility })
             }
             onEdit={(commentId, body, mentions) => editComment.mutateAsync({ commentId, body, mentions })}
-            onDelete={canDelete ? (comment, replies) => setDeleting({ comment, replies }) : undefined}
+            onDelete={(comment, replies) => setDeleting({ comment, replies })}
+            canDelete={canDelete}
           />
         ))}
       </div>
@@ -1111,16 +1139,22 @@ export function CommentsPanel({
       {deleting && (
         <ConfirmDialog
           title={deleting.comment.parent_id ? "Delete Reply?" : "Delete Comment?"}
-          message={`${deleting.comment.parent_id ? "this reply" : "this comment"} from ${deleting.comment.author?.name ?? deleting.comment.guest_name ?? "someone"}${
-            deleting.replies > 0 ? ` and its ${deleting.replies === 1 ? "reply" : `${deleting.replies} replies`}` : ""
-          } will be gone for everyone, here and on any review link. It can't be undone.`}
+          message={
+            isOwner
+              ? `${deleting.comment.parent_id ? "this reply" : "this comment"} from ${deleting.comment.author?.name ?? deleting.comment.guest_name ?? "someone"}${
+                  deleting.replies > 0 ? ` and its ${deleting.replies === 1 ? "reply" : `${deleting.replies} replies`}` : ""
+                } will be gone for everyone, here and on any review link. It can't be undone.`
+              : `Your ${deleting.comment.parent_id ? "reply" : "comment"} will be gone for everyone, here and on any review link${
+                  deleting.replies > 0 ? `. ${deleting.replies === 1 ? "Its reply stays" : "Its replies stay"}, under "Comment deleted"` : ""
+                }. It can't be undone.`
+          }
           confirmLabel="Delete"
           pendingLabel="Deleting…"
           isPending={deleteComment.isPending}
           error={deleteComment.error}
           errorFallback="Couldn't delete it"
           onConfirm={() =>
-            deleteComment.mutate(deleting.comment.id, {
+            deleteComment.mutate({ commentId: deleting.comment.id, withReplies: isOwner }, {
               onSuccess: () => {
                 if (highlightedCommentId === deleting.comment.id) onHighlight?.(null);
                 setDeleting(null);

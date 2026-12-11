@@ -3737,6 +3737,29 @@ a.fd-ref:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The name, then its star (direct instruction, 11 Dec 2026): shown on
+   hover, always once starred, as on its client's page. */
+.projhead-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.projhead-name .h1 {
+  min-width: 0;
+}
+.projhead-name .starbtn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+.projhead-name .starbtn svg {
+  width: 19px;
+  height: 19px;
+}
+.projhead-name:hover .starbtn {
+  opacity: 1;
+}
 .hdr-acts {
   flex-shrink: 0;
 }
@@ -6417,6 +6440,25 @@ select.sort:hover {
   font-size: 11.7px;
   font-weight: 600;
   margin-right: 5px;
+}
+/* A reply's name and pill, then when it was made at the right (direct
+   instruction, 11 Dec 2026), as a comment's header. */
+.reply-h {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.reply-h time {
+  font-size: 10.7px;
+  color: var(--muted);
+  margin-left: auto;
+  padding-left: 6px;
+  line-height: 18px;
+}
+/* A comment its author deleted, its replies kept (phase215). */
+.cmt-deleted {
+  font-size: 13px;
+  color: var(--muted);
 }
 .reply .rb p {
   font-size: 13.7px;
@@ -15062,6 +15104,11 @@ button.hbrand-add:hover {
 }
 .cedit-btn:hover {
   color: var(--action);
+}
+/* A guest's Edit and Delete, side by side (phase215). */
+.cedit-row {
+  display: flex;
+  gap: 10px;
 }
 
 /* Analytics: a number or column explained on hover or focus (direct

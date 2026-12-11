@@ -20,6 +20,8 @@ import { SplitButton } from "@/components/ui/SplitButton";
 import { errorMessage } from "@/lib/errors";
 import { matchesFilter, parseMonthParam, parseStatusesParam, POSTS_SHOWN, postMonths, type PostsShown } from "@/lib/post-filters";
 import { ProjectCalendarTable } from "@/components/project/ProjectCalendarTable";
+import { StarButton } from "@/components/project/StarButton";
+import { useStarredProjects } from "@/hooks/use-starred-projects";
 import { ContinuousCalendarTable } from "@/components/project/ContinuousCalendarTable";
 import { ProjectSettings } from "@/components/project/ProjectSettings";
 import { ProjectPanel, type ProjectPanelView } from "@/components/project/ProjectPanel";
@@ -44,6 +46,7 @@ export default function ProjectPage({
   useWarmUp(WINDOWS);
   const { id } = use(params);
   const { data: project, isLoading: projectLoading, error: projectError } = useProject(id);
+  const { data: stars } = useStarredProjects();
   const {
     data: creatives,
     isLoading: creativesLoading,
@@ -246,6 +249,9 @@ export default function ProjectPage({
         {/* On one line, the end of a long name cut short (direct instruction:
             it wrapped on a narrower window); in full on hover. */}
         <div className="projhead-t">
+          {/* Its star after the name (direct instruction, 11 Dec 2026), as
+              on its client's page: on hover, always once starred. */}
+          <div className="projhead-name">
           <h1 className="h1" title={project ? (project.delivery === "scheduled" ? `${project.clients?.name ?? "—"} — ${project.name}` : project.name) : undefined}>
             {/* The client, a thin vertical rule, then the project (direct
                 instruction). Screen readers hear a dash between them. */}
@@ -259,6 +265,10 @@ export default function ProjectPage({
               (project?.name ?? "Project")
             )}
           </h1>
+          {project && !project.archived_at && (
+            <StarButton projectId={project.id} name={project.name} starred={!!stars?.some((p) => p.id === project.id)} />
+          )}
+          </div>
           {(!project || project.delivery !== "scheduled") && (
             <p className="sub">
               {project?.clients?.name ?? "—"}
