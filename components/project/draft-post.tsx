@@ -6,6 +6,9 @@ import { useCreateCreative } from "@/hooks/use-create-creative";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { useProjectTeam } from "@/hooks/use-project-team";
+import { useProject } from "@/hooks/use-project";
+import { useProjectTypes } from "@/hooks/use-project-types";
+import { typeFormatCategories } from "@/lib/project-type-columns";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
 import { errorMessage } from "@/lib/errors";
@@ -64,6 +67,11 @@ export function useDraftPost({
   const { data: team } = useTeamMembers(agency?.agencyId);
   // Only the project's own team (direct instruction).
   const { data: projectTeam } = useProjectTeam(projectId);
+  // Its type's format categories (Paid Campaign's ads only, decided
+  // directly 11 Dec 2026).
+  const { data: project } = useProject(projectId);
+  const { data: projectTypes } = useProjectTypes();
+  const onlyCategories = typeFormatCategories(projectTypes?.find((t) => t.delivery === delivery && t.name === project?.type)?.columns);
   const [values, setValues] = useState<DraftPostValues>({
     name: "",
     format: DEFAULT_FORMAT,
@@ -129,6 +137,7 @@ export function useDraftPost({
     saving: createCreative.isPending,
     problem,
     delivery,
+    onlyCategories,
     team: (team ?? []).filter((m) => m.accepted_at && !m.removed_at && !!projectTeam?.includes(m.user_id)),
   };
 }
@@ -284,7 +293,9 @@ export function DraftField({
         <select className="ecell one" aria-label="Post type" value={values.format} onChange={(e) => set("format", e.target.value)}>
           <option value="">No format yet</option>
           {/* Only the formats this kind of project offers (lib/formats.ts). */}
-          {categoriesFor(draft.delivery).map((cat) => (
+          {categoriesFor(draft.delivery)
+            .filter((cat) => !draft.onlyCategories || draft.onlyCategories.includes(cat))
+            .map((cat) => (
             <optgroup key={cat} label={cat}>
               {formatsByCategory(cat).map((f) => (
                 <option key={f.id} value={f.id}>

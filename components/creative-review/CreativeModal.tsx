@@ -28,6 +28,7 @@ import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
 import { usePostLiveDate, useSetPostLiveDate } from "@/hooks/use-post-live-date";
+import { typeFormatCategories } from "@/lib/project-type-columns";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
 import {
@@ -1423,7 +1424,7 @@ export function CreativeModal(props: CreativeModalProps) {
   // The project's own fields (custom columns): on a new post kept until
   // it's made; on an existing one, its saved values, each saved again on
   // Update only if changed (phase96, direct instruction).
-  type CxValue = string | number | boolean | null;
+  type CxValue = string | number | boolean | string[] | null;
   const initialCx: Record<string, CxValue> = isCreate ? {} : ((props.creative.cx as Record<string, CxValue> | null) ?? {});
   const [cx, setCx] = useState<Record<string, CxValue>>(initialCx);
   const [savedCx, setSavedCx] = useState<Record<string, CxValue>>(initialCx);
@@ -2811,6 +2812,8 @@ export function CreativeModal(props: CreativeModalProps) {
               id="nbFmt"
               value={formats}
               delivery={delivery}
+              // Its project type's formats (Paid Campaign's ads only).
+              onlyCategories={typeFormatCategories(projectType?.columns)}
               allowEmpty={isCreate && !creativeId}
               onChange={(next) => {
                 setFormats(next);

@@ -21,7 +21,7 @@ export function useUpdateCreativeCx(projectId: string) {
     }: {
       creativeId: string;
       key: string;
-      value: string | number | boolean | null;
+      value: string | number | boolean | string[] | null;
     }) => {
       const supabase = createClient();
       // RLS silently returns zero rows (no error) for a blocked update —

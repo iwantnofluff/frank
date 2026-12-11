@@ -13,6 +13,9 @@ export type CustomColumnType =
   | "text"
   | "long_text"
   | "dropdown"
+  // Several of its options ticked at once (decided directly, 11 Dec 2026:
+  // Paid Campaign's Principles), kept as a list.
+  | "multi_select"
   | "status"
   | "checkbox"
   | "number"
@@ -26,8 +29,18 @@ export const COLUMN_TYPE_OPTIONS: { value: CustomColumnType; label: string }[] =
   { value: "number", label: "Number" },
   { value: "date", label: "Date" },
   { value: "dropdown", label: "Dropdown" },
+  { value: "multi_select", label: "Multiple Choice" },
   { value: "checkbox", label: "Checkbox" },
 ];
+
+// A project field's value: a Multiple Choice's is the options ticked.
+export type CxValue = string | number | boolean | string[] | null;
+
+// Whether a field's options are chosen from a list (Dropdown, Multiple
+// Choice, Status).
+export function hasOptions(type: CustomColumnType): boolean {
+  return type === "dropdown" || type === "multi_select" || type === "status";
+}
 
 export interface CustomColumnRow {
   id: string;

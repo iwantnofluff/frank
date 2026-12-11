@@ -22,12 +22,16 @@ export function FormatPicker({
   id,
   value,
   delivery,
+  onlyCategories = null,
   onChange,
   allowEmpty = false,
 }: {
   id?: string;
   value: string[];
   delivery: "scheduled" | "continuous";
+  // Its project type's (Paid Campaign's ad formats, decided directly 11
+  // Dec 2026); null for every category the project has.
+  onlyCategories?: string[] | null;
   onChange: (next: string[]) => void;
   // A new post's: the last one can be unticked too.
   allowEmpty?: boolean;
@@ -107,9 +111,14 @@ export function FormatPicker({
             {[
               {
                 cat: "No longer offered here",
-                list: formatsOffLimits(value, delivery).flatMap((fid) => formatById(fid) ?? []),
+                list: [
+                  ...formatsOffLimits(value, delivery),
+                  ...value.filter((fid) => onlyCategories && !formatsOffLimits([fid], delivery).length && !onlyCategories.includes(formatById(fid)?.category ?? "")),
+                ].flatMap((fid) => formatById(fid) ?? []),
               },
-              ...categoriesFor(delivery).map((cat) => ({ cat, list: formatsByCategory(cat) })),
+              ...categoriesFor(delivery)
+                .filter((cat) => !onlyCategories || onlyCategories.includes(cat))
+                .map((cat) => ({ cat, list: formatsByCategory(cat) })),
             ].map(({ cat, list }) => {
               const rows = list.filter((f) => !q || f.label.toLowerCase().includes(q));
               if (!rows.length) return null;

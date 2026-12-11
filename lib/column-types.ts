@@ -40,6 +40,7 @@ const CUSTOM_TYPES: Record<CustomColumnType, string> = {
   number: "Number",
   date: "Date",
   dropdown: "Dropdown",
+  multi_select: "Multiple Choice",
   checkbox: "Checkbox",
   status: "Status",
 };

@@ -43,7 +43,7 @@ export interface CreativeListRow {
   published_at: string | null;
   // When its artwork was removed after going live (phase60).
   artwork_removed_at: string | null;
-  cx: Record<string, string | number | boolean | null>;
+  cx: Record<string, string | number | boolean | string[] | null>;
   archived_at: string | null;
   lead: { name: string } | null;
   team: { id: string; name: string }[];

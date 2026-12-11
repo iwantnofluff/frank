@@ -18,7 +18,7 @@ export function CxValueCell({
   addLabel,
 }: {
   column: Pick<CustomColumnRow, "label" | "type" | "options">;
-  value: string | number | boolean | null | undefined;
+  value: string | number | boolean | string[] | null | undefined;
   // Its row's Read more (ClampText).
   expanded: boolean;
   onToggle: () => void;
@@ -35,6 +35,13 @@ export function CxValueCell({
     if (column.type === "date" && typeof value === "string") {
       const d = new Date(`${value}T00:00:00`);
       return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    }
+    // Multiple Choice: the options ticked, in their order (decided
+    // directly, 11 Dec 2026).
+    if (column.type === "multi_select") {
+      const picked = Array.isArray(value) ? value : [String(value)];
+      const labels = (column.options ?? []).filter((o) => picked.includes(o.value)).map((o) => o.label);
+      return labels.join(", ") || null;
     }
     if (column.type === "dropdown" || column.type === "status") {
       return (column.options ?? []).find((o) => o.value === value)?.label ?? String(value);

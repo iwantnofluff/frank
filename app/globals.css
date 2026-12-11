@@ -10818,6 +10818,13 @@ body.qcomment .m-bar .rv-account {
   box-sizing: border-box;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
 }
+/* A Multiple Choice field (CxCell): its options as chips, any ticked,
+   wrapping onto as many lines as they need. */
+.cxmulti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 /* A Meta ad's caption and headline variants, picked under the phone
    (VariantPicker, decided directly 11 Dec 2026): a row each, centred, its
    name then a chip per variant written. */

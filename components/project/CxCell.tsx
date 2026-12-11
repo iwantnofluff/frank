@@ -11,8 +11,8 @@ export function CxCell({
   readOnly = false,
 }: {
   column: CustomColumnRow;
-  value: string | number | boolean | null;
-  onSave: (value: string | number | boolean | null) => void;
+  value: string | number | boolean | string[] | null;
+  onSave: (value: string | number | boolean | string[] | null) => void;
   // The project table's own cell editing is staff-only in the prototype
   // (`if(cell&&MODE!=="client"){...startEdit...}`) — this mirrors that.
   readOnly?: boolean;
@@ -82,6 +82,34 @@ export function CxCell({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={() => onSave(draft === "" ? null : Number(draft))}
         />
+      </div>
+    );
+  }
+
+  // Multiple Choice: each option a chip, ticked on and off, saved as the
+  // list ticked (decided directly, 11 Dec 2026).
+  if (column.type === "multi_select") {
+    const picked = Array.isArray(value) ? value : typeof value === "string" && value ? [value] : [];
+    return (
+      <div className="cxmulti" onClick={stop} role="group" aria-label={column.label}>
+        {(column.options ?? []).map((o) => {
+          const on = picked.includes(o.value);
+          return (
+            <button
+              key={o.value}
+              type="button"
+              className="chip"
+              aria-pressed={on}
+              disabled={readOnly}
+              onClick={() => {
+                const next = on ? picked.filter((v) => v !== o.value) : [...picked, o.value];
+                onSave(next.length ? next : null);
+              }}
+            >
+              {o.label}
+            </button>
+          );
+        })}
       </div>
     );
   }

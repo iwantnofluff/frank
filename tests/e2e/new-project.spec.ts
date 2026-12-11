@@ -216,8 +216,9 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
     "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E",
     "WIIFM Direction", "Internal Feedback", "Client Feedback", "Team",
   ]);
-  await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Dropdown");
-  await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Large Text");
+  // Several Principles at once, TG one line (decided directly, 11 Dec 2026).
+  await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Multiple Choice");
+  await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Single Line Text");
 
   // Back to Social Media: its own columns again.
   await page.getByRole("button", { name: "Back" }).click();
@@ -234,7 +235,7 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   const projectId = page.url().split("/projects/")[1].split(/[?#]/)[0];
   const { data: cols } = await admin.from("custom_columns").select("id, label, type, options").eq("project_id", projectId).order("position");
   expect(cols!.map((c) => [c.label, c.type])).toEqual([
-    ["Product", "text"], ["Principles", "dropdown"], ["TG", "long_text"], ["Objective", "dropdown"], ["Funnel", "dropdown"],
+    ["Product", "text"], ["Principles", "multi_select"], ["TG", "text"], ["Objective", "dropdown"], ["Funnel", "dropdown"],
   ]);
   expect((cols!.find((c) => c.label === "Principles")!.options as unknown[]).length).toBe(19);
   const { data: proj } = await admin.from("projects").select("type, column_labels").eq("id", projectId).single();
@@ -273,4 +274,18 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   await page.getByRole("tab", { name: "Content" }).click();
   await expect(page.locator(".modal .msection-h", { hasText: "Copy" })).toBeVisible();
   await expect(page.locator('.modal [data-copy-field="primary_b"] > label')).toHaveText("Caption B");
+  // Its posts are offered ad formats alone (decided directly, 11 Dec 2026).
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await page.click("#nbFmt");
+  await expect(page.getByRole("dialog", { name: "Formats" }).locator('[role="group"]')).toHaveAttribute("aria-label", "Performance marketing");
+  await page.keyboard.press("Escape");
+  // Principles: several ticked, kept as the list ticked.
+  const principles = page.locator('.modal [role="group"][aria-label="Principles"]');
+  await principles.getByRole("button", { name: "Scarcity" }).click();
+  await principles.getByRole("button", { name: "Authority" }).click();
+  await expect(principles.locator('[aria-pressed="true"]')).toHaveText(["Authority", "Scarcity"]);
+  await page.locator(".modal").getByRole("button", { name: "Update", exact: true }).last().click();
+  await expect
+    .poll(async () => Object.values((await admin.from("creatives").select("cx").eq("id", post!.id).single()).data!.cx ?? {}).find(Array.isArray))
+    .toEqual(["scarcity", "authority"]);
 });

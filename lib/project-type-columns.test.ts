@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allColumns, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns } from "./project-type-columns.ts";
+import { allColumns, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories } from "./project-type-columns.ts";
 
 const BUILT_IN = ["time", "language", "creative", "type", "status", "postCopy", "lead"];
 
@@ -86,4 +86,14 @@ test("madeByType — a project's column the type gave it, by the key it was made
   assert.equal(madeByType("shoot_notes_m3x9b", added), true);
   assert.equal(madeByType("product_name_m3x9c", added), false);
   assert.equal(madeByType("product_m3x9a", undefined), false);
+});
+
+test("a type's format categories (Paid Campaign's ads alone): read, kept through its columns, else every one", () => {
+  const stored = { order: ["creative"], labels: {}, added: {}, removed: [], formatCategories: ["Performance marketing"] };
+  assert.deepEqual(typeFormatCategories(stored), ["Performance marketing"]);
+  assert.deepEqual(typeColumns(BUILT_IN, stored).formatCategories, ["Performance marketing"]);
+  assert.equal(typeFormatCategories({ order: [] }), null);
+  assert.equal(typeFormatCategories(null), null);
+  assert.equal(typeFormatCategories({ formatCategories: [] }), null);
+  assert.equal("formatCategories" in typeColumns(BUILT_IN, null), false);
 });

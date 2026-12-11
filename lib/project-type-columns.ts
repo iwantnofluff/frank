@@ -6,7 +6,7 @@
 // of them ticked, choosing there which it shows. Pure, so it's tested on
 // its own.
 
-export type DraftColumnType = "text" | "long_text" | "number" | "date" | "dropdown" | "checkbox" | "status";
+export type DraftColumnType = "text" | "long_text" | "number" | "date" | "dropdown" | "multi_select" | "checkbox" | "status";
 
 export interface DraftColumn {
   label: string;
@@ -23,6 +23,9 @@ export interface TypeColumns {
   labels: Record<string, string>;
   added: Record<string, DraftColumn>;
   removed: string[];
+  // The format categories its posts are offered, if not every one
+  // (decided directly, 11 Dec 2026: Paid Campaign's ad formats only).
+  formatCategories?: string[];
 }
 
 // A new project's Columns step: the type's columns, which are ticked.
@@ -84,7 +87,18 @@ export function typeColumns(builtInKeys: string[], stored: unknown): TypeColumns
   for (const [k, v] of Object.entries(s.labels && typeof s.labels === "object" ? s.labels : {})) {
     if (builtInKeys.includes(k) && typeof v === "string" && v.trim()) labels[k] = v.trim();
   }
-  return { order, labels, added, removed };
+  const formatCategories = typeFormatCategories(stored);
+  return { order, labels, added, removed, ...(formatCategories ? { formatCategories } : {}) };
+}
+
+// The format categories a type's posts are offered, or null for every one
+// its kind of project has.
+export function typeFormatCategories(stored: unknown): string[] | null {
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return null;
+  const cats = (stored as { formatCategories?: unknown }).formatCategories;
+  if (!Array.isArray(cats)) return null;
+  const out = cats.filter((c): c is string => typeof c === "string" && !!c.trim());
+  return out.length ? out : null;
 }
 
 // A new project of the type: all its columns, every one ticked (decided

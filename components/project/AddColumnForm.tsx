@@ -21,8 +21,9 @@ export function AddColumnForm({ onAdd }: { onAdd: (column: ColumnSpec) => Promis
   const [optionsText, setOptionsText] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const options = type === "dropdown" ? parseOptions(optionsText) : null;
-  const ready = !!label.trim() && (type !== "dropdown" || (options?.length ?? 0) > 0);
+  const listed = type === "dropdown" || type === "multi_select";
+  const options = listed ? parseOptions(optionsText) : null;
+  const ready = !!label.trim() && (!listed || (options?.length ?? 0) > 0);
 
   function reset() {
     setLabel("");
@@ -79,7 +80,7 @@ export function AddColumnForm({ onAdd }: { onAdd: (column: ColumnSpec) => Promis
           </option>
         ))}
       </select>
-      {type === "dropdown" && (
+      {listed && (
         <input
           className="bin one"
           aria-label="Options"

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.2",
+    date: "2026-12-11",
+    title: "Paid Campaign, tidied",
+    changes: [
+      "A Paid Campaign post can have several Principles. Any project can add a Multiple Choice field of its own.",
+      "TG is one line, and a Paid Campaign post's Format offers ad formats only.",
+      "The separate Headline field on Paid Campaign projects made earlier is gone, its text moved into each post's Headline A (or the next free headline), and Ad Copy is hidden there.",
+    ],
+  },
+  {
     version: "1.160.1",
     date: "2026-12-11",
     title: "Frank and the variants",

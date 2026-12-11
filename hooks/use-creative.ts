@@ -43,7 +43,7 @@ export interface CreativeRow {
   // When its artwork was removed after going live (phase60).
   artwork_removed_at: string | null;
   // The table's own fields (Funnel, Notes for Designer, custom columns).
-  cx: Record<string, string | number | boolean | null> | null;
+  cx: Record<string, string | number | boolean | string[] | null> | null;
   // When it last changed, and who by (phase82): a save checks it still
   // matches what was opened, so nobody's changes are silently undone.
   updated_at: string;

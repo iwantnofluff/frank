@@ -19,7 +19,7 @@ export interface CreateCreativeInput {
   slideCount: number | null; // carousels only
   // A size for each format, where not its default (phase139).
   sizes?: FormatSizes;
-  cx: Record<string, string | number | boolean | null>;
+  cx: Record<string, string | number | boolean | string[] | null>;
   // Exactly one side is meaningful, matching the project's delivery —
   // the caller decides which, this hook doesn't guess.
   scheduledAt: string | null;

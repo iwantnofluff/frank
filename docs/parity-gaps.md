@@ -8040,6 +8040,21 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## Paid Campaign tidied: several Principles, TG one line, ad formats only (1.160.2)
+
+Reported directly, on a PPC Planner made under 1.159.0's default:
+- **Several Principles:** a new project field type, Multiple Choice (phase210), where any number of its options can be ticked. It's kept in `creatives.cx` as the list ticked, so there's no new storage, only the type. In the window its options are chips, ticked on and off. The table lists the ticked ones, comma-separated. Add Column offers it for any project's own field. Paid Campaign's Principles uses it, and every existing Paid Campaign project's Principles was changed to it, a value it had kept as its first tick (phase211).
+- **TG on one line:** Paid Campaign's TG is Single Line Text, in the default and in every existing Paid Campaign project. Its words are kept.
+- **Ad formats only:** a Paid Campaign post's Format, in its window and in the table's new-post row, offers the Performance marketing formats alone. That's set on the type (`formatCategories` in its columns, decided directly: on the type, not fixed to its name) and kept when Column Management saves it. Formats a post already has outside them show under "No longer offered here", to untick.
+- **The separate Headline:** a project made before the variants (1.160.0) kept its type's old Headline field, which then showed under Other Fields. Decided directly: each post's text in it moved into its latest copy's first empty headline, A to E, with a copy version made where it had none, and the field was removed. A project with a post that had no headline free would have kept it; none did. Ad Copy, which Caption A–C and Headline A–E replaced, was hidden in those tables.
+
+**Verified**: phase210 and phase211 rehearsed on staging, then applied. Its one older Paid Campaign project had Principles moved to Multiple Choice with "anchoring" kept as its tick, TG on one line with "Homeowners" kept, its Headline "Hello world" moved into the post's Headline A and the field gone, and Ad Copy hidden. All 17 Paid Campaign types took the new default. In the app, on a new Paid Campaign project:
+- the Columns step listed Principles as Multiple Choice and TG as Single Line Text;
+- Add Principles opened the window, Scarcity and Authority ticked and saved as a list, and the row showed both;
+- TG was a line, and Format offered Performance marketing alone.
+
+On live, before the push: phase210 applied; phase211 rehearsed, then applied. Its three Paid Campaign projects' posts are all Meta ads, so hiding Ad Copy hides nothing their variants don't show. N'Chant Ad Copy Master's 10 and PPC Planner's 5 old Headline values each found a free headline, and no old Headline field is left. All 6 Paid Campaign types took the new default. `new-project` now checks all of that in its Paid Campaign test. Unit tests cover the type's format categories, kept through its columns. `project-types`, `copy-variants`, `live-date`, `new-brief`, `table-columns`, `window-table-sync` and `quick-add-row` pass.
+
 ## Frank's drafting and checks of a Meta ad's variants (1.160.1)
 
 Step three of three (decided directly). The variants already reached every AI feature as copy fields. Now Frank is told what they are.
