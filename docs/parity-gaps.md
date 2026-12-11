@@ -8040,6 +8040,22 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## Starred projects on the rail, with their client's name (1.161.0)
+
+Decided directly:
+- **The client's name:** every project on the left rail shows its client's name above its own, in small grey capitals on one line, ending in "…" if long. The name and Planner or Project are as before. The full name is in its tooltip.
+- **Stars:** first built as pins, then changed (decided directly) to stars. On a client's page, a star shows after a project's name on hover: outlined, filled in Frank's amber once starred, and then always shown there. The star doesn't open the project; the row's own click does. Pointing at a project on the rail shows its star in the corner too, to star or unstar it there. Starred projects sit below a thin separator on the rail, in the order starred, wherever you are in the workspace. The project you're on shows above the line only when it isn't starred; when it is, it's lit in the starred list. Up to 8 show, then the list scrolls (decided directly, over a hard cap). The star is drawn in the app, a plain five-pointed one, as the prototype has none; it can be swapped for a supplied icon.
+- **Who sees a star:** each person's own. The new table, `starred_projects` (phase213), has a row per person and project. Its workspace comes from the project by trigger, never from the caller. RLS lets a person read and add only their own, for projects they can see in this workspace (`visible_project_ids`), and delete only their own. A project taken off them, or archived, drops out of the list; deleting the project or the person takes the star with it. It's in both test sweeps (sweep.ts and `e2e_sweep_agency`), before projects. phase213 first ran on staging as `pinned_projects`; that table, with one test row, was dropped there for the renamed one.
+
+The stars are read in the browser, so on a fresh load they appear a moment after the rest of the rail; 287ms in a local measurement. The page's client and project are read on the server, as before.
+
+**Verified**: phase213 applied on staging as `starred_projects`, and `e2e_sweep_agency` updated there; local test database rebuilt. On live, rehearsed and applied before the push (the table and its 3 policies). A new `rail-stars.spec.ts` covers:
+- on a client's page, the star hidden until the row's hovered, starred by a click that stays on the page, filled and pressed;
+- the project then below the rail's separator with its client's name, and on its own page lit there and not above the line;
+- another project above the line with the starred one below, in that order, then unstarring on the rail, which takes it and the separator away.
+
+Signed in for real, the team's own star is read back. A client sees none of it, can't make one for the team (refused), and can't remove it (0 rows). `nav-rail` (titles now with the client's name), `mobile-shell` and `frank-tour` pass. `client-workspace.png` matches as it was: the hidden star first moved the row's type down a few pixels, so its height is taken back. Looked at the client's page with a row hovered (outlined star after its name) and the rail with a starred project, its star there on hover only.
+
 ## A project's name in the rail, the word not repeated (1.160.7)
 
 Reported directly: the left rail names a project's table "<name> Planner" (or "<name> Project"), so a project called "PPC Planner" read "PPC Planner Planner". A name that already ends with the word now isn't given it again: "PPC Planner" reads "PPC Planner", and a project named just "Planner", "Planner". The word still always shows, as a long name stops at two lines.

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.161.0",
+    date: "2026-12-11",
+    title: "Starred projects",
+    changes: [
+      "Star a project to keep it on the left rail: point at it on its client's page and a star shows after its name. Starred projects sit below a line on the rail, wherever you are; stars are yours alone.",
+      "Every project on the rail shows its client's name above its own.",
+    ],
+  },
+  {
     version: "1.160.7",
     date: "2026-12-11",
     title: "Planner named once",

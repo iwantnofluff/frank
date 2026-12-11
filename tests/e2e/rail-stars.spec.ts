@@ -1,0 +1,84 @@
+import { createClient } from "@supabase/supabase-js";
+import { test, expect, APP_URL } from "./fixtures";
+
+// Projects starred (phase213, decided directly 11 Dec 2026), after their
+// name on their client's page or on the rail: each person's own, shown on
+// the rail below a separator, in the order starred; the project you're on
+// above it unless it's starred. Every project on the rail shows its
+// client's name above its own.
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+const signedIn = async (email: string, password: string) => {
+  const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  await c.auth.signInWithPassword({ email, password });
+  return c;
+};
+
+test("a project is starred from its client's page, sits on the rail below the separator, and is unstarred there", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const { data: second } = await admin
+    .from("projects")
+    .insert({ agency_id: frank.agencyId, client_id: frank.clientId, name: "Second Plan", delivery: "scheduled" })
+    .select("id")
+    .single();
+  await frank.loginAsStaff(page);
+  const rail = page.getByRole("navigation", { name: "Main" });
+  // On the client's page, a star after a project's name, on hover.
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  const projectRow = page.locator(".crow", { hasText: "E2E Test Project" });
+  const star = projectRow.getByRole("button", { name: "Star E2E Test Project" });
+  await expect(star).toHaveCSS("opacity", "0", { timeout: 20_000 });
+  await projectRow.hover();
+  await expect(star).toHaveCSS("opacity", "1");
+  await star.click();
+  // Starred: it stays shown, and doesn't open the project.
+  await expect(projectRow.getByRole("button", { name: "Unstar E2E Test Project" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(new RegExp(`/clients/${frank.clientId}$`));
+  const starredList = rail.getByLabel("Starred projects");
+  await expect(starredList.locator(".rail-proj")).toHaveCount(1);
+  // Its client's name above its own.
+  await expect(starredList.locator(".rlab-client")).toHaveText("E2E Test Client");
+
+  // On its own page: below the separator, lit, not above it too.
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await expect(starredList.locator(".rail-proj")).toHaveCount(1);
+  await expect(rail.locator(".rail-sep")).toHaveCount(1);
+  await expect(rail.locator(".rail-proj")).toHaveCount(1);
+  await expect(starredList.getByRole("link")).toHaveAttribute("aria-current", "true");
+  const { data: row } = await admin.from("starred_projects").select("agency_id").eq("project_id", frank.projectId).single();
+  expect(row!.agency_id).toBe(frank.agencyId);
+  await page.goto(`${APP_URL}/dashboard`);
+  await expect(starredList.locator(".rail-proj")).toHaveCount(1, { timeout: 20_000 });
+
+  // Another project, not starred: above the separator, the starred one below.
+  await page.goto(`${APP_URL}/projects/${second!.id}`);
+  await expect(rail.locator(".rail-proj").first()).toContainText("Second Plan", { timeout: 20_000 });
+  const order = () =>
+    rail.locator(".rail-proj, .rail-sep").evaluateAll((els) =>
+      els.map((e) => (e.classList.contains("rail-sep") ? "—" : (e.querySelector("a")?.getAttribute("title") ?? ""))),
+    );
+  await expect.poll(order).toEqual(["E2E Test Client Second Plan Planner", "—", "E2E Test Client E2E Test Project Planner"]);
+
+  // Unstarred on the rail: gone, with the separator.
+  const starredItem = starredList.locator(".rail-proj");
+  await starredItem.hover();
+  await starredItem.getByRole("button", { name: "Unstar E2E Test Project" }).click();
+  await expect(rail.locator(".rail-sep")).toHaveCount(0);
+  await expect((await admin.from("starred_projects").select("project_id").eq("project_id", frank.projectId)).data).toEqual([]);
+});
+
+test("a star is the person's own: a client neither sees the team's nor makes one for them", async ({ frank }) => {
+  const staff = await signedIn(frank.staffEmail, frank.staffPassword);
+  const staffId = (await staff.auth.getUser()).data.user!.id;
+  expect((await staff.from("starred_projects").insert({ user_id: staffId, project_id: frank.projectId })).error).toBeNull();
+  expect((await staff.from("starred_projects").select("project_id")).data).toEqual([{ project_id: frank.projectId }]);
+
+  const client = await signedIn(frank.clientEmail, frank.clientPassword);
+  expect((await client.from("starred_projects").select("project_id")).data).toEqual([]);
+  const forged = await client.from("starred_projects").insert({ user_id: staffId, project_id: frank.projectId });
+  expect(forged.error).not.toBeNull();
+  const unpinOthers = await client.from("starred_projects").delete({ count: "exact" }).eq("user_id", staffId);
+  expect(unpinOthers.count ?? 0).toBe(0);
+  expect((await admin.from("starred_projects").select("project_id").eq("user_id", staffId)).data).toEqual([{ project_id: frank.projectId }]);
+});

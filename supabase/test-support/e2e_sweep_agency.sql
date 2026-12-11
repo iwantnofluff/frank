@@ -29,7 +29,7 @@ begin
     'designer_notes', 'proofreads', 'production_versions', 'designer_note_versions',
     'reference_images', 'design_directions', 'copy_chat_messages', 'copy_chats',
     'creative_stage_events', 'post_live_dates', 'brand_checks', 'slack_outbox', 'creatives', 'stage_statuses', 'custom_columns', 'project_slack', 'project_slack_list', 'month_reviews',
-    'project_access', 'projects', 'format_directions', 'proofread_rules', 'framework_levers',
+    'starred_projects', 'project_access', 'projects', 'format_directions', 'proofread_rules', 'framework_levers',
     'agency_knowledge_entries', 'knowledge_entries', 'client_monthly_strategies',
     'client_strategy_overviews', 'concepts', 'concept_requests', 'invites', 'staff_client_access', 'plan_requests',
     'agency_billing', 'memberships', 'calendar_views', 'client_contacts', 'project_folders',

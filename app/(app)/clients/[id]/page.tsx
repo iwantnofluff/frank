@@ -16,6 +16,8 @@ import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { BrandReminder } from "@/components/clients/BrandReminder";
 import { useProjectSortStore, LIST_SORTS, type ListSort } from "@/store/project-sort-store";
 import { STAGE } from "@/lib/stage-labels";
+import { StarButton } from "@/components/project/StarButton";
+import { useStarredProjects } from "@/hooks/use-starred-projects";
 import { lazyWindow } from "@/components/ui/lazyWindow";
 import { useWarmUp } from "@/components/ui/useWarmUp";
 
@@ -61,6 +63,8 @@ export default function ClientWorkspacePage({
     isError: clientError,
   } = useClientDetail(id);
   // For Clients' Most Recent order (phase201).
+  // Which are starred, for each row's star (phase213).
+  const { data: stars } = useStarredProjects();
   const {
     data: projects,
     isLoading: projectsLoading,
@@ -169,6 +173,7 @@ export default function ClientWorkspacePage({
 
   function renderProjectRow(p: ProjectListRow) {
     const s = projectStats?.[p.id];
+    const starred = !!stars?.some((x) => x.id === p.id);
     return (
       <Link
         href={`/projects/${p.id}`}
@@ -192,7 +197,12 @@ export default function ClientWorkspacePage({
         <div className="cname">
           {/* Just its name, no picture (direct instruction). */}
           <div className="t">
-            <b>{p.name}</b>
+            <b>
+              {p.name}
+              {/* Starred, it's on your rail (phase213, decided directly 11
+                  Dec 2026): after the name, on hover. */}
+              {!p.archived_at && <StarButton projectId={p.id} name={p.name} starred={starred} />}
+            </b>
             <span className="sub">
               <KBadge delivery={p.delivery} />
               <span>{p.type || "—"}</span>

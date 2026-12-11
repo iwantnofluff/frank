@@ -35,7 +35,7 @@ test("the rail follows where you are inside a client", async ({ page, frank }) =
   await expect.poll(() => railLinks(page)).toEqual([
     "Clients -> /dashboard",
     `E2E Test Client Projects -> /clients/${frank.clientId}`,
-    `E2E Test Project Planner -> /projects/${frank.projectId}`,
+    `E2E Test Client E2E Test Project Planner -> /projects/${frank.projectId}`,
   ]);
   await expect(page.getByRole("link", { name: "E2E Test Project Planner" })).toHaveAttribute("aria-current", "true");
 
@@ -45,7 +45,7 @@ test("the rail follows where you are inside a client", async ({ page, frank }) =
   await expect.poll(() => railLinks(page)).toEqual([
     "Clients -> /dashboard",
     `E2E Test Client Projects -> /clients/${frank.clientId}`,
-    `E2E Test Project Planner -> /projects/${frank.projectId}`,
+    `E2E Test Client E2E Test Project Planner -> /projects/${frank.projectId}`,
   ]);
 
   // A Project's reads "<project> Project".
@@ -76,7 +76,7 @@ test("a client-side member gets the same rail, opening their Knowledge", async (
   await expect.poll(() => railLinks(page)).toEqual([
     "Clients -> /dashboard",
     `E2E Test Client Projects -> /clients/${frank.clientId}`,
-    `E2E Test Project Planner -> /projects/${frank.projectId}`,
+    `E2E Test Client E2E Test Project Planner -> /projects/${frank.projectId}`,
   ]);
   // Their Client Settings is Knowledge only; other pages send them there.
   await page.goto(`${APP_URL}/clients/${frank.clientId}/settings/details`);

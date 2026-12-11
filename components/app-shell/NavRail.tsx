@@ -7,6 +7,8 @@ import { useProject } from "@/hooks/use-project";
 import { useCreative } from "@/hooks/use-creative";
 import { useClientDetail } from "@/hooks/use-client";
 import { usePresence } from "@/hooks/use-presence";
+import { useStarredProjects } from "@/hooks/use-starred-projects";
+import { StarButton } from "@/components/project/StarButton";
 import { CalendarIcon, ClientIcon, ClientsIcon } from "./icons";
 import type { RailSeed } from "@/lib/rail-seed";
 
@@ -33,6 +35,50 @@ function RailLink({
       </span>
       <span className="rlab">{labelNode ?? label}</span>
     </Link>
+  );
+}
+
+// A project on the rail: its client's name in small capitals above (direct
+// instruction, 11 Dec 2026), then its own, then Planner or Project (once:
+// "PPC Planner" isn't given it again). A star in its corner on hover stars
+// or unstars it.
+function ProjectLink({
+  id,
+  name,
+  delivery,
+  clientName,
+  current,
+  starred,
+}: {
+  id: string;
+  name: string | null;
+  delivery: "scheduled" | "continuous";
+  clientName: string | null;
+  current: boolean;
+  starred: boolean;
+}) {
+  const word = delivery === "continuous" ? "Project" : "Planner";
+  const shortName = name?.replace(new RegExp(`(^|\\s+)${word}$`, "i"), "") ?? null;
+  const label = [clientName, shortName ? `${shortName} ${word}` : name ? word : delivery === "continuous" ? "Project" : "Content Planner"]
+    .filter(Boolean)
+    .join(" ");
+  const title = name ?? word;
+  return (
+    <div className="rail-proj">
+      <RailLink
+        href={`/projects/${id}`}
+        label={label}
+        labelNode={
+          <>
+            {clientName && <span className="rlab-client">{clientName}</span>}
+            <span className="rlab-name">{shortName || "\u00a0"}</span> {word}
+          </>
+        }
+        icon={CalendarIcon}
+        current={current}
+      />
+      {id && <StarButton projectId={id} name={title} starred={starred} className="rail-star" />}
+    </div>
   );
 }
 
@@ -92,10 +138,11 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
   const projectId = knownProject ?? keptProject.id;
   const delivery = knownDelivery ?? keptProject.delivery;
   const projectName = knownProjectName ?? keptProject.name;
-  // "Test5 Planner", "Test5 Project": the word after the name, unless the
-  // name already ends with it ("PPC Planner").
-  const railWord = delivery === "continuous" ? "Project" : "Planner";
-  const railName = projectName?.replace(new RegExp(`(^|\\s+)${railWord}$`, "i"), "") ?? null;
+  // Starred (phase213), on the rail below a separator; the project you're
+  // on shows above it only when it isn't one of them (direct instruction,
+  // 11 Dec 2026).
+  const { data: stars } = useStarredProjects();
+  const currentStarred = !!projectId && !!stars?.some((p) => p.id === projectId);
 
   // Named for the client (direct instruction): "Casa Carigar Settings".
   const { data: clientRow } = useClientDetail(clientId ?? "");
@@ -126,25 +173,37 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
         />
       </RailSlot>
       {/* The project's table: on it (current) and on its posts (direct
-          instruction). */}
-      <RailSlot show={(!!routeProjectId || !!routeCreativeId) && !!projectId} swapKey={projectId}>
-        <RailLink
-          href={`/projects/${projectId}`}
-          // The project by name (direct instruction): "Test5 Planner" for
-          // a Content Planner, "Test5 Project" for a Project. A long name
-          // stops at two lines; Planner or Project always shows.
-          // A name that already ends with the word ("PPC Planner") isn't
-          // given it twice (reported directly, 11 Dec 2026).
-          label={railName ? `${railName} ${railWord}` : projectName ? railWord : delivery === "continuous" ? "Project" : "Content Planner"}
-          labelNode={
-            <>
-              <span className="rlab-name">{railName || "\u00a0"}</span> {railWord}
-            </>
-          }
-          icon={CalendarIcon}
+          instruction), unless it's starred below. */}
+      <RailSlot show={(!!routeProjectId || !!routeCreativeId) && !!projectId && !currentStarred} swapKey={projectId}>
+        <ProjectLink
+          id={projectId ?? ""}
+          name={projectName ?? null}
+          delivery={delivery ?? "scheduled"}
+          clientName={client?.name ?? null}
           current={pathname === `/projects/${projectId}`}
+          starred={false}
         />
       </RailSlot>
+      {/* Starred projects, in the order starred; up to 8 show before the
+          list scrolls (decided directly, 11 Dec 2026). */}
+      {!!stars?.length && (
+        <>
+          <div className="rail-sep" role="separator" />
+          <div className="rail-stars" aria-label="Starred projects">
+            {stars.map((p) => (
+              <ProjectLink
+                key={p.id}
+                id={p.id}
+                name={p.name}
+                delivery={p.delivery}
+                clientName={p.clientName}
+                current={pathname === `/projects/${p.id}` || (!!routeCreativeId && projectId === p.id)}
+                starred
+              />
+            ))}
+          </div>
+        </>
+      )}
       {/* A client's Settings are on its page, top right, as a project's
           are (direct instruction), not here. */}
       <div className="spacer" />

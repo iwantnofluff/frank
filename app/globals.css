@@ -371,6 +371,109 @@ a {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* A project's client, small, above its name (direct instruction, 11 Dec
+   2026), on one line. */
+.rbtn .rlab-client {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 9.2px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 1px;
+}
+/* A project on the rail, with its star in the corner on hover (phase213). */
+.rail-proj {
+  position: relative;
+}
+/* Its column no wider than the rail, so a long client name ends in "…"
+   rather than running past the edge. */
+.rail-proj .rbtn {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Star or unstar a project (StarButton): after its name on its client's
+   page and in its corner on the rail, on hover; always once starred. */
+.starbtn {
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+  opacity: 0;
+  vertical-align: middle;
+  transition: opacity var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+}
+.starbtn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.starbtn[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--amber);
+}
+.starbtn[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.starbtn:focus-visible,
+.crow:hover .starbtn,
+.rail-proj:hover .starbtn {
+  opacity: 1;
+}
+.starbtn:hover {
+  background: var(--canvas);
+}
+/* On a project's row on its client's page: after its name, its height
+   taken back so the row is laid out as it was without it. */
+.cname .t .starbtn {
+  margin: -4px 0 -4px 4px;
+}
+/* On the rail: its corner, white on the dark rail. */
+.rail-star {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  color: #fff;
+}
+.rail-star:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+/* Everything below the line is starred: its star on hover only. */
+.rail-star[aria-pressed="true"] {
+  opacity: 0;
+}
+.rail-proj:hover .rail-star,
+.rail-star:focus-visible {
+  opacity: 1;
+}
+/* Above it, where you are; below, what's starred. */
+.rail-sep {
+  height: 1px;
+  margin: 8px 10px;
+  background: rgba(255, 255, 255, 0.2);
+}
+/* Up to 8 starred projects, then the list scrolls, its bar hidden as the
+   rail's is. */
+.rail-stars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(8 * 96px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rail-stars::-webkit-scrollbar {
+  display: none;
+}
 .rbtn[aria-current="true"] .ric {
   background: rgba(255, 255, 255, 0.22);
 }
