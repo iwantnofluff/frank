@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.6",
+    date: "2026-12-11",
+    title: "Play shown until played",
+    changes: ["On a phone, a video's Play stays in the middle until it's first played, then shows for a moment with each tap."],
+  },
+  {
     version: "1.160.5",
     date: "2026-12-11",
     title: "Phones and ads' videos",

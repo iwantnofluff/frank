@@ -8040,6 +8040,12 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## Play shown on a phone until the video is first played (1.160.6)
+
+Asked directly, after 1.160.5's flash: on a phone, the middle Play now stays on a video until it's first played, so it's clear the video plays. From the first tap it flashes and fades as in 1.160.5. A computer is as before, showing it on hover.
+
+**Verified**: on an emulated phone on a review link, Play still showed two seconds after the page loaded. It showed on the tap that played the video, and had faded 1.4 seconds later.
+
 ## The middle Play and Pause on a phone (1.160.5)
 
 Reported directly: on a phone, the big Play and Pause in the middle of a video could stay on it while it played. A phone keeps a tapped element "hovered" until something else is tapped, and the button showed on hover. It's now shown on hover only where there's a pointer that hovers. On a touch screen, decided directly over keeping it while paused or dropping it: each tap that plays or pauses shows it for about a second, then it fades, so it never stays over the picture.

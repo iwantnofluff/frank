@@ -10922,6 +10922,11 @@ body.qcomment .m-bar .rv-account {
   }
 }
 @media (hover: none) {
+  /* Until it's first played, it stays, so it's clear the video plays
+     (direct instruction, 11 Dec 2026). */
+  .vbig:not(.flash-a):not(.flash-b) {
+    opacity: 1;
+  }
   .vbig.flash-a {
     animation: vbig-flash-a 1s var(--ease-out) forwards;
   }
