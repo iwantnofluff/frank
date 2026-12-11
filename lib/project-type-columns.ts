@@ -33,9 +33,16 @@ export interface ColumnsDraft {
   added: Record<string, DraftColumn>;
 }
 
+// Frank's columns a type only has if it lists them (decided directly, 11
+// Dec 2026: Live Date, for Paid Campaign): any other type has them taken
+// out, to add back if wanted, rather than joining it at the end as a new
+// column of Frank's otherwise would.
+export const OPT_IN_COLUMNS = ["liveDate"];
+
 // Every one of Frank's columns, as a type with none saved starts.
 export function allColumns(builtInKeys: string[]): TypeColumns {
-  return { order: [...builtInKeys], labels: {}, added: {}, removed: [] };
+  const optIn = builtInKeys.filter((k) => OPT_IN_COLUMNS.includes(k));
+  return { order: builtInKeys.filter((k) => !optIn.includes(k)), labels: {}, added: {}, removed: optIn };
 }
 
 // A type's saved columns, read against the columns Frank has now: one of
@@ -64,7 +71,11 @@ export function typeColumns(builtInKeys: string[], stored: unknown): TypeColumns
   }
   // Its own columns missing from its order still belong to it.
   for (const k of Object.keys(added)) if (!order.includes(k)) order.push(k);
-  for (const k of builtInKeys) if (!order.includes(k) && !removed.includes(k)) order.push(k);
+  for (const k of builtInKeys) {
+    if (order.includes(k) || removed.includes(k)) continue;
+    if (OPT_IN_COLUMNS.includes(k)) removed.push(k);
+    else order.push(k);
+  }
   const labels: Record<string, string> = {};
   for (const [k, v] of Object.entries(s.labels && typeof s.labels === "object" ? s.labels : {})) {
     if (builtInKeys.includes(k) && typeof v === "string" && v.trim()) labels[k] = v.trim();

@@ -220,7 +220,7 @@ test("project calendar — Columns picker hides and reshows a column", async ({ 
   await page.waitForSelector(".colpop");
   await page.getByRole("checkbox", { name: /^Show Concept/ }).click();
   await expect(page.locator("th", { hasText: "Concept" })).toHaveCount(0);
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 20/21");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 20/22");
 
   await page.click('button:has-text("Columns")');
   await page.getByRole("checkbox", { name: /^Show Concept/ }).click();
@@ -311,7 +311,7 @@ test("project calendar — matches the real content-planner template's default c
   await goToMonth(page, "March 2027");
   await page.waitForSelector(".tbl");
 
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 21/21");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 21/22");
   for (const label of [
     "Week", "Publish Date", "Day", "Time", "Language", "Status", "Format", "Slides", "Team",
     "Post Name", "Concept", "VO", "Notes for Designer", "Creative", "Text on Image", "Thumbnail Text", "Caption/Copy", "Alt Text", "WIIFM Direction", "Internal Feedback", "Client Feedback",

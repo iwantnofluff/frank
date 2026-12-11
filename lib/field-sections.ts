@@ -39,6 +39,7 @@ export function fieldSectionOf(
 // the window: Status (its pill) and the feedback columns (the comments).
 export const BUILT_IN_PLACES: Record<string, string> = {
   time: "Brief · Details",
+  liveDate: "Brief · Details",
   publishDate: "Brief · Details",
   date: "Brief · Details",
   language: "Brief · Details",

@@ -120,11 +120,14 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   const shoot = cols!.find((c) => c.label === "Shoot Date")!;
   const { data: proj } = await admin.from("projects").select("default_hidden_columns, default_column_order, column_labels").eq("id", projectId).single();
   // What was unticked.
-  expect(proj!.default_hidden_columns.sort()).toEqual(["time", `cx:${shoot.id}`].sort());
+  // Live Date, only some projects' (phase208), saved unticked too.
+  expect(proj!.default_hidden_columns.sort()).toEqual(["liveDate", "time", `cx:${shoot.id}`].sort());
   expect(proj!.column_labels).toEqual({ postCopy: "Caption" });
   const order = proj!.default_column_order as string[];
   expect(order.indexOf("voiceover")).toBe(order.indexOf("postCopy") - 1);
-  expect(proj!.default_column_order.slice(-2)).toEqual(cols!.map((c) => `cx:${c.id}`));
+  // Its own columns last, before Live Date, saved unticked at the end (phase208).
+  expect(proj!.default_column_order.at(-1)).toBe("liveDate");
+  expect(proj!.default_column_order.slice(-3, -1)).toEqual(cols!.map((c) => `cx:${c.id}`));
   // The table starts as set: Caption renamed, VO above it; Time hidden.
   await page.waitForSelector(".tbl, .empty");
 
@@ -149,7 +152,9 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   await renamed.press("Escape");
   await expect(renamed).toHaveValue("Cover Text");
   const popRows = pop.locator(".coled-row");
-  const names = async () => (await popRows.locator(".coled-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value || e.textContent)));
+  // Live Date, saved unticked at the end (phase208), left aside here.
+  const names = async () =>
+    (await popRows.locator(".coled-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value || e.textContent))).filter((n) => n !== "Live Date");
   await expect.poll(async () => (await names()).slice(-3)).toEqual(["Cover Text", "Shoot Date", "Long Notes"]);
   await popRows.filter({ has: page.getByLabel("Show Shoot Date") }).locator(".coled-grip").dragTo(popRows.filter({ has: page.getByLabel("Show Cover Text") }));
   await expect.poll(async () => (await names()).slice(-3)).toEqual(["Shoot Date", "Cover Text", "Long Notes"]);
@@ -191,12 +196,12 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
         .map((r) => (r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? ""),
     );
   // Its columns in its order, every one ticked to start (7 Dec 2026).
+  // Since 11 Dec 2026 (phase208): Live Date and Language first, Time,
+  // Slides, Thumbnail Text and Alt Text out, Team kept, names as they were.
   expect(await shown()).toEqual([
-    "Language", "Product", "Ad Name", "Principles", "TG", "Objective", "Funnel", "Format", "Status", "Headline",
-    "Ad Copy", "Text on Image", "Creative", "Concept", "VO", "Notes for Designer", "WIIFM Direction",
-    "Time", "Slides", "Internal Feedback", "Client Feedback", "Alt Text", "Team",
-    // Added since the type's order was saved (9 Dec 2026), so last.
-    "Thumbnail Text",
+    "Live Date", "Language", "Product", "Ad Name", "Principles", "TG", "Objective", "Funnel", "Format", "Status",
+    "Creative", "Concept", "Notes for Designer", "VO", "Text on Image", "Headline", "Ad Copy", "WIIFM Direction",
+    "Internal Feedback", "Client Feedback", "Team",
   ]);
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Dropdown");
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Large Text");

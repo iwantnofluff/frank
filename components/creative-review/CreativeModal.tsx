@@ -27,6 +27,7 @@ import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
+import { usePostLiveDate, useSetPostLiveDate } from "@/hooks/use-post-live-date";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
 import {
@@ -129,6 +130,8 @@ type Tab = "brief" | "production" | "upload" | "checks";
 // Principles, and each project field by its key ("cx:<key>").
 export type FocusTarget =
   | "name"
+  // Its Live Date (phase208), from the table's Live Date.
+  | "liveDate"
   | "team"
   | "concept"
   | "slides"
@@ -153,6 +156,7 @@ const FOCUS: Record<Exclude<FocusTarget, `cx:${string}`>, { tab: Tab; selector: 
   notes: { tab: "brief", selector: "#nbNotes" },
   principles: { tab: "brief", selector: "#nbPrinciples" },
   name: { tab: "brief", selector: "#nbName" },
+  liveDate: { tab: "brief", selector: "#nbLive" },
   format: { tab: "brief", selector: "#nbFmt" },
   team: { tab: "brief", selector: "#nbTeam" },
   concept: { tab: "brief", selector: "#nbConcept" },
@@ -1543,6 +1547,21 @@ export function CreativeModal(props: CreativeModalProps) {
   const otherFields = fieldsIn("other");
   // The project's own fields, each its own write as from the table: from
   // the Brief's Update, and Production's and Content's Save and Close.
+  // Its Live Date (phase208): the post's one live date, entered by the
+  // team. One Frank found on Instagram shows, not to be changed.
+  const { data: liveRow } = usePostLiveDate(creativeId);
+  const setLive = useSetPostLiveDate();
+  const savedLive = liveRow ? liveRow.live_at.slice(0, 10) : "";
+  const [liveEdit, setLiveEdit] = useState<string | null>(null);
+  const liveOn = liveEdit ?? savedLive;
+  // On every Content Planner post, as the column can be on any planner's
+  // table (the window and the table always match).
+  const hasLiveColumn = !isCreate;
+  async function saveLiveIfChanged() {
+    if (!creativeId || liveEdit === null || liveEdit === savedLive || liveRow?.source === "instagram") return;
+    await setLive.mutateAsync({ creativeId, on: liveEdit || null });
+    setLiveEdit(null);
+  }
   async function saveCxIfChanged() {
     if (!creativeId || !customColumns?.length) return;
     for (const col of customColumns) {
@@ -1571,13 +1590,20 @@ export function CreativeModal(props: CreativeModalProps) {
     isCreate ? "brief" : initialFocus ? tabOf(initialFocus) : (props.initialTab ?? "upload"),
   );
   // Once, as it opens: the cursor in the field asked for, scrolled to.
+  // A field shown once something's loaded (Live Date, by its project's
+  // columns) is waited for, up to a second.
   useEffect(() => {
     if (!initialFocus) return;
-    const t = setTimeout(() => {
+    let tries = 0;
+    let t: ReturnType<typeof setTimeout>;
+    const find = () => {
       const el = document.querySelector<HTMLElement>(focusOf(initialFocus).selector);
-      el?.scrollIntoView({ block: "center" });
-      el?.focus();
-    }, 50);
+      if (el) {
+        el.scrollIntoView({ block: "center" });
+        el.focus();
+      } else if (++tries < 20) t = setTimeout(find, 50);
+    };
+    t = setTimeout(find, 50);
     return () => clearTimeout(t);
   }, [initialFocus]);
 
@@ -1749,6 +1775,7 @@ export function CreativeModal(props: CreativeModalProps) {
       setSavedFields(next);
     }
     await saveCxIfChanged();
+    await saveLiveIfChanged();
     if (updatedNoteTimeout.current) clearTimeout(updatedNoteTimeout.current);
     setShowUpdatedNote(true);
     updatedNoteTimeout.current = setTimeout(() => setShowUpdatedNote(false), 3000);
@@ -2847,6 +2874,18 @@ export function CreativeModal(props: CreativeModalProps) {
                 <label htmlFor="nbTime">Time</label>
                 <TimeField id="nbTime" className="bin one" value={time} onChange={setTime} />
               </div>
+              {hasLiveColumn && (
+                <div className="field">
+                  <label htmlFor="nbLive">Live Date</label>
+                  {liveRow?.source === "instagram" ? (
+                    <span className="bin one" id="nbLive" title="Found on the client's Instagram">
+                      {new Date(liveRow.live_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+                    </span>
+                  ) : (
+                    <DateField id="nbLive" className="bin one" value={liveOn} onChange={setLiveEdit} />
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <div className="frow">

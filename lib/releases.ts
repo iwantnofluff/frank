@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.159.0",
+    date: "2026-12-11",
+    title: "Live Date, and Paid Campaign's columns",
+    changes: [
+      "A Live Date for each post, typed in by your team in the post's window for what Frank can't find itself, such as Meta and YouTube ads. It's the post's live date everywhere, Analytics included; one Frank found on Instagram stays as found.",
+      "A new Paid Campaign project starts with Live Date, Language, Product, Ad Name, Principles, TG, Objective, Funnel, Format, Status, Creative, Concept, Notes for Designer, VO, Text on Image, Headline, Ad Copy, WIIFM Direction, the two Feedbacks and Team. Time, Slides, Thumbnail Text and Alt Text can be added back in Column Management.",
+      "Any other project can add Live Date from its table's Columns.",
+    ],
+  },
+  {
     version: "1.158.1",
     date: "2026-12-11",
     title: "The moment in the comment box",

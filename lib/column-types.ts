@@ -4,6 +4,7 @@ import type { CustomColumnRow, CustomColumnType } from "@/hooks/use-custom-colum
 // are chosen (direct instruction: a column's type visible, not editable).
 const BUILT_IN_TYPES: Record<string, string> = {
   time: "Time",
+  liveDate: "Date",
   language: "Dropdown",
   status: "Stage",
   type: "Formats",

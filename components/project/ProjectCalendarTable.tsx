@@ -1,6 +1,8 @@
 "use client";
 
 import { useProjectTypes } from "@/hooks/use-project-types";
+import { usePostLiveDates } from "@/hooks/use-post-live-date";
+import { OPT_IN_COLUMNS } from "@/lib/project-type-columns";
 import { useSetColumnSection } from "@/hooks/use-custom-columns";
 import { fieldSectionOf } from "@/lib/field-sections";
 
@@ -109,6 +111,7 @@ import { useProjectViewStore } from "@/store/project-view-store";
 // What a Pending button says it adds (direct instruction): "Add Creative".
 const ADD_LABELS: Partial<Record<FocusTarget, string>> = {
   name: "Post Name",
+  liveDate: "Live Date",
   team: "Team",
   concept: "Concept",
   slides: "Slides",
@@ -176,6 +179,10 @@ const CHECKBOX_COL_WIDTH = 36;
 // Direction and the two Feedbacks; Slides, Alt Text and Team hidden by
 // default (DEFAULT_HIDDEN_COLUMNS, Slides from 5 Nov 2026).
 export const TOGGLABLE_COLUMNS = [
+  // When it went live (phase208, decided directly 11 Dec 2026): entered by
+  // the team for what Frank can't find itself, Meta and YouTube ads. Paid
+  // Campaign's; any other project only if added (OPT_IN_COLUMNS).
+  { key: "liveDate", label: "Live Date", sub: "When it went live", width: 132 },
   { key: "time", label: "Time", sub: "Time of post", width: 84 },
   // Its language (phase187, decided directly: after Time), as wide as it
   // needs and no wider (direct instruction): its select at its widest
@@ -224,6 +231,12 @@ export const DEFAULT_HIDDEN_COLUMNS: string[] = ["slides", "altText", "lead"];
 
 const CUSTOM_COLUMN_WIDTH = 140;
 const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key);
+
+// A live date as Publish Date reads ("12 Dec 26").
+function liveDay(iso: string) {
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTH_ABBR[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+}
 
 function timeOf(dt: Date) {
   return `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
@@ -281,7 +294,7 @@ export function ProjectCalendarTable({
   archiveMode,
   archiveSwitch,
   customColumns,
-  defaultHidden = [],
+  defaultHidden: savedHidden = [],
   defaultOrder = null,
   columnLabels = {},
   canAddColumns = false,
@@ -414,6 +427,10 @@ export function ProjectCalendarTable({
   // Main Table, closing the Columns menu after adding one asks to save it as
   // a new view.
   const [addedColumns, setAddedColumns] = useState<string[]>([]);
+  // A column only some projects have (Live Date) is hidden until this one
+  // has chosen it: it's in its saved order once it has.
+  const withOptIn = (hidden: string[]) => [...new Set([...hidden, ...OPT_IN_COLUMNS.filter((k) => !(defaultOrder ?? []).includes(k))])];
+  const defaultHidden = withOptIn(savedHidden);
   // The Main Table starts from the project's own defaults (phase96).
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(defaultHidden.map((k) => [k, false])),
@@ -497,7 +514,7 @@ export function ProjectCalendarTable({
 
   const activeView = activeViewId ? (savedViews?.find((v) => v.id === activeViewId) ?? null) : null;
   const baselineOrder = activeView?.column_order ?? projectOrder;
-  const baselineHidden = activeView?.hidden_columns ?? defaultHidden;
+  const baselineHidden = activeView ? withOptIn(activeView.hidden_columns) : defaultHidden;
   const baselineWidths = activeView?.column_widths ?? {};
   const currentHidden = hiddenListFromVisibility(columnVisibility);
 
@@ -535,7 +552,7 @@ export function ProjectCalendarTable({
       setCopyFilter(f.copy);
     }
     setColumnOrder(view ? view.column_order : projectOrder);
-    setColumnVisibility(Object.fromEntries((view ? view.hidden_columns : defaultHidden).map((k) => [k, false])));
+    setColumnVisibility(Object.fromEntries((view ? withOptIn(view.hidden_columns) : defaultHidden).map((k) => [k, false])));
     setColumnWidths(view ? view.column_widths : {});
     setViewMenuAnchor(null);
   }
@@ -733,6 +750,8 @@ export function ProjectCalendarTable({
   // show on hover via CopyVersionHistoryPopover instead of their own
   // columns.
   const creativeIds = useMemo(() => creatives.map((c) => c.id), [creatives]);
+  // Their live dates, for Live Date (phase208): the team's only.
+  const { data: liveDates } = usePostLiveDates(isStaff && columnOrder.includes("liveDate") ? creativeIds : []);
   // The row whose long cells are expanded (direct instruction): one row at
   // a time; Read more in any of its cells opens all of them.
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
@@ -1584,6 +1603,35 @@ export function ProjectCalendarTable({
                                   )}
                                 </td>
                               );
+                            case "liveDate": {
+                              // Its live date (phase208): entered by the team in
+                              // the post's window, or found on Instagram. Asked
+                              // for once the post's Approved.
+                              const live = liveDates?.get(c.id);
+                              return (
+                                <td key={key}>
+                                  {live ? (
+                                    isStaff && live.source !== "instagram" ? (
+                                      <button
+                                        type="button"
+                                        className="tdate-btn"
+                                        title="Change the Live Date"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          fill(c, "liveDate").onFill?.();
+                                        }}
+                                      >
+                                        {liveDay(live.live_at)}
+                                      </button>
+                                    ) : (
+                                      <span title={live.source === "instagram" ? "Found on the client's Instagram" : undefined}>{liveDay(live.live_at)}</span>
+                                    )
+                                  ) : (
+                                    <MissingContent expected={c.stage >= 4} {...fill(c, "liveDate")} />
+                                  )}
+                                </td>
+                              );
+                            }
                             case "time":
                               return (
                                 <td key={key}>

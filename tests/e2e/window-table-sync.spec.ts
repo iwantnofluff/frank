@@ -25,6 +25,8 @@ const IN_TABLE: Record<string, string> = {
   Slides: "Slides",
   Stories: "Slides",
   "Publish Date": "Publish Date",
+  // Its live date (phase208), on every Content Planner post.
+  "Live Date": "Live Date",
   Time: "Time",
   Team: "Team",
   Language: "Language",

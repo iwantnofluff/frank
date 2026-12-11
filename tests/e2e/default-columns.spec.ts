@@ -9,10 +9,11 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 const headerKeys = (page: Page) =>
   page.locator(".tbl thead th[data-col-key]").evaluateAll((ths) => ths.map((th) => th.getAttribute("data-col-key")));
 
-// A new project's Main Table starts in the default order, with the
-// default columns hidden (decided directly, 4 Nov 2026; phase140 set every
-// existing project's to the same, and phase141 hid Slides too).
-test("a new Content Planner's table starts in the default order, Slides, Alt Text and Team hidden", async ({ page, frank }) => {
+// A new project's Main Table starts in the default order (decided
+// directly, 4 Nov 2026), and since project types (7 Dec 2026) with every
+// one of its type's columns showing: a Social Media planner's are all of
+// Frank's but Live Date, which is only some projects' (phase208).
+test("a new Content Planner's table starts in the default order, every column showing", async ({ page, frank }) => {
   test.setTimeout(120_000);
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${frank.clientId}`);
@@ -29,15 +30,15 @@ test("a new Content Planner's table starts in the default order, Slides, Alt Tex
   await page.reload();
   await expect(page.locator(".tbl thead")).toBeVisible({ timeout: 20_000 });
   expect(await headerKeys(page)).toEqual([
-    "week", "date", "day", "time", "language", "creative", "type", "status", "postCopy", "imageOnText", "artwork",
-    "concept", "voiceover", "notes", "approach", "internalFeedback", "clientFeedback",
+    "week", "date", "day", "time", "language", "creative", "type", "slides", "status", "postCopy", "imageOnText", "thumbnailText",
+    "artwork", "concept", "voiceover", "notes", "approach", "internalFeedback", "clientFeedback", "altText", "lead",
   ]);
 });
 
 // Other Content: Due Date (when the work is due) first, then its Publish
-// Date (when it goes live, phase140), then the default columns; the rest
-// hidden. The Publish Date is set from its cell, and the post window has
-// both dates.
+// Date (when it goes live, phase140), then the rest, every one showing
+// since project types (7 Dec 2026). The Publish Date is set from its cell,
+// and the post window has both dates.
 test("Other Content leads with Due Date and Publish Date, and the Publish Date can be set", async ({ page, frank }) => {
   test.setTimeout(150_000);
   await frank.loginAsStaff(page);
@@ -54,7 +55,10 @@ test("Other Content leads with Due Date and Publish Date, and the Publish Date c
   const post = await frank.createContinuousCreative(projectId, { name: "Columns listing", dueOn: today });
   await page.reload();
   await expect(page.locator(".tbl thead")).toBeVisible({ timeout: 20_000 });
-  expect(await headerKeys(page)).toEqual(["date", "publishDate", "language", "creative", "type", "artwork", "status", "lead", "conceptRef"]);
+  expect(await headerKeys(page)).toEqual([
+    "date", "publishDate", "language", "creative", "type", "copy", "imageOnText", "thumbnailText", "artwork", "status", "lead",
+    "conceptRef", "slides", "voiceover", "notes", "altText", "approach", "principles",
+  ]);
   await expect(page.locator('.tbl thead th[data-col-key="date"]')).toContainText("Due Date");
   await expect(page.locator('.tbl thead th[data-col-key="publishDate"]')).toContainText("Publish Date");
 

@@ -1,11 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 export interface PostLiveDate {
   live_at: string;
-  source: "instagram" | "manual";
+  // Found on Instagram, set Live by hand, or entered as its Live Date
+  // (phase208).
+  source: "instagram" | "manual" | "entered";
   permalink: string | null;
 }
 
@@ -43,5 +45,42 @@ export function usePostLiveSources(creativeIds: string[]) {
       return new Map(((data ?? []) as { creative_id: string; source: "instagram" | "manual" }[]).map((r) => [r.creative_id, r.source]));
     },
     enabled: key.length > 0,
+  });
+}
+
+// Each of these posts' live dates, for a table's Live Date column
+// (phase208). The team's only (RLS); a post with none is left out.
+export function usePostLiveDates(creativeIds: string[]) {
+  const key = [...creativeIds].sort();
+  return useQuery({
+    queryKey: ["post-live-dates", key],
+    queryFn: async (): Promise<Map<string, PostLiveDate>> => {
+      const { data, error } = await createClient()
+        .from("post_live_dates")
+        .select("creative_id, live_at, source, permalink")
+        .in("creative_id", key);
+      if (error) throw error;
+      return new Map(((data ?? []) as (PostLiveDate & { creative_id: string })[]).map(({ creative_id, ...d }) => [creative_id, d]));
+    },
+    enabled: key.length > 0,
+  });
+}
+
+// The team enters a post's Live Date, or clears it (phase208): its one
+// live date, unless Frank found it on Instagram.
+export function useSetPostLiveDate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ creativeId, on }: { creativeId: string; on: string | null }) => {
+      const { error } = await createClient().rpc("set_post_live_date", { p_creative_id: creativeId, p_on: on });
+      if (error) throw error;
+    },
+    onSuccess: async (_d, { creativeId }) => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["post-live-dates"], refetchType: "all" }),
+        qc.invalidateQueries({ queryKey: ["post-live-date", creativeId], refetchType: "all" }),
+        qc.invalidateQueries({ queryKey: ["post-live-sources"] }),
+      ]);
+    },
   });
 }

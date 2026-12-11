@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allColumns, madeByType, projectColumns, projectStart, typeColumns } from "./project-type-columns.ts";
+import { allColumns, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns } from "./project-type-columns.ts";
 
 const BUILT_IN = ["time", "language", "creative", "type", "status", "postCopy", "lead"];
 
@@ -34,6 +34,24 @@ test("typeColumns — Frank's since gone is dropped; one added since joins at th
   assert.deepEqual(t.removed, ["time"]);
   assert.deepEqual(t.labels, { creative: "Name" });
   assert.equal("hidden" in t, false);
+});
+
+test("typeColumns — Live Date is only a type's if it lists it; elsewhere it's taken out, to add back", () => {
+  assert.deepEqual(OPT_IN_COLUMNS, ["liveDate"]);
+  const withLive = ["liveDate", ...BUILT_IN];
+  // None saved: every column but Live Date, which is taken out.
+  assert.deepEqual(typeColumns(withLive, null), { order: BUILT_IN, labels: {}, added: {}, removed: ["liveDate"] });
+  // Saved before it existed: taken out, not added at the end.
+  const older = typeColumns(withLive, { order: ["creative", "language"], labels: {}, added: {}, removed: [] });
+  assert.equal(older.order.includes("liveDate"), false);
+  assert.deepEqual(older.removed, ["liveDate"]);
+  // Listed (Paid Campaign): kept where it is.
+  const paid = typeColumns(withLive, { order: ["liveDate", "language", "creative"], labels: {}, added: {}, removed: [] });
+  assert.equal(paid.order[0], "liveDate");
+  assert.equal(paid.removed.includes("liveDate"), false);
+  // A new project of a type without it gets it saved unticked, for its table's Columns.
+  const start = projectColumns(projectStart(older), older.removed);
+  assert.equal(start.hidden.includes("liveDate"), true);
 });
 
 test("typeColumns — its own columns are kept even if missing from its order; bad ones dropped", () => {

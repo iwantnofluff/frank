@@ -8040,11 +8040,28 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## Live Date, and Paid Campaign's columns (1.159.0)
+
+Decided directly, step one of three (with the copy variants after):
+- **Paid Campaign's columns,** Frank's default for every workspace: Live Date, Language, Product, Ad Name, Principles, TG, Objective, Funnel, Format, Status, Creative, Concept, Notes for Designer, VO, Text on Image, Headline, Ad Copy, WIIFM Direction, Internal Feedback, Client Feedback, Team. Week, Publish Date and Day stay pinned, as for every planner. Names are as they were (decided directly: no renaming). Time, Slides, Thumbnail Text and Alt Text are taken out, and can be added back in Column Management. Every workspace's Paid Campaign type was set to it, so any changes a workspace had made there are replaced. Only new projects read a type's columns; existing ones keep theirs. Headline and Ad Copy give way to Caption A–C and Headline A–E with the variants.
+- **Live Date,** a column of Frank's (phase208). It's the post's one live date, the same as "went live" under its title and the date Analytics counts late posts from. The team types it in, for posts Frank can't find itself, such as Meta and YouTube ads: in the post's window, under Details beside Publish Date and Time, on every Content Planner post. In the table it reads as Publish Date does ("10 Dec 26"). Once a post's Approved, its cell asks for one (Add Live Date), opening the window at the field. A date Frank found on Instagram shows read-only. Entering one doesn't change the post's stage, and leaving Live no longer takes it away; only the moment Live was set by hand does. A client is refused.
+- **Only some projects' columns:** Live Date is Paid Campaign's. Every other type has it taken out, to add back, rather than it joining their columns at the end as a new column of Frank's otherwise would. On an existing project it's hidden until the project chooses it. The window has it on every planner post all the same, as the window and the table always match, and any planner's table can show it.
+
+Found on the way: `default-columns` still expected November's hidden columns (Slides, Alt Text and Team). Since project types (7 Dec), a new project starts with every one of its type's columns showing. The spec now says so. It was one of the two "real" failures from the 10 Dec full suite: an out-of-date test, not a fault.
+
+**Verified**: phase208 rehearsed on staging, then applied there; all 17 Paid Campaign types took the new columns, and the local test database was rebuilt. On live, rehearsed and applied before the push: all 6 Paid Campaign types took them. A new `live-date.spec.ts` covers:
+- a new Paid Campaign planner's table in its new order, and its Approved post asking for a Live Date;
+- the window opening focused at the field, the 10th picked and saved as an entered date, and the cell reading it;
+- the date kept when the post leaves Live, and a Social Media planner with no Live Date column;
+- signed in, a client refused, the team setting and clearing one, and a date found on Instagram kept.
+
+Unit tests cover Live Date being only a type's if listed. `new-project`, `project-types`, `project-calendar` (the Columns count one higher; `project-calendar.png` regenerated after looking at its diff, the count alone changed), `window-table-sync` (Live Date's place in the window) and `default-columns` were updated and pass. So do `analytics`, `live-dates`, `feed-preview-live`, `table-columns` and `agency-platform-columns`. Looked at the Columns step, the window and the table.
+
 ## Full suite, end of 10 Dec 2026: two real failures, not fixed yet
 
 The full local suite, after 1.157.1 and with Reset before Versions in the working tree, ran 541 tests: 531 passed and 10 failed. Each failure was rerun on its own, and the three that might be code were run against staging too.
 - **Real, failing on staging too, not from today's changes (nothing today touched tables or a post's window):**
-  - `default-columns`, both tests: a new project's table shows columns that should start hidden. A Content Planner shows Slides; Other Content shows Caption/Copy, Text on Image and more. Likely from Column Management (1.155.x, 9 Dec), whose new project's Columns step now sets the hidden columns. To look into.
+  - `default-columns`, both tests: a new project's table shows columns that should start hidden. A Content Planner shows Slides; Other Content shows Caption/Copy, Text on Image and more. Resolved 11 Dec 2026: the test was out of date (every column shows since 7 Dec), not the app; see "Live Date, and Paid Campaign's columns".
   - `project-panel`'s "a post's Team holds several people": times out at 2 minutes, on staging too. To look into.
 - **Local only:** `comment-mentions`' live mention never pops up locally and passes on staging; the local database's live updates are the likely cause. `admin-users` (two test workspaces in its filter) and `profile`'s client photo upload were already failing locally with or without today's changes.
 - **Flaky:** the Frank Tour, `shared-review-public`'s login link and `shared-review-account` failed in the full run and passed on their own.
