@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.162.1",
+    date: "2026-12-11",
+    title: "Star sits lower",
+    changes: ["On a client's page, the star after a project's name sits a little lower, nearer the name's middle."],
+  },
+  {
     version: "1.162.0",
     date: "2026-12-11",
     title: "Planned Date and Objectives",

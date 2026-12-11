@@ -435,9 +435,10 @@ a {
    taken back so the row is laid out as it was without it. */
 .cname .t .starbtn {
   margin: -4px 0 -4px 4px;
-  /* 5px above the name's middle (direct instruction, 11 Dec 2026). */
+  /* 3px above the name's middle (direct instruction, 11 Dec 2026: 5px,
+     then 2px back down). */
   position: relative;
-  top: -5px;
+  top: -3px;
 }
 /* Above it, where you are; below, what's starred (direct instruction,
    11 Dec 2026: more room above the line). */

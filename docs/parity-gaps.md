@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The client page's star 2px lower (1.162.1)
+
+Asked directly after 1.162.0: the star after a project's name on its client's page sits 2px lower than 1.162.0 put it, 3px above the name's middle where it was 5px. The row's layout is unchanged.
+
+**Verified**: looked at a starred project's row on its client's page: the star sits a little above the name's middle, 2px lower than before. `rail-stars` and `client-workspace` pass, and the baseline matched unchanged.
+
 ## The rail's starred projects: a small star, no heading (1.162.0)
 
 Asked directly after 1.161.0:
