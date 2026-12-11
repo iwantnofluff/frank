@@ -6,7 +6,7 @@ import { feedTileState, isLive, isOnInstagramYet, isOverdue, liveTiming } from "
 
 const now = Date.parse("2026-10-13T09:00:00Z");
 
-test("isLive — Approved and its Publish Date passed", () => {
+test("isLive — Approved and its Planned Date passed", () => {
   assert.equal(isLive({ stage: 5, scheduled_at: "2026-10-12T10:00:00Z" }, now), true);
   assert.equal(isLive({ stage: 5, scheduled_at: "2026-10-14T10:00:00Z" }, now), false);
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { CustomColumnRow } from "@/hooks/use-custom-columns";
+import { optionText, type CustomColumnOption, type CustomColumnRow } from "@/hooks/use-custom-columns";
 import { DateField } from "@/components/ui/DateField";
 
 export function CxCell({
@@ -126,11 +126,22 @@ export function CxCell({
           onChange={(e) => onSave(e.target.value || null)}
         >
           <option value="">—</option>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
+          {/* Options with a group listed under it as a heading; the one
+              chosen reads with its group, as the closed list shows it. */}
+          {groupRuns(options).map((run, i) => {
+            const items = run.options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.value === value ? optionText(o) : o.label}
+              </option>
+            ));
+            return run.group ? (
+              <optgroup key={`${run.group}-${i}`} label={run.group}>
+                {items}
+              </optgroup>
+            ) : (
+              items
+            );
+          })}
         </select>
         {column.type === "status" && selected && (
           <span
@@ -160,4 +171,15 @@ export function CxCell({
       />
     </div>
   );
+}
+
+// Options in order, those in a row under the same group together.
+function groupRuns(options: CustomColumnOption[]): { group?: string; options: CustomColumnOption[] }[] {
+  const runs: { group?: string; options: CustomColumnOption[] }[] = [];
+  for (const o of options) {
+    const last = runs[runs.length - 1];
+    if (last && last.group && last.group === o.group) last.options.push(o);
+    else runs.push({ group: o.group, options: [o] });
+  }
+  return runs;
 }

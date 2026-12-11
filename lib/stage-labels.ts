@@ -41,7 +41,7 @@ export const STAGE = {
 } as const;
 export const STAGE_COUNT = STAGE_TABLE.length;
 
-// An Idea (direct instruction): a post with no date yet, no Publish Date
+// An Idea (direct instruction): a post with no date yet, no Planned Date
 // (or Live Date). Not a stage: the post keeps its own underneath, which
 // shows the moment a date goes on. The team's only (phase106). Numbered 0,
 // before the stages, in Concept and In Production's red (direct

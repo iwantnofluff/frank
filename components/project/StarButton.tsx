@@ -3,8 +3,8 @@
 import { useToggleStar } from "@/hooks/use-starred-projects";
 
 // Star a project, or unstar it (phase213, decided directly 11 Dec 2026):
-// after its name on its client's page and on the rail, shown on hover, and
-// always once starred. Starred projects sit on the left rail below a
+// after its name on its client's page, shown on hover, and always once
+// starred. Starred projects sit on the left rail below a
 // separator. Inside a row that's a link, so its own click goes no further.
 // The star is drawn here: a plain five-pointed one (no star in the
 // prototype).

@@ -387,7 +387,7 @@ a {
   text-overflow: ellipsis;
   margin-bottom: 1px;
 }
-/* A project on the rail, with its star in the corner on hover (phase213). */
+/* A project on the rail (starred ones below the line, phase213). */
 .rail-proj {
   position: relative;
 }
@@ -397,7 +397,7 @@ a {
   grid-template-columns: minmax(0, 1fr);
 }
 /* Star or unstar a project (StarButton): after its name on its client's
-   page and in its corner on the rail, on hover; always once starred. */
+   page, on hover; always once starred. */
 .starbtn {
   width: 22px;
   height: 22px;
@@ -425,8 +425,7 @@ a {
   fill: currentColor;
 }
 .starbtn:focus-visible,
-.crow:hover .starbtn,
-.rail-proj:hover .starbtn {
+.crow:hover .starbtn {
   opacity: 1;
 }
 .starbtn:hover {
@@ -436,30 +435,33 @@ a {
    taken back so the row is laid out as it was without it. */
 .cname .t .starbtn {
   margin: -4px 0 -4px 4px;
+  /* 5px above the name's middle (direct instruction, 11 Dec 2026). */
+  position: relative;
+  top: -5px;
 }
-/* On the rail: its corner, white on the dark rail. */
-.rail-star {
-  position: absolute;
-  top: 4px;
-  right: 2px;
-  color: #fff;
-}
-.rail-star:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-/* Everything below the line is starred: its star on hover only. */
-.rail-star[aria-pressed="true"] {
-  opacity: 0;
-}
-.rail-proj:hover .rail-star,
-.rail-star:focus-visible {
-  opacity: 1;
-}
-/* Above it, where you are; below, what's starred. */
+/* Above it, where you are; below, what's starred (direct instruction,
+   11 Dec 2026: more room above the line). */
 .rail-sep {
   height: 1px;
-  margin: 8px 10px;
+  margin: 22px 10px 8px;
   background: rgba(255, 255, 255, 0.2);
+}
+/* A starred project's star: small, in its icon's top right corner, inside
+   the hover's square (direct instruction, 11 Dec 2026). */
+.rbtn .ric {
+  position: relative;
+}
+.rail .rbtn .ric .rail-starmark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  line-height: 0;
+  color: var(--amber);
+}
+.rail .rbtn .ric .rail-starmark svg {
+  width: 9px;
+  height: 9px;
+  fill: currentColor;
 }
 /* Up to 8 starred projects, then the list scrolls, its bar hidden as the
    rail's is. */
@@ -10444,7 +10446,7 @@ button.avatar {
 .ecell.one {
   resize: none;
 }
-/* The draft row's date and time fit their snug columns (Publish Date 99,
+/* The draft row's date and time fit their snug columns (Planned Date 99,
    Time 84): tighter, and no picker icon; a click anywhere opens it. */
 .ecell.when {
   padding: 5px 4px;
@@ -13236,7 +13238,7 @@ button.feedgrid-live {
   box-sizing: border-box;
 }
 
-/* Publish Date and Time, closer together; each opens the browser's own
+/* Planned Date and Time, closer together; each opens the browser's own
    picker, as the table's dates do (direct instruction: the table's is the
    preferred one, in place of the calendar icon's own). */
 .frow.dtrow {

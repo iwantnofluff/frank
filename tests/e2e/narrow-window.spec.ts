@@ -4,7 +4,7 @@ import { test, expect } from "./fixtures";
 // A narrower window (direct instruction, 2 Dec 2026: a laptop with a side
 // panel open, about 1,100px): nothing wraps. Below 1,250px the project's
 // title and the breadcrumbs stay on one line, cut short; Concept Generator
-// and + New are their icons; Week, Publish Date and Day are one compact
+// and + New are their icons; Week, Planned Date and Day are one compact
 // frozen column. Wider, all as before. The filters are one Filters button
 // at every width (direct instruction, 3 Dec 2026).
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {

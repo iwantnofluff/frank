@@ -115,8 +115,8 @@ test("project calendar — a post with no date is an Idea, the team's only, unde
   await page.getByRole("button", { name: "Cancel" }).last().click();
   // A date makes it a post like any other, at its own stage.
   await row.getByRole("button", { name: "Add Date" }).click();
-  const pop = page.getByRole("dialog", { name: /Publish Date/ });
-  await pop.getByLabel("Publish Date").fill("2027-03-17");
+  const pop = page.getByRole("dialog", { name: /Planned Date/ });
+  await pop.getByLabel("Planned Date").fill("2027-03-17");
   await page.keyboard.press("Escape");
   await pop.getByRole("button", { name: "Save" }).click();
   await expect(pop).toHaveCount(0);
@@ -127,8 +127,8 @@ test("project calendar — a post with no date is an Idea, the team's only, unde
   // Clearing the date and saving takes it off again (reported directly:
   // Save stayed greyed): back under No Scheduled Date.
   await dated.getByRole("button", { name: "17 Mar 27" }).click();
-  const again = page.getByRole("dialog", { name: /Publish Date/ });
-  await again.getByLabel("Publish Date").fill("");
+  const again = page.getByRole("dialog", { name: /Planned Date/ });
+  await again.getByLabel("Planned Date").fill("");
   await page.keyboard.press("Escape");
   await expect(again.getByRole("button", { name: "Save" })).toBeEnabled();
   await again.getByRole("button", { name: "Save" }).click();
@@ -313,7 +313,7 @@ test("project calendar — matches the real content-planner template's default c
 
   await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 21/30");
   for (const label of [
-    "Week", "Publish Date", "Day", "Time", "Language", "Status", "Format", "Slides", "Team",
+    "Week", "Planned Date", "Day", "Time", "Language", "Status", "Format", "Slides", "Team",
     "Post Name", "Concept", "VO", "Notes for Designer", "Creative", "Text on Image", "Thumbnail Text", "Caption/Copy", "Alt Text", "WIIFM Direction", "Internal Feedback", "Client Feedback",
   ]) {
     // Anchored at the start: a th's text is always {label}{sub} with no
@@ -456,7 +456,7 @@ test("project calendar — a post past its date is red, and Pending opens its Ed
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  // Past its Publish Date, in Client Review: not live (direct instruction: red).
+  // Past its Planned Date, in Client Review: not live (direct instruction: red).
   // Early today, so it's past whenever this runs and in the month the
   // table opens on.
   const early = new Date();
@@ -533,9 +533,9 @@ test("project calendar — a post's date and time change from the table", async 
   const row = page.locator("tr[data-row]", { hasText: "E2E Test Creative" });
   // Click the date (direct instruction): its pickers open under it.
   await row.getByRole("button", { name: "15 Mar 27" }).click();
-  const pop = page.getByRole("dialog", { name: "E2E Test Creative's Publish Date" });
-  await expect(pop.getByLabel("Publish Date")).toBeFocused();
-  await pop.getByLabel("Publish Date").fill("2027-03-18");
+  const pop = page.getByRole("dialog", { name: "E2E Test Creative's Planned Date" });
+  await expect(pop.getByLabel("Planned Date")).toBeFocused();
+  await pop.getByLabel("Planned Date").fill("2027-03-18");
   await pop.getByLabel("Time").fill("10:15");
   await pop.getByRole("button", { name: "Save" }).click();
   await expect(pop).toHaveCount(0);
@@ -546,7 +546,7 @@ test("project calendar — a post's date and time change from the table", async 
   expect([at.getDate(), at.getHours(), at.getMinutes()]).toEqual([18, 10, 15]);
   // Clicking the time opens it at the time; Cancel leaves it as it was.
   await row.getByRole("button", { name: "10:15" }).click();
-  const again = page.getByRole("dialog", { name: "E2E Test Creative's Publish Date" });
+  const again = page.getByRole("dialog", { name: "E2E Test Creative's Planned Date" });
   await expect(again.getByLabel("Time")).toBeFocused();
   // Its dropdown opens with it, over the buttons as the browser's did;
   // Escape closes only the dropdown.
@@ -554,23 +554,23 @@ test("project calendar — a post's date and time change from the table", async 
   await page.keyboard.press("Escape");
   await expect(page.locator(".caldrop")).toHaveCount(0);
   await again.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("dialog", { name: /Publish Date/ })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: /Planned Date/ })).toHaveCount(0);
   await expect(row).toContainText("10:15");
   // Frank's own dropdowns in the app's font (direct instruction): a day
   // from the calendar, a minute from the time's columns. Escape closes only
   // the dropdown.
   await row.getByRole("button", { name: "18 Mar 27" }).click();
-  const third = page.getByRole("dialog", { name: "E2E Test Creative's Publish Date" });
+  const third = page.getByRole("dialog", { name: "E2E Test Creative's Planned Date" });
   const cal = page.locator(".caldrop");
   await expect(cal.locator(".cal-title")).toHaveText("Mar 2027");
   expect(await cal.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^Urbanist/);
   await cal.getByRole("button", { name: "Monday, 22 March 2027" }).click();
   await expect(cal).toHaveCount(0);
-  await expect(third.getByLabel("Publish Date")).toHaveValue("2027-03-22");
+  await expect(third.getByLabel("Planned Date")).toHaveValue("2027-03-22");
   await third.getByLabel("Time").click();
   await cal.locator(".cal-col[aria-label=Minute]").getByRole("button", { name: "40", exact: true }).click();
   await expect(third.getByLabel("Time")).toHaveValue("10:40");
-  await third.getByLabel("Publish Date").click();
+  await third.getByLabel("Planned Date").click();
   await expect(cal).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(cal).toHaveCount(0);

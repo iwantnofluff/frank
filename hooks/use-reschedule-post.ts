@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 // A post's date (and time) changed straight from a project's table (direct
-// instruction): its Publish Date for a scheduled project, its Due Date or
-// Publish Date (phase140) for a continuous one, and nothing else, so it can't overwrite a field someone
+// instruction): its Planned Date for a scheduled project, its Due Date or
+// Planned Date (phase140) for a continuous one, and nothing else, so it can't overwrite a field someone
 // else changed meanwhile. Null takes the date off, making the post an
 // Idea. A blocked update returns no row rather than an error, so the row is
 // asked back to be sure it landed.

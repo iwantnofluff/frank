@@ -114,7 +114,7 @@ export function BriefFields({
 
       {delivery === "scheduled" ? (
         <div className="bsec">
-          <div className="bl">Publish Date</div>
+          <div className="bl">Planned Date</div>
           <p className="fd-d">
             {scheduledAt
               ? new Date(scheduledAt).toLocaleString(undefined, {
@@ -134,7 +134,7 @@ export function BriefFields({
             </p>
           </div>
           <div className="bsec">
-            <div className="bl">Publish Date</div>
+            <div className="bl">Planned Date</div>
             <p className="fd-d">
               {publishOn ? new Date(`${publishOn}T00:00:00`).toLocaleDateString("en-GB") : "—"}
             </p>

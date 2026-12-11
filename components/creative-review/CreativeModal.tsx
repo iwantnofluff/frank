@@ -1393,7 +1393,7 @@ export function CreativeModal(props: CreativeModalProps) {
   // else's save with the rest of their brief).
   const [destination, setDestination] = useState(isCreate ? "" : (props.creative.destination ?? ""));
   const [dueOn, setDueOn] = useState(isCreate ? "" : (props.creative.due_on ?? ""));
-  // An Other Content post's Publish Date, beside its Due Date (phase140).
+  // An Other Content post's Planned Date, beside its Due Date (phase140).
   const [publishOn, setPublishOn] = useState(isCreate ? "" : (props.creative.publish_on ?? ""));
   const [concept, setConcept] = useState(isCreate ? "" : (props.creative.concept ?? ""));
   // The Concept as last saved with Save Concept, Update or Create Post; on
@@ -2881,7 +2881,7 @@ export function CreativeModal(props: CreativeModalProps) {
             // (direct instruction).
             <div className="frow dtrow">
               <div className="field">
-                <label htmlFor="nbDate">Publish Date</label>
+                <label htmlFor="nbDate">Planned Date</label>
                 {/* Frank's own calendar, opened by a click anywhere on the
                     field, as the table's dates are (direct instruction). */}
                 <DateField
@@ -2917,7 +2917,7 @@ export function CreativeModal(props: CreativeModalProps) {
                 <DateField id="nbDue" className="bin one" value={dueOn} onChange={setDueOn} />
               </div>
               <div className="field">
-                <label htmlFor="nbPublish">Publish Date</label>
+                <label htmlFor="nbPublish">Planned Date</label>
                 <DateField id="nbPublish" className="bin one" value={publishOn} onChange={setPublishOn} />
               </div>
             </div>

@@ -164,14 +164,14 @@ const CHECKBOX_COL_WIDTH = 36;
 // also in the window; it used to show the WIIFM direction, which now has
 // its own column.
 // The default order (decided directly, 4 Nov 2026): after Due Date,
-// Publish Date, Post Name, Format, Creative, Status, Team and Concept &
+// Planned Date, Post Name, Format, Creative, Status, Team and Concept &
 // Reference; the rest hidden by default (DEFAULT_HIDDEN_COLUMNS), after
 // them, but Caption/Copy and Text on Image, which sit before Creative. Destination, Funnel, TG and Final Creative went (direct
 // instruction); what they held stays on the posts, unshown.
 export const TOGGLABLE_COLUMNS = [
   // When the post goes live (phase140); Due Date, frozen first, is when
   // the work is due.
-  { key: "publishDate", label: "Publish Date", sub: "Goes live", width: 112 },
+  { key: "publishDate", label: "Planned Date", sub: "Goes live", width: 112 },
   // Its language (phase187, decided directly: after Time), as wide as it
   // needs and no wider (direct instruction): its select at its widest
   // (78px, whichever language) and the cell's padding and rule.
@@ -741,7 +741,7 @@ export function ContinuousCalendarTable({
   const { data: thumbLinks } = useAssetLinksByCreative(creativeIds, isStaff, "thumbnail");
   // A post's date changed from the table (direct instruction): its date
   // or time a button for the team, opening the pickers right there.
-  // Its Due Date, or its Publish Date (phase140).
+  // Its Due Date, or its Planned Date (phase140).
   const [datePick, setDatePick] = useState<{ c: CreativeListRow; rect: DOMRect; focus: "date" | "time"; field: "due" | "publish" } | null>(null);
   const pickDate = (c: CreativeListRow, focus: "date" | "time", field: "due" | "publish" = "due") =>
     isStaff
@@ -1472,7 +1472,7 @@ export function ContinuousCalendarTable({
                           const exp = expectedContent(postFormats(c));
                           switch (key) {
                             // When it goes live (phase140): red once over
-                            // and it isn't live, as a Publish Date is.
+                            // and it isn't live, as a Planned Date is.
                             // Its language (phase187, decided directly): the team picks it
                             // here as on its Brief; a client reads it.
                             case "language":
@@ -1501,14 +1501,14 @@ export function ContinuousCalendarTable({
                                 <td key={key} className={c.publish_on && isOverdue(c) ? "tlate" : undefined}>
                                   {c.publish_on ? (
                                     isStaff ? (
-                                      <button type="button" className="tdate-btn" title="Change the Publish Date" onClick={pickDate(c, "date", "publish")}>
+                                      <button type="button" className="tdate-btn" title="Change the Planned Date" onClick={pickDate(c, "date", "publish")}>
                                         {shortDate(c.publish_on)}
                                       </button>
                                     ) : (
                                       shortDate(c.publish_on)
                                     )
                                   ) : isStaff ? (
-                                    <button type="button" className="tpending-btn" title="Give it a Publish Date" onClick={pickDate(c, "date", "publish")}>
+                                    <button type="button" className="tpending-btn" title="Give it a Planned Date" onClick={pickDate(c, "date", "publish")}>
                                       Add Date
                                       <svg viewBox="0 0 24 24" aria-hidden="true">
                                         <path d="M7 17L17 7M9 7h8v8" />

@@ -8040,6 +8040,34 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## Planned Date, and Paid Campaign's Objectives in their groups (1.162.0)
+
+Decided directly:
+- **Planned Date:** "Publish Date" is now "Planned Date" everywhere: both tables, a post's window, its date picker, the review page, the tour, Help, and what Ask Frank and voice drafting read. It sits beside Live Date, which records when a post actually went live. The release notes keep the old name, as written at the time. Nothing in the database changed: the column is still `scheduled_at`, and Other Content's is `publish_on`.
+- **Objective:** Paid Campaign's Objective now lists Meta's objectives in place of Sales, Awareness, Retargeting and Engagement. Awareness and Traffic are chosen as they are. Engagements, Leads, App promotion and Sales are headings, with their own objectives under them, in the words given. Phase214 sets these for every Paid Campaign type still on Frank's default, and for every existing Paid Campaign project's Objective. On live, no post had chosen an Objective, so nothing is lost.
+- **Groups:** a dropdown's option can name a group. Options in the same group are listed under it as a heading. Once chosen, it reads with its group ("Leads: Subscribe"), in the closed list and in the table, because Subscribe sits under both Leads and App promotion. An agency's own dropdowns don't use groups yet: Column Management lists options one a line and has no way to set a group.
+
+**Verified**: phase214 rehearsed on staging, then applied: all 17 Paid Campaign types took the new list, and the local test database was rebuilt. In a post's window, Objective listed —, Awareness and Traffic, then Engagements (5), Leads (8), App promotion (4) and Sales (5) as headings. Choosing Subscribe under Leads read "Leads: Subscribe", saved as `leads_subscribe`, and the table showed "Leads: Subscribe". The table's heading reads Planned Date on one line, and the window's label reads Planned Date. `project-calendar`, `continuous-calendar`, `default-columns`, `new-brief`, `window-table-sync`, `narrow-window`, `new-project`, `project-types`, `field-sections`, `table-columns`, `copy-variants`, `comment-visibility`, `shared-review-public`, `client-workspace`, `settings` and `login` pass, along with the unit tests. The `creative-review` baselines were regenerated after their diffs showed only the rail's project now carrying its client's name (1.161.0). `dashboard` was regenerated for its Last Activity date.
+
+## Copy and earlier versions on every caption and headline column (1.162.0)
+
+Asked directly: a Copy button on the caption columns, and anything else Caption/Copy has that they lacked.
+- **Copy:** Caption A–C and Headline A–E (a Paid Campaign's columns) each have Copy beside Update, as Caption/Copy does. It copies the column's own text, paragraphs and all. Staff only, as on Caption/Copy.
+- **Earlier versions:** under each, "+N earlier" shows that variant's text in every saved copy version on hover, latest first, when it has more than one.
+- **Caption C missing from the review page's Versions:** not a fault found. On live, the post's V2 holds Caption C, and the review page offered A, B and C once Copy was set to V2. It reproduced the same locally. The page was most likely still showing V1, for example after a V1 comment was opened.
+
+**Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
+
+## The rail's starred projects: a small star, no heading (1.162.0)
+
+Asked directly after 1.161.0:
+- **No star button on the rail:** projects are starred and unstarred on their client's page alone.
+- **A small star instead:** each starred project on the rail has a small amber star, 9px, in its icon's top right corner. It sits inside the hover square, not outside it, and isn't a button. For a moment a heading, Starred, stood under the separator. It was then taken away, by direct instruction.
+- **More room:** the separator has more room above it, 22px where it had 8.
+- **The client's page:** its star sits 5px higher beside the project's name. The row's layout is unchanged.
+
+**Verified**: looked at the rail with a project starred: the separator with room above it, then the project with its star inside the icon's corner, at 1440 and 2400 wide. Looked at the client's page: the star sits higher beside the name. `rail-stars` checks there's no Starred heading, that the star is inside the icon's square and that the rail has no star button, and that unstarring on the client's page takes the list away. It passes, with `nav-rail` and `client-workspace`, whose baseline matched unchanged.
+
 ## Starred projects on the rail, with their client's name (1.161.0)
 
 Decided directly:

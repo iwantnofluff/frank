@@ -22,7 +22,7 @@ export interface BriefFields {
   scheduledAt: string | null;
   destination: string | null;
   dueOn: string | null;
-  // An Other Content post's Publish Date (phase140).
+  // An Other Content post's Planned Date (phase140).
   publishOn: string | null;
 }
 

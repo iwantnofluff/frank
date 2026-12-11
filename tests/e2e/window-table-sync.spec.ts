@@ -24,7 +24,7 @@ const IN_TABLE: Record<string, string | string[]> = {
   Size: "Format",
   Slides: "Slides",
   Stories: "Slides",
-  "Publish Date": "Publish Date",
+  "Planned Date": "Planned Date",
   // Its live date (phase208), on every Content Planner post.
   "Live Date": "Live Date",
   Time: "Time",

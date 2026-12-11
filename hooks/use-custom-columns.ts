@@ -7,6 +7,15 @@ export interface CustomColumnOption {
   value: string;
   label: string;
   colour?: string;
+  // The heading it's listed under (decided directly, 11 Dec 2026: Paid
+  // Campaign's Objective, "Subscribe" under Leads and under App promotion).
+  group?: string;
+}
+
+// An option as it reads once chosen: with its group ("Leads: Subscribe"),
+// as one name can sit under two.
+export function optionText(o: CustomColumnOption): string {
+  return o.group && o.group !== o.label ? `${o.group}: ${o.label}` : o.label;
 }
 
 export type CustomColumnType =

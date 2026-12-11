@@ -24,7 +24,7 @@ export interface ProjectCreativeStats {
   // order exactly. Powers the client workspace table's 4 status columns.
   byStage: [number, number, number, number, number, number];
   // Posts whose date shows red in the project's table (direct instruction,
-  // 2 Dec 2026): its live or publish date passed and it isn't live, or its
+  // 2 Dec 2026): its live or planned date passed and it isn't live, or its
   // Due Date passed and it isn't approved.
   missed: number;
 }

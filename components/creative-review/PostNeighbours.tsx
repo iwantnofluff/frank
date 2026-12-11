@@ -17,7 +17,7 @@ export const PNAV_CURRENT_H = 64;
 type Delivery = "scheduled" | "continuous" | null | undefined;
 
 // The project's posts in date order (direct instruction: the previous and
-// next post beside the phone), as the planner lists them: by Publish Date
+// next post beside the phone), as the planner lists them: by Planned Date
 // in a scheduled project, Live Date in a continuous one; posts with no date
 // after, in the planner's own order. Archived ones are left out.
 function inDateOrder(rows: CreativeListRow[], delivery: Delivery): CreativeListRow[] {
@@ -58,7 +58,7 @@ export function PostNeighbours({
   name: string;
   scheduledAt: string | null;
   dueOn: string | null;
-  // An Other Content post's Publish Date: whether it went live on time is
+  // An Other Content post's Planned Date: whether it went live on time is
   // against this (phase140).
   publishOn?: string | null;
   // The post's formats, main first.

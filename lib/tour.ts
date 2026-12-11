@@ -515,8 +515,8 @@ export const GUIDES: Record<string, TourStep[]> = {
       id: "oc-dates",
       place: "assets",
       spot: [".tbl thead", ".tbl", ".empty"],
-      title: "Due Date and Publish Date",
-      body: "A Project's assets are listed by when the work is due. The Publish Date is when each goes live.",
+      title: "Due Date and Planned Date",
+      body: "A Project's assets are listed by when the work is due. The Planned Date is when each goes live.",
     },
   ],
   "send-for-review": [

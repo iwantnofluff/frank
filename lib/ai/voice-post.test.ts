@@ -18,11 +18,11 @@ test("buildVoicePostPrompt: today, the formats and team by id, and what was said
   assert.match(p, /ig_carousel: Instagram Carousel/);
   assert.match(p, /u1: Hannah Cardozo/);
   assert.match(p, /"""A carousel on the 20th with Hannah"""/);
-  assert.match(p, /"date": the Publish Date/);
+  assert.match(p, /"date": the Planned Date/);
   // A continuous project asks for its Due Date instead (phase140).
   const c = buildVoicePostPrompt({ transcript: "x", today: "2026-10-17", weekday: "Saturday", delivery: "continuous", formats: [], team: [] });
   assert.match(c, /"dueOn": the Due Date/);
-  assert.doesNotMatch(c, /"date": the Publish Date/);
+  assert.doesNotMatch(c, /"date": the Planned Date/);
 });
 
 test("buildVoicePostPrompt: an existing post changes only what's said, keeping its name and concept", () => {

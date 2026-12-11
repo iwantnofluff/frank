@@ -11,7 +11,7 @@ export type DraftColumnType = "text" | "long_text" | "number" | "date" | "dropdo
 export interface DraftColumn {
   label: string;
   type: DraftColumnType;
-  options: { value: string; label: string; colour?: string }[] | null;
+  options: { value: string; label: string; colour?: string; group?: string }[] | null;
   // Where it shows in a post's window (phase206); unset, Details.
   section?: string;
 }

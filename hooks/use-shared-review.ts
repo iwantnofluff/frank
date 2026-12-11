@@ -29,7 +29,7 @@ export interface SharedCreative {
   approved_at: string | null;
   // A continuous project's Live Date (the list's date after the name).
   due_on?: string | null;
-  // Its Publish Date: when it goes live (phase140).
+  // Its Planned Date: when it goes live (phase140).
   publish_on?: string | null;
   // Text on Image, one a slide: shown where the artwork goes until there's
   // some.

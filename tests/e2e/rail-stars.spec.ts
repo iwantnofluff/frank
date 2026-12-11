@@ -2,8 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL } from "./fixtures";
 
 // Projects starred (phase213, decided directly 11 Dec 2026), after their
-// name on their client's page or on the rail: each person's own, shown on
-// the rail below a separator, in the order starred; the project you're on
+// name on their client's page: each person's own, shown on the rail below
+// a separator named Starred, in the order starred; the project you're on
 // above it unless it's starred. Every project on the rail shows its
 // client's name above its own.
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -15,7 +15,7 @@ const signedIn = async (email: string, password: string) => {
   return c;
 };
 
-test("a project is starred from its client's page, sits on the rail below the separator, and is unstarred there", async ({ page, frank }) => {
+test("a project is starred from its client's page, sits on the rail below the separator, and is unstarred on that page", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const { data: second } = await admin
     .from("projects")
@@ -37,6 +37,13 @@ test("a project is starred from its client's page, sits on the rail below the se
   await expect(page).toHaveURL(new RegExp(`/clients/${frank.clientId}$`));
   const starredList = rail.getByLabel("Starred projects");
   await expect(starredList.locator(".rail-proj")).toHaveCount(1);
+  // Unnamed; its star in its icon's corner, inside the icon's square.
+  await expect(rail.getByText("Starred", { exact: true })).toHaveCount(0);
+  const mark = starredList.locator(".ric .rail-starmark");
+  await expect(mark).toHaveCount(1);
+  const [ic, mk] = await Promise.all([starredList.locator(".ric").boundingBox(), mark.boundingBox()]);
+  expect(mk!.x + mk!.width).toBeLessThanOrEqual(ic!.x + ic!.width);
+  expect(mk!.y).toBeGreaterThanOrEqual(ic!.y);
   // Its client's name above its own.
   await expect(starredList.locator(".rlab-client")).toHaveText("E2E Test Client");
 
@@ -60,10 +67,12 @@ test("a project is starred from its client's page, sits on the rail below the se
     );
   await expect.poll(order).toEqual(["E2E Test Client Second Plan Planner", "—", "E2E Test Client E2E Test Project Planner"]);
 
-  // Unstarred on the rail: gone, with the separator.
-  const starredItem = starredList.locator(".rail-proj");
-  await starredItem.hover();
-  await starredItem.getByRole("button", { name: "Unstar E2E Test Project" }).click();
+  // No star button on the rail itself (direct instruction): unstarred on
+  // the client's page, it goes, with the separator.
+  await expect(rail.locator(".starbtn")).toHaveCount(0);
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  await projectRow.hover();
+  await projectRow.getByRole("button", { name: "Unstar E2E Test Project" }).click();
   await expect(rail.locator(".rail-sep")).toHaveCount(0);
   await expect((await admin.from("starred_projects").select("project_id").eq("project_id", frank.projectId)).data).toEqual([]);
 });

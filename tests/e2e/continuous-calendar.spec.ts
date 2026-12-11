@@ -64,7 +64,7 @@ test("continuous calendar — the template's columns, named as in the New Post w
   );
   expect(headings).toEqual([
     // Thumbnail Text after Text on Image (direct instruction, 9 Dec 2026).
-    "Due Date", "Publish Date", "Language", "Asset Name", "Format", "Caption/Copy", "Text on Image", "Thumbnail Text", "Creative", "Status", "Team",
+    "Due Date", "Planned Date", "Language", "Asset Name", "Format", "Caption/Copy", "Text on Image", "Thumbnail Text", "Creative", "Status", "Team",
     "Concept", "Slides", "VO", "Notes for Designer", "Alt Text", "WIIFM Direction", "Principles",
   ]);
 });

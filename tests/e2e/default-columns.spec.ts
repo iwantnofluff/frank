@@ -37,9 +37,9 @@ test("a new Content Planner's table starts in the default order, every column sh
 
 // Other Content: Due Date (when the work is due) first, then its Publish
 // Date (when it goes live, phase140), then the rest, every one showing
-// since project types (7 Dec 2026). The Publish Date is set from its cell,
+// since project types (7 Dec 2026). The Planned Date is set from its cell,
 // and the post window has both dates.
-test("Other Content leads with Due Date and Publish Date, and the Publish Date can be set", async ({ page, frank }) => {
+test("Other Content leads with Due Date and Planned Date, and the Planned Date can be set", async ({ page, frank }) => {
   test.setTimeout(150_000);
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${frank.clientId}`);
@@ -60,19 +60,19 @@ test("Other Content leads with Due Date and Publish Date, and the Publish Date c
     "conceptRef", "slides", "voiceover", "notes", "altText", "approach", "principles",
   ]);
   await expect(page.locator('.tbl thead th[data-col-key="date"]')).toContainText("Due Date");
-  await expect(page.locator('.tbl thead th[data-col-key="publishDate"]')).toContainText("Publish Date");
+  await expect(page.locator('.tbl thead th[data-col-key="publishDate"]')).toContainText("Planned Date");
 
-  // No Publish Date yet: Add Date, which sets it, not the Due Date.
+  // No Planned Date yet: Add Date, which sets it, not the Due Date.
   const row = page.locator("tr[data-row]", { hasText: "Columns listing" });
-  await row.getByTitle("Give it a Publish Date").click();
-  const pop = page.getByRole("dialog", { name: "Columns listing's Publish Date" });
+  await row.getByTitle("Give it a Planned Date").click();
+  const pop = page.getByRole("dialog", { name: "Columns listing's Planned Date" });
   await expect(pop).toBeVisible();
   // Frank's own calendar, open on this month: today, the post going live
   // the day it's due.
   const d = now;
   const label = `${d.toLocaleDateString("en-GB", { weekday: "long" })}, ${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "long" })} ${d.getFullYear()}`;
   await page.locator(".caldrop").getByRole("button", { name: label }).click();
-  await expect(pop.getByLabel("Publish Date")).toHaveValue(today);
+  await expect(pop.getByLabel("Planned Date")).toHaveValue(today);
   await pop.getByRole("button", { name: "Save" }).click();
   await expect(pop).toHaveCount(0);
   await expect
@@ -88,7 +88,7 @@ test("Other Content leads with Due Date and Publish Date, and the Publish Date c
   await page.getByRole("tab", { name: "Brief" }).click();
   await expect(page.locator('label[for="nbDue"]')).toHaveText("Due Date");
   await expect(page.locator("#nbDue")).toHaveValue(today);
-  await expect(page.locator('label[for="nbPublish"]')).toHaveText("Publish Date");
+  await expect(page.locator('label[for="nbPublish"]')).toHaveText("Planned Date");
   await expect(page.locator("#nbPublish")).toHaveValue(today);
 });
 

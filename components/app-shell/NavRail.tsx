@@ -8,7 +8,6 @@ import { useCreative } from "@/hooks/use-creative";
 import { useClientDetail } from "@/hooks/use-client";
 import { usePresence } from "@/hooks/use-presence";
 import { useStarredProjects } from "@/hooks/use-starred-projects";
-import { StarButton } from "@/components/project/StarButton";
 import { CalendarIcon, ClientIcon, ClientsIcon } from "./icons";
 import type { RailSeed } from "@/lib/rail-seed";
 
@@ -19,6 +18,7 @@ function RailLink({
   icon: Icon,
   id,
   labelNode,
+  mark,
 }: {
   href: string;
   label: string;
@@ -27,11 +27,14 @@ function RailLink({
   id?: string;
   // What shows under the icon, when it isn't just the label.
   labelNode?: React.ReactNode;
+  // In the icon's top right corner (a starred project's star).
+  mark?: React.ReactNode;
 }) {
   return (
     <Link href={href} className="rbtn" aria-current={current} title={label} id={id}>
       <span className="ric">
         <Icon />
+        {mark}
       </span>
       <span className="rlab">{labelNode ?? label}</span>
     </Link>
@@ -40,8 +43,10 @@ function RailLink({
 
 // A project on the rail: its client's name in small capitals above (direct
 // instruction, 11 Dec 2026), then its own, then Planner or Project (once:
-// "PPC Planner" isn't given it again). A star in its corner on hover stars
-// or unstars it.
+// "PPC Planner" isn't given it again). Starred and unstarred on its
+// client's page, not here (direct instruction, 11 Dec 2026); a starred one
+// shows a small star in its icon's corner, inside its hover (direct
+// instruction, 11 Dec 2026).
 function ProjectLink({
   id,
   name,
@@ -55,14 +60,13 @@ function ProjectLink({
   delivery: "scheduled" | "continuous";
   clientName: string | null;
   current: boolean;
-  starred: boolean;
+  starred?: boolean;
 }) {
   const word = delivery === "continuous" ? "Project" : "Planner";
   const shortName = name?.replace(new RegExp(`(^|\\s+)${word}$`, "i"), "") ?? null;
   const label = [clientName, shortName ? `${shortName} ${word}` : name ? word : delivery === "continuous" ? "Project" : "Content Planner"]
     .filter(Boolean)
     .join(" ");
-  const title = name ?? word;
   return (
     <div className="rail-proj">
       <RailLink
@@ -76,8 +80,16 @@ function ProjectLink({
         }
         icon={CalendarIcon}
         current={current}
+        mark={
+          starred && (
+            <span className="rail-starmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" />
+              </svg>
+            </span>
+          )
+        }
       />
-      {id && <StarButton projectId={id} name={title} starred={starred} className="rail-star" />}
     </div>
   );
 }
@@ -181,13 +193,14 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
           delivery={delivery ?? "scheduled"}
           clientName={client?.name ?? null}
           current={pathname === `/projects/${projectId}`}
-          starred={false}
         />
       </RailSlot>
       {/* Starred projects, in the order starred; up to 8 show before the
           list scrolls (decided directly, 11 Dec 2026). */}
       {!!stars?.length && (
         <>
+          {/* Unnamed, each with its star (direct instruction, 11 Dec
+              2026); starred and unstarred on its client's page. */}
           <div className="rail-sep" role="separator" />
           <div className="rail-stars" aria-label="Starred projects">
             {stars.map((p) => (
@@ -197,8 +210,8 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
                 name={p.name}
                 delivery={p.delivery}
                 clientName={p.clientName}
-                current={pathname === `/projects/${p.id}` || (!!routeCreativeId && projectId === p.id)}
                 starred
+                current={pathname === `/projects/${p.id}` || (!!routeCreativeId && projectId === p.id)}
               />
             ))}
           </div>

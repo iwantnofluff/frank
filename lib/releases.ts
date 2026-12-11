@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.162.0",
+    date: "2026-12-11",
+    title: "Planned Date and Objectives",
+    changes: [
+      "Publish Date is now Planned Date, everywhere: the tables, a post's window, its date picker, the review page and Help.",
+      "A Paid Campaign's Objective lists Meta's objectives: Awareness and Traffic, then Engagements, Leads, App promotion and Sales, each with its own under it. Once chosen, it reads with its group, such as Leads: Subscribe.",
+      "Every Caption and Headline column has Copy, and +N earlier for its text in older versions, as Caption/Copy does.",
+      "Starred projects on the rail show a small star in their icon's corner, below a line with more room above it. Star and unstar them on their client's page.",
+    ],
+  },
+  {
     version: "1.161.0",
     date: "2026-12-11",
     title: "Starred projects",

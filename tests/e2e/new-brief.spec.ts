@@ -51,7 +51,7 @@ test("creates a continuous creative end to end", async ({ page, frank }) => {
   await expect(page.locator(".pname", { hasText: "New Brief E2E — Continuous" })).toBeVisible();
 });
 
-test("a post saved with no publish date is made as an Idea", async ({ page, frank }) => {
+test("a post saved with no planned date is made as an Idea", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty");
@@ -63,7 +63,7 @@ test("a post saved with no publish date is made as an Idea", async ({ page, fran
   await expect(page.locator("#nbFmt")).toHaveText("Choose formats");
   await page.click('button:has-text("Create Post")');
 
-  // No Publish Date is fine: it's made as an Idea (direct instruction),
+  // No Planned Date is fine: it's made as an Idea (direct instruction),
   // under the weeks.
   await expect(page.getByRole("tab", { name: "Production" })).toHaveAttribute("aria-selected", "true");
   await page.click('button:has-text("Cancel")');

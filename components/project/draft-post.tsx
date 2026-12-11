@@ -24,7 +24,7 @@ export interface DraftPostValues {
   name: string;
   format: string;
   teamUserIds: string[];
-  date: string; // scheduled: publish date; continuous: due date (optional)
+  date: string; // scheduled: planned date; continuous: due date (optional)
   time: string;
   concept: string;
   // Typed straight into the row too (direct instruction): its slides, a

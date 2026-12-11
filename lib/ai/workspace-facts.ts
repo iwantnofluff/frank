@@ -365,7 +365,7 @@ ${clients.join("\n") || "none"}
 PROJECTS (id|client|name|kind|type|due date|folder|added|state)
 ${projects.join("\n") || "none"}
 
-POSTS, newest added first (id|client|project|name|formats|stage|status|publish date|due date|added|added by|lead|team|approved|artwork versions|latest artwork version|copy versions|open comments|resolved comments|flag)
+POSTS, newest added first (id|client|project|name|formats|stage|status|planned date|due date|added|added by|lead|team|approved|artwork versions|latest artwork version|copy versions|open comments|resolved comments|flag)
 ${posts.join("\n") || "none"}${
     input.postsLeftOut > 0
       ? `\n\nOnly the newest ${input.posts.length} posts are listed: ${input.postsLeftOut} older ones are left out. Say so when it matters to the answer.`

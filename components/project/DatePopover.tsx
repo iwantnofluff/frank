@@ -7,8 +7,8 @@ import { useReschedulePost } from "@/hooks/use-reschedule-post";
 import { errorMessage } from "@/lib/errors";
 
 // A post's date and time changed from a project's table (direct
-// instruction: hover and click the date). A scheduled post's Publish Date
-// and time, or a continuous post's Due Date or Publish Date (phase140); Frank's own date and time
+// instruction: hover and click the date). A scheduled post's Planned Date
+// and time, or a continuous post's Due Date or Planned Date (phase140); Frank's own date and time
 // dropdowns (components/ui/DateField), the one clicked opened straight
 // away. Enter saves; Escape closes.
 export function DatePopover({
@@ -30,7 +30,7 @@ export function DatePopover({
   value: string;
   // Which was clicked: its picker opens first.
   focus: "date" | "time";
-  // A continuous post's: its Due Date or its Publish Date.
+  // A continuous post's: its Due Date or its Planned Date.
   field?: "due" | "publish";
   onClose: () => void;
 }) {
@@ -84,7 +84,7 @@ export function DatePopover({
       ref={ref}
       className="colpop on datepop"
       role="dialog"
-      aria-label={`${name}'s ${scheduled || field === "publish" ? "Publish Date" : "Due Date"}`}
+      aria-label={`${name}'s ${scheduled || field === "publish" ? "Planned Date" : "Due Date"}`}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         if (e.key === "Enter") save();
@@ -92,7 +92,7 @@ export function DatePopover({
     >
       <div className="datepop-b">
         <label className="datepop-f">
-          <span>{scheduled || field === "publish" ? "Publish Date" : "Due Date"}</span>
+          <span>{scheduled || field === "publish" ? "Planned Date" : "Due Date"}</span>
           <DateField value={date} onChange={setDate} autoOpen={!scheduled || focus === "date"} />
         </label>
         {scheduled && (

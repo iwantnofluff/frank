@@ -38,7 +38,7 @@ export interface CreativeListRow {
   destination: string | null;
   added_on: string;
   due_on: string | null;
-  // An Other Content post's Publish Date: when it goes live (phase140).
+  // An Other Content post's Planned Date: when it goes live (phase140).
   publish_on: string | null;
   published_at: string | null;
   // When its artwork was removed after going live (phase60).

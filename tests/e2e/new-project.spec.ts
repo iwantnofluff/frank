@@ -241,7 +241,7 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   const { data: proj } = await admin.from("projects").select("type, column_labels").eq("id", projectId).single();
   expect(proj).toEqual({ type: "Paid Campaign", column_labels: { creative: "Ad Name" } });
 
-  // The table's headings, in that order after Week, Publish Date and Day.
+  // The table's headings, in that order after Week, Planned Date and Day.
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const { data: post } = await admin
     .from("creatives")

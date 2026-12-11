@@ -70,7 +70,7 @@ export function FeedPreviewGrid({
   // Deleted (archived_at) posts never show here — useCreatives now
   // returns them too, for the project page's own Active/Archived toggle.
   // Newest first, as Instagram's grid reads (direct instruction: they were
-  // in the planner's order, oldest first): by Publish Date, or a continuous
+  // in the planner's order, oldest first): by Planned Date, or a continuous
   // project's Live Date. Ideas (no date yet) are left out.
   const creatives = useMemo(() => {
     const when = (c: CreativeListRow) => {
@@ -176,7 +176,7 @@ export function FeedPreviewGrid({
       ) : (
         <div className={tab === "reels" ? "feedgrid reels" : "feedgrid"}>
           {shown.map((c) => {
-            // Its Publish Date, or a continuous project's Live Date (read
+            // Its Planned Date, or a continuous project's Live Date (read
             // as the day it names).
             const day = goLiveDay(c);
             const when = c.scheduled_at ?? (day ? `${day}T00:00:00` : null);

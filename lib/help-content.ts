@@ -117,7 +117,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "list",
         items: [
           "A client is a brand you work for. Its [Client Settings](client:/settings/details) hold its [details](client:/settings/details), its [people](client:/settings/people), its [Knowledge](client:/settings/knowledge) and its [Instagram](client:/settings/instagram).",
-          "A project is a piece of work for that client. A Content Planner project schedules posts by publish date and time. A Project tracks one-off pieces by due date, with a publish date for when each goes live.",
+          "A project is a piece of work for that client. A Content Planner project schedules posts by planned date and time. A Project tracks one-off pieces by due date, with a planned date for when each goes live.",
           "A post is one piece of content: its brief, its artwork, its Text on Image and its copy.",
         ],
       },
@@ -141,7 +141,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { kind: "p", text: "A post in Concept with no artwork or copy yet opens on its Brief." },
       { kind: "p", text: "Once a post is Live, the date it really went live shows in brackets after its planned date, above the phone: green if it went live that day or earlier, red if later. Posts planned before 14 Oct 2026 count as live on their planned day." },
       { kind: "h", text: "Getting around" },
-      { kind: "p", text: "The left rail follows where you are, and names the client: anywhere inside a client you'll see [Clients](/dashboard) and [the client's projects](client:) (Casa Carigar Projects, with a buildings icon, opening its page); in a project and on its posts, the project as well (Spring Launch Planner, or Spring Launch Project), with its client's name in small capitals above it. Star a project to keep it on the rail: point at it on [the client's page](client:) and a star shows after its name, or point at it on the rail. Starred projects sit below a thin line on the rail, wherever you are, until you unstar them the same way. Stars are yours alone; the project you're in shows above the line unless it's starred. Up to 8 show, then the starred list scrolls. [The client's Settings](client:/settings/details) are on [its page](client:), the settings icon (the cog) at the top right." },
+      { kind: "p", text: "The left rail follows where you are, and names the client: anywhere inside a client you'll see [Clients](/dashboard) and [the client's projects](client:) (Casa Carigar Projects, with a buildings icon, opening its page); in a project and on its posts, the project as well (Spring Launch Planner, or Spring Launch Project), with its client's name in small capitals above it. Star a project to keep it on the rail: point at it on [the client's page](client:) and a star shows after its name. Starred projects sit on the rail below a thin line, each with a small star in its icon's corner, wherever you are, until you unstar them there. Stars are yours alone; the project you're in shows above the line unless it's starred. Up to 8 show, then the starred list scrolls. [The client's Settings](client:/settings/details) are on [its page](client:), the settings icon (the cog) at the top right." },
       { kind: "p", text: "Frank's logo in the top left corner takes you back to [Clients](/dashboard). Your picture at the top right holds [My Profile](/profile), [Settings for your whole workspace](/settings/general/account-name), Frank Tour and Sign out." },
       { kind: "p", text: "Every workspace has a sample client, [Lumen Skin](client:): a made-up skincare brand with a Content Planner of posts at every stage and a Project of launch assets, some with artwork, copy and client comments, to explore Frank with. It's marked Sample, doesn't count towards your plan's clients or storage, and nobody can be invited to it. Everyone on your team can see it. It's never deleted, because Frank Tour uses it: 7 days after your first visit it's hidden from your lists. In [Workspace Settings → General → Preferences](/settings/general/preferences), under Sample Client, Owners and Admins can keep it in the lists, hide it or show it again, and Reset it to how it started." },
       { kind: "p", text: "Frank Tour walks you through the basics, one thing at a time, with the rest of the page dimmed: Next and Back (or the arrow keys) to move, Skip Tour or Esc to stop. It starts by itself the first time you open Frank, on a computer, and you can replay it from your menu whenever you like. Owners and Admins see how to set up; the team, how to work on posts; clients, how to review them." },
@@ -357,7 +357,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         items: [
           "Details: Post Name, and every Format it goes out as. A format is optional at first, so an idea or concept can be noted down before it's decided; [the table](project:) shows Add Format until one's chosen, and the Content tab asks for one first. A carousel asks how many slides it has.",
           "Live Date: when the post really went live. Frank fills it in itself when it finds the post on the client's Instagram; for anything else, Meta or YouTube ads say, type it in here. It's the date Analytics counts late posts from. A Paid Campaign's table has a Live Date column; any other project's can add it from Columns.",
-          "Publish Date and Time, and its Team: as many people from your team as are working on it, picked one at a time with + Add someone and taken off with the × on their name.\n\n[The table](project:) lists them all in its Team column, one a line, each with their role in brackets: the role type they picked for themselves (Content, Design, Production…, set in [My Profile](/profile)), unless a role is set for them on that project in its Settings, the cog on [its page](project:).\n\nIf the client has chosen that the post's Team hears about their comments and approvals, everyone on it does.",
+          "Planned Date and Time, and its Team: as many people from your team as are working on it, picked one at a time with + Add someone and taken off with the × on their name.\n\n[The table](project:) lists them all in its Team column, one a line, each with their role in brackets: the role type they picked for themselves (Content, Design, Production…, set in [My Profile](/profile)), unless a role is set for them on that project in its Settings, the cog on [its page](project:).\n\nIf the client has chosen that the post's Team hears about their comments and approvals, everyone on it does.",
           "Concept: what's being made and why, and any References, each of which opens when clicked in [the table](project:). Paste an image into the box under References (click it, then ⌘V or Ctrl+V), or drop one in, for up to 8 reference images; only your team sees them.",
           "Design: Notes for Designer, for your team only: one overall note, and one for each slide on a carousel. [Design with Frank](help:design-with-frank), at the foot of the window, can write them with you. A line that starts with a label and a colon (Layout:, Style:, Guardrails:) shows the label as a heading, and lines starting with - as a list; click the notes to type in them.",
           "Notes for Designer are saved as versions, like the copy: Save Notes V1 the first time, then Save to V1 to change it or Save as V2 to start a new one. Earlier versions stay in their tabs, read only. Update asks for the notes to be saved first; on a new post, Create Post saves them as V1.",
@@ -453,7 +453,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: "other-content",
     title: "Track a Project",
     category: "posts",
-    summary: "Deliverables with a due date and a publish date.",
+    summary: "Deliverables with a due date and a planned date.",
     blocks: [
       {
         kind: "p",
@@ -463,7 +463,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "list",
         items: [
           "Each asset has a Due Date, when the work is due, which sorts [the table](assets:) into weeks and places it on the calendar; an asset without one is an Idea.",
-          "Its Publish Date is when it goes live. Live, late and when Approved artwork is removed all count from it.",
+          "Its Planned Date is when it goes live. Live, late and when Approved artwork is removed all count from it.",
           "Notes for Designer are set in the asset's window, and an asset with several images has one for each. They're your team's only.",
           "The table also shows Principles. As in every table, each cell's Edit or Add button opens the asset at that field.",
         ],

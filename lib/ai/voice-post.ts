@@ -32,7 +32,7 @@ export interface VoicePostFields {
   name?: string;
   formats?: string[];
   slideCount?: number;
-  date?: string; // YYYY-MM-DD, a scheduled post's Publish Date
+  date?: string; // YYYY-MM-DD, a scheduled post's Planned Date
   time?: string; // HH:MM
   dueOn?: string; // YYYY-MM-DD, a continuous post's Due Date (phase140)
   concept?: string;
@@ -55,7 +55,7 @@ export function buildVoicePostPrompt(input: VoicePostInput): string {
     '- "formats": format ids from the list below, the main one first. "Instagram post" means ig_feed, "reel" ig_reel, "carousel" ig_carousel, "story" ig_story, unless they name another platform.',
     '- "slideCount": how many slides or stories, a number, only for carousels and stories.',
     scheduled
-      ? '- "date": the Publish Date, YYYY-MM-DD. "time": its time, 24-hour HH:MM.'
+      ? '- "date": the Planned Date, YYYY-MM-DD. "time": its time, 24-hour HH:MM.'
       : '- "dueOn": the Due Date (when the work is due), YYYY-MM-DD.',
     cur
       ? '- "concept": only if they talk about what the post is or how it should look: the whole updated concept, keeping what\'s there and working in what they said (replace it only if they say to), tidied into one to four sentences. Don\'t invent details they didn\'t give.'

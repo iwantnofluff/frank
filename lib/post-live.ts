@@ -1,14 +1,14 @@
 import { STAGE } from "./stage-labels.ts";
 // Whether a post has gone live: Live (phase99), or Approved and its date
-// has passed (direct instruction, before Live was a stage). That's its Publish Date, a
+// has passed (direct instruction, before Live was a stage). That's its Planned Date, a
 // continuous project's too (phase140; its Due Date until it has one), from
 // the start of that day. The same
 // moment artwork removal counts from (lib/artwork-removal.ts). Nothing is
 // stored; it's worked out each time.
 // Whether a post not yet live is past its date (direct instruction: its
-// date in red in the Feed): its Publish Date gone by, or a continuous
+// date in red in the Feed): its Planned Date gone by, or a continuous
 // project's Live Date over (from the day after). A live post isn't late.
-// An Other Content post's go-live day: its Publish Date (phase140), else
+// An Other Content post's go-live day: its Planned Date (phase140), else
 // its Due Date until it has one.
 export function goLiveDay(post: { due_on?: string | null; publish_on?: string | null }): string | null {
   return post.publish_on ?? post.due_on ?? null;
@@ -57,7 +57,7 @@ export function isOnInstagramYet(
 // When a post really went live against the date it was planned for
 // (phase99, direct instruction): on time if live that day or before, late
 // from the day after, by the calendar in the viewer's own time zone. The
-// planned date is a scheduled post's Publish Date, or a continuous
+// planned date is a scheduled post's Planned Date, or a continuous
 // project's Live Date (a plain date). Null with nothing to compare.
 export function liveTiming(
   planned: { scheduled_at: string | null; due_on?: string | null; publish_on?: string | null },

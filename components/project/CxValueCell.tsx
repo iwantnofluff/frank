@@ -1,6 +1,6 @@
 "use client";
 
-import type { CustomColumnRow } from "@/hooks/use-custom-columns";
+import { optionText, type CustomColumnRow } from "@/hooks/use-custom-columns";
 import { ClampText } from "@/components/project/ClampText";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
 
@@ -44,7 +44,8 @@ export function CxValueCell({
       return labels.join(", ") || null;
     }
     if (column.type === "dropdown" || column.type === "status") {
-      return (column.options ?? []).find((o) => o.value === value)?.label ?? String(value);
+      const o = (column.options ?? []).find((o) => o.value === value);
+      return o ? optionText(o) : String(value);
     }
     return String(value).trim() || null;
   })();

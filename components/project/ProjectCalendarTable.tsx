@@ -142,13 +142,13 @@ type ViewMode = "table" | "calendar";
 // below match their fixed widths) — not offered in the Columns picker.
 // Columns whose words never run long are as wide as their longest words
 // and no wider, the way Day fits "Of week" (direct instruction): its
-// widest text plus 21px of padding and rule. Week, Publish Date, Time,
+// widest text plus 21px of padding and rule. Week, Planned Date, Time,
 // Status, Format and Slides.
 const WEEK_W = 56;
 const DATE_W = 99;
 const FROZEN_COLUMNS = [
   { key: "week", label: "Week", sub: "No.", width: WEEK_W, stickyClass: "sk1", left: 0 },
-  { key: "date", label: "Publish Date", sub: "Of post", width: DATE_W, stickyClass: "sk2", left: WEEK_W },
+  { key: "date", label: "Planned Date", sub: "Of post", width: DATE_W, stickyClass: "sk2", left: WEEK_W },
   { key: "day", label: "Day", sub: "Of week", width: 64, stickyClass: "sk3", left: WEEK_W + DATE_W },
 ] as const;
 // On a narrower window (direct instruction, 2 Dec 2026), the three as one
@@ -156,7 +156,7 @@ const FROZEN_COLUMNS = [
 // of the table their room. Counted as the three still (Columns 17/20).
 const COMPACT_DATE_W = 112;
 const COMPACT_FROZEN = [
-  { key: "date", label: "Publish Date", sub: "Day · Week", width: COMPACT_DATE_W, stickyClass: "sk2 skfirst", left: 0 },
+  { key: "date", label: "Planned Date", sub: "Day · Week", width: COMPACT_DATE_W, stickyClass: "sk2 skfirst", left: 0 },
 ] as const;
 
 // Staff-only checkbox column, sticky ahead of Week/Date/Day when shown —
@@ -255,7 +255,7 @@ const VARIANT_FIELDS: Record<string, string> = {
   headlineE: "headline_e",
 };
 
-// A live date as Publish Date reads ("12 Dec 26").
+// A live date as Planned Date reads ("12 Dec 26").
 function liveDay(iso: string) {
   const d = new Date(iso);
   return `${d.getDate()} ${MONTH_ABBR[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
@@ -906,7 +906,7 @@ export function ProjectCalendarTable({
       .filter((w) => w.items.length > 0);
   }, [filtered, anchor]);
 
-  // Ideas (direct instruction): posts with no Publish Date yet, in their
+  // Ideas (direct instruction): posts with no Planned Date yet, in their
   // own section under the weeks whatever the month, while Idea is among
   // the statuses shown. Only the team ever gets them (phase106).
   const ideas = useMemo(() => creatives.filter((c) => isIdea(c) && matchesFilter(c, shownFilter)), [creatives, shownFilter]);
@@ -976,7 +976,7 @@ export function ProjectCalendarTable({
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
   // other rather than the checkbox overlapping Week.
-  // A narrower window: Week, Publish Date and Day as one column.
+  // A narrower window: Week, Planned Date and Day as one column.
   const narrow = useNarrowScreen();
   const dateLeft = narrow ? 0 : WEEK_W;
   const skOffset = isStaff ? CHECKBOX_COL_WIDTH : 0;
@@ -1571,7 +1571,7 @@ export function ProjectCalendarTable({
                         <td className={`sk2${narrow ? " skfirst" : ""}${isOverdue(c) ? " tlate" : ""}`} style={{ left: dateLeft + skOffset }}>
                           {!dt ? (
                             isStaff && (
-                              <button type="button" className="tpending-btn" title="Give it a Publish Date" onClick={pickDate(c, "date")}>
+                              <button type="button" className="tpending-btn" title="Give it a Planned Date" onClick={pickDate(c, "date")}>
                                 Add Date
                                 {/* The Add buttons' small diagonal arrow (direct instruction). */}
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2007,11 +2007,17 @@ export function ProjectCalendarTable({
                             case "headlineC":
                             case "headlineD":
                             case "headlineE": {
-                              // One of a Meta ad's variants, from its latest copy.
+                              // One of a Meta ad's variants, from its latest copy:
+                              // as Caption/Copy is, its Copy button and its
+                              // earlier versions on hover (direct instruction,
+                              // 11 Dec 2026).
                               const field = VARIANT_FIELDS[key];
                               const latest = copyVersionsByCreative?.[c.id]?.[0];
                               const text = (latest?.fields?.[field] ?? "").trim();
                               const name = TOGGLABLE_COLUMNS.find((t) => t.key === key)!.label;
+                              const variantRows = (copyVersionsByCreative?.[c.id] ?? [])
+                                .map((v) => ({ versionNo: v.versionNo, text: (v.fields?.[field] ?? "").trim() }))
+                                .filter((v) => v.text);
                               return (
                                 <td key={key} className="cellw">
                                   {latest && text ? (
@@ -2020,10 +2026,24 @@ export function ProjectCalendarTable({
                                       <ClampText
                                         expanded={expandedRow === c.id}
                                         onToggle={() => toggleRow(c.id)}
-                                        after={<EditContent onFill={fill(c, `copy:${field}`).onFill} label={name} />}
+                                        after={
+                                          <>
+                                            {isStaff && <CopyCaptionChip caption={text} title={`Copy ${name}, paragraphs and all`} />}
+                                            <EditContent onFill={fill(c, `copy:${field}`).onFill} label={name} />
+                                          </>
+                                        }
                                       >
                                         {text}
                                       </ClampText>
+                                      {isStaff && variantRows.length > 1 && (
+                                        <span
+                                          className="cc-n"
+                                          onMouseEnter={(e) => handleCopyEnter(name, variantRows, e.currentTarget)}
+                                          onMouseLeave={scheduleCopyHide}
+                                        >
+                                          +{variantRows.length - 1} earlier
+                                        </span>
+                                      )}
                                     </span>
                                   ) : (
                                     <MissingContent expected={hasCopyVariants(postFormats(c))} {...fill(c, `copy:${field}`)} addLabel={name} />
