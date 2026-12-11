@@ -11,7 +11,7 @@ import { dayMonth, ARTWORK_KEEP_DAYS } from "@/lib/artwork-removal";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
-import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, isReelFormat, isStoryFormat, postFormats, postSize, artworkNoun } from "@/lib/formats";
+import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, opensFullInPhone, isStoryFormat, postFormats, postSize, artworkNoun } from "@/lib/formats";
 import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPreview";
 import { useCopyVersions } from "@/hooks/use-copy-versions";
 import { useArtworkUrl, usePreloadAssets } from "@/hooks/use-asset-signed-url";
@@ -42,7 +42,7 @@ import { FrameDialog } from "@/components/creative-review/FrameDialog";
 import { useProductionVersions } from "@/hooks/use-production-versions";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { PNAV_CURRENT_H, PostNeighbours } from "@/components/creative-review/PostNeighbours";
-import { VariantPicker, hasVariantChoice, variantFields, VARIANT_PICKER_H } from "@/components/creative-review/VariantPicker";
+import { VariantSelects, variantFields } from "@/components/creative-review/VariantPicker";
 import { useClientInstagramFeed } from "@/hooks/use-instagram";
 import { CommentsPanel } from "@/components/creative-review/CommentsPanel";
 import { CommentsRail, useCommentsHidden, useCommentsShortcut, setCommentsHidden } from "@/components/review/CommentsToggle";
@@ -160,8 +160,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
     return () => clearTimeout(t);
   }, [flash]);
   const [shareOpen, setShareOpen] = useState(false);
-  // A Meta ad's caption and headline shown in the phone (VariantPicker):
-  // A to start.
+  // A Meta ad's caption and headline shown in the phone, picked in
+  // Versions (VariantSelects): A to start.
   const [captionVariant, setCaptionVariant] = useState("primary");
   const [headlineVariant, setHeadlineVariant] = useState("headline");
   // A new post in the same project, from here (direct instruction): the
@@ -523,6 +523,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const oldThumb = !!thumbnailId && activeThumbnail?.id !== thumbnailVersions?.find((v) => v.asset)?.id;
   const anyOld = oldCreative || oldCopy || oldToi || oldVo || oldThumb;
   function resetVersions() {
+    setCaptionVariant("primary");
+    setHeadlineVariant("headline");
     setCreativeVersionId(null);
     setCopyVersionId(null);
     setThumbnailId(null);
@@ -773,7 +775,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
           // The post's thumbnail as its cover, on its first frame.
           cover={slidePosition === 1 ? (thumbnailUrl ?? null) : null}
           ratio={formatRatio(shownFormat, creative.sizes)}
-          expandable={isReelFormat(shownFormat)}
+          expandable={opensFullInPhone(shownFormat)}
           // Filling the drawn phone's screen from the start (direct
           // instruction, 10 Dec 2026); not on a phone, whose screen it is.
           startFull={!phone}
@@ -925,9 +927,6 @@ export function CreativeReviewPage({ id }: { id: string }) {
     );
   }
 
-  // The variant pickers under the phone, room kept for them.
-  const pickerShown = !expanded && hasVariantChoice(activeCopyVersion?.fields, [shownFormat].filter(Boolean) as string[]);
-
   // Versions, and Share, + and Edit: in the toolbar, or, where it would
   // wrap, in the post's corner (crowd, above).
   // The versions in one menu, beside Share (direct instruction, 10 Dec
@@ -1021,6 +1020,16 @@ export function CreativeReviewPage({ id }: { id: string }) {
           </select>
         </div>
       )}
+        {/* A Meta ad's caption and headline shown (direct instruction, 11
+            Dec 2026: in Versions, not under the phone). */}
+        <VariantSelects
+          fields={activeCopyVersion?.fields}
+          formats={[shownFormat].filter(Boolean) as string[]}
+          caption={captionVariant}
+          headline={headlineVariant}
+          onCaption={setCaptionVariant}
+          onHeadline={setHeadlineVariant}
+        />
       </VersionsMenu>
   );
   const postActions = (
@@ -1290,7 +1299,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
               {/* Scrolling the phone, said by a label that follows the
                   pointer over it (direct instruction), not a line under it. */}
               <ScrollHint formats={postFormats(creative)}>
-              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserveX={tablet ? 320 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0) + (pickerShown ? VARIANT_PICKER_H : 0)} fill={expanded}>
+              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserveX={tablet ? 320 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0)} fill={expanded}>
               {/* The phone's "Posts" bar, back to the feed; not on an iPad
                   (reported directly: it's Instagram's, not the iPad's). */}
               {!tablet && (
@@ -1321,7 +1330,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
                 // logo (direct instruction), else the ring.
                 avatarUrl={igProfile?.pictureUrl ?? clientLogoUrl ?? null}
                 media={media}
-                // A Meta ad's variants picked under the phone (VariantPicker).
+                // A Meta ad's variants, picked in Versions (VariantSelects).
                 fields={variantFields(activeCopyVersion?.fields, captionVariant, headlineVariant)}
                 captionNode={
                   caption ? (
@@ -1373,16 +1382,6 @@ export function CreativeReviewPage({ id }: { id: string }) {
               </div>
               </PhoneFrame>
               </ScrollHint>
-              {!expanded && (
-                <VariantPicker
-                  fields={activeCopyVersion?.fields}
-                  formats={[shownFormat].filter(Boolean) as string[]}
-                  caption={captionVariant}
-                  headline={headlineVariant}
-                  onCaption={setCaptionVariant}
-                  onHeadline={setHeadlineVariant}
-                />
-              )}
               </div>
               </PostNeighbours>
             )}

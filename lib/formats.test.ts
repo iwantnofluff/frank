@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants } from "./formats.ts";
+import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone } from "./formats.ts";
 
 test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel", () => {
   assert.equal(FORMATS.length, 46);
@@ -244,4 +244,9 @@ test("Frank's note on a Meta ad's variants: only once there's more than A", () =
   assert.match(copyVariantsNote(["meta_feed"], { primary: "A", headline_c: "C" }) ?? "", /alternative versions/);
   assert.equal(copyVariantsNote(["ig_feed"], { primary_b: "B" }), null);
   assert.equal(copyVariantsNote(["meta_story"], null), null);
+});
+
+test("a video opens filling the phone for a Reel and a Meta ad, not a feed post", () => {
+  for (const id of ["ig_reel", "fb_reel", "yt_short", "meta_story", "meta_feed", "meta_carousel"]) assert.equal(opensFullInPhone(id), true, id);
+  for (const id of ["ig_feed", "fb_feed", "li_video", "yt_video", null]) assert.equal(opensFullInPhone(id), false, String(id));
 });

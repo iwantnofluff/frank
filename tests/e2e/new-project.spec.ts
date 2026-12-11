@@ -216,9 +216,9 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
     "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E",
     "WIIFM Direction", "Internal Feedback", "Client Feedback", "Team",
   ]);
-  // Several Principles at once, TG one line (decided directly, 11 Dec 2026).
+  // Several Principles at once (decided directly, 11 Dec 2026); TG a large box.
   await expect(group.locator(".coled-row", { has: page.getByLabel("Show Principles") }).locator(".coled-type")).toHaveText("Multiple Choice");
-  await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Single Line Text");
+  await expect(group.locator(".coled-row", { has: page.getByLabel("Show TG") }).locator(".coled-type")).toHaveText("Large Text");
 
   // Back to Social Media: its own columns again.
   await page.getByRole("button", { name: "Back" }).click();
@@ -235,7 +235,7 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   const projectId = page.url().split("/projects/")[1].split(/[?#]/)[0];
   const { data: cols } = await admin.from("custom_columns").select("id, label, type, options").eq("project_id", projectId).order("position");
   expect(cols!.map((c) => [c.label, c.type])).toEqual([
-    ["Product", "text"], ["Principles", "multi_select"], ["TG", "text"], ["Objective", "dropdown"], ["Funnel", "dropdown"],
+    ["Product", "text"], ["Principles", "multi_select"], ["TG", "long_text"], ["Objective", "dropdown"], ["Funnel", "dropdown"],
   ]);
   expect((cols!.find((c) => c.label === "Principles")!.options as unknown[]).length).toBe(19);
   const { data: proj } = await admin.from("projects").select("type, column_labels").eq("id", projectId).single();

@@ -7,7 +7,7 @@ import type { ReviewController } from "@/hooks/use-review-controller";
 import { VideoPlayer, type TimelineMarker } from "@/components/creative-review/VideoPlayer";
 import { commentTime, isPinAnchor, isRegionAnchor, type PinAnchor, type RegionAnchor } from "@/lib/annotations";
 import { AnnotationLayer } from "@/components/creative-review/AnnotationLayer";
-import { formatRatio, aspectRatioCss, isReelFormat, isStoryFormat } from "@/lib/formats";
+import { formatRatio, aspectRatioCss, opensFullInPhone, isStoryFormat } from "@/lib/formats";
 import { NoArtwork } from "@/components/creative-review/NoArtwork";
 import { dayMonth } from "@/lib/artwork-removal";
 import { CarouselNav } from "@/components/creative-review/CarouselNav";
@@ -142,7 +142,7 @@ export function ReviewMedia({
           key={`${active.id}:${slide.position}`}
           src={stableSrc!}
           ratio={formatRatio(format, active.sizes)}
-          expandable={isReelFormat(format)}
+          expandable={opensFullInPhone(format)}
           // In the drawn phone on a computer, filling its screen from the
           // start (direct instruction, 10 Dec 2026).
           startFull={reelFull}

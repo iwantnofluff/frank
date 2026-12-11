@@ -4,7 +4,8 @@ import { test, expect, APP_URL } from "./fixtures";
 // A Meta ad's caption and headline variants (decided directly, 11 Dec
 // 2026): Caption A–C and Headline A–E, A being its Primary Text and
 // Headline. In the post's window, the table (Paid Campaign's columns) and
-// the phone, picked under it, on the post's page and a review link. The
+// the phone: picked in Versions on the post's page, under the phone on a
+// review link. The
 // copy is seeded (saving it in the window proofreads it with Frank).
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -33,17 +34,24 @@ test("a Meta ad's variants: in its window, in the phone with pickers, and on a r
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
 
-  // The phone shows A, and offers only the variants written.
+  // The phone shows A; Versions offers only the variants written, as
+  // Caption and Headline after Copy (direct instruction, 11 Dec 2026), and
+  // nothing's left under the phone.
   const phone = page.locator(".phoneframe");
   await expect(phone).toContainText("Caption A, the first ask.", { timeout: 20_000 });
   await expect(phone).toContainText("Headline A");
-  await expect(page.getByRole("group", { name: "Caption shown" }).getByRole("button")).toHaveText(["A", "B"]);
-  await expect(page.getByRole("group", { name: "Headline shown" }).getByRole("button")).toHaveText(["A", "C"]);
-  await page.getByRole("button", { name: "Caption B" }).click();
-  await page.getByRole("button", { name: "Headline C" }).click();
+  await expect(page.getByRole("group", { name: "Caption shown" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Versions" }).click();
+  const menu = page.getByRole("dialog", { name: "Versions" });
+  await expect(menu.locator(".vsel label")).toHaveText(["Creative", "Copy", "Caption", "Headline"]);
+  await expect(menu.locator("#vCaption option")).toHaveText(["A", "B"]);
+  await expect(menu.locator("#vHeadline option")).toHaveText(["A", "C"]);
+  await menu.locator("#vCaption").selectOption({ label: "B" });
+  await menu.locator("#vHeadline").selectOption({ label: "C" });
   await expect(phone).toContainText("Caption B, a softer ask.");
   await expect(phone).toContainText("Headline C here");
   await expect(phone).not.toContainText("Caption A, the first ask.");
+  await page.keyboard.press("Escape");
 
   // Its window: Caption A–C and Headline A–E, as written.
   await page.getByRole("button", { name: "Edit", exact: true }).click();
@@ -54,7 +62,7 @@ test("a Meta ad's variants: in its window, in the phone with pickers, and on a r
   await expect(page.locator('.modal [data-copy-field="primary_b"] textarea')).toHaveValue("Caption B, a softer ask.");
   await expect(page.locator('.modal [data-copy-field="headline_c"] input')).toHaveValue("Headline C here");
 
-  // A review link: the same pickers.
+  // A review link, with no Versions: the pickers under the phone.
   const token = await frank.createSharedLink();
   await page.goto(`${APP_URL}/review/${token}`);
   await expect(page.getByRole("group", { name: "Caption shown" })).toBeVisible({ timeout: 20_000 });

@@ -200,6 +200,13 @@ export function isReelFormat(id: string | null | undefined): boolean {
   return !!id && REEL_FORMAT_IDS.has(id);
 }
 
+// A video that opens filling the phone, with its Expand and Collapse: a
+// Reel's, and a Meta ad's (direct instruction, 11 Dec 2026: an ad plays
+// full screen when opened, as a Reel does).
+export function opensFullInPhone(id: string | null | undefined): boolean {
+  return isReelFormat(id) || id === "meta_feed" || id === "meta_carousel";
+}
+
 // What a format is for the tables' colours and the Video or Static filter
 // (direct instruction, 3 Dec 2026): a Story, which can be a still or a
 // video, is both (Frank's orange); a format that goes out as video is

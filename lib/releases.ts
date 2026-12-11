@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.160.3",
+    date: "2026-12-11",
+    title: "Variants in Versions",
+    changes: [
+      "On a post's page, a Meta ad's caption and headline are picked in Versions, after Copy, rather than under the phone.",
+      "A Meta Feed or Carousel Ad's video opens filling the phone, as a Reel's does.",
+      "TG is a large box again.",
+    ],
+  },
+  {
     version: "1.160.2",
     date: "2026-12-11",
     title: "Paid Campaign, tidied",

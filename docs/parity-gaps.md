@@ -8040,6 +8040,15 @@ The phone layout's quick comment and its jump to the comment box found the post'
 
 **Verified**: in the app, the box read "at 0:00" on load, "at 0:01" after a click on the timeline, and "Add a comment…" while playing. `video-review` now checks the box's words in place of the chip, on the post page and on a review link on a phone, and that a placed pin's box asks "Say what this is about…". It passes, with `safe-zones`, `thumbnail-frame`, `mobile-post`, `review-link-pins`, `hide-comments`, `live-comments`, `dictate-comment`, `text-on-image-comments`, `shared-review-public`, `shared-review-account` and the seven `comment-*` specs. Some of the comment specs had timed out signing in while the test app started; they passed on a rerun.
 
+## A Meta ad's variants picked in Versions; TG a large box again (1.160.3)
+
+Asked directly:
+- **Variants in Versions:** on a post's page, a Meta ad's caption and headline are now picked in Versions, as Caption and Headline rows after Copy. Each is a dropdown of A and the variants written, shown once there's more than A. The pickers under the phone are gone there, and so is the room kept for them. Reset puts them back to A as well. Picking a variant doesn't make Reset appear, as it isn't an earlier version. A review link has no Versions, so its pickers stay under the phone.
+- **A Meta ad's video opens full, as a Reel's does:** a Meta Feed Ad's or Carousel Ad's video now opens filling the drawn phone, with its Expand and Collapse (`opensFullInPhone`, lib/formats.ts). Meta Stories / Reels Ads already did, as Reels. This applies on the post's page, its Fullscreen and a review link on a computer, and what counts as a Reel elsewhere is unchanged.
+- **TG a large box again:** decided directly, undoing 1.160.2's one line (phase212). The change applies to Paid Campaign's default, every Paid Campaign type still as phase211 set it, and every Paid Campaign project's TG field. Words are as they were.
+
+**Verified**: phase212 rehearsed and applied on staging (17 types, 1 project's TG), and on live before the push (6 types, both projects' TG). Looked at Versions on a Meta ad with Caption B and Headline C written: Creative, Copy, Caption and Headline in a row each. `copy-variants` now picks B and C there and checks nothing's under the phone, with the review link's pickers kept. `new-project` expects TG as Large Text again. They pass, with `old-versions`, `production-version-pickers` and `review-back-expand`. A Meta Feed Ad with a video: it opened filling the phone, Collapse showed it as the sponsored post, and its review link opened it full too. A unit test lists which formats open full.
+
 ## Paid Campaign tidied: several Principles, TG one line, ad formats only (1.160.2)
 
 Reported directly, on a PPC Planner made under 1.159.0's default:

@@ -73,3 +73,47 @@ export function VariantPicker({
     </div>
   );
 }
+
+// The same choice as rows of the post page's Versions menu (direct
+// instruction, 11 Dec 2026), after its Copy: Caption and Headline, each a
+// dropdown of A and the variants written.
+export function VariantSelects({
+  fields,
+  formats,
+  caption,
+  headline,
+  onCaption,
+  onHeadline,
+}: {
+  fields: Record<string, string> | null | undefined;
+  formats: string[];
+  caption: string;
+  headline: string;
+  onCaption: (key: string) => void;
+  onHeadline: (key: string) => void;
+}) {
+  if (!hasVariantChoice(fields, formats)) return null;
+  const row = (id: string, name: string, keys: readonly string[], picked: string, onPick: (key: string) => void) => {
+    const offered = keys.filter((k, i) => i === 0 || !!fields?.[k]?.trim());
+    if (offered.length < 2) return null;
+    const shown = offered.includes(picked) ? picked : keys[0];
+    return (
+      <div className="vsel">
+        <label htmlFor={id}>{name}</label>
+        <select id={id} value={shown} onChange={(e) => onPick(e.target.value)}>
+          {offered.map((k) => (
+            <option key={k} value={k}>
+              {LETTERS[keys.indexOf(k)]}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  };
+  return (
+    <>
+      {row("vCaption", "Caption", CAPTION_VARIANTS, caption, onCaption)}
+      {row("vHeadline", "Headline", HEADLINE_VARIANTS, headline, onHeadline)}
+    </>
+  );
+}
