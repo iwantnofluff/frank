@@ -17,7 +17,9 @@ import { formatsLabel, postFormats } from "@/lib/formats";
 // moves as its status pill would (useStagePick: out of Concept asks to
 // approve the Concept first). An Idea has no date: it stays in Idea until
 // it's given one, so that column takes no cards and its own don't move.
-// Clicking a card opens it as its row does; pointing at one with artwork
+// Only the stages the status filter shows have a column, and a status
+// whose posts the filter hides (Cancel, unless Show Hidden) has no heading
+// (direct instruction, 12 Dec 2026). Clicking a card opens it as its row does; pointing at one with artwork
 // shows it in its phone, as the table's Creative column does (direct
 // instruction, 12 Dec 2026).
 
@@ -32,6 +34,8 @@ export function ProjectBoard({
   onOpen,
   onHover,
   onHoverEnd,
+  shown,
+  hidden,
 }: {
   items: Item[];
   statuses: StatusLike[] | undefined;
@@ -42,6 +46,9 @@ export function ProjectBoard({
   // The table's own preview (CreativePreviewPopover), held as its cell's is.
   onHover: (c: CreativeListRow, target: HTMLElement) => void;
   onHoverEnd: () => void;
+  // The status filter's stages ("idea", "1"…"6"), and the statuses it hides.
+  shown: readonly string[];
+  hidden: ReadonlySet<string> | undefined;
 }) {
   const pick = useStagePick(null);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -99,23 +106,27 @@ export function ProjectBoard({
 
   return (
     <div className="board" onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(null)}>
-      <section className="board-col" aria-label={`${IDEA.label}, ${ideas.length}`}>
-        <header className="board-h">
-          <i style={{ background: IDEA.color }} />
-          <b>0. {IDEA.label}</b>
-          <span>{ideas.length}</span>
-        </header>
-        <div className="board-b">
-          {ideas.map((i) => card(i, false))}
-          {!ideas.length && <p className="board-none">No ideas</p>}
-        </div>
-      </section>
-      {Array.from({ length: STAGE_COUNT }, (_, n) => n + 1).map((stage) => {
+      {!shown.length && <p className="board-none">No statuses shown. Choose some in Filters.</p>}
+      {shown.includes("idea") && (
+        <section className="board-col" aria-label={`${IDEA.label}, ${ideas.length}`}>
+          <header className="board-h">
+            <i style={{ background: IDEA.color }} />
+            <b>0. {IDEA.label}</b>
+            <span>{ideas.length}</span>
+          </header>
+          <div className="board-b">
+            {ideas.map((i) => card(i, false))}
+            {!ideas.length && <p className="board-none">No ideas</p>}
+          </div>
+        </section>
+      )}
+      {Array.from({ length: STAGE_COUNT }, (_, n) => n + 1).filter((stage) => shown.includes(String(stage))).map((stage) => {
         const inStage = dated.filter((i) => i.c.stage === stage);
-        const options = statusOptions(statuses, stage);
+        const options = statusOptions(statuses, stage).filter((o) => !hidden?.has(o.id));
         const name = `${stage}. ${stageLabel(stage, delivery)}`;
         // Under the stage's own heading: any with no status, or one no
-        // longer among the stage's.
+        // longer among the stage's (a hidden status's never get here: the
+        // filter has taken them out).
         const loose = inStage.filter((i) => !i.c.status_id || !options.some((o) => o.id === i.c.status_id));
         return (
           <section

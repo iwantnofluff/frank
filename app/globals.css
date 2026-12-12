@@ -2606,6 +2606,8 @@ input[type="checkbox"]:disabled::after {
      keep 190px each and the board scrolls sideways. */
   flex: 1 1 0;
   min-width: 190px;
+  /* With a few stages filtered in, no wider than a card reads well. */
+  max-width: 320px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;

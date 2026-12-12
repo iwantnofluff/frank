@@ -8058,6 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The Board follows the status filter, and its view can be saved (1.166.2)
+
+Asked directly: on the Board, filtering out statuses left their columns showing, and there was no way to save the view after.
+- **Columns:** only the stages the status filter shows have a column (Idea and 1 to 6, as the filter picks them). A status whose posts the filter hides (Cancel, until Show Hidden is ticked) has no heading. With no statuses picked, the Board says so and points to Filters. The trade-off: a card can't be dragged to a stage that's filtered out. It would disappear from this filtered Board on landing anyway.
+- **Width:** with a few stages showing, a column stops at 320px rather than stretching across the page.
+- **Saving:** a Board whose filters differ from its view now shows Cancel and Save (or Save as New View, for someone else's view), as the Table does. A view saves its filters, not which of Table, Calendar or Board it's on. Columns and the selection bar stay the Table's.
+
+**Verified**: `project-board` now filters to Concept, In Production and Internal Review. Those three columns alone show, with Cancel and Save as New View, and Cancel brings all seven back. Its hover check now waits for the card's thumbnail and retries: it missed once under the full run, where the test pointed at the card before its artwork had loaded. A screenshot showed the three columns, the hidden Cancel status gone from Internal Review, and the save buttons. `project-calendar`, `continuous-calendar`, `view-filters`, `shared-views` and `view-pin` pass (44 with `project-board`).
+
 ## Lines in the view switch and month arrows; the Board kept on coming back, with a phone on hover (1.166.1)
 
 Asked directly:

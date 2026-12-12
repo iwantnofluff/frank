@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { test, expect, APP_URL } from "./fixtures";
+import { test, expect, APP_URL, openFilters } from "./fixtures";
 
 // A project's Board (decided directly, 12 Dec 2026): beside Table and
 // Calendar, for the team. A column for each stage, Idea to Live, statuses
@@ -51,8 +51,14 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   // Pointing at a card with artwork shows it in its phone, as the table's
   // Creative column does (direct instruction, 12 Dec 2026); one without,
   // nothing.
-  await board.locator(".board-card", { hasText: "Board Production" }).hover();
-  await expect(page.locator(".pp-h")).toBeVisible({ timeout: 5_000 });
+  // Once its artwork has loaded.
+  const withArt = board.locator(".board-card", { hasText: "Board Production" });
+  await expect(withArt.locator(".board-art img")).toBeVisible({ timeout: 20_000 });
+  await expect(async () => {
+    await page.mouse.move(5, 500);
+    await withArt.hover();
+    await expect(page.locator(".pp-h")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await page.mouse.move(5, 500);
   await expect(page.locator(".pp-h")).toHaveCount(0);
   await board.locator(".board-card", { hasText: "Board Concept" }).hover();
@@ -60,6 +66,21 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(page.locator(".pp-h")).toHaveCount(0);
   // Table-only controls go.
   await expect(page.getByRole("button", { name: /^Columns/ })).toHaveCount(0);
+
+  // Statuses filtered: only theirs have a column (direct instruction, 12
+  // Dec 2026), and the changed view can be saved from the Board.
+  await openFilters(page);
+  await page.getByRole("button", { name: "Status", exact: true }).click();
+  const statuses = page.getByRole("dialog", { name: "Statuses" });
+  await statuses.getByRole("checkbox", { name: "All Statuses" }).click();
+  for (const s of ["1. Concept", "2. In Production", "3. Internal Review"]) await statuses.getByRole("checkbox", { name: s }).click();
+  await statuses.getByRole("button", { name: "Done" }).click();
+  await page.keyboard.press("Escape");
+  await expect(board.locator(".board-h b")).toHaveText(["1. Concept", "2. In Production", "3. Internal Review"]);
+  await expect(page.getByRole("button", { name: "Save as New View" }).or(page.getByRole("button", { name: "Save", exact: true })).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(board.locator(".board-h b")).toHaveCount(7);
 
   // Dragged on a stage: moved (dragged again should a busy page miss it).
   await expect(async () => {

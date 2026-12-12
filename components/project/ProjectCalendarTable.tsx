@@ -1299,7 +1299,7 @@ export function ProjectCalendarTable({
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
         )}
-        {viewMode === "table" && isStaff && isDirty && (
+        {viewMode !== "calendar" && isStaff && isDirty && (
           <>
           {/* Back as the view was (direct instruction: a way out of
               saving), as Discard Changes in its menu. */}
@@ -1473,6 +1473,8 @@ export function ProjectCalendarTable({
           thumbnails={thumbnailsByCreative}
           onHover={handleEnter}
           onHoverEnd={scheduleHide}
+          shown={shownFilter.statuses}
+          hidden={shownFilter.hidden}
           onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
         />
       ) : weeks.length === 0 && ideas.length === 0 && !draftRow ? (

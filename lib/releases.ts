@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.166.2",
+    date: "2026-12-12",
+    title: "Board follows your filters",
+    changes: [
+      "On the Board, only the stages your status filter shows have a column, and hidden statuses have no heading.",
+      "Changing the Board's filters offers Save and Cancel, as the Table does.",
+    ],
+  },
+  {
     version: "1.166.1",
     date: "2026-12-12",
     title: "Board, refined",
