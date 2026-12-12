@@ -17,7 +17,9 @@ import { formatsLabel, postFormats } from "@/lib/formats";
 // moves as its status pill would (useStagePick: out of Concept asks to
 // approve the Concept first). An Idea has no date: it stays in Idea until
 // it's given one, so that column takes no cards and its own don't move.
-// Clicking a card opens it as its row does.
+// Clicking a card opens it as its row does; pointing at one with artwork
+// shows it in its phone, as the table's Creative column does (direct
+// instruction, 12 Dec 2026).
 
 type Item = { c: CreativeListRow; dt: Date | null };
 
@@ -28,6 +30,8 @@ export function ProjectBoard({
   artwork,
   thumbnails,
   onOpen,
+  onHover,
+  onHoverEnd,
 }: {
   items: Item[];
   statuses: StatusLike[] | undefined;
@@ -35,6 +39,9 @@ export function ProjectBoard({
   artwork: Record<string, PostArtwork> | undefined;
   thumbnails: Record<string, ThumbnailAsset> | undefined;
   onOpen: (item: Item) => void;
+  // The table's own preview (CreativePreviewPopover), held as its cell's is.
+  onHover: (c: CreativeListRow, target: HTMLElement) => void;
+  onHoverEnd: () => void;
 }) {
   const pick = useStagePick(null);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -76,12 +83,17 @@ export function ProjectBoard({
       thumbnail={thumbnails?.[item.c.id]}
       dragging={dragId === item.c.id}
       movable={movable && !item.c.archived_at}
-      onDragStart={() => setDragId(item.c.id)}
+      onDragStart={() => {
+        onHoverEnd();
+        setDragId(item.c.id);
+      }}
       onDragEnd={() => {
         setDragId(null);
         setOver(null);
       }}
       onOpen={() => onOpen(item)}
+      onHover={(el) => !dragId && onHover(item.c, el)}
+      onHoverEnd={onHoverEnd}
     />
   );
 
@@ -152,6 +164,8 @@ function BoardCard({
   onDragStart,
   onDragEnd,
   onOpen,
+  onHover,
+  onHoverEnd,
 }: {
   item: Item;
   artwork: PostArtwork | undefined;
@@ -161,6 +175,8 @@ function BoardCard({
   onDragStart: () => void;
   onDragEnd: () => void;
   onOpen: () => void;
+  onHover: (target: HTMLElement) => void;
+  onHoverEnd: () => void;
 }) {
   const { c, dt } = item;
   const shown = thumbnail ?? artwork?.first;
@@ -179,6 +195,8 @@ function BoardCard({
       }}
       onDragEnd={onDragEnd}
       onClick={onOpen}
+      onMouseEnter={artwork ? (e) => onHover(e.currentTarget) : undefined}
+      onMouseLeave={artwork ? onHoverEnd : undefined}
       title={movable ? "Open it, or drag it to another stage" : undefined}
     >
       <span className="board-art" aria-hidden="true">

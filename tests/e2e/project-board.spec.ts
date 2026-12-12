@@ -18,6 +18,19 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   const production = await frank.createCreativeAtStage(2, "Board Production");
   await admin.from("creatives").update({ scheduled_at: now }).in("id", [concept, production]);
   await admin.from("creatives").update({ concept: "A clear concept" }).eq("id", concept);
+  // A real image (a file the table can read), as its first version.
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const key = `${frank.agencyId}/${production}/${crypto.randomUUID()}-board-art.png`;
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  expect((await admin.storage.from("assets").upload(key, png, { contentType: "image/png" })).error).toBeNull();
+  const { data: asset } = await admin
+    .from("assets")
+    .insert({ agency_id: frank.agencyId, storage_key: key, filename: "board-art.png", mime_type: "image/png", bytes: png.length, created_by: staffId })
+    .select("id")
+    .single();
+  await admin.from("creative_versions").insert({ creative_id: production, version_no: 1, asset_id: asset!.id, created_by: staffId });
+  // Artwork moves a post on to Internal Review; this one's back in Production.
+  await admin.from("creatives").update({ stage: 2, status_id: null }).eq("id", production);
   // The fixture's own post, undated: an Idea.
   await admin.from("creatives").update({ scheduled_at: null, stage: 1 }).eq("id", frank.creativeId);
   const stageOf = async (id: string) => (await admin.from("creatives").select("stage").eq("id", id).single()).data!.stage;
@@ -35,12 +48,24 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(col(0)).toContainText("E2E Test Creative");
   await expect(col(1)).toContainText("Board Concept");
   await expect(col(2)).toContainText("Board Production");
+  // Pointing at a card with artwork shows it in its phone, as the table's
+  // Creative column does (direct instruction, 12 Dec 2026); one without,
+  // nothing.
+  await board.locator(".board-card", { hasText: "Board Production" }).hover();
+  await expect(page.locator(".pp-h")).toBeVisible({ timeout: 5_000 });
+  await page.mouse.move(5, 500);
+  await expect(page.locator(".pp-h")).toHaveCount(0);
+  await board.locator(".board-card", { hasText: "Board Concept" }).hover();
+  await page.waitForTimeout(600);
+  await expect(page.locator(".pp-h")).toHaveCount(0);
   // Table-only controls go.
   await expect(page.getByRole("button", { name: /^Columns/ })).toHaveCount(0);
 
-  // Dragged on a stage: moved.
-  await board.locator(".board-card", { hasText: "Board Production" }).dragTo(col(3).locator(".board-h"));
-  await expect.poll(() => stageOf(production)).toBe(3);
+  // Dragged on a stage: moved (dragged again should a busy page miss it).
+  await expect(async () => {
+    if ((await stageOf(production)) !== 3) await board.locator(".board-card", { hasText: "Board Production" }).dragTo(col(3).locator(".board-h"));
+    expect(await stageOf(production)).toBe(3);
+  }).toPass({ timeout: 20_000 });
   await expect(col(3)).toContainText("Board Production");
 
   // Out of Concept: asks to approve it first.
@@ -57,9 +82,17 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await page.waitForTimeout(800);
   expect(await stageOf(production)).toBe(3);
 
-  // A click opens the post.
+  // A click opens the post; back, it's the Board still (direct
+  // instruction, 12 Dec 2026), and a new tab starts on Table.
   await board.locator(".board-card", { hasText: "Board Production" }).click();
   await page.waitForURL(`**/creatives/${production}`);
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Board", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+  await expect(page.locator(".board")).toBeVisible();
+  const fresh = await page.context().newPage();
+  await fresh.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await expect(fresh.getByRole("button", { name: "Table", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+  await fresh.close();
 
   // Not a client's.
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });

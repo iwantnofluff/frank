@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.166.1",
+    date: "2026-12-12",
+    title: "Board, refined",
+    changes: [
+      "Back from a post opened on the Board, the project is still on the Board; Table and Calendar are kept the same way.",
+      "Pointing at a post on the Board shows it in its phone, as the table's Creative column does.",
+      "A thin line now sits between Table, Calendar and Board, and between the month's arrows.",
+    ],
+  },
+  {
     version: "1.166.0",
     date: "2026-12-12",
     title: "The Board",

@@ -375,10 +375,18 @@ export function ProjectCalendarTable({
   const today = useMemo(() => new Date(), []);
   const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : today));
   useFocusRow(focusPostId);
-  const [viewMode, setViewMode] = useState<ViewMode>("table");
+  // Back on Table, Calendar or Board as this tab left it (the table is
+  // drawn in the browser only, once its posts are in, so reading the tab's
+  // store here can't differ from a server's drawing).
+  const rememberMode = useProjectViewStore((s) => s.rememberMode);
+  const [viewMode, setViewModeState] = useState<ViewMode>(() => useProjectViewStore.getState().modes[projectId] ?? "table");
+  const setViewMode = (mode: ViewMode) => {
+    setViewModeState(mode);
+    rememberMode(projectId, mode);
+  };
   // The draft row lives in the table, so opening one from the Calendar grid
   // switches to the Month table (the prototype refuses instead).
-  if (draftRow && viewMode !== "table") setViewMode("table");
+  if (draftRow && viewMode !== "table") setViewModeState("table");
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
@@ -1463,6 +1471,8 @@ export function ProjectCalendarTable({
           delivery="scheduled"
           artwork={artworkByCreative}
           thumbnails={thumbnailsByCreative}
+          onHover={handleEnter}
+          onHoverEnd={scheduleHide}
           onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
         />
       ) : weeks.length === 0 && ideas.length === 0 && !draftRow ? (

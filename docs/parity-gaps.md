@@ -8058,6 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Lines in the view switch and month arrows; the Board kept on coming back, with a phone on hover (1.166.1)
+
+Asked directly:
+- **Lines:** a hairline (`--line-2`, as the outlines) between Table, Calendar and Board, and between the month's two arrows, on both kinds of project table.
+- **Back on the Board:** open a post from the Board, come back, and it's the Board still. Each project's table now keeps Table, Calendar or Board for the browser tab (`useProjectViewStore`, beside the saved view it already kept). A new tab starts on Table. A draft row being added still switches to Table for the moment without changing what's kept.
+- **The phone on hover:** pointing at a Board card with artwork shows the post in its phone, the table's own preview (`CreativePreviewPopover`), held the same way while the pointer crosses onto it. A card with no artwork shows nothing, as its Creative cell would, and dragging a card puts the preview away.
+
+**Verified**: screenshots of the bar in each mode showed both lines. `project-board` now opens a post from the Board, goes back, and finds Board pressed with the board showing, while a new tab opens on Table. It also points at a card with a real image (the preview showed, and went when the pointer left) and at one without (nothing), and a screenshot showed the phone beside the card. It retries its first drag if a busy page misses it: it had passed alone three times but missed once under the full run. The `project-calendar` baseline was regenerated after its diff showed only the two lines and the 1px they move the buttons. `project-calendar`, `continuous-calendar`, `narrow-window`, `new-brief`, `default-columns`, `view-pin`, `view-filters` and `mobile-project` pass (55 with `project-board`).
+
 ## A project's Board (1.166.0)
 
 Asked directly: a Kanban view of the table, grouped by status. Decided directly: stages as columns with statuses inside, the month the Table shows, and the team's only.

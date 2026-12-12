@@ -1748,6 +1748,11 @@ body.lightrail .search input::placeholder {
   background: var(--canvas);
   color: var(--ink);
 }
+/* A line between the two arrows (direct instruction, 12 Dec 2026), as
+   between Table, Calendar and Board. */
+.calnav button + button {
+  border-left: 1px solid var(--line-2);
+}
 .calnav svg {
   width: 15px;
   height: 15px;
@@ -2372,6 +2377,10 @@ body.lightrail .search input::placeholder {
 .seg2 button[aria-pressed="true"] {
   background: var(--ink);
   color: #fff;
+}
+/* A line between each (direct instruction, 12 Dec 2026). */
+.seg2 button + button {
+  border-left: 1px solid var(--line-2);
 }
 
 /* Columns show/hide dropdown. */
