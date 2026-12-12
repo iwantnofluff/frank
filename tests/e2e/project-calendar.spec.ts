@@ -263,12 +263,11 @@ test("project calendar — hovering a creative shows the real preview popover", 
   await expect(page.locator(".artname")).toHaveText("march-hero.png");
   await page.hover(".artname");
   await page.waitForSelector(".evpop.on");
-  // The stage strip is just the table's Status pill; then the platform's
-  // own post, with no name-and-logo header above it (direct instruction,
-  // 12 Dec 2026).
-  await expect(page.locator(".evpop .rvt")).toHaveCount(0);
-  await expect(page.locator(".evpop .rv .stg")).toHaveText(/^\d\.\S/);
+  // The post alone, as its platform shows it: no stage strip and no
+  // name-and-logo header above it (direct instruction, 12 Dec 2026).
+  await expect(page.locator(".evpop .rv")).toHaveCount(0);
   await expect(page.locator(".evpop .pp-h")).toHaveCount(0);
+  await expect(page.locator(".evpop .ig")).toBeVisible();
   await expect(page.locator(".evpop .pp-pending")).toHaveText("Not published yet");
 });
 

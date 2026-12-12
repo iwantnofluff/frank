@@ -14114,7 +14114,8 @@ button.feedgrid-live {
 }
 
 /* The table's post preview in a phone (direct instruction): the Feed
-   Preview's frame, small. The stage strip sits under the notch. */
+   Preview's frame, small, with the post alone in it (no stage strip,
+   direct instruction 12 Dec 2026). */
 .evpop.phonepop {
   width: 318px;
   border: 9px solid #000;
@@ -14122,13 +14123,10 @@ button.feedgrid-live {
   padding: 14px 0 0;
   background: #fff;
   /* A fixed height: room for the artwork and at least three lines of
-     copy (direct instruction); the rest scrolls under the stage strip. */
+     copy (direct instruction); the rest scrolls. */
   height: 660px;
   display: flex;
   flex-direction: column;
-}
-.evpop.phonepop .rv {
-  flex-shrink: 0;
 }
 .phonepop-scroll {
   flex: 1;
@@ -14147,9 +14145,6 @@ button.feedgrid-live {
   background: #000;
   border-radius: 0 0 10px 10px;
   z-index: 2;
-}
-.evpop.phonepop .rv {
-  background: #fff;
 }
 /* Each format as the Review page draws it (direct instruction): the
    artwork whole, in its own shape, the copy below it in the scroll. */
@@ -14188,12 +14183,14 @@ button.feedgrid-live {
   border-radius: 50%;
   background: #2a2a2a;
 }
-/* A Story fills the screen under the stage strip, its account laid over
-   the top on a shade, with no likes or caption (as .ig.story). */
+/* A Story fills the screen, with no likes or caption (as .ig.story). */
 /* As tall as the story itself (direct instruction: it didn't reach the
    frame's foot), so it runs right to the bottom, whole. */
 .evpop.phonepop.story {
   height: auto;
+  /* Up to the notch, nothing above it now (12 Dec 2026). */
+  padding-top: 0;
+  background: #000;
 }
 .phonepop.story .phonepop-scroll {
   overflow: hidden;
@@ -14211,7 +14208,7 @@ button.feedgrid-live {
   height: auto;
   object-fit: cover;
   /* The frame's own corners, inside its border. */
-  border-radius: 0 0 29px 29px;
+  border-radius: 29px;
 }
 .phonepop.story .pp-media {
   height: auto;

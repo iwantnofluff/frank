@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The hover phone is the post alone (1.166.6)
+
+Asked directly: in the hover phone only, the stage strip at the top goes too; the hover is for seeing the post quickly. The strip, with its stage pill and open-comment count, is gone from the hover in the table, Calendar and Board, and from the iPad hover. The phone shows the post as its platform does, and a Story fills the screen up to the notch, its corners rounded top and bottom. The preview no longer loads the post's comments, since it only used them for that count. The Feed and Stories reviews and the post page are unchanged.
+
+**Verified**: screenshots of the hover for a feed post (the account line straight under the notch) and a Story (filling the frame). `project-calendar`'s hover test now checks there's no strip and no header, and that the post shows. `platform-templates`, `project-board`, `project-calendar`, `stories` and `continuous-calendar` pass (46).
+
 ## No name-and-logo header in the hover phone (1.166.5)
 
 Asked directly: the phone that shows on hover (the table's Creative column, the Calendar, the Board) no longer has the header with the client's logo, the post's name and its formats above the post. It shows the stage strip, then the platform's own post, whose account line already carries the logo and name. A Story's hover is the story alone, full screen, under the stage strip. Only the hover changed: the Feed and Stories reviews have their own components and keep their headers. The iPad hover for Other Content keeps the post's name above its screen, since nothing else there names it. The Story header's own CSS went with it.

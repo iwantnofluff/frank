@@ -4,8 +4,6 @@ import { useThumbnailVersions } from "@/hooks/use-thumbnails";
 import { useRef, useState, type CSSProperties } from "react";
 import { useCopyVersions } from "@/hooks/use-copy-versions";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
-import { useComments } from "@/hooks/use-comments";
-import { stageColor, stageLabel, exceptionLabel } from "@/lib/stage-labels";
 import { aspectRatioCss, formatsLabel, isStoryFormat, postFormats, postSize } from "@/lib/formats";
 import { useCreativeVersions, versionSlides } from "@/hooks/use-creative-versions";
 import { useArtworkUrl } from "@/hooks/use-asset-signed-url";
@@ -67,11 +65,8 @@ export function CreativePreviewPopover({
   const thumb = thumbnails?.find((t) => t.asset)?.asset ?? null;
   const art = thumb ?? versionSlides(versions?.[0])[0]?.asset ?? null;
   const { data: artUrl } = useArtworkUrl(art?.storage_key);
-  const { data: comments } = useComments(creative.id);
 
   const latestCopy = copyVersions?.[0];
-  const openComments = comments?.filter((c) => !c.resolved_at).length ?? 0;
-  const color = stageColor(creative.stage, creative.exception);
   // A Story fills the phone's screen, its account laid over it, as the
   // Review page draws one (direct instruction); everything else as there too.
   const story = isStoryFormat(creative.format);
@@ -167,28 +162,8 @@ export function CreativePreviewPopover({
       onMouseLeave={onMouseLeave}
     >
       <span className="phonepop-notch" aria-hidden="true" />
-      <div className="rv">
-        {/* Just the stage, as the table's Status pill: the post's name is
-            right below (direct instruction). */}
-        <span className="stg" style={{ background: color }}>
-          {creative.exception ? (
-            exceptionLabel(creative.exception)
-          ) : (
-            <>
-              <span className="no">{creative.stage}.</span>
-              {stageLabel(creative.stage, "scheduled")}
-            </>
-          )}
-        </span>
-        {openComments > 0 && (
-          <span className="cchip">
-            <svg viewBox="0 0 24 24">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-            {openComments}
-          </span>
-        )}
-      </div>
+      {/* No stage strip (direct instruction, 12 Dec 2026): the hover is to
+          see the post at a glance; its stage is beside it already. */}
       {/* Everything under the stage strip scrolls inside the phone, which
           keeps a fixed height (direct instruction). */}
       {/* On an iPad, the post's name stays put above its screen. */}

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.166.6",
+    date: "2026-12-12",
+    title: "Just the post on hover",
+    changes: ["The phone that shows when you point at a post in the table, Calendar or Board now shows the post alone, with no stage strip above it; a Story fills the screen."],
+  },
+  {
     version: "1.166.5",
     date: "2026-12-12",
     title: "A cleaner hover phone",
