@@ -14216,19 +14216,6 @@ button.feedgrid-live {
 .phonepop.story .pp-media {
   height: auto;
 }
-.phonepop.story .pp-h {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  border: 0;
-  background: linear-gradient(rgba(0, 0, 0, 0.4), transparent);
-}
-.phonepop.story .pp-h b,
-.phonepop.story .pp-h span {
-  color: #fff;
-}
 .phonepop.story .pp-acts,
 .phonepop.story .pp-published,
 .phonepop.story .pp-pending,

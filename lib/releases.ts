@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.166.5",
+    date: "2026-12-12",
+    title: "A cleaner hover phone",
+    changes: ["The phone that shows when you point at a post in the table, Calendar or Board no longer repeats the post's name and logo above it; the post shows as its platform does. The Feed and Stories reviews are unchanged."],
+  },
+  {
     version: "1.166.4",
     date: "2026-12-12",
     title: "Pictures in the Calendar",

@@ -73,13 +73,13 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(async () => {
     await page.mouse.move(5, 500);
     await withArt.hover();
-    await expect(page.locator(".pp-h")).toBeVisible({ timeout: 2_000 });
+    await expect(page.locator(".evpop.on")).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await page.mouse.move(5, 500);
-  await expect(page.locator(".pp-h")).toHaveCount(0);
+  await expect(page.locator(".evpop.on")).toHaveCount(0);
   await board.locator(".board-card", { hasText: "Board Concept" }).hover();
   await page.waitForTimeout(600);
-  await expect(page.locator(".pp-h")).toHaveCount(0);
+  await expect(page.locator(".evpop.on")).toHaveCount(0);
   // Table-only controls go.
   await expect(page.getByRole("button", { name: /^Columns/ })).toHaveCount(0);
 

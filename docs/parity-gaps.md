@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## No name-and-logo header in the hover phone (1.166.5)
+
+Asked directly: the phone that shows on hover (the table's Creative column, the Calendar, the Board) no longer has the header with the client's logo, the post's name and its formats above the post. It shows the stage strip, then the platform's own post, whose account line already carries the logo and name. A Story's hover is the story alone, full screen, under the stage strip. Only the hover changed: the Feed and Stories reviews have their own components and keep their headers. The iPad hover for Other Content keeps the post's name above its screen, since nothing else there names it. The Story header's own CSS went with it.
+
+**Verified**: screenshots of the hover for a feed post (stage, then the client's account and the post) and for a Story (stage, then the story). `project-calendar`'s hover test now checks there's no header. `project-board` detects the preview by the popover itself, not its header. `stories`, `feed-preview-live`, `shared-review-public`, `project-calendar`, `project-board` and `continuous-calendar` pass (56).
+
 ## A small picture of each post in the Calendar (1.166.4)
 
 Asked directly: the Board's small image of the creative in the Calendar view too, smaller if cramped. In both kinds of project's Calendar, a post with artwork shows its latest artwork (or a video's thumbnail) as a 30px square beside its name, against the Board's 44px. A post with no artwork shows none, keeping its line as it was. The picture is one component now (`PostThumb`), shared by the Board's cards and the Calendar, using the table's own artwork and thumbnails.

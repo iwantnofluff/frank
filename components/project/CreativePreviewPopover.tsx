@@ -195,14 +195,13 @@ export function CreativePreviewPopover({
       {tablet && header}
       <div className="phonepop-scroll">
         {story ? (
-          // A Story fills the screen, its account laid over it.
-          <div className="pp-media">
-            {header}
-            {media}
-          </div>
+          // A Story fills the screen.
+          <div className="pp-media">{media}</div>
         ) : (
+          // In a phone, the platform's own post alone: no name-and-logo
+          // header above it (direct instruction, 12 Dec 2026), its account
+          // already at the post's top.
           <>
-          {!tablet && header}
           <PlatformPost
             format={creative.format}
             frame="card"
