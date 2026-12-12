@@ -2833,6 +2833,23 @@ input[type="checkbox"]:disabled::after {
   min-width: 0;
   flex: 1;
 }
+/* The post's artwork, small, beside its name (direct instruction, 12 Dec
+   2026): a little smaller than the Board's, as a day is narrow. */
+.ev .eart {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: var(--canvas);
+  overflow: hidden;
+}
+.ev .eart img,
+.ev .eart video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 .ev .et {
   white-space: nowrap;
   overflow: hidden;

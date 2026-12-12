@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A small picture of each post in the Calendar (1.166.4)
+
+Asked directly: the Board's small image of the creative in the Calendar view too, smaller if cramped. In both kinds of project's Calendar, a post with artwork shows its latest artwork (or a video's thumbnail) as a 30px square beside its name, against the Board's 44px. A post with no artwork shows none, keeping its line as it was. The picture is one component now (`PostThumb`), shared by the Board's cards and the Calendar, using the table's own artwork and thumbnails.
+
+**Verified**: screenshots of the Calendar at 1440 and 1280 wide, with two posts with a real image and one without: the picture sits beside the name, and a long name still ends in "…". `project-board` now also switches to Calendar and finds the picture beside the post with artwork and none beside the one without. `continuous-calendar`, `project-calendar` and `stage-statuses` pass (39 with `project-board`).
+
 ## The Board starts without Idea (1.166.3)
 
 Asked directly: on the Board, 0. Idea unticked by default. The Board leaves Idea out to start with, and its Status menu shows Idea unticked. Tick it there to bring the column back for that visit. Unticking statuses on the Board unticks Idea again with them. It's the Board's own, not the view's filter: the Table still shows Ideas, a saved view's filter is unchanged, and opening the Board doesn't make the view count as changed (no Save or Cancel). Ticking Idea on the Board adds it to the view's filter only when the view didn't have it, and then the view counts as changed, as any filter change does. The Idea column's name for screen readers is now "0. Idea, n", matching the stages'.

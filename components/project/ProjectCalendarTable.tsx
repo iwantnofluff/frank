@@ -1474,6 +1474,8 @@ export function ProjectCalendarTable({
           creatives={creatives}
           filter={shownFilter}
           statuses={projectStatuses}
+          artwork={artworkByCreative}
+          thumbnails={thumbnailsByCreative}
         />
       ) : viewMode === "board" ? (
         <ProjectBoard

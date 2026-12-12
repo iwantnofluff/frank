@@ -7,6 +7,9 @@ import type { CreativeListRow } from "@/hooks/use-creatives";
 import { stageColor } from "@/lib/stage-labels";
 import { getMonthGridDays, dateKey } from "@/lib/calendar-weeks";
 import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopover";
+import { PostThumb } from "@/components/project/PostThumb";
+import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
+import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
 import { FormatChips } from "@/components/project/FormatChips";
 import { postFormats } from "@/lib/formats";
 import { postStatusText, type StatusLike } from "@/lib/project-statuses";
@@ -24,6 +27,8 @@ export function ProjectCalendarGrid({
   creatives,
   filter,
   statuses,
+  artwork,
+  thumbnails,
 }: {
   year: number;
   month: number;
@@ -33,6 +38,10 @@ export function ProjectCalendarGrid({
   // The project's statuses, for each post's (the team's; a client sees the
   // stage, as in the table).
   statuses?: StatusLike[];
+  // Each post's latest artwork and video thumbnail, the table's own, for
+  // the small picture beside it (direct instruction, 12 Dec 2026).
+  artwork?: Record<string, PostArtwork>;
+  thumbnails?: Record<string, ThumbnailAsset>;
 }) {
   const router = useRouter();
   const today = useMemo(() => new Date(), []);
@@ -108,6 +117,7 @@ export function ProjectCalendarGrid({
                     onClick={() => router.push(`/creatives/${c.id}`)}
                   >
                     <span className="bar4" style={{ background: color }} />
+                    {(artwork?.[c.id] || thumbnails?.[c.id]) && <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} />}
                     <span className="ebody">
                       <span className="et">{c.name}</span>
                       {/* Its formats, coloured (direct instruction); no time

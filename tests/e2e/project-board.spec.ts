@@ -134,6 +134,12 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(fresh.getByRole("button", { name: "Table", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
   await fresh.close();
 
+  // The Calendar shows the same small picture beside a post with artwork
+  // (direct instruction, 12 Dec 2026), none beside one without.
+  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await expect(page.locator(".ev", { hasText: "Board Production" }).locator(".eart img")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".ev", { hasText: "Board Concept" }).locator(".eart")).toHaveCount(0);
+
   // Not a client's.
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
   const client = await ctx.newPage();

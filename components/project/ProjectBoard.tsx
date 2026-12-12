@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
-import { useArtworkThumbUrl } from "@/hooks/use-asset-signed-url";
+import { PostThumb } from "@/components/project/PostThumb";
 import { useStagePick } from "@/components/project/StagePillMenu";
 import { IDEA, STAGE_COUNT, exceptionLabel, isIdea, stageColor, stageLabel } from "@/lib/stage-labels";
 import { statusOptions, type StatusLike } from "@/lib/project-statuses";
@@ -190,9 +190,6 @@ function BoardCard({
   onHoverEnd: () => void;
 }) {
   const { c, dt } = item;
-  const shown = thumbnail ?? artwork?.first;
-  const video = !thumbnail && !!artwork?.first.mime_type.startsWith("video/");
-  const { data: url } = useArtworkThumbUrl(shown?.storage_key);
   const formats = postFormats(c);
   return (
     <button
@@ -210,15 +207,7 @@ function BoardCard({
       onMouseLeave={artwork ? onHoverEnd : undefined}
       title={movable ? "Open it, or drag it to another stage" : undefined}
     >
-      <span className="board-art" aria-hidden="true">
-        {url &&
-          (video ? (
-            <video src={`${url}#t=0.1`} muted playsInline preload="metadata" />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL
-            <img src={url} alt="" loading="lazy" draggable={false} />
-          ))}
-      </span>
+      <PostThumb className="board-art" artwork={artwork} thumbnail={thumbnail} />
       <span className="board-t">
         <b>{c.name}</b>
         <span className="board-m">
