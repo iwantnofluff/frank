@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.166.3",
+    date: "2026-12-12",
+    title: "Board starts without Ideas",
+    changes: ["The Board opens without its 0. Idea column; tick 0. Idea in Filters, Status to show Ideas there. The Table and your saved views are unchanged."],
+  },
+  {
     version: "1.166.2",
     date: "2026-12-12",
     title: "Board follows your filters",

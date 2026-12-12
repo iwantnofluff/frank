@@ -7,6 +7,7 @@ import { test, expect, APP_URL, openFilters } from "./fixtures";
 // stage moves as its status pill would, out of Concept asking to approve
 // it first; an Idea (no date) stays put.
 
+const NAMES = ["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"];
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -40,7 +41,22 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await page.getByRole("button", { name: "Board", exact: true }).click({ timeout: 20_000 });
   const board = page.locator(".board");
-  const col = (n: number) => board.locator("section.board-col").nth(n);
+  // A stage's column, by its name (Idea comes and goes before it).
+  const col = (n: number) => board.locator(`section.board-col[aria-label^="${NAMES[n]}, "]`);
+  // Idea left out to start with (direct instruction, 12 Dec 2026), the
+  // view unchanged by it: no Save.
+  await expect(board.locator(".board-h b")).toHaveText(["1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"]);
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
+  // Ticked back in from the Status menu.
+  const tickIdea = async () => {
+    await openFilters(page);
+    await page.getByRole("button", { name: "Status", exact: true }).click();
+    await page.getByRole("dialog", { name: "Statuses" }).getByRole("checkbox", { name: "0. Idea" }).click();
+    await page.getByRole("dialog", { name: "Statuses" }).getByRole("button", { name: "Done" }).click();
+    await page.keyboard.press("Escape");
+  };
+  await tickIdea();
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
   await expect(board.locator(".board-h b")).toHaveText(["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"]);
   // All seven fit at this width.
   const last = (await col(6).boundingBox())!;
@@ -80,7 +96,9 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(page.getByRole("button", { name: "Save as New View" }).or(page.getByRole("button", { name: "Save", exact: true })).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(board.locator(".board-h b")).toHaveCount(7);
+  // The view's statuses back; Idea, unticked above, left out as the
+  // Board starts.
+  await expect(board.locator(".board-h b")).toHaveCount(6);
 
   // Dragged on a stage: moved (dragged again should a busy page miss it).
   await expect(async () => {
@@ -97,6 +115,7 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect.poll(() => stageOf(concept)).toBe(2);
 
   // An Idea doesn't move, and nothing lands in Idea.
+  await tickIdea();
   const idea = board.locator(".board-card", { hasText: "E2E Test Creative" });
   await expect(idea).toHaveAttribute("draggable", "false");
   await board.locator(".board-card", { hasText: "Board Production" }).dragTo(col(0));

@@ -108,7 +108,7 @@ export function ProjectBoard({
     <div className="board" onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(null)}>
       {!shown.length && <p className="board-none">No statuses shown. Choose some in Filters.</p>}
       {shown.includes("idea") && (
-        <section className="board-col" aria-label={`${IDEA.label}, ${ideas.length}`}>
+        <section className="board-col" aria-label={`0. ${IDEA.label}, ${ideas.length}`}>
           <header className="board-h">
             <i style={{ background: IDEA.color }} />
             <b>0. {IDEA.label}</b>

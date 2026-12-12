@@ -348,6 +348,17 @@ export function ContinuousCalendarTable({
   if (draftRow && viewMode !== "table") setViewModeState("table");
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
+  // On the Board, Idea is left out to start with (direct instruction, 12
+  // Dec 2026), ticked back in its Status menu: the Board's own, so the
+  // view's filter, the Table and Save are untouched by it.
+  const [boardIdeas, setBoardIdeas] = useState(false);
+  const boardStatuses = statusFilter.filter((k) => k !== "idea" || boardIdeas);
+  const pickBoardStatuses = (next: StatusKey[]) => {
+    setBoardIdeas(next.includes("idea"));
+    // Idea stays in the view's filter as it was, unless ticked here.
+    const keep = new Set<StatusKey>([...next, ...(statusFilter.includes("idea") ? (["idea"] as const) : [])]);
+    setStatusFilter(ALL_STATUSES.filter((k) => keep.has(k)));
+  };
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
   // Video or Static (direct instruction, 3 Dec 2026).
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
@@ -1125,7 +1136,7 @@ export function ContinuousCalendarTable({
           >
             <div className="filters-row">
               <span className="filters-k">Status</span>
-              <StatusFilterMenu value={statusFilter} onChange={setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
+              <StatusFilterMenu value={viewMode === "board" ? boardStatuses : statusFilter} onChange={viewMode === "board" ? pickBoardStatuses : setStatusFilter} showHidden={showHidden} onShowHidden={isStaff ? setShowHidden : undefined} />
             </div>
             <div className="filters-row">
               <span className="filters-k">Language</span>
@@ -1366,7 +1377,7 @@ export function ContinuousCalendarTable({
           thumbnails={thumbnailsByCreative}
           onHover={handleEnter}
           onHoverEnd={scheduleHide}
-          shown={shownFilter.statuses}
+          shown={boardStatuses}
           hidden={shownFilter.hidden}
           onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
         />

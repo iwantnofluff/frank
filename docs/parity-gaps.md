@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The Board starts without Idea (1.166.3)
+
+Asked directly: on the Board, 0. Idea unticked by default. The Board leaves Idea out to start with, and its Status menu shows Idea unticked. Tick it there to bring the column back for that visit. Unticking statuses on the Board unticks Idea again with them. It's the Board's own, not the view's filter: the Table still shows Ideas, a saved view's filter is unchanged, and opening the Board doesn't make the view count as changed (no Save or Cancel). Ticking Idea on the Board adds it to the view's filter only when the view didn't have it, and then the view counts as changed, as any filter change does. The Idea column's name for screen readers is now "0. Idea, n", matching the stages'.
+
+**Verified**: `project-board` opens the Board to six columns, Concept to Live, with no Cancel. Idea ticked from the Status menu brings seven, still with no Cancel. After filtering and Cancel, the Board is back to six. It now finds columns by their names, since Idea comes and goes. Its Idea checks (not draggable, nothing lands there) tick Idea back first. `project-calendar`, `continuous-calendar`, `view-filters` and `shared-views` pass (43 with `project-board`).
+
 ## The Board follows the status filter, and its view can be saved (1.166.2)
 
 Asked directly: on the Board, filtering out statuses left their columns showing, and there was no way to save the view after.
