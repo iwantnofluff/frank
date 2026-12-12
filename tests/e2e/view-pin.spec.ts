@@ -30,13 +30,13 @@ test("a pinned view goes first and opens the table, for whoever pinned it", asyn
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   const tabs = page.locator(".viewbar .vtab");
-  await expect(tabs).toHaveText(["Main Table", "Alpha View", "Beta View"], { timeout: 20_000 });
+  await expect(tabs).toHaveText(["Main", "Alpha View", "Beta View"], { timeout: 20_000 });
 
   // Pinned from its menu: first, with its pin.
   await page.getByRole("tab", { name: "Beta View" }).click();
   await page.getByRole("tab", { name: "Beta View" }).getByTitle("View options").click();
   await page.getByRole("button", { name: "Pin View" }).click();
-  await expect(tabs).toHaveText(["Beta View", "Main Table", "Alpha View"]);
+  await expect(tabs).toHaveText(["Beta View", "Main", "Alpha View"]);
   await expect(tabs.first().locator(".vtab-pin")).toBeVisible();
   const pins = async () => (await admin.from("pinned_views").select("user_id, view_id, agency_id").eq("project_id", frank.projectId)).data;
   await expect.poll(pins).toEqual([{ user_id: staffId, view_id: beta, agency_id: frank.agencyId }]);
@@ -46,9 +46,9 @@ test("a pinned view goes first and opens the table, for whoever pinned it", asyn
   await fresh.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(fresh.getByRole("tab", { name: "Beta View" })).toHaveAttribute("aria-selected", "true", { timeout: 20_000 });
   // One already on Main Table stays there.
-  await fresh.getByRole("tab", { name: "Main Table" }).click();
+  await fresh.getByRole("tab", { name: "Main" }).click();
   await fresh.reload();
-  await expect(fresh.getByRole("tab", { name: "Main Table" })).toHaveAttribute("aria-selected", "true", { timeout: 20_000 });
+  await expect(fresh.getByRole("tab", { name: "Main" })).toHaveAttribute("aria-selected", "true", { timeout: 20_000 });
   await fresh.close();
 
   // Not the client's to see or set.
@@ -63,7 +63,7 @@ test("a pinned view goes first and opens the table, for whoever pinned it", asyn
   // Unpinned: back in its place.
   await page.getByRole("tab", { name: "Beta View" }).getByTitle("View options").click();
   await page.getByRole("button", { name: "Unpin View" }).click();
-  await expect(tabs).toHaveText(["Main Table", "Alpha View", "Beta View"]);
+  await expect(tabs).toHaveText(["Main", "Alpha View", "Beta View"]);
   await expect(page.locator(".vtab-pin")).toHaveCount(0);
   await expect.poll(pins).toEqual([]);
 });

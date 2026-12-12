@@ -8,6 +8,8 @@ import { stageColor } from "@/lib/stage-labels";
 import { getMonthGridDays, dateKey } from "@/lib/calendar-weeks";
 import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopover";
 import { PostThumb } from "@/components/project/PostThumb";
+import { useQueryClient } from "@tanstack/react-query";
+import { prefetchArtwork } from "@/hooks/use-asset-signed-url";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
 import { FormatChips } from "@/components/project/FormatChips";
@@ -44,6 +46,7 @@ export function ContinuousCalendarGrid({
   thumbnails?: Record<string, ThumbnailAsset>;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const today = useMemo(() => new Date(), []);
   const todayKey = dateKey(today);
 
@@ -69,6 +72,8 @@ export function ContinuousCalendarGrid({
 
   function handleEnter(creative: CreativeListRow, target: HTMLElement) {
     if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+    // Its picture fetched while the preview waits to open (12 Dec 2026).
+    prefetchArtwork(queryClient, (thumbnails?.[creative.id] ?? artwork?.[creative.id]?.first)?.storage_key);
     const rect = target.getBoundingClientRect();
     hoverTimeout.current = setTimeout(() => setHover({ creative, rect }), 200);
   }
@@ -155,6 +160,7 @@ export function ContinuousCalendarGrid({
         <CreativePreviewPopover
           creative={hover.creative}
           anchorRect={hover.rect}
+          hint={artwork && thumbnails ? { artwork: artwork[hover.creative.id], thumbnail: thumbnails[hover.creative.id] } : undefined}
           onMouseEnter={cancelHide}
           onMouseLeave={scheduleHide}
         />

@@ -1,12 +1,13 @@
 "use client";
 
-import { useThumbnailVersions } from "@/hooks/use-thumbnails";
-import { useRef, useState, type CSSProperties } from "react";
+import { useThumbnailVersions, type ThumbnailAsset } from "@/hooks/use-thumbnails";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useCopyVersions } from "@/hooks/use-copy-versions";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
 import { aspectRatioCss, formatsLabel, isStoryFormat, postFormats, postSize } from "@/lib/formats";
 import { useCreativeVersions, versionSlides } from "@/hooks/use-creative-versions";
-import { useArtworkUrl } from "@/hooks/use-asset-signed-url";
+import { useArtworkThumbUrl, useArtworkUrl } from "@/hooks/use-asset-signed-url";
+import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import { NoArtwork } from "@/components/creative-review/NoArtwork";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import { usePathname } from "next/navigation";
@@ -44,9 +45,15 @@ export function CreativePreviewPopover({
   anchorRect,
   onMouseEnter,
   onMouseLeave,
+  hint,
 }: {
   creative: CreativeListRow;
   anchorRect: DOMRect;
+  // What the table already has (direct instruction, 12 Dec 2026: the
+  // preview showed late): the post's latest artwork, video thumbnail and
+  // copy, so it opens on them rather than asking for them again. Its own
+  // queries still run, and take over once they answer.
+  hint?: { artwork?: PostArtwork; thumbnail?: ThumbnailAsset; copyFields?: Record<string, string> };
   // Lets the popover itself keep the preview open while the pointer is
   // over the card, and hand back to the caller's own hide-delay once it
   // leaves — see ProjectCalendarTable's cancelHide/scheduleHide.
@@ -62,11 +69,23 @@ export function CreativePreviewPopover({
   // A video's thumbnail shows instead of the video, when it has one
   // (phase118, decided directly).
   const { data: thumbnails } = useThumbnailVersions(creative.id);
-  const thumb = thumbnails?.find((t) => t.asset)?.asset ?? null;
-  const art = thumb ?? versionSlides(versions?.[0])[0]?.asset ?? null;
+  const fetched = !versionsPending;
+  const thumb = (fetched ? thumbnails?.find((t) => t.asset)?.asset : hint?.thumbnail) ?? null;
+  const art = thumb ?? (fetched ? versionSlides(versions?.[0])[0]?.asset : hint?.artwork?.first) ?? null;
   const { data: artUrl } = useArtworkUrl(art?.storage_key);
+  // The table's small copy, already loaded for its cell, shown at once;
+  // the full one in its place the moment it has loaded.
+  const { data: smallUrl } = useArtworkThumbUrl(art?.storage_key);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!artUrl || loadedUrl === artUrl) return;
+    const img = new Image();
+    img.onload = () => setLoadedUrl(artUrl);
+    img.src = artUrl;
+  }, [artUrl, loadedUrl]);
+  const shownUrl = artUrl && loadedUrl === artUrl ? artUrl : (smallUrl ?? artUrl);
 
-  const latestCopy = copyVersions?.[0];
+  const latestCopy = copyVersions?.[0] ?? (hint?.copyFields ? { fields: hint.copyFields } : undefined);
   // A Story fills the phone's screen, its account laid over it, as the
   // Review page draws one (direct instruction); everything else as there too.
   const story = isStoryFormat(creative.format);
@@ -116,10 +135,10 @@ export function CreativePreviewPopover({
           preload="metadata"
           style={{ aspectRatio: aspectRatioCss(creative.format, creative.sizes), objectFit: "cover" }}
         />
-      ) : art && artUrl ? (
+      ) : art && shownUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- short-lived signed storage URL
         <img
-          src={artUrl}
+          src={shownUrl}
           alt={creative.name}
         onLoad={(e) => {
           const img = e.currentTarget;
@@ -128,7 +147,7 @@ export function CreativePreviewPopover({
           // A thumbnail in the video's shape.
           style={thumb ? { aspectRatio: aspectRatioCss(creative.format, creative.sizes), objectFit: "cover" } : undefined}
         />
-      ) : art || versionsPending ? (
+      ) : art || (versionsPending && !hint) ? (
         <div className="pp-loading" style={{ aspectRatio: aspectRatioCss(creative.format, creative.sizes) }} />
       ) : (
         <NoArtwork

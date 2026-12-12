@@ -8058,6 +8058,22 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The hover preview shows at once (1.166.7)
+
+Asked directly: hovering a Creative showed its preview, then loaded the post into it, slowly; could it show at once, with no loading? The preview opened after its 200ms pause, then waited in turn for three lookups (the post's artwork versions, video thumbnail and copy), then for its image's link to be signed, then for the image itself. Now:
+- **What the table has, used:** the table already holds each post's latest artwork, video thumbnail and copy for its own columns. The preview opens on those (`hint`) rather than asking again. Its own lookups still run, and take over once they answer, so nothing shows that isn't the latest. Until the table's own have loaded, the preview asks as before rather than guess "no artwork".
+- **The small picture first:** the small copy the table's cell has already loaded shows the moment the preview opens. The full one takes its place once it has fully loaded, so there's no blank or loading box in between.
+- **Started on arrival:** the full image's link is signed and the image fetched as soon as the pointer lands (`prefetchArtwork`), during the 200ms pause, not after it.
+- **Where:** the table's Creative column, the Board and both Calendars. Nothing is fetched for posts that aren't pointed at.
+
+**Verified**: timed in the app with every database and storage request held back 250ms, about a real round trip. Before: the preview opened at 320ms and its image showed at about 1,000ms. After: the preview opened at 327ms, with its image at 337ms, in two runs; the full image took its place 263ms later. The caption showed in both. The 200ms pause is unchanged. `project-calendar`, `project-board`, `continuous-calendar`, `platform-templates`, `stories`, `thumbnails` and `artwork-removal` pass. Two of them timed out loading a page under the full parallel run, then passed alone.
+
+## Main, not Main Table (1.166.7)
+
+Asked directly: the default view's tab, first above every project's table (planner and Other Content), says Main where it said Main Table. Help, and My Profile's Views ("the + beside Main"), say Main too. Earlier release notes keep the name they had. It's a label only: the default view is unchanged and has no stored name.
+
+**Verified**: the `project-calendar` baseline was regenerated after its diff showed only the tab's word "Table" gone. `shared-views`, `view-filters`, `view-pin` and `project-calendar` now look for the tab as Main. They pass, with `table-columns`, `default-columns`, `continuous-calendar` (it timed out once loading a page under the full run, then passed alone, 10) and `project-board`.
+
 ## The hover phone is the post alone (1.166.6)
 
 Asked directly: in the hover phone only, the stage strip at the top goes too; the hover is for seeing the post quickly. The strip, with its stage pill and open-comment count, is gone from the hover in the table, Calendar and Board, and from the iPad hover. The phone shows the post as its platform does, and a Story fills the screen up to the notch, its corners rounded top and bottom. The preview no longer loads the post's comments, since it only used them for that count. The Feed and Stories reviews and the post page are unchanged.

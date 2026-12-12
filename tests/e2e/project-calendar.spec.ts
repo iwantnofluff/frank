@@ -655,11 +655,11 @@ test("project calendar — back from a post, the table is on the view it was on"
   // is kept the same way.
   await page.goto(`/projects/${frank.projectId}`);
   await expect(kept).toBeVisible({ timeout: 15_000 });
-  await page.locator(".vtab", { hasText: "Main Table" }).click();
+  await page.locator(".vtab", { hasText: "Main" }).click();
   await page.goto(`/creatives/${frank.creativeId}`);
   await page.waitForSelector(".stage-h");
   await page.goBack();
-  await expect(page.locator('.vtab[aria-selected="true"]', { hasText: "Main Table" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.vtab[aria-selected="true"]', { hasText: "Main" })).toBeVisible({ timeout: 15_000 });
 });
 
 // Today after Calendar, and only once moved off the current month (direct

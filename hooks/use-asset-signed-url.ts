@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery, type QueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { previewKey, thumbKey } from "@/lib/artwork-preview";
 
@@ -88,6 +88,20 @@ export function useArtworkThumbUrl(storageKey: string | undefined) {
     retry: false,
     staleTime: SIGNED_URL_FRESH_MS,
   });
+}
+
+// Ahead of the hover's own preview (direct instruction, 12 Dec 2026: it
+// showed late): the display link signed and its image fetched the moment
+// the pointer lands, into the same cache useArtworkUrl reads, so the
+// preview opens on it.
+export function prefetchArtwork(qc: QueryClient, storageKey: string | undefined) {
+  if (!storageKey) return;
+  void qc
+    .fetchQuery({ queryKey: ["artwork-url", storageKey], queryFn: () => artworkUrlFor(storageKey), staleTime: SIGNED_URL_FRESH_MS })
+    .then((url) => {
+      new Image().src = url;
+    })
+    .catch(() => {});
 }
 
 export function useAssetSignedUrl(storageKey: string | undefined) {

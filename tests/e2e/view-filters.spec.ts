@@ -54,7 +54,7 @@ test("changing a filter asks to save the view or Cancel; a saved view keeps its 
   expect(view.filters).toEqual({ statuses: ["4"], languages: ["Hindi"], type: "video" });
 
   // The Main Table shows everything; the view brings its filters back.
-  await page.locator(".vtab", { hasText: "Main Table" }).click();
+  await page.locator(".vtab", { hasText: "Main" }).click();
   await openFilters(page);
   await expect(page.getByRole("button", { name: "Status", exact: true })).toHaveText("All Statuses");
   await expect(page.getByLabel("Type")).toHaveValue("all");

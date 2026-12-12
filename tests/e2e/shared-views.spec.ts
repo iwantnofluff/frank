@@ -40,7 +40,7 @@ test("a view made on one project is added to another, renamed there, and taken o
 
   // On the second project, + offers it; added, it opens.
   await page.goto(`${APP_URL}/projects/${b}`);
-  await expect(tabs(page)).toHaveText(["Main Table"], { timeout: 20_000 });
+  await expect(tabs(page)).toHaveText(["Main"], { timeout: 20_000 });
   await page.locator(".vadd").click();
   await win.getByRole("button", { name: "Add Design Pass" }).click();
   await expect(win).toHaveCount(0);
@@ -58,14 +58,14 @@ test("a view made on one project is added to another, renamed there, and taken o
   await win.getByRole("button", { name: "Rename" }).click();
   await expect(page.locator(".vtab", { hasText: "Design Review" })).toBeVisible();
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
-  await expect(tabs(page)).toHaveText(["Main Table", "Design Review"], { timeout: 20_000 });
+  await expect(tabs(page)).toHaveText(["Main", "Design Review"], { timeout: 20_000 });
   expect((await admin.from("calendar_views").select("id").eq("agency_id", frank.agencyId)).data!.length).toBe(1);
 
   // Taken off the first: it stays on the second.
   await page.locator(".vtab", { hasText: "Design Review" }).click();
   await page.locator('.vtab[aria-selected="true"] .vdots').click();
   await page.locator(".colpop .cpr", { hasText: "Remove from This Project" }).click();
-  await expect(tabs(page)).toHaveText(["Main Table"]);
+  await expect(tabs(page)).toHaveText(["Main"]);
   expect(await links(view)).toEqual([b]);
 
   // My Profile → My Views: on the second only; added back to the first, then off the second.
@@ -85,7 +85,7 @@ test("a view made on one project is added to another, renamed there, and taken o
   await page.locator(".vtab", { hasText: "Design Review" }).click({ timeout: 20_000 });
   await page.locator('.vtab[aria-selected="true"] .vdots').click();
   await page.locator(".colpop .cpr", { hasText: /^Delete$/ }).click();
-  await expect(tabs(page)).toHaveText(["Main Table"]);
+  await expect(tabs(page)).toHaveText(["Main"]);
   await expect.poll(async () => (await admin.from("calendar_views").select("id").eq("id", view)).data!.length).toBe(0);
 });
 

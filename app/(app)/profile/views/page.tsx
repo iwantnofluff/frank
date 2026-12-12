@@ -45,7 +45,7 @@ export default function MyViewsPage() {
       />
       {isError && <p className="autherr">Couldn&rsquo;t load your views</p>}
       {!isLoading && views && views.length === 0 && (
-        <p className="sub">You haven&rsquo;t saved a view yet. Save one from the + beside Main Table on a project&rsquo;s table.</p>
+        <p className="sub">You haven&rsquo;t saved a view yet. Save one from the + beside Main on a project&rsquo;s table.</p>
       )}
       {!isLoading &&
         views &&

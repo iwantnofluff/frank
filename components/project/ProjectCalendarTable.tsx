@@ -71,6 +71,8 @@ import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
 import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
 import { ProjectBoard } from "@/components/project/ProjectBoard";
 import { StagePillMenu } from "@/components/project/StagePillMenu";
+import { useQueryClient } from "@tanstack/react-query";
+import { prefetchArtwork } from "@/hooks/use-asset-signed-url";
 import { useCopyVersionsByCreative, type CopyVersionSummary } from "@/hooks/use-copy-versions-by-creative";
 import { useLatestFeedbackByCreative } from "@/hooks/use-latest-feedback-by-creative";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -787,6 +789,7 @@ export function ProjectCalendarTable({
   // lets the preview "hold" while the pointer crosses from the trigger
   // onto the card — an instant hide raced the pointer there and closed it
   // before the card could ever be hovered.
+  const queryClient = useQueryClient();
   const [hover, setHover] = useState<{ creative: CreativeListRow; rect: DOMRect } | null>(null);
   const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   function handleEnter(creative: CreativeListRow, target: HTMLElement) {
@@ -832,6 +835,12 @@ export function ProjectCalendarTable({
     [filter, creativeFilter, copyFilter, withCreative, withCopy],
   );
   const { data: thumbnailsByCreative } = useThumbnailsByCreative(creativeIds);
+  // A hover's start: its picture fetched while the preview waits to open
+  // (direct instruction, 12 Dec 2026: it showed late).
+  const enterPreview = (creative: CreativeListRow, target: HTMLElement) => {
+    prefetchArtwork(queryClient, (thumbnailsByCreative?.[creative.id] ?? artworkByCreative?.[creative.id]?.first)?.storage_key);
+    handleEnter(creative, target);
+  };
   // The VO's and Text on Image's versions (phase120), the team's.
   const { data: productionVersions } = useProjectProductionVersions(projectId, creativeIds, isStaff);
   // Each post's status within its stage (phase123, phase151):
@@ -1075,7 +1084,8 @@ export function ProjectCalendarTable({
               aria-selected={activeViewId === null}
               onClick={() => loadView(null)}
             >
-              Main Table
+              {/* Main (direct instruction, 12 Dec 2026), was Main Table. */}
+              Main
             </button>
           ) : (
           <button
@@ -1484,7 +1494,7 @@ export function ProjectCalendarTable({
           delivery="scheduled"
           artwork={artworkByCreative}
           thumbnails={thumbnailsByCreative}
-          onHover={handleEnter}
+          onHover={enterPreview}
           onHoverEnd={scheduleHide}
           shown={boardStatuses}
           hidden={shownFilter.hidden}
@@ -1971,7 +1981,7 @@ export function ProjectCalendarTable({
                                 <td
                                   key={key}
                                   className={art ? "artcell-td" : undefined}
-                                  onMouseEnter={art ? (e) => handleEnter(c, e.currentTarget) : undefined}
+                                  onMouseEnter={art ? (e) => enterPreview(c, e.currentTarget) : undefined}
                                   onMouseLeave={art ? scheduleHide : undefined}
                                 >
                                   {art ? (
@@ -2369,6 +2379,16 @@ export function ProjectCalendarTable({
         <CreativePreviewPopover
           creative={hover.creative}
           anchorRect={hover.rect}
+          // Once the table's own have loaded; until then the preview asks.
+          hint={
+            artworkByCreative && thumbnailsByCreative
+              ? {
+                  artwork: artworkByCreative[hover.creative.id],
+                  thumbnail: thumbnailsByCreative[hover.creative.id],
+                  copyFields: copyVersionsByCreative?.[hover.creative.id]?.[0]?.fields,
+                }
+              : undefined
+          }
           onMouseEnter={cancelHide}
           onMouseLeave={scheduleHide}
         />

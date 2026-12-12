@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.166.7",
+    date: "2026-12-12",
+    title: "Instant previews, and Main",
+    changes: [
+      "Pointing at a post's Creative in the table, Calendar or Board shows its preview straight away, the picture already there, sharpening a moment later; no loading.",
+      "The default view's tab above a project's table is now called Main.",
+    ],
+  },
+  {
     version: "1.166.6",
     date: "2026-12-12",
     title: "Just the post on hover",
