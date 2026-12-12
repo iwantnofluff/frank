@@ -17,26 +17,29 @@ import { STAGE_COUNT, exceptionLabel, stageLabel, type Exception } from "@/lib/s
 // as the table's Status pill does: a post still in Concept asks to approve
 // its Concept first, in a window this returns to draw. Also the post
 // page's stages (direct instruction).
-export function useStagePick(post: { id: string; stage: number } | null | undefined) {
+// The post can also be given to go (the Board, decided directly 12 Dec 2026: a card dropped on a column
+// moves as its pill would).
+export function useStagePick(fixed: { id: string; stage: number } | null | undefined) {
   const move = useSetCreativeStage();
   const approve = useApproveConcept();
-  const [waiting, setWaiting] = useState<{ stage: number; statusId: string | null; text: string } | null>(null);
+  const [waiting, setWaiting] = useState<{ post: { id: string; stage: number }; stage: number; statusId: string | null; text: string } | null>(null);
 
-  const go = (key: string, text: string) => {
+  const go = (key: string, text: string, given?: { id: string; stage: number }) => {
+    const post = given ?? fixed;
     if (!post) return;
     const [s, statusId] = key.split(":");
     const stage = Number(s);
     if (post.stage === 1 && stage > 1) {
       approve.reset();
       move.reset();
-      setWaiting({ stage, statusId: statusId ?? null, text });
+      setWaiting({ post, stage, statusId: statusId ?? null, text });
       return;
     }
     move.mutate({ creativeId: post.id, stage, statusId: statusId ?? null });
   };
 
   const dialog =
-    waiting && post ? (
+    waiting ? (
       <ConfirmDialog
         title="Approve the Concept first?"
         message={`this post is still in Concept, and its Concept needs approving before it moves on. Approve Concept records it in your name, then moves it to ${waiting.text}.`}
@@ -48,8 +51,8 @@ export function useStagePick(post: { id: string; stage: number } | null | undefi
         errorFallback="Couldn't approve it"
         onConfirm={async () => {
           try {
-            await approve.mutateAsync(post.id);
-            await move.mutateAsync({ creativeId: post.id, stage: waiting.stage, statusId: waiting.statusId });
+            await approve.mutateAsync(waiting.post.id);
+            await move.mutateAsync({ creativeId: waiting.post.id, stage: waiting.stage, statusId: waiting.statusId });
             setWaiting(null);
           } catch {
             // Shown in the window.

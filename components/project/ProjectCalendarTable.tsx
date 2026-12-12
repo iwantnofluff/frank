@@ -69,6 +69,7 @@ import { useProjectProductionVersions } from "@/hooks/use-production-versions";
 import { useHiddenStatusIds, useProjectStatuses } from "@/hooks/use-stage-statuses";
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
 import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
+import { ProjectBoard } from "@/components/project/ProjectBoard";
 import { StagePillMenu } from "@/components/project/StagePillMenu";
 import { useCopyVersionsByCreative, type CopyVersionSummary } from "@/hooks/use-copy-versions-by-creative";
 import { useLatestFeedbackByCreative } from "@/hooks/use-latest-feedback-by-creative";
@@ -137,7 +138,8 @@ const DAY_ABBR = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 // The table (a month of posts as rows) or the calendar (direct instruction,
 // 3 Dec 2026: Week went; Table is the old Month).
-type ViewMode = "table" | "calendar";
+// Board: the team's (decided directly, 12 Dec 2026).
+type ViewMode = "table" | "calendar" | "board";
 
 // Week/Date/Day are frozen — always shown, always sticky (left offsets
 // below match their fixed widths) — not offered in the Columns picker.
@@ -376,7 +378,7 @@ export function ProjectCalendarTable({
   const [viewMode, setViewMode] = useState<ViewMode>("table");
   // The draft row lives in the table, so opening one from the Calendar grid
   // switches to the Month table (the prototype refuses instead).
-  if (draftRow && viewMode === "calendar") setViewMode("table");
+  if (draftRow && viewMode !== "table") setViewMode("table");
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
@@ -1199,6 +1201,11 @@ export function ProjectCalendarTable({
           <button type="button" aria-pressed={viewMode === "calendar"} onClick={() => setViewMode("calendar")}>
             Calendar
           </button>
+          {isStaff && (
+            <button type="button" aria-pressed={viewMode === "board"} onClick={() => setViewMode("board")}>
+              Board
+            </button>
+          )}
         </div>
         {/* After Calendar (direct instruction, 3 Dec 2026), and only once
             moved off the current month: there, it would do nothing. */}
@@ -1274,7 +1281,7 @@ export function ProjectCalendarTable({
               </select>
             </div>
           </FiltersMenu>
-        {viewMode !== "calendar" && (
+        {viewMode === "table" && (
           <button
             className="btn sm"
             type="button"
@@ -1284,7 +1291,7 @@ export function ProjectCalendarTable({
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
         )}
-        {viewMode !== "calendar" && isStaff && isDirty && (
+        {viewMode === "table" && isStaff && isDirty && (
           <>
           {/* Back as the view was (direct instruction: a way out of
               saving), as Discard Changes in its menu. */}
@@ -1366,7 +1373,7 @@ export function ProjectCalendarTable({
         )}
       </div>
 
-      {viewMode !== "calendar" && isStaff && selected.size > 0 && (
+      {viewMode === "table" && isStaff && selected.size > 0 && (
         <div className="selectionbar">
           <span>{selected.size} selected</span>
           <div style={{ flex: 1 }} />
@@ -1448,6 +1455,15 @@ export function ProjectCalendarTable({
           creatives={creatives}
           filter={shownFilter}
           statuses={projectStatuses}
+        />
+      ) : viewMode === "board" ? (
+        <ProjectBoard
+          items={sections.flatMap((s) => s.items)}
+          statuses={projectStatuses}
+          delivery="scheduled"
+          artwork={artworkByCreative}
+          thumbnails={thumbnailsByCreative}
+          onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
         />
       ) : weeks.length === 0 && ideas.length === 0 && !draftRow ? (
         <div className="empty">

@@ -2581,6 +2581,163 @@ input[type="checkbox"]:disabled::after {
   margin-left: auto;
 }
 
+/* A project's Board (decided directly, 12 Dec 2026): a column for each
+   stage, Idea to Live, side by side and scrolling sideways when they don't
+   fit; each stage's statuses as headings inside its column. A card is the
+   post's artwork, name, date, formats and team. */
+.board {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+.board-col {
+  /* Sharing the width, all seven on a laptop's screen; narrower, they
+     keep 190px each and the board scrolls sideways. */
+  flex: 1 1 0;
+  min-width: 190px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
+}
+.board-col.over {
+  border-color: var(--action);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--action) 18%, transparent);
+}
+.board-h {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.2px;
+}
+.board-h i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.board-h b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-h span {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.board-b {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  min-height: 64px;
+}
+.board-st {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 6px;
+  padding: 2px 0 4px;
+  transition: background-color var(--dur-fast) var(--ease-std);
+}
+.board-st.over {
+  background: color-mix(in srgb, var(--action) 10%, transparent);
+}
+.board-sth {
+  display: flex;
+  align-items: center;
+  padding: 6px 4px 0;
+  font-size: 10.7px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.board-sth span {
+  margin-left: auto;
+  padding-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.board-none {
+  margin: 8px 4px;
+  font-size: 12.2px;
+  color: var(--muted);
+}
+.board-card {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 8px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
+}
+.board-card[draggable="true"] {
+  cursor: grab;
+}
+.board-card:hover {
+  border-color: var(--line-2);
+  box-shadow: 0 2px 8px rgba(20, 22, 26, 0.08);
+}
+.board-card.dragging {
+  opacity: 0.45;
+}
+.board-card.archived {
+  opacity: 0.55;
+}
+.board-art {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: var(--canvas);
+  overflow: hidden;
+}
+.board-art img,
+.board-art video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.board-t {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.board-t b {
+  font-size: 13.2px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.board-m {
+  font-size: 11.7px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.board-ex {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 10.7px;
+  font-weight: 600;
+  color: var(--rose);
+}
+.board-err {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
 /* Calendar grid ("Calendar" mode) — month grid of day cells. */
 /* Seven equal days, whatever's in them (reported directly: long formats
    widened their day, so the days slid from under their names and the

@@ -58,6 +58,7 @@ import { useProjectProductionVersions } from "@/hooks/use-production-versions";
 import { useHiddenStatusIds, useProjectStatuses } from "@/hooks/use-stage-statuses";
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
 import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
+import { ProjectBoard } from "@/components/project/ProjectBoard";
 import { StagePillMenu } from "@/components/project/StagePillMenu";
 import { useCopyVersionsByCreative } from "@/hooks/use-copy-versions-by-creative";
 import { VersionedTextCell } from "@/components/project/VersionedTextCell";
@@ -130,7 +131,8 @@ const MONTH_ABBR = MONTH_NAMES.map((m) => m.slice(0, 3));
 
 // The table (a month of posts as rows) or the calendar (direct instruction,
 // 3 Dec 2026: Week went; Table is the old Month).
-type ViewMode = "table" | "calendar";
+// Board: the team's (decided directly, 12 Dec 2026).
+type ViewMode = "table" | "calendar" | "board";
 
 // One frozen date column — no Week-number/Day-of-week split the way
 // Scheduled has, since that's not part of the 13-field template this
@@ -335,7 +337,7 @@ export function ContinuousCalendarTable({
   const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : today));
   useFocusRow(focusPostId);
   const [viewMode, setViewMode] = useState<ViewMode>("table");
-  if (draftRow && viewMode === "calendar") setViewMode("table");
+  if (draftRow && viewMode !== "table") setViewMode("table");
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
@@ -1093,6 +1095,11 @@ export function ContinuousCalendarTable({
           <button type="button" aria-pressed={viewMode === "calendar"} onClick={() => setViewMode("calendar")}>
             Calendar
           </button>
+          {isStaff && (
+            <button type="button" aria-pressed={viewMode === "board"} onClick={() => setViewMode("board")}>
+              Board
+            </button>
+          )}
         </div>
         {/* After Calendar (direct instruction, 3 Dec 2026), and only once
             moved off the current month: there, it would do nothing. */}
@@ -1168,7 +1175,7 @@ export function ContinuousCalendarTable({
               </select>
             </div>
           </FiltersMenu>
-        {viewMode !== "calendar" && (
+        {viewMode === "table" && (
           <button
             className="btn sm"
             type="button"
@@ -1178,7 +1185,7 @@ export function ContinuousCalendarTable({
             Columns {visibleColumnCount}/{totalColumnCount}
           </button>
         )}
-        {viewMode !== "calendar" && isStaff && isDirty && (
+        {viewMode === "table" && isStaff && isDirty && (
           <>
           {/* Back as the view was (direct instruction: a way out of
               saving), as Discard Changes in its menu. */}
@@ -1260,7 +1267,7 @@ export function ContinuousCalendarTable({
         )}
       </div>
 
-      {viewMode !== "calendar" && isStaff && selected.size > 0 && (
+      {viewMode === "table" && isStaff && selected.size > 0 && (
         <div className="selectionbar">
           <span>{selected.size} selected</span>
           <div style={{ flex: 1 }} />
@@ -1341,6 +1348,15 @@ export function ContinuousCalendarTable({
           creatives={creatives}
           filter={shownFilter}
           statuses={projectStatuses}
+        />
+      ) : viewMode === "board" ? (
+        <ProjectBoard
+          items={sections.flatMap((s) => s.items)}
+          statuses={projectStatuses}
+          delivery="continuous"
+          artwork={artworkByCreative}
+          thumbnails={thumbnailsByCreative}
+          onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
         />
       ) : weeks.length === 0 && ideas.length === 0 && !draftRow ? (
         <div className="empty">

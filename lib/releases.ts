@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.166.0",
+    date: "2026-12-12",
+    title: "The Board",
+    changes: [
+      "Board, beside Table and Calendar, shows a project's posts in a column for each stage, Idea to Live, under their statuses' headings. It shows the same month and filters as the Table, for your team.",
+      "Drag a card to another column, or onto a status, to move it, just as its status pill would; out of Concept, Frank asks to approve the Concept first. Click a card to open it.",
+    ],
+  },
+  {
     version: "1.165.1",
     date: "2026-12-12",
     title: "Copy stands out",

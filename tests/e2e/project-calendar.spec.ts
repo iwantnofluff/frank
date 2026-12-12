@@ -664,12 +664,13 @@ test("project calendar — back from a post, the table is on the view it was on"
 // Today after Calendar, and only once moved off the current month (direct
 // instruction, 3 Dec 2026): on it, Today would do nothing. Table and Calendar (Week went, Table
 // is the old Month) never move, whatever's picked or shown.
-test("project calendar — Table and Calendar only, never moving; Today only away from this month", async ({ page, frank }) => {
+test("project calendar — Table, Calendar and Board, never moving; Today only away from this month", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty");
   const bar = page.locator(".calbar");
-  await expect(bar.locator(".seg2 button")).toHaveText(["Table", "Calendar"]);
+  // Board, the team's (decided directly, 12 Dec 2026).
+  await expect(bar.locator(".seg2 button")).toHaveText(["Table", "Calendar", "Board"]);
   await expect(bar.locator(".seg2 button[aria-pressed=true]")).toHaveText("Table");
   const today = bar.getByRole("button", { name: "Today", exact: true });
   const month = page.locator(".calmonth");
@@ -686,7 +687,7 @@ test("project calendar — Table and Calendar only, never moving; Today only awa
   // After Calendar (direct instruction).
   const switchRight = await bar.locator(".seg2").evaluate((e) => e.getBoundingClientRect().right);
   expect((await today.boundingBox())!.x).toBeGreaterThan(switchRight);
-  for (const mode of ["Calendar", "Table"]) {
+  for (const mode of ["Calendar", "Board", "Table"]) {
     await bar.getByRole("button", { name: mode, exact: true }).click();
     expect(await at()).toBe(x);
   }
