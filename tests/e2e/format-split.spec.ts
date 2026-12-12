@@ -21,7 +21,8 @@ test("the Format picker offers the project's own formats, and keeps one a post a
   await page.getByRole("button", { name: "New Post", exact: true }).click();
   await page.click("#nbFmt");
   await expect(pop).toBeVisible();
-  expect(await groups()).toEqual(["Social — organic", "Performance marketing", "General"]);
+  // Ads under their platforms (decided directly, 12 Dec 2026).
+  expect(await groups()).toEqual(["Social — organic", "Meta", "Google", "LinkedIn", "General"]);
   await page.keyboard.press("Escape");
 
   // An Other Content post made in Instagram Post, before the split.

@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.165.0",
+    date: "2026-12-12",
+    title: "Ad formats by platform",
+    changes: [
+      "In a post's Format, ad formats are listed under Meta, Google and LinkedIn.",
+      "Google's formats are its common creative specs, each with its size: Static and Video in Square, Landscape, Portrait or Vertical, and the display banners from Medium Rectangle to Mobile Banner. The Responsive Search Ad stays, words only. Display Banner, Performance Max Asset Group and YouTube Pre-roll are gone.",
+      "A banner shows on its web page at no more than its own width.",
+      "Starred projects are on the left rail as the page opens, rather than moving into place after.",
+    ],
+  },
+  {
     version: "1.164.0",
     date: "2026-12-12",
     title: "Pin a view",

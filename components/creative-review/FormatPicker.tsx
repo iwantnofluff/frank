@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
-import { categoriesFor, formatById, formatsByCategory, formatsLabel, formatsOffLimits } from "@/lib/formats";
+import { categoriesFor, defaultSize, formatById, formatsByCategory, formatsLabel, formatsOffLimits, TEXT_ONLY_FORMAT_IDS, type FormatDefinition } from "@/lib/formats";
 
 // The New/Edit Post window's Format field: tick any number of formats, from
 // any content type. Replaces the prototype's Content Type + Format selects
@@ -75,6 +75,7 @@ export function FormatPicker({
   }
 
   const q = query.trim().toLowerCase();
+  const shownCategories = categoriesFor(delivery).filter((cat) => !onlyCategories || onlyCategories.includes(cat));
 
   return (
     <>
@@ -116,15 +117,14 @@ export function FormatPicker({
                   ...value.filter((fid) => onlyCategories && !formatsOffLimits([fid], delivery).length && !onlyCategories.includes(formatById(fid)?.category ?? "")),
                 ].flatMap((fid) => formatById(fid) ?? []),
               },
-              ...categoriesFor(delivery)
-                .filter((cat) => !onlyCategories || onlyCategories.includes(cat))
-                .map((cat) => ({ cat, list: formatsByCategory(cat) })),
-            ].map(({ cat, list }) => {
+              ...shownCategories.flatMap((cat) => byPlatform(cat, shownCategories.length > 1)),
+            ].map(({ cat, list, sub, head }) => {
               const rows = list.filter((f) => !q || f.label.toLowerCase().includes(q));
               if (!rows.length) return null;
               return (
-                <div key={cat} role="group" aria-label={cat}>
-                  <div className="fmtpop-cat">{cat}</div>
+                <div key={`${head ?? ""}${cat}`} role="group" aria-label={cat}>
+                  {head && <div className="fmtpop-cat">{head}</div>}
+                  <div className={sub ? "fmtpop-cat fmtpop-sub" : "fmtpop-cat"}>{cat}</div>
                   {rows.map((f) => {
                     const on = value.includes(f.id);
                     return (
@@ -143,8 +143,14 @@ export function FormatPicker({
                             <path d="M20 6L9 17l-5-5" />
                           </svg>
                         </span>
-                        <span className="cn">{f.label}</span>
-                        {value[0] === f.id && value.length > 1 && <span className="cs">Main</span>}
+                        <span className="cn" title={f.campaigns ? `${f.label}: ${f.campaigns}` : undefined}>
+                          {f.short ?? f.label}
+                        </span>
+                        {value[0] === f.id && value.length > 1 ? (
+                          <span className="cs">Main</span>
+                        ) : (
+                          f.platform === "Google" && sizeNote(f) && <span className="cs">{sizeNote(f)}</span>
+                        )}
                       </button>
                     );
                   })}
@@ -161,4 +167,22 @@ export function FormatPicker({
       )}
     </>
   );
+}
+
+// A content type's formats, under its own heading; an ad type's under its
+// platforms' (decided directly, 12 Dec 2026: Meta, Google, LinkedIn), the
+// type's own heading above the first only when other types show too.
+function byPlatform(cat: string, withHead: boolean): { cat: string; list: FormatDefinition[]; sub?: boolean; head?: string }[] {
+  const list = formatsByCategory(cat);
+  const platforms = [...new Set(list.map((f) => f.platform).filter((p): p is string => !!p))];
+  if (!platforms.length) return [{ cat, list }];
+  return platforms.map((p, i) => ({ cat: p, list: list.filter((f) => f.platform === p), sub: withHead, head: withHead && i === 0 ? cat : undefined }));
+}
+
+// A Google format's size, beside it: "1200 × 1200"; a search ad's words
+// only.
+function sizeNote(f: FormatDefinition): string | null {
+  if (TEXT_ONLY_FORMAT_IDS.has(f.id)) return "Words only";
+  const size = defaultSize(f.id);
+  return size ? `${size.w} × ${size.h}` : null;
 }

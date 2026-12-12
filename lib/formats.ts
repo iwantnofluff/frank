@@ -20,6 +20,14 @@ export interface FormatDefinition {
   // have nothing beyond Text on Image (already a separate, brief-level
   // field, not part of this list).
   copyFields: string[];
+  // An ad's platform (decided directly, 12 Dec 2026): Performance
+  // marketing's formats are listed under Meta, Google and LinkedIn.
+  platform?: string;
+  // Its name under that heading, when its own label starts with the
+  // platform ("Static – Square" for "Google Static – Square").
+  short?: string;
+  // Google's campaign types it serves, as given.
+  campaigns?: string;
 }
 
 // A Meta ad's caption and headline variants, as copy fields: A is the
@@ -116,14 +124,28 @@ export const FORMATS: FormatDefinition[] = [
   // Meta's ads take several captions and headlines (decided directly, 11
   // Dec 2026): Caption A–C and Headline A–E, A being the Primary Text and
   // Headline every Meta ad had.
-  { id: "meta_feed", category: "Performance marketing", label: "Meta Feed Ad", aspectRatio: "4:5", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "description", "cta"] },
-  { id: "meta_story", category: "Performance marketing", label: "Meta Stories / Reels Ad", aspectRatio: "9:16", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"] },
-  { id: "meta_carousel", category: "Performance marketing", label: "Meta Carousel Ad", aspectRatio: "4:5", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"] },
-  { id: "g_display", category: "Performance marketing", label: "Google Display Banner", aspectRatio: "multi", copyFields: ["headline", "description"] },
-  { id: "g_rsa", category: "Performance marketing", label: "Google Responsive Search Ad", aspectRatio: "—", copyFields: ["headline", "description"] },
-  { id: "g_pmax", category: "Performance marketing", label: "Performance Max Asset Group", aspectRatio: "multi", copyFields: ["headline", "description", "cta"] },
-  { id: "yt_preroll", category: "Performance marketing", label: "YouTube Pre-roll / Bumper", aspectRatio: "16:9", copyFields: ["headline", "cta"] },
-  { id: "li_sponsored", category: "Performance marketing", label: "LinkedIn Sponsored Content", aspectRatio: "1.91:1", copyFields: ["primary", "headline", "cta"] },
+  { id: "meta_feed", category: "Performance marketing", platform: "Meta", label: "Meta Feed Ad", aspectRatio: "4:5", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "description", "cta"] },
+  { id: "meta_story", category: "Performance marketing", platform: "Meta", label: "Meta Stories / Reels Ad", aspectRatio: "9:16", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"] },
+  { id: "meta_carousel", category: "Performance marketing", platform: "Meta", label: "Meta Carousel Ad", aspectRatio: "4:5", copyFields: [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"] },
+  // Google Ads' common creative specs and display banner sizes (given
+  // directly, 12 Dec 2026), in place of Display Banner, Performance Max
+  // Asset Group and YouTube Pre-roll / Bumper, which no post had used. A
+  // Responsive Search Ad is words alone.
+  { id: "g_static_square", category: "Performance marketing", platform: "Google", label: "Google Static – Square", short: "Static – Square", aspectRatio: "1:1", campaigns: "Display, Demand Gen, Performance Max, Search image assets", copyFields: ["headline", "description", "cta"] },
+  { id: "g_static_landscape", category: "Performance marketing", platform: "Google", label: "Google Static – Landscape", short: "Static – Landscape", aspectRatio: "1.91:1", campaigns: "Display, Demand Gen, Performance Max, Search image assets", copyFields: ["headline", "description", "cta"] },
+  { id: "g_static_portrait", category: "Performance marketing", platform: "Google", label: "Google Static – Portrait", short: "Static – Portrait", aspectRatio: "4:5", campaigns: "Demand Gen, Performance Max", copyFields: ["headline", "description", "cta"] },
+  { id: "g_video_landscape", category: "Performance marketing", platform: "Google", label: "Google Video – Landscape", short: "Video – Landscape", aspectRatio: "16:9", campaigns: "Demand Gen, Performance Max, Video", copyFields: ["headline", "description", "cta"] },
+  { id: "g_video_square", category: "Performance marketing", platform: "Google", label: "Google Video – Square", short: "Video – Square", aspectRatio: "1:1", campaigns: "Demand Gen, Performance Max, Video", copyFields: ["headline", "description", "cta"] },
+  { id: "g_video_vertical", category: "Performance marketing", platform: "Google", label: "Google Video – Vertical", short: "Video – Vertical", aspectRatio: "9:16", campaigns: "Demand Gen, Performance Max, Video", copyFields: ["headline", "description", "cta"] },
+  { id: "g_medium_rectangle", category: "Performance marketing", platform: "Google", label: "Google Medium Rectangle", short: "Medium Rectangle", aspectRatio: "6:5", campaigns: "Display", copyFields: [] },
+  { id: "g_large_rectangle", category: "Performance marketing", platform: "Google", label: "Google Large Rectangle", short: "Large Rectangle", aspectRatio: "6:5", campaigns: "Display", copyFields: [] },
+  { id: "g_leaderboard", category: "Performance marketing", platform: "Google", label: "Google Leaderboard", short: "Leaderboard", aspectRatio: "8.09:1", campaigns: "Display", copyFields: [] },
+  { id: "g_large_leaderboard", category: "Performance marketing", platform: "Google", label: "Google Large Leaderboard", short: "Large Leaderboard", aspectRatio: "10.78:1", campaigns: "Display", copyFields: [] },
+  { id: "g_wide_skyscraper", category: "Performance marketing", platform: "Google", label: "Google Wide Skyscraper", short: "Wide Skyscraper", aspectRatio: "4:15", campaigns: "Display", copyFields: [] },
+  { id: "g_half_page", category: "Performance marketing", platform: "Google", label: "Google Half Page", short: "Half Page", aspectRatio: "1:2", campaigns: "Display", copyFields: [] },
+  { id: "g_mobile_banner", category: "Performance marketing", platform: "Google", label: "Google Mobile Banner", short: "Mobile Banner", aspectRatio: "6.4:1", campaigns: "Display", copyFields: [] },
+  { id: "g_rsa", category: "Performance marketing", platform: "Google", label: "Google Responsive Search Ad", short: "Responsive Search Ad", aspectRatio: "—", campaigns: "Search", copyFields: ["headline", "description"] },
+  { id: "li_sponsored", category: "Performance marketing", platform: "LinkedIn", label: "LinkedIn Sponsored Content", aspectRatio: "1.91:1", copyFields: ["primary", "headline", "cta"] },
 
   // Amazon. Storefront Tile, Email Header Banner, Website Banner, Hoarding
   // and Print have no copy of their own (decided directly, 10 Nov 2026): the
@@ -172,7 +194,9 @@ export const VIDEO_FORMAT_IDS = new Set([
   "yt_short",
   "wa_status",
   "meta_story",
-  "yt_preroll",
+  "g_video_landscape",
+  "g_video_square",
+  "g_video_vertical",
 ]);
 
 // Formats shown full screen, one frame at a time (direct instruction: a
@@ -377,9 +401,19 @@ const SIZE_PRESETS: Record<string, [number, number][]> = {
   meta_feed: [[1080, 1350], [1080, 1080], [1200, 628]],
   meta_story: [[1080, 1920]],
   meta_carousel: [[1080, 1350], [1080, 1080]],
-  g_display: [[300, 250], [728, 90], [160, 600], [320, 50], [336, 280], [300, 600]],
-  g_pmax: [[1200, 628], [1200, 1200], [960, 1200]],
-  yt_preroll: [[1920, 1080]],
+  g_static_square: [[1200, 1200]],
+  g_static_landscape: [[1200, 628]],
+  g_static_portrait: [[960, 1200]],
+  g_video_landscape: [[1920, 1080]],
+  g_video_square: [[1080, 1080]],
+  g_video_vertical: [[1080, 1920]],
+  g_medium_rectangle: [[300, 250]],
+  g_large_rectangle: [[336, 280]],
+  g_leaderboard: [[728, 90]],
+  g_large_leaderboard: [[970, 90]],
+  g_wide_skyscraper: [[160, 600]],
+  g_half_page: [[300, 600]],
+  g_mobile_banner: [[320, 50]],
   li_sponsored: [[1200, 627], [1200, 1200]],
   apl_module: [[970, 600], [970, 300], [300, 300]],
   apl_premium: [[1464, 600], [1464, 625]],

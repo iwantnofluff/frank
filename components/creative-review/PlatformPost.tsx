@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { DEFAULT_CTA, postTemplate } from "@/lib/post-templates";
-import { copyFieldsFor } from "@/lib/formats";
+import { copyFieldsFor, defaultSize } from "@/lib/formats";
 import { StoryReplyBar } from "./StoryReplyBar";
 import { SafeZoneContext, SafeZoneOverlay } from "./SafeZoneOverlay";
 import { safeZoneKind, type SafeZoneKind } from "@/lib/safe-zones";
@@ -341,9 +341,13 @@ export function PlatformPost({
     );
   }
 
-  // A display ad on a web page, among its text.
+  // A display ad on a web page, among its text. A banner (no copy fields,
+  // decided directly 12 Dec 2026) is the artwork alone.
   if (t.platform === "web-ad") {
-    const description = field("description");
+    const words = !!format && copyFieldsFor([format]).length > 0;
+    const description = words ? field("description") : "";
+    // A banner at no more than its own width on the page, as it would run.
+    const banner = !words && format ? defaultSize(format) : null;
     return (
       <div className="ig webad" data-platform="web">
         <div className="webad-bar">
@@ -358,8 +362,10 @@ export function PlatformPost({
           <i className="webad-line" />
           <i className="webad-line short" />
           <span className="webad-label">Advertisement</span>
-          <div className="ig-media">{media}</div>
-          {(headline || description) && (
+          <div className="ig-media" style={banner ? { maxWidth: banner.w, marginInline: "auto" } : undefined}>
+            {media}
+          </div>
+          {words && (headline || description) && (
             <div className="webad-native">
               <div>
                 {headline && <b>{headline}</b>}

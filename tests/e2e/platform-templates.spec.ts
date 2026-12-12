@@ -73,7 +73,7 @@ test("a post is drawn as its platform shows it, and several formats can each be 
 test("YouTube, Pinterest, messages and Google ads each have their own look", async ({ page, frank }) => {
   test.setTimeout(150_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
-  const formats = ["yt_video", "yt_preroll", "pin", "wa_broadcast", "sms", "push", "g_rsa", "g_display"];
+  const formats = ["yt_video", "g_video_landscape", "pin", "wa_broadcast", "sms", "push", "g_rsa", "g_static_landscape", "g_leaderboard", "g_wide_skyscraper"];
   await admin.from("creatives").update({ format: formats[0], formats }).eq("id", frank.creativeId);
   await admin.from("copy_versions").insert({
     creative_id: frank.creativeId,
@@ -98,22 +98,29 @@ test("YouTube, Pinterest, messages and Google ads each have their own look", asy
   const sw = page.getByLabel("Show the post as");
 
   const looks: [string, string, string, string][] = [
-    ["yt_preroll", "youtube", ".pp-ctabar", "Trials this Saturday"],
+    ["g_video_landscape", "youtube", ".pp-ctabar", "Trials this Saturday"],
     ["pin", "pinterest", ".pin-text", "What to expect at trials"],
     ["wa_broadcast", "whatsapp", ".wa-text", "Reply YES to hold a slot."],
     ["sms", "sms", ".sms-bubble", "Reply YES to hold a slot."],
     ["push", "push", ".push-card", "What to expect at trials"],
     ["g_rsa", "google", ".gs-head", "Trials this Saturday | Book a free slot"],
-    ["g_display", "web", ".webad-native", "Trials this Saturday"],
+    ["g_static_landscape", "web", ".webad-native", "Trials this Saturday"],
   ];
   for (const [format, platform, part, words] of looks) {
     await sw.selectOption(format);
     await expect(post).toHaveAttribute("data-platform", platform);
     await expect(post.locator(part)).toContainText(words);
   }
-  // A pre-roll's bar shows only the first headline.
-  await sw.selectOption("yt_preroll");
+  // A video ad's bar before a YouTube video shows only the first headline.
+  await sw.selectOption("g_video_landscape");
   await expect(post.locator(".pp-ctabar")).not.toContainText("Book a free slot");
+  // A banner is the artwork alone on the page, no wider than it runs
+  // (160px for a Wide Skyscraper).
+  await sw.selectOption("g_leaderboard");
+  await expect(post).toHaveAttribute("data-platform", "web");
+  await expect(post.locator(".webad-native")).toHaveCount(0);
+  await sw.selectOption("g_wide_skyscraper");
+  await expect(post.locator(".ig-media")).toHaveCSS("max-width", "160px");
   // The text-only formats have no artwork.
   for (const format of ["sms", "push", "g_rsa"]) {
     await sw.selectOption(format);

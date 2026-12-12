@@ -6,6 +6,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { initials } from "@/lib/initials";
 import { railSeed } from "@/lib/rail-seed";
+import { fetchStarredProjects, STARRED_PROJECTS_KEY, type StarredProject } from "@/lib/starred-projects";
 
 // The middleware already redirects unauthenticated requests to /login; this
 // check is a second, independent layer rather than the only one — the same
@@ -58,9 +59,12 @@ export default async function AppLayout({
 
   // The page's client for the rail (x-frank-path, set by the proxy), read
   // alongside the profile so the first paint names it.
-  const [{ data: profile }, seed] = await Promise.all([
+  // And the starred projects, so the rail is drawn with them in place.
+  // Left to the browser if this fails, as before.
+  const [{ data: profile }, seed, starred] = await Promise.all([
     supabase.from("users").select("name").eq("id", user.id).maybeSingle(),
     railSeed(supabase, requestHeaders.get("x-frank-path")),
+    fetchStarredProjects(supabase).catch((): StarredProject[] | null => null),
   ]);
 
   const userInitials = initials(profile?.name, user.email ?? "?");
@@ -73,6 +77,7 @@ export default async function AppLayout({
   // handling is the post page's, and must stay its own).
   const queryClient = new QueryClient();
   queryClient.setQueryData(["current-user"], user);
+  if (starred) queryClient.setQueryData(STARRED_PROJECTS_KEY, starred);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

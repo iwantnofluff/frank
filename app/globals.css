@@ -10474,6 +10474,16 @@ button.avatar {
   text-transform: uppercase;
   color: var(--muted);
 }
+/* An ad type's platform (Meta, Google, LinkedIn) under the type's own
+   heading, when other types show too (decided directly, 12 Dec 2026). */
+.fmtpop-sub {
+  padding-top: 4px;
+  font-size: 10.2px;
+  color: var(--ink);
+}
+.fmtpop .cpr .cs {
+  white-space: nowrap;
+}
 /* Quick-add draft row (New Post → Row) — ported from frank-prototype.html
    (tr.draft, .ecell), values as-is. Its bar is the selection bar's
    (DraftEditBar), with what's missing beside "1 added". */

@@ -103,3 +103,23 @@ test("a star is the person's own: a client neither sees the team's nor makes one
   expect(unpinOthers.count ?? 0).toBe(0);
   expect((await admin.from("starred_projects").select("project_id").eq("user_id", staffId)).data).toEqual([{ project_id: frank.projectId }]);
 });
+
+// Drawn with the page (direct instruction, 12 Dec 2026: the starred project
+// moved into place after the page loaded): the server's own HTML, before
+// any script runs, has it below the line and not above it too.
+test("the starred projects are in the page as the server sends it", async ({ page, browser, frank }) => {
+  test.setTimeout(60_000);
+  await frank.loginAsStaff(page);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  await admin.from("starred_projects").insert({ user_id: staffId, project_id: frank.projectId });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState(), viewport: { width: 1440, height: 900 } });
+  try {
+    const p = await ctx.newPage();
+    await p.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await expect(p.locator(".rail-sep")).toHaveCount(1);
+    await expect(p.locator(".rail-stars .rail-proj")).toHaveCount(1);
+    await expect(p.locator(".rail-proj")).toHaveCount(1);
+  } finally {
+    await ctx.close();
+  }
+});

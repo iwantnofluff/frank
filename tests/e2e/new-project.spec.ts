@@ -277,7 +277,10 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   // Its posts are offered ad formats alone (decided directly, 11 Dec 2026).
   await page.getByRole("tab", { name: "Brief" }).click();
   await page.click("#nbFmt");
-  await expect(page.getByRole("dialog", { name: "Formats" }).locator('[role="group"]')).toHaveAttribute("aria-label", "Performance marketing");
+  // Under their platforms (decided directly, 12 Dec 2026).
+  const formatGroups = page.getByRole("dialog", { name: "Formats" }).locator('[role="group"]');
+  await expect(formatGroups).toHaveCount(3);
+  expect(await formatGroups.evaluateAll((g) => g.map((e) => e.getAttribute("aria-label")))).toEqual(["Meta", "Google", "LinkedIn"]);
   await page.keyboard.press("Escape");
   // Principles: several ticked, kept as the list ticked.
   const principles = page.locator('.modal [role="group"][aria-label="Principles"]');

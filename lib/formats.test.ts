@@ -4,8 +4,30 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone } from "./formats.ts";
 
-test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel", () => {
-  assert.equal(FORMATS.length, 46);
+test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel, with Google's 13 specs in place of its 3", () => {
+  assert.equal(FORMATS.length, 56);
+});
+
+test("Performance marketing's formats each have a platform: Meta, Google or LinkedIn", () => {
+  const ads = formatsByCategory("Performance marketing");
+  assert.deepEqual([...new Set(ads.map((f) => f.platform))], ["Meta", "Google", "LinkedIn"]);
+  assert.ok(FORMATS.filter((f) => f.category !== "Performance marketing").every((f) => !f.platform));
+});
+
+test("Google's formats: their sizes as given, videos with a VO, banners image-only, Search words-only", () => {
+  const google = formatsByCategory("Performance marketing").filter((f) => f.platform === "Google");
+  assert.equal(google.length, 14);
+  assert.deepEqual(defaultSize("g_static_portrait"), { w: 960, h: 1200 });
+  assert.deepEqual(defaultSize("g_video_vertical"), { w: 1080, h: 1920 });
+  assert.deepEqual(defaultSize("g_large_leaderboard"), { w: 970, h: 90 });
+  assert.deepEqual(defaultSize("g_mobile_banner"), { w: 320, h: 50 });
+  assert.ok(hasVideoFormat(["g_video_square"]));
+  assert.ok(!hasVideoFormat(["g_static_square"]));
+  assert.deepEqual(copyFieldsFor(["g_half_page"]), []);
+  assert.ok(wordsOnly(["g_rsa"]));
+  assert.equal(formatById("g_static_square")!.label, "Google Static – Square");
+  assert.equal(formatById("g_static_square")!.short, "Static – Square");
+  for (const gone of ["g_display", "g_pmax", "yt_preroll"]) assert.equal(formatById(gone), undefined);
 });
 
 test("Listing Image Set: up to 9 square images, as a carousel's slides, with the listing's copy", () => {

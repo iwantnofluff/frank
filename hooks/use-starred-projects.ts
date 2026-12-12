@@ -3,46 +3,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
+import { fetchStarredProjects, STARRED_PROJECTS_KEY } from "@/lib/starred-projects";
 
-// Projects starred (phase213, decided directly 11 Dec 2026), shown on the
-// left rail: the person's own, in this workspace, in the order starred.
-// One no longer visible to them drops out (RLS).
-export interface StarredProject {
-  id: string;
-  name: string;
-  delivery: "scheduled" | "continuous";
-  clientName: string | null;
-}
+// Projects starred, for the rail (lib/starred-projects.ts): on a fresh
+// load already there from the server (the app's layout).
+export type { StarredProject } from "@/lib/starred-projects";
 
 export function useStarredProjects() {
   return useQuery({
-    queryKey: ["starred-projects"],
-    queryFn: async (): Promise<StarredProject[]> => {
-      const supabase = createClient();
-      const { data: stars, error } = await supabase.from("starred_projects").select("project_id").order("created_at");
-      if (error) throw error;
-      const ids = (stars ?? []).map((s) => s.project_id as string);
-      if (!ids.length) return [];
-      // Two plain queries: a starred project's own row, with its client.
-      const { data: projects, error: projectsError } = await supabase
-        .from("projects")
-        .select("id, name, delivery, archived_at, clients(name)")
-        .in("id", ids);
-      if (projectsError) throw projectsError;
-      const byId = new Map((projects ?? []).map((p) => [p.id as string, p]));
-      return ids.flatMap((id) => {
-        const p = byId.get(id);
-        if (!p || p.archived_at) return [];
-        return [
-          {
-            id,
-            name: p.name as string,
-            delivery: p.delivery as StarredProject["delivery"],
-            clientName: (p.clients as unknown as { name: string } | null)?.name ?? null,
-          },
-        ];
-      });
-    },
+    queryKey: STARRED_PROJECTS_KEY,
+    queryFn: () => fetchStarredProjects(createClient()),
   });
 }
 
@@ -67,7 +37,7 @@ export function useToggleStar() {
       if (error) throw error;
     },
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ["starred-projects"], refetchType: "all" });
+      await qc.invalidateQueries({ queryKey: STARRED_PROJECTS_KEY, refetchType: "all" });
     },
   });
 }
