@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.164.0",
+    date: "2026-12-12",
+    title: "Pin a view",
+    changes: [
+      "Pin View, in a view's ⋯ menu above the table: the view moves first, before Main Table, with a pin, and the project opens on it. It's yours alone, one a project; Unpin View puts it back.",
+      "A starred project's star on the left rail is a little larger.",
+    ],
+  },
+  {
     version: "1.163.0",
     date: "2026-12-11",
     title: "Delete your own comments",

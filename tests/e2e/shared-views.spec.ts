@@ -217,14 +217,17 @@ test("only its maker or an Owner renames, deletes or takes off someone else's vi
   expect((await asAdmin.from("calendar_views").delete().eq("id", view).select("id")).data ?? []).toHaveLength(0);
   expect(await exists()).toBe(1);
   expect(await onSecond()).toBe(1);
-  // And its menu isn't offered.
+  // And its menu offers only Pin View, anyone's (phase216).
   await page.setViewportSize({ width: 1440, height: 900 });
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   const tab = page.locator(".viewbar .vtab", { hasText: "Their View" });
   await tab.click({ timeout: 20_000 });
   await expect(tab).toHaveAttribute("aria-selected", "true");
-  await expect(tab.locator(".vdots")).toHaveCount(0);
+  await tab.locator(".vdots").click();
+  await expect(page.locator(".colpop .cpr .cn")).toHaveText(["Pin View"]);
+  await page.keyboard.press("Escape");
+  await page.mouse.click(700, 800);
   // Changed: only Save as New View, never Save to it.
   await page.getByRole("button", { name: /^Filters/ }).click();
   await page.getByRole("dialog", { name: "Filters" }).getByLabel("Platform").selectOption("linkedin");

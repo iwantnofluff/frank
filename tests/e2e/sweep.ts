@@ -133,6 +133,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // References projects and memberships (phase46). Both cascade to it,
     // but swept by name so a failure here says so.
     ["starred_projects", () => admin.from("starred_projects").delete().eq("agency_id", agencyId)],
+    // A view pinned on a project (phase216); projects and views cascade to it.
+    ["pinned_views", () => admin.from("pinned_views").delete().eq("agency_id", agencyId)],
     ["project_access", () => admin.from("project_access").delete().eq("agency_id", agencyId)],
     ["projects", () => admin.from("projects").delete().eq("agency_id", agencyId)],
     // No RLS delete policy exists for format_directions at all — even

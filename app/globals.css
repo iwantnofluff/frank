@@ -460,8 +460,9 @@ a {
   color: var(--amber);
 }
 .rail .rbtn .ric .rail-starmark svg {
-  width: 9px;
-  height: 9px;
+  /* 9px, then 35% larger (direct instruction, 12 Dec 2026). */
+  width: 12.2px;
+  height: 12.2px;
   fill: currentColor;
 }
 /* Up to 8 starred projects, then the list scrolls, its bar hidden as the
@@ -7891,6 +7892,18 @@ textarea.cxin {
   stroke: currentColor;
   stroke-width: 2;
   vertical-align: -1px;
+}
+/* A pinned view's pin, before its name (phase216, direct instruction 12
+   Dec 2026): a push pin, 25% smaller than the reference given. */
+.vtab-pin {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .intog.view-private {
   display: inline-flex;

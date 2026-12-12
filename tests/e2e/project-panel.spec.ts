@@ -260,9 +260,10 @@ test("a post's Team holds several people, picked in its window and listed in the
     await page.setViewportSize({ width: 1440, height: 900 });
     await openBrief();
     const add = page.getByLabel("Add someone to this post's team");
-    await add.selectOption({ label: "Raj Second" });
-    await add.selectOption({ label: "E2E Staff" });
-    await expect(page.locator(".tchip")).toHaveText(["Raj Second", "E2E Staff"]);
+    // Each listed with their role (TeamPicker).
+    await add.selectOption({ label: "Raj Second (Content)" });
+    await add.selectOption({ label: "E2E Staff (Content)" });
+    await expect(page.locator(".tchip")).toHaveText([/^Raj Second/, /^E2E Staff/]);
     await page.getByRole("button", { name: "Update", exact: true }).click();
     await expect
       .poll(async () => (await admin.from("creatives").select("team_user_ids, lead_user_id").eq("id", frank.creativeId).single()).data)

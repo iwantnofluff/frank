@@ -106,6 +106,7 @@ import {
   useRemoveViewFromProject,
   type CalendarViewRow,
 } from "@/hooks/use-calendar-views";
+import { usePinnedView, useSetPinnedView } from "@/hooks/use-pinned-view";
 import { useProjectViewStore } from "@/store/project-view-store";
 
 // What a Pending button says it adds (direct instruction): "Add Creative".
@@ -504,7 +505,14 @@ export function ProjectCalendarTable({
   const [activeViewId, setActiveViewId] = useState<string | null>(null);
   // The view this project's table was on, kept for the tab (direct
   // instruction: back from a post, not Main Table again).
-  const rememberedViewId = useProjectViewStore((s) => s.byProject[projectId] ?? null);
+  // Undefined when this tab hasn't been on the table yet: then the pinned
+  // view, if any (phase216).
+  const rememberedRaw = useProjectViewStore((s) => s.byProject[projectId]);
+  const rememberedViewId = rememberedRaw ?? null;
+  // My pinned view here (phase216, decided directly 12 Dec 2026): first in
+  // the tabs, with a pin, and where the table opens.
+  const { data: pinnedViewId, isFetched: pinFetched } = usePinnedView(projectId, isStaff);
+  const setPinnedView = useSetPinnedView(projectId);
   const rememberView = useProjectViewStore((s) => s.remember);
   const [viewRestored, setViewRestored] = useState(false);
   // From Views +, it also offers my own views to add (offerMine).
@@ -580,10 +588,18 @@ export function ProjectCalendarTable({
     setViewMenuAnchor(null);
   }
   // Back on it once the saved views are in; a view since deleted leaves
-  // Main Table. Set while rendering, React's way to adjust state from props.
-  if (!viewRestored && savedViews) {
+  // Main Table. Nothing kept in this tab: the pinned view (phase216). Set
+  // while rendering, React's way to adjust state from props.
+  if (!viewRestored && savedViews && (!isStaff || pinFetched)) {
     setViewRestored(true);
-    const kept = rememberedViewId ? savedViews.find((v) => v.id === rememberedViewId) : null;
+    const kept =
+      rememberedRaw !== undefined
+        ? rememberedViewId
+          ? savedViews.find((v) => v.id === rememberedViewId)
+          : null
+        : pinnedViewId
+          ? savedViews.find((v) => v.id === pinnedViewId)
+          : null;
     // A shared link's own statuses stay as it asked.
     if (kept) loadView(kept, !!initialStatuses);
   }
@@ -1027,16 +1043,20 @@ export function ProjectCalendarTable({
       </p>
 
       <div className="viewbar">
-        <button
-          type="button"
-          role="tab"
-          className="vtab"
-          aria-selected={activeViewId === null}
-          onClick={() => loadView(null)}
-        >
-          Main Table
-        </button>
-        {(savedViews ?? []).map((v) => (
+        {/* My pinned view first, before Main Table (phase216). */}
+        {[...(savedViews ?? []).filter((v) => v.id === pinnedViewId), null, ...(savedViews ?? []).filter((v) => v.id !== pinnedViewId)].map((v) =>
+          v === null ? (
+            <button
+              type="button"
+              role="tab"
+              key="main"
+              className="vtab"
+              aria-selected={activeViewId === null}
+              onClick={() => loadView(null)}
+            >
+              Main Table
+            </button>
+          ) : (
           <button
             type="button"
             role="tab"
@@ -1045,6 +1065,12 @@ export function ProjectCalendarTable({
             aria-selected={activeViewId === v.id}
             onClick={() => loadView(v)}
           >
+            {v.id === pinnedViewId && (
+              <svg className="vtab-pin" viewBox="0 0 24 24" aria-label="Pinned" role="img">
+                <path d="M5.4 11.3Q7.6 9.9 9.8 10.5L14.7 6.2Q14.4 4.9 15.2 3.7L20.2 8.7Q19 9.4 17.7 9.1L13.3 14.1Q14 16.4 12.7 18.7Z" />
+                <path d="M8.7 15.3L3.7 20.3" />
+              </svg>
+            )}
             {v.name}
             {/* Private (phase200): its maker's only. */}
             {v.private && (
@@ -1054,7 +1080,8 @@ export function ProjectCalendarTable({
               </svg>
             )}
             {activeViewId === v.id && isDirty && <span className="dot2" />}
-            {activeViewId === v.id && canManageView(v) && (
+            {/* Pin View is anyone's on the team; the rest its manager's. */}
+            {activeViewId === v.id && isStaff && (
               <span
                 className="vdots"
                 title="View options"
@@ -1071,7 +1098,8 @@ export function ProjectCalendarTable({
               </span>
             )}
           </button>
-        ))}
+          ),
+        )}
         {/* Saving a view is the team's (calendar_views is staff only). */}
         {isStaff && (
           <span
@@ -1093,6 +1121,19 @@ export function ProjectCalendarTable({
           style={{ width: 180 }}
         >
           <div className="cp-b" style={{ padding: "4px 4px" }}>
+            {/* Mine alone (phase216): pinned, it's first and where the
+                table opens; another pinned here takes its place. */}
+            <button
+              type="button"
+              className="cpr"
+              disabled={setPinnedView.isPending}
+              onClick={() => {
+                setPinnedView.mutate(pinnedViewId === activeView.id ? null : activeView.id);
+                setViewMenuAnchor(null);
+              }}
+            >
+              <span className="cn">{pinnedViewId === activeView.id ? "Unpin View" : "Pin View"}</span>
+            </button>
             {/* Public or private (phase200): its maker's to say. */}
             {(myViews ?? []).some((v) => v.id === activeView.id) && (
               <button

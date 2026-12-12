@@ -67,6 +67,30 @@ schema = schema.replace(/^CREATE SCHEMA public;$/m, "").replace(/^COMMENT ON SCH
 // itself, and only its superuser may.
 schema = schema.replace(/^ALTER DEFAULT PRIVILEGES FOR ROLE .*;$/gm, "");
 
+// The tables staging sends live changes for (comments, notifications…),
+// read from staging so a new one isn't missed here: notifications once
+// was, and a mention's pop-up never arrived live in local tests.
+const liveTables = run("docker", [
+  "exec",
+  "-e",
+  `PGPASSWORD=${env.STAGING_DB_PASSWORD}`,
+  CONTAINER,
+  "psql",
+  "-h",
+  "aws-0-ap-northeast-1.pooler.supabase.com",
+  "-p",
+  "5432",
+  "-U",
+  `postgres.${STAGING_REF}`,
+  "-d",
+  "postgres",
+  "-tAc",
+  "select string_agg(format('%I.%I', schemaname, tablename), ', ' order by tablename) from pg_publication_tables where pubname = 'supabase_realtime'",
+])
+  .toString()
+  .trim();
+if (!liveTables) throw new Error("Couldn't read staging's live tables");
+
 const extras = `
 -- The dump empties the search path; what follows names public's tables.
 set search_path = public, extensions;
@@ -85,8 +109,7 @@ create policy assets_bucket_select on storage.objects for select to authenticate
   using (bucket_id = 'assets' and ((storage.foldername(name))[1])::uuid in (select public.current_agency_ids()));
 create trigger zz_enforce_storage_limits before insert or update on storage.objects
   for each row execute function public.enforce_storage_limits();
-alter publication supabase_realtime add table
-  public.creatives, public.comments, public.copy_chats, public.copy_chat_messages, public.project_discussion;
+alter publication supabase_realtime add table ${liveTables};
 `;
 
 // The local stack grants anon, authenticated and service_role everything
@@ -128,5 +151,6 @@ const count = (sql) =>
 step(
   `Done: ${count("select count(*) from pg_tables where schemaname = 'public'")} tables, ` +
     `${count("select count(*) from pg_proc where pronamespace = 'public'::regnamespace")} functions, ` +
-    `${count("select count(*) from pg_policies where schemaname = 'public'")} policies`,
+    `${count("select count(*) from pg_policies where schemaname = 'public'")} policies, ` +
+    `live: ${count("select string_agg(tablename, ', ' order by tablename) from pg_publication_tables where pubname = 'supabase_realtime'")}`,
 );

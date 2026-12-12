@@ -7229,7 +7229,7 @@ On live, before: 310 posts with no language, 291 with words. After: 289 filled, 
 
 **Verified**: dry runs on staging (84 of 121 with words) and live (291 of 310); a real run of 4 on staging, each logged as the one-off task; then live as above, the tally read back from the database. phase190 rehearsed and applied to staging and live before the run. Until this code is live, live's limit counts these requests (it reads the log each time), and stops when it is, those already made included.
 
-## Ideas on every month, under the weeks (unreleased, 2026-12-02)
+## Ideas on every month, under the weeks (test only, nothing to release, 2026-12-02)
 
 Asked directly that an Idea (no date) follow whatever month is shown; first moved above the weeks, then put back underneath (direct instruction: keep it below, but on all months). It already showed on every month in Week and Month view, under the weeks, months with no posts of their own included, while Idea is among the statuses shown; the code is as it was, and the test now holds it to that. The Calendar view has no place for undated posts.
 
@@ -8058,11 +8058,42 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Pin a view (1.164.0)
+
+Asked directly: Pin View in a view's options, with a push pin like the reference given, 25% smaller. Decided directly: it moves the view first and the project opens on it; it's each person's own, not the team's.
+- **Pin View / Unpin View:** first in a view's ⋯ menu, on the planner's table and on Other Content's. It's for anyone on the team, so the ⋯ now shows on every view when it's open. Someone else's view offers Pin View alone; Make Private, Rename and Delete stay with whoever could already use them.
+- **What it does:** for whoever pinned it, the view is the first tab, before Main Table, with a pin before its name. A new browser tab opens the project on it. A tab already on another view, Main Table included, stays where it was, as before. One per project: pinning another replaces it.
+- **The pin:** a push pin drawn from the reference, 12px at the tab's 14.2px text, the lock icon's size: inline SVG, as there's none in the prototype. The view's existing lock still shows after the name when it's private.
+- **Schema:** phase216 adds `pinned_views` (user, project, view, with `agency_id` from the project by trigger). Each person reads and writes only their own, and only on projects they're on the team of. Deleting the view, the project or the person removes the pin. A view taken off the project just isn't shown. It's in both test teardown sweeps.
+- **Not done:** Main Table can't be pinned. It's already the default, and pinning any other view puts it second.
+
+**Verified**: phase216 rehearsed on staging, then applied, and the local test database rebuilt. The new `view-pin` test, through real sessions: pinning Beta View moves it first with its pin and saves the row as the staff member's, with the project's workspace. A new tab opens on it. A tab moved to Main Table stays there after a reload. The client can neither see nor add a pin. Unpinning puts the order back and removes the row. Screenshots of both tables, pinned and with the menu open, looked right. `shared-views` was updated: someone else's view now offers Pin View alone. It passes, with `client-view`, `continuous-calendar`, `default-columns`, `project-calendar`, `table-columns`, `view-filters`, `narrow-window` and `mobile-post`.
+
+## Hydration warnings, intermittent (open, 2026-12-12)
+
+Correcting "Open test items closed" below: the dev overlay's hydration warning wasn't the test app being stale. It appeared again on a fresh load of an Other Content project ("server rendered text didn't match"), then not in the next 8 project-page loads. Separately, a post's page once drew on the server as still loading (`review nocomments`, `stage stage-wait`) while the browser drew it loaded, once in 20 loads across five pages. Both are development-build warnings. React redraws the part, so nothing shows wrong, but something on these pages differs between the server's first drawing and the browser's, some of the time. Neither comes from pinning. Not fixed: to look into, starting with what the post page's `SeedQueries` holds on the server against the browser.
+
+## The rail's star 35% larger (1.164.0)
+
+Asked directly: a starred project's star on the left rail, 35% larger, 12.2px where it was 9px. It's still in the icon's top right corner, inside its hover square.
+
+**Verified**: measured on the rail: the star is 12.2px, and ends 3px inside the icon's 36px square. Looked at it while pointing at the project. `rail-stars` (which checks the star stays inside the square) and `nav-rail` pass.
+
+## Open test items closed (1.164.0)
+
+Asked directly: fix the open items. Nothing in Frank itself was wrong. All three were in the tests or the local test setup.
+- **The mention pop-up, live, in local tests:** `scripts/e2e-db.mjs` named the tables that send live changes by hand, and `notifications` had never been added. Locally, a mention reached the database but never arrived live; on staging and live it did. The script now reads staging's list when it builds the local database, so a table added later comes with it, and it prints the list at the end.
+- **The hydration warning on a project's heading:** (later found to be real and intermittent: see "Hydration warnings, intermittent" above) not a fault in Frank. The project page isn't drawn with data on the server, so the server and the browser start the heading from the same nothing. It appeared once, in the first run straight after the page was edited, while the test app showed itself stale. In that state the server sends HTML from the old code (no star) and the browser runs the new code. It never came back.
+- **`project-panel`'s "a post's Team holds several people":** it waited for an option named "Raj Second", but the Team picker now lists each person with their role, "Raj Second (Content)", so it waited out the 2 minutes. The test now picks by the full label and checks the chips by name.
+- **"Ideas on every month" (2 Dec):** marked unreleased, but it changed only a test, so there was nothing to release. Its heading now says so.
+
+**Verified**: the local database rebuilt with `comments, copy_chat_messages, copy_chats, creatives, notifications, project_discussion` sending live changes, staging's six. `comment-mentions` passes all 4, the pop-up arriving 604ms after the mention. `project-panel` passes all 6. The heading warning didn't come back in any run after the edit.
+
 ## A project's star on its own page (1.163.0)
 
 Asked directly: a project's star after its name on its table's page too, as on its client's page. It shows on pointing at the heading, and always once starred. Starring or unstarring there updates the rail at once. Not on a phone, where the page shows its own heading and there's no rail. Not on an archived project, as on the client's page.
 
-**Verified**: on a project's page, the star stays hidden until the heading is pointed at, then shows. Starred, it stays lit and the rail lists the project. `rail-stars` now checks the lit star on a starred project's page, and starring and unstarring another from its heading. It passes, with `nav-rail`, `client-workspace`, `project-calendar` (its baseline unchanged), `narrow-window` and `continuous-calendar`. Once, in a throwaway check, the dev overlay showed a hydration warning on the heading. It didn't come back in two more runs, with or without this change, with zero warnings after loading, starring, switching to a phone and reloading.
+**Verified**: on a project's page, the star stays hidden until the heading is pointed at, then shows. Starred, it stays lit and the rail lists the project. `rail-stars` now checks the lit star on a starred project's page, and starring and unstarring another from its heading. It passes, with `nav-rail`, `client-workspace`, `project-calendar` (its baseline unchanged), `narrow-window` and `continuous-calendar`. Once, in a throwaway check, the dev overlay showed a hydration warning on the heading. It didn't come back in two more runs, with or without this change, with zero warnings after loading, starring, switching to a phone and reloading. Closed 12 Dec 2026: see "Open test items closed" above.
 
 ## Replies show their time; everyone deletes their own comments (1.163.0)
 
@@ -8072,7 +8103,7 @@ Asked directly: replies need a date and time, and clients need to edit and delet
 - **Deleting your own:** anyone, client or team, deletes a comment or reply they wrote (phase215, which loosens `comments_delete_owners_only` to "its author or an Owner"). The comment alone goes. If it had replies, the thread shows "Comment deleted" with its time, the replies under it, and Reply and Resolve still there. The dialog says the replies stay. Owners still delete anyone's comment, and its replies go with it (phase97), unchanged.
 - **Guests:** on a review link, a guest deletes their own comment from the browser that posted it, while the post is at Client Review, as with editing. `delete_shared_comment` checks the comment's edit key, as `edit_shared_comment` does.
 - **Not done:** a review link's guest list is flat, with no threads, so a guest's deleted comment simply leaves the list there; its replies still show. A deleted comment's words stay in the database, marked deleted, as an Owner's delete always left them.
-- **Open, not from this change:** `comment-mentions`' "a mention pops up … live" fails locally at the live pop-up, and fails the same with this work set aside. Not looked into yet.
+- **Was open, not from this change:** `comment-mentions`' "a mention pops up … live" failed locally at the live pop-up. Fixed 12 Dec 2026: see "Open test items closed" above.
 
 **Verified**: phase215 rehearsed on staging, then applied, and the local test database rebuilt. The new `comment-delete-own` tests each run through real sessions:
 - A client deletes their own comment from the post's page. The team's reply stays under "Comment deleted", and the database shows the comment deleted and the reply not. The client has no Delete on the team's reply and can't delete it directly.
@@ -8227,7 +8258,7 @@ Unit tests cover Live Date being only a type's if listed. `new-project`, `projec
 The full local suite, after 1.157.1 and with Reset before Versions in the working tree, ran 541 tests: 531 passed and 10 failed. Each failure was rerun on its own, and the three that might be code were run against staging too.
 - **Real, failing on staging too, not from today's changes (nothing today touched tables or a post's window):**
   - `default-columns`, both tests: a new project's table shows columns that should start hidden. A Content Planner shows Slides; Other Content shows Caption/Copy, Text on Image and more. Resolved 11 Dec 2026: the test was out of date (every column shows since 7 Dec), not the app; see "Live Date, and Paid Campaign's columns".
-  - `project-panel`'s "a post's Team holds several people": times out at 2 minutes, on staging too. To look into.
+  - `project-panel`'s "a post's Team holds several people": times out at 2 minutes, on staging too. Fixed 12 Dec 2026: see "Open test items closed" above.
 - **Local only:** `comment-mentions`' live mention never pops up locally and passes on staging; the local database's live updates are the likely cause. `admin-users` (two test workspaces in its filter) and `profile`'s client photo upload were already failing locally with or without today's changes.
 - **Flaky:** the Frank Tour, `shared-review-public`'s login link and `shared-review-account` failed in the full run and passed on their own.
 - **Expected:** `dashboard.png` changes with the date (Last Activity), as every day. Not regenerated.
