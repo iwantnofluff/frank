@@ -850,6 +850,15 @@ body.lightrail .search input::placeholder {
   border-color: transparent;
   background: transparent;
 }
+/* Every button that copies to the clipboard (direct instruction, 12 Dec
+   2026: across the app, as the tables' Copy): 60% black with white words,
+   swiping to black on hover; its greyed Copied state as before. */
+.btn.copybtn:not(.copied) {
+  background: #666;
+  border-color: #666;
+  color: #fff;
+  --btn-hover: #000;
+}
 .btn.sm {
   padding: 4px 10px;
   font-size: 13.2px;
@@ -1919,6 +1928,16 @@ body.lightrail .search input::placeholder {
 .copychip:hover {
   background: var(--line-2);
   color: var(--ink);
+}
+/* Copy itself stands out from the Update and Edit chips beside it (direct
+   instruction, 12 Dec 2026): 60% black with white words, black on hover. */
+.copychip:not(.tedit-btn, .fb-post) {
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+.copychip:not(.tedit-btn, .fb-post):hover {
+  background: #000;
+  color: #fff;
 }
 .stg .no {
   opacity: 0.65;

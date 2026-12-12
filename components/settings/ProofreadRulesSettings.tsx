@@ -445,7 +445,7 @@ export function ProofreadRulesSettings({ agencyId, canEdit }: { agencyId: string
             <pre>{phrasesText.trim() || "(empty)"}</pre>
             <button
               type="button"
-              className={copied === "yes" ? "btn sm copied" : "btn sm primary"}
+              className={copied === "yes" ? "btn sm copied" : "btn sm copybtn"}
               disabled={copied === "yes" || !phrasesText.trim()}
               onClick={() =>
                 navigator.clipboard.writeText(phrasesText.trim()).then(

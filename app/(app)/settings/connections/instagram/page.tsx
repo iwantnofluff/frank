@@ -126,7 +126,7 @@ export default function InstagramConnectionsPage({
                       />
                       <button
                         type="button"
-                        className="btn sm"
+                        className="btn sm copybtn"
                         onClick={async () => {
                           await navigator.clipboard.writeText(links[client.id]).catch(() => {});
                           setCopied(client.id);

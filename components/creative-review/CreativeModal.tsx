@@ -2588,7 +2588,7 @@ export function CreativeModal(props: CreativeModalProps) {
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button
             type="button"
-            className="btn sm"
+            className="btn sm copybtn"
             disabled={!text.trim()}
             onClick={async () => {
               setCopyFailedKey(null);

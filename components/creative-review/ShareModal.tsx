@@ -359,7 +359,7 @@ export function ShareModal({
                   <button
                     key={opt.kind}
                     type="button"
-                    className={done ? "btn sm copied" : "btn sm"}
+                    className={done ? "btn sm copied" : "btn sm copybtn"}
                     disabled={done}
                     onMouseEnter={(e) => setPreviewing({ kind: opt.kind, rect: e.currentTarget.getBoundingClientRect() })}
                     onMouseLeave={() => setPreviewing(null)}

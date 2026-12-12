@@ -21,7 +21,7 @@ export function InviteLinks({ sent }: { sent: { email: string; name: string; url
           <input className="bin one" readOnly value={s.url} aria-label={`Invite link for ${s.email}`} onFocus={(e) => e.target.select()} />
           <button
             type="button"
-            className="btn sm"
+            className="btn sm copybtn"
             onClick={async () => {
               await navigator.clipboard.writeText(s.url).catch(() => {});
               setCopied(s.url);

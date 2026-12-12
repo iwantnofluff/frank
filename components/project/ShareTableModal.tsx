@@ -152,7 +152,7 @@ export function ShareTableModal({
               <button
                 key={opt.kind}
                 type="button"
-                className={done ? "btn sm copied" : "btn sm"}
+                className={done ? "btn sm copied" : "btn sm copybtn"}
                 disabled={done || statuses.length === 0}
                 onMouseEnter={(e) => setPreviewing({ kind: opt.kind, rect: e.currentTarget.getBoundingClientRect() })}
                 onMouseLeave={() => setPreviewing(null)}

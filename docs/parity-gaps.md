@@ -8058,6 +8058,14 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Copy stands out, across the app (1.165.1)
+
+Asked directly: the tables' Copy button was the same grey as Update and Edit beside it, on the planner as on a Paid Campaign. It's now 60% black with white words, black on hover, wherever it shows in a table: Caption/Copy, each Caption and Headline, Alt Text and WIIFM Direction. The feedback cell's Post button shares the chip's style and stays grey. Tried 80% first, then settled on 60% as asked. The Update and Edit chips are unchanged.
+
+Then, asked directly, the same across the app: every button that copies to the clipboard has a `copybtn` class, 60% black (`#666`) with white words, swiping to black on hover. That covers the post window's Copy Caption and Copy Alt Text, the phone's Copy Caption on a post and in a project, the share windows' Copy and send messages (a post's and a table's), Proofreading's Copy List (blue before), invite links, the workspace URL, and both Instagram connect links. Each one's greyed "Copied" state is as before.
+
+**Verified**: measured in a Paid Campaign's Caption A cell: Copy `rgba(0, 0, 0, 0.6)` with white words, Update `#e3e6ea` with grey words; screenshot looked right. `client-feedback-button`, `mobile-project`, `mobile-post`, `project-calendar`, `share-table`, `share-copy`, `copy-variants`, `continuous-calendar`, `creative-review` and `client-workspace` pass, their baselines unchanged. Across the app: the post window's Copy Caption and the phone's measured `#666` with white words, and both looked right. `concepts`, `instagram-connections`, `plan-enforcement`, `settings`, `proofread-rules`, `client-invites`, `shared-review-public` and `comment-visibility` pass too, all baselines unchanged. The share windows' buttons weren't looked at on screen. They take the same class, and `share-copy` and `share-table` pass.
+
 ## Ad formats under their platforms, and Google's specs (1.165.0)
 
 Asked directly: group the formats into Meta, Google, LinkedIn and so on, then the formats, with Google's common creative specs and display banner sizes as given. Decided directly: only the ad formats are grouped, Google's specs replace its old three, and a Google format reads "Google" plus its spec on a post.

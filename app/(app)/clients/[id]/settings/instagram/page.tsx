@@ -106,7 +106,7 @@ export default function ClientInstagramPage({
                   <input className="bin one" readOnly value={link} aria-label="Connect link" onFocus={(e) => e.target.select()} />
                   <button
                     type="button"
-                    className="btn sm"
+                    className="btn sm copybtn"
                     onClick={async () => {
                       await navigator.clipboard.writeText(link).catch(() => {});
                       setCopied(true);

@@ -82,7 +82,7 @@ export default function AccountUrlPage() {
             {url && (
               <button
                 type="button"
-                className="btn sm"
+                className="btn sm copybtn"
                 onClick={async () => {
                   await navigator.clipboard.writeText(url).catch(() => {});
                   setCopied(true);

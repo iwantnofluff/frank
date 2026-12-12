@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.165.1",
+    date: "2026-12-12",
+    title: "Copy stands out",
+    changes: ["Every Copy button, in the tables, a post's window, on a phone and in the share windows, is dark grey with white words, so it stands apart from Update and Edit."],
+  },
+  {
     version: "1.165.0",
     date: "2026-12-12",
     title: "Ad formats by platform",

@@ -96,7 +96,7 @@ export function MobilePost({
 
       {(caption || assetLink) && (
         <div className="mpost-acts">
-          {caption && <CopyCaptionChip caption={caption} label="Copy Caption" className="btn mpost-copy" />}
+          {caption && <CopyCaptionChip caption={caption} label="Copy Caption" className="btn mpost-copy copybtn" />}
           {assetLink && <OpenAsset url={assetLink} className="mpost-asset" />}
         </div>
       )}

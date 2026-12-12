@@ -332,7 +332,7 @@ function PostCard({
       <div className="mproj-acts">
         {/* As on the table (direct instruction): Copy is the team's, and a
             client has Add Feedback where they can comment (phase168). */}
-        {caption && statuses !== null && <CopyCaptionChip caption={caption} label="Copy Caption" className="btn mpost-copy" />}
+        {caption && statuses !== null && <CopyCaptionChip caption={caption} label="Copy Caption" className="btn mpost-copy copybtn" />}
         {assetLink && <OpenAsset url={assetLink} className="mpost-asset" />}
         <Link className="btn mproj-see" href={`/creatives/${c.id}`}>
           See Post
