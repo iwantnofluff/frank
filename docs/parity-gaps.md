@@ -8058,6 +8058,18 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A video's bar a fixed length (1.168.6)
+
+Reported directly: a video's timeline changed length as the time beside it changed width ("0:18 / 0:18" against "0:01 / 0:18"); both should be fixed. Each time in the player (`.vtime-n`) is now a fixed width for that video: as wide as its length written out ("0:18" is 4 characters), right-aligned. The bar keeps one length for the whole video. The time also sits 6px clear of the bar's end, where its marker reaches half past it. A longer video's time is wider and its bar shorter, but each stays fixed while it plays.
+
+**Verified**: measured with the app's own styles and font, the bar beside every kind of time. A 0:18 video stayed 282.7px at 0:00, 0:01, 0:08, 0:11 and 0:18; a 1:45 video 282.7px throughout; a 12:30 video 266.05px throughout. A recorded test clip couldn't show it end to end: the browser's recording carries no length, which the player reads as Infinity, as an uploaded file never does. `video-review`, `thumbnail-frame`, `safe-zones` and `check-creative` pass, with the Calendar specs (54).
+
+## No colour bar before a post in the Calendar (1.168.6)
+
+Asked directly: in the Calendar (both kinds of project), the thin bar in the stage's colour before each post's name is gone. A post now starts with its small picture, then its name and formats, its status pill under them still in the stage's colour. The pill was the prototype's second sign of the stage, after the bar.
+
+**Verified**: a screenshot of a day with two posts in different stages: no bar, the picture first, the pills in their colours. `project-calendar`, `continuous-calendar` and `project-board` pass.
+
 ## A late post's date red on its own page (1.168.5)
 
 Reported directly: a late post's date on its page wasn't red; it was thought to be already. Only the table's date was, and the live date's "(late)" beside it when it went live after its planned date. Now the post's own date turns red and bold (`--rose`) on the same rule as the table and Board. A planner's post is late once past its planned date and not live; an Other Content post once past its due date and not approved. That's above the phone on a computer (`PostNeighbours`, from the project's own list) and beside the formats on a phone (`MobilePost`). It has "Late" as its tooltip on a computer. A review link's list is unchanged: lateness is the team's, not shown to the client.

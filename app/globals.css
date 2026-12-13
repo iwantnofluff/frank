@@ -11648,6 +11648,15 @@ body.qcomment .m-bar .rv-account {
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.8);
   flex-shrink: 0;
+  /* Clear of the bar's end, where its marker sits half over it. */
+  margin-left: 6px;
+  white-space: nowrap;
+}
+/* Each time a fixed width (set from the video's length), right-aligned,
+   so the bar beside it never changes length (13 Dec 2026). */
+.vtime-n {
+  display: inline-block;
+  text-align: right;
 }
 /* A comment at a moment in a video ("0:12"). The paused moment a new one
    is made at is in the comment box's own words (direct instruction, 11 Dec

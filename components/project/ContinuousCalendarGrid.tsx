@@ -121,7 +121,8 @@ export function ContinuousCalendarGrid({
                     onMouseLeave={scheduleHide}
                     onClick={() => router.push(`/creatives/${c.id}`)}
                   >
-                    <span className="bar4" style={{ background: color }} />
+                    {/* No colour bar before the name (direct instruction, 13
+                        Dec 2026): the status pill below says the stage. */}
                     {/* Every post's, grey with none yet (13 Dec 2026). */}
                     <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} emptyIcon={!!artwork} />
                     <span className="ebody">

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.6",
+    date: "2026-12-13",
+    title: "Steadier video, simpler Calendar",
+    changes: [
+      "A video's timeline stays the same length as it plays, however its time changes.",
+      "In the Calendar, the coloured line before each post is gone; its status pill shows the stage.",
+    ],
+  },
+  {
     version: "1.168.5",
     date: "2026-12-13",
     title: "Late dates, and cards you can see moving",

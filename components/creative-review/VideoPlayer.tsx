@@ -395,8 +395,14 @@ export function VideoPlayer({
             );
           })()}
         </div>
+        {/* A fixed width for the whole video (direct instruction, 13 Dec
+            2026: the bar moved as the numbers changed width): each time as
+            wide as the video's length written out, right-aligned. */}
         <span className="vtime">
-          {formatVideoTime(time)} / {formatVideoTime(duration)}
+          <span className="vtime-n" style={{ minWidth: `${formatVideoTime(duration).length}ch` }}>
+            {formatVideoTime(time)}
+          </span>{" "}
+          / <span className="vtime-n" style={{ minWidth: `${formatVideoTime(duration).length}ch` }}>{formatVideoTime(duration)}</span>
         </span>
         {frameAction && paused && (started || !cover) && (
           <button
