@@ -8,7 +8,7 @@ import { buildDesignCheckPrompt, designCheckFindings } from "@/lib/ai/build-desi
 import { frameAttachments, spread } from "@/lib/ai/frame-attachments";
 import { CREATIVE_VERSIONS_SELECT, versionSlides, type CreativeVersionRow } from "@/lib/creative-queries";
 import { frameLimits, postFormats } from "@/lib/formats";
-import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
+import { SECTION_LABELS_FOR_AI, isPendingNote } from "@/lib/knowledge-sections";
 
 // This check's limit for all its images together, so one check's request
 // (and what it costs against the cap) stays predictable.
@@ -20,7 +20,7 @@ const EARLIER_POSTS = 10;
 // Approved and Live.
 const DONE_STAGES = [5, 6];
 
-const SECTION_LABELS: Record<string, string> = Object.fromEntries(KNOWLEDGE_SECTIONS.map((s) => [s.key, s.label]));
+const SECTION_LABELS: Record<string, string> = SECTION_LABELS_FOR_AI;
 
 // "Check Design" (direct instruction): the latest artwork's logo size and
 // position and its fonts against the client's last 10 Approved or Live

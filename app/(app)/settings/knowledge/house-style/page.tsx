@@ -30,7 +30,7 @@ export default function HouseStylePage() {
     <div className="pad narrow">
       <SettingsHead
         title="House Style"
-        description="How your workspace writes, under each client's own Tone of Voice and Client Rules, which win where they differ."
+        description="How your workspace writes, under each client's own Tone of Voice and Rules, which win where they differ."
       />
       {agency && !conceptsAllowed(agency.plan) && (
         <p className="msection-d">The concept generator that follows it is on the Agency and Enterprise plans.</p>

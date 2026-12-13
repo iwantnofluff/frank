@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.167.0",
+    date: "2026-12-13",
+    title: "Rules, their own page",
+    changes: [
+      "A client's Rules have their own page in Knowledge, above Discovery: Language (spelling, grammar and punctuation), Copy (Do's and Don'ts) and Creative (Do's and Don'ts). Every Client Rules note has moved into them.",
+      "Frank reads all three when drafting, proofreading, checking and suggesting concepts, as it read Client Rules.",
+    ],
+  },
+  {
     version: "1.166.7",
     date: "2026-12-12",
     title: "Instant previews, and Main",

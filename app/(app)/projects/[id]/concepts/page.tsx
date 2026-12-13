@@ -41,7 +41,7 @@ import { seesAllClients } from "@/lib/roles";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { conceptsAllowed } from "@/lib/plans";
 import { conceptGateMissing } from "@/lib/concept-gate";
-import { KNOWLEDGE_SECTIONS } from "@/lib/knowledge-sections";
+import { ALL_KNOWLEDGE_SECTIONS } from "@/lib/knowledge-sections";
 import { CONCEPT_PLATFORMS, MAX_CONCEPTS } from "@/lib/concepts";
 import { monthLabel } from "@/lib/monthly-strategy";
 import { DateField } from "@/components/ui/DateField";
@@ -136,7 +136,7 @@ export default function ConceptsPage({ params }: { params: Promise<{ id: string 
     );
   }
   const missing = entriesPending ? [] : conceptGateMissing(entries ?? []);
-  const label = (key: string) => KNOWLEDGE_SECTIONS.find((s) => s.key === key)?.label ?? key;
+  const label = (key: string) => ALL_KNOWLEDGE_SECTIONS.find((s) => s.key === key)?.label ?? key;
   const teamUserIds = project.default_team_user_ids ?? [];
 
   const all = requests.data ?? [];

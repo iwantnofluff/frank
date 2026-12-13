@@ -23,13 +23,31 @@ export const KNOWLEDGE_SECTIONS = [
   // The client's industry's dates (direct instruction, 28 Nov 2026):
   // awards, festivals, trade events and special days worth planning around.
   { key: "industry_dates", label: "Industry Dates, Events and Special Occasions", blurb: "Awards, festivals, trade events and special days that matter in the client's industry. Frank plans posts around them." },
-  // Client Rules (direct instruction, 28 Nov 2026; was Protected Terms):
-  // the key stays, so existing notes and proofreading keep working.
-  { key: "protected_terms", label: "Client Rules", blurb: "The copy and creative do's and don'ts the client has set. Frank never breaks them, and checks copy against them." },
   { key: "moodboard", label: "Moodboard and References", blurb: "Images, links and files that show the look and feel the client wants. A reference for designers and for Frank's design suggestions." },
   // blurb: what goes in it and what Frank uses it for (direct instruction:
   // each area says so under its title).
 ] as { key: string; label: string; blurb: string; titleHint?: string; bodyHint?: string }[];
+
+// A client's Rules, a Knowledge page of their own above Discovery (decided
+// directly, 13 Dec 2026; were Client Rules, one area of Discovery, phase217).
+// Frank never breaks them: drafting, proofreading, the checks and concepts
+// all read them.
+export const RULES_SECTIONS = [
+  { key: "rules_language", label: "Language", blurb: "How the client writes: British or American spelling, grammar, punctuation, how numbers, dates and prices are written, and words always written a certain way. Frank's drafts follow it and proofreading checks it." },
+  { key: "rules_copy", label: "Copy (Do's and Don'ts)", blurb: "What the client's copy always does, and never does. Frank never breaks them, and checks copy against them.", titlePrefix: "Copy " },
+  { key: "rules_creative", label: "Creative (Do's and Don'ts)", blurb: "What the client's artwork and video always do, and never do. Frank follows them in design directions and checks artwork against them.", titlePrefix: "Creative " },
+] as { key: string; label: string; blurb: string; titleHint?: string; bodyHint?: string; titlePrefix?: string }[];
+export const RULES_KEYS = RULES_SECTIONS.map((s) => s.key);
+
+// Every section, Rules first, for anything naming a note's section.
+export const ALL_KNOWLEDGE_SECTIONS = [...RULES_SECTIONS, ...KNOWLEDGE_SECTIONS];
+
+// A section's name as Frank is given it beside a note: a Rules section
+// says it's a rule ("Rules: Copy (Do's and Don'ts)").
+export const SECTION_LABELS_FOR_AI: Record<string, string> = Object.fromEntries([
+  ...RULES_SECTIONS.map((s) => [s.key, `Rules: ${s.label}`]),
+  ...KNOWLEDGE_SECTIONS.map((s) => [s.key, s.label]),
+]);
 
 export type KnowledgeSectionKey = string;
 

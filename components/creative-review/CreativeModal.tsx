@@ -100,7 +100,7 @@ import {
 } from "@/lib/ai/copy-chat";
 import { buildCheckPrompt, parseCheckFindings, type CheckFinding } from "@/lib/ai/build-check-prompt";
 import type { VoCheckResult } from "@/lib/ai/build-vo-check-prompt";
-import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
+import { SECTION_LABELS_FOR_AI, isPendingNote } from "@/lib/knowledge-sections";
 import { modelById } from "@/lib/ai/models";
 import { errorMessage } from "@/lib/errors";
 import { VoicePost } from "@/components/creative-review/VoicePost";
@@ -118,9 +118,7 @@ import { fieldSectionOf, fieldSectionTab, type FieldSection } from "@/lib/field-
 import { useAssetLink, useSaveAssetLink } from "@/hooks/use-asset-links";
 import { AiErrorText } from "@/components/ai/AiErrorText";
 
-const KNOWLEDGE_SECTION_LABELS: Record<string, string> = Object.fromEntries(
-  KNOWLEDGE_SECTIONS.map((s) => [s.key, s.label]),
-);
+const KNOWLEDGE_SECTION_LABELS: Record<string, string> = SECTION_LABELS_FOR_AI;
 
 // Production (direct instruction): the words for making the creative,
 // between the Brief and the Content.
@@ -2298,7 +2296,7 @@ export function CreativeModal(props: CreativeModalProps) {
   // Shared by Draft and both Checks — every agency Reference Material /
   // client Knowledge text entry, no cap, no filtering beyond "has a body".
   // clientNotesLabeled additionally prefixes each note with its section
-  // (Tone of Voice, Client Rules, ...) — Check Brand cares which section
+  // (Tone of Voice, Rules: Copy (Do's and Don'ts), ...) — Check Brand cares which section
   // a note came from in a way Draft's own flatter prompt doesn't need to.
   const agencyNotes = useMemo(
     () => (agencyKnowledge ?? []).filter((e) => e.kind === "text" && e.body).map((e) => e.body as string),

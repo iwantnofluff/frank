@@ -13,6 +13,8 @@ export function clientSettingsSections(clientId: string, staff: boolean): Settin
     icon: "suitcase",
     // "Discovery" (direct instruction): what's been learnt about the client.
     pages: [
+      // The client's Rules, above Discovery (decided directly, 13 Dec 2026).
+      { href: `${base}/rules`, label: "Rules" },
       { href: `${base}/knowledge`, label: "Discovery" },
       // Each month's decided strategy, which drafting follows (phase78).
       { href: `${base}/strategy`, label: "Strategy" },
@@ -45,4 +47,4 @@ export function clientSettingsSections(clientId: string, staff: boolean): Settin
 }
 
 // The pages a client's own people may open.
-export const clientOnlyPage = (pathname: string) => /\/settings\/(knowledge|strategy)\/?$/.test(pathname);
+export const clientOnlyPage = (pathname: string) => /\/settings\/(rules|knowledge|strategy)\/?$/.test(pathname);

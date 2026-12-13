@@ -104,6 +104,7 @@ export function KnowledgeSection({
   titleHint,
   bodyHint,
   blurb,
+  titlePrefix,
 }: {
   clientId: string;
   agencyId: string | undefined;
@@ -115,6 +116,9 @@ export function KnowledgeSection({
   bodyHint?: string;
   // What goes in it and what it's for, under the title.
   blurb?: string;
+  // Left off a note's title where it starts with it: "Copy Do's" reads
+  // "Do's" under Copy (phase217), its stored title unchanged for Frank.
+  titlePrefix?: string;
 }) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -179,7 +183,7 @@ export function KnowledgeSection({
               {entry.kind === "file" && entry.asset ? fileExt(entry.asset.filename) : KB_MARK[entry.kind]}
             </span>
             <span className="kb-b">
-              <b>{entry.title}</b>
+              <b>{titlePrefix && entry.title.toLowerCase().startsWith(titlePrefix.toLowerCase()) ? entry.title.slice(titlePrefix.length) : entry.title}</b>
               {/* A default note still to write reads Pending in red, as the
                   table's empty cells do (phase172). */}
               {entry.kind === "text" && entry.body && (

@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runAiTask } from "@/lib/ai/run-ai-task";
-import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
+import { SECTION_LABELS_FOR_AI, isPendingNote } from "@/lib/knowledge-sections";
 import { filledFields, monthLabel, STRATEGY_SELECT } from "@/lib/monthly-strategy";
 import { copySummary, formatsLabel, postFormats } from "@/lib/formats";
 import { goLiveDay } from "@/lib/post-live";
 import { stageLabel } from "@/lib/stage-labels";
 import { inMonth, monthReviewPrompt, parseMonthReview, type MonthReviewPost } from "@/lib/month-review";
 
-const SECTION_LABELS: Record<string, string> = Object.fromEntries(KNOWLEDGE_SECTIONS.map((s) => [s.key, s.label]));
+const SECTION_LABELS: Record<string, string> = SECTION_LABELS_FOR_AI;
 // The most posts sent, so one request stays predictable against the cap.
 const MAX_POSTS = 60;
 

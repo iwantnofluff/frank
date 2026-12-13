@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { clientContext } from "@/lib/ai/client-context";
-import { KNOWLEDGE_SECTIONS, isPendingNote } from "@/lib/knowledge-sections";
+import { KNOWLEDGE_SECTIONS, RULES_KEYS, isPendingNote } from "@/lib/knowledge-sections";
 import { conceptGateMissing } from "@/lib/concept-gate";
 import { conceptsAllowed } from "@/lib/plans";
 import { houseStyle } from "@/lib/house-style";
@@ -120,10 +120,11 @@ export async function conceptSetup(
     days,
     platforms: platforms.map((p) => ({ key: p.key, label: p.label, formats: p.formats.map((id) => ({ id, label: formatById(id)?.label ?? id })) })),
     knowledge: written
-      .filter((e) => e.section !== "proof_bank" && e.section !== "protected_terms")
+      .filter((e) => e.section !== "proof_bank" && !RULES_KEYS.includes(e.section))
       .map((e) => ({ section: SECTION_LABELS[e.section as string] ?? (e.section as string), title: (e.title as string) ?? "", body: e.body as string })),
     proof,
-    rules: written.filter((e) => e.section === "protected_terms").map((e) => `${e.title}: ${e.body}`),
+    // The client's Rules, all three sections (phase217, were Client Rules).
+    rules: written.filter((e) => RULES_KEYS.includes(e.section)).map((e) => `${e.title}: ${e.body}`),
     houseStyle: houseStyle(settings.data?.house_style as string | null | undefined),
     writingRules: writingRules(resolveRules((ruleRows.data ?? []) as ProofreadRuleRow[])),
     levers: (levers.data ?? []).map((l) => ({ id: l.id as string, name: l.name as string, framework: l.framework as string, definition: l.definition as string })),

@@ -27,7 +27,7 @@ export interface ConceptContext {
   // The days a concept may fall on (YYYY-MM-DD): the month's, or the date.
   days: string[];
   platforms: { key: string; label: string; formats: { id: string; label: string }[] }[];
-  // Discovery, by area, not Proof Bank or Client Rules (below); no note
+  // Discovery, by area, not Proof Bank or the Rules (below); no note
   // still reading Pending.
   knowledge: { section: string; title: string; body: string }[];
   proof: { id: string; claim: string; source: string }[];
@@ -124,7 +124,7 @@ export function brandBlock(c: ConceptContext): string {
     "## Proof Bank (the only claims allowed; cite the id)",
     c.proof.length ? c.proof.map((p) => `- ${p.id}: ${p.claim} (source: ${cut(p.source, 300)})`).join("\n") : "None. Make no statistic, superlative or result claims at all.",
     "",
-    "## Client Rules (never break these)",
+    "## The client's Rules: language, copy and creative (never break these)",
     c.rules.length ? c.rules.map((r) => `- ${cut(r, 800)}`).join("\n") : "None recorded.",
     "",
     "## House style (the brand's own voice above wins where they differ)",
@@ -242,7 +242,7 @@ export function writePrompt(c: ConceptContext, slots: PlanSlot[], rework?: { pre
       : []),
     "For each slot write: a short title; the visual concept (a clear description a designer can work from; for a carousel or stories, the overall direction first, then each slide on its own line starting 'Slide 1.', 'Slide 2.' and so on); three Text on Image options and three caption options, each leading with the WIIFM (the benefit to the customer, early); and approach notes explaining the WIIFM approach in two or three sentences.",
     "Never invent a claim. Any statistic, superlative or result must come from the Proof Bank, with its id as the source; list each one under claims. If there's no proof for it, don't say it.",
-    "Follow the Client Rules and the brand's voice; then the house style. Never copy another brand's copy, visuals or characters.",
+    "Follow the client's Rules and the brand's voice; then the house style. Never copy another brand's copy, visuals or characters.",
     "",
     "## Slots",
     slots
@@ -264,7 +264,7 @@ export function writePrompt(c: ConceptContext, slots: PlanSlot[], rework?: { pre
 export function criticPrompt(c: ConceptContext, concepts: { slot: PlanSlot; concept: WrittenConcept }[]): string {
   return [
     "You are the agency's toughest editor, scoring post concepts before the account manager sees them.",
-    "Score each from 1 to 10 against: WIIFM (is the benefit to the customer clear in the opening line?), voice (does it match the brand's voice, the approved posts and the house style?), claims (does every statistic, superlative or result trace to the Proof Bank? list any that don't under flags), Client Rules (any broken? flag it), freshness (too close to an approved post, or to another concept here?), platform fit (format, length, frame) and date fit (if it uses a date, is it relevant and appropriate?).",
+    "Score each from 1 to 10 against: WIIFM (is the benefit to the customer clear in the opening line?), voice (does it match the brand's voice, the approved posts and the house style?), claims (does every statistic, superlative or result trace to the Proof Bank? list any that don't under flags), the client's Rules (any broken? flag it), freshness (too close to an approved post, or to another concept here?), platform fit (format, length, frame) and date fit (if it uses a date, is it relevant and appropriate?).",
     "Verdict \"rework\" for a score under 6, or any untraceable claim or broken rule; otherwise \"keep\". Reasoning: one or two plain sentences.",
     "",
     "## Concepts",

@@ -98,7 +98,7 @@ export async function POST(request: Request) {
           .from("knowledge_entries")
           .select("section, title, body")
           .eq("client_id", project.client_id)
-          .in("section", ["tone", "about", "products", "protected_terms"])
+          .in("section", ["tone", "about", "products", "rules_language", "rules_copy"])
           .limit(60)
       : Promise.resolve({ data: [] as { section: string; title: string | null; body: string | null }[] }),
   ]);
@@ -107,9 +107,9 @@ export async function POST(request: Request) {
   const entries = (knowledge ?? []).filter((e) => !isPendingNote(e));
   const line = (t: { title: string | null; body: string | null }, max: number) => [t.title, t.body].filter(Boolean).join(": ").slice(0, max);
   const tone = entries.filter((e) => e.section === "tone").slice(0, 10).map((t) => line(t, 600)).filter(Boolean);
-  // How the brand writes its names: Client Rules first, then its
-  // products and About, kept short.
-  const names = [project?.clients?.name ?? null, ...["protected_terms", "products", "about"].flatMap((sec) => entries.filter((e) => e.section === sec).map((e) => line(e, 300)))]
+  // How the brand writes: its Rules' Language and Copy first (phase217,
+  // were Client Rules), then its products and About, kept short.
+  const names = [project?.clients?.name ?? null, ...["rules_language", "rules_copy", "products", "about"].flatMap((sec) => entries.filter((e) => e.section === sec).map((e) => line(e, 300)))]
     .filter((n): n is string => !!n)
     .slice(0, 20);
   const forAi = aiRules(rules, names);

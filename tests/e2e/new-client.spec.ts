@@ -26,14 +26,23 @@ test("creates a client end to end", async ({ page, frank }) => {
   const { data: made } = await admin.from("clients").select("id").eq("agency_id", frank.agencyId).eq("name", "New Client E2E — Lotus Skincare").single();
   const { data: notes } = await admin.from("knowledge_entries").select("section, title, body").eq("client_id", made!.id).order("created_at");
   const by = (section: string) => (notes ?? []).filter((n) => n.section === section).map((n) => n.title);
-  expect(by("protected_terms")).toEqual(["Copy Do's", "Copy Don'ts", "Creative Do's", "Creative Don'ts"]);
+  // Rules (phase217): Language, Copy and Creative, each with its starters.
+  expect(by("rules_language")).toEqual(["Spelling, Grammar and Punctuation"]);
+  expect(by("rules_copy")).toEqual(["Copy Do's", "Copy Don'ts"]);
+  expect(by("rules_creative")).toEqual(["Creative Do's", "Creative Don'ts"]);
+  expect(by("protected_terms")).toEqual([]);
   expect(by("audience")).toEqual(["Primary TG", "Secondary TG"]);
   expect(new Set((notes ?? []).map((n) => n.body))).toEqual(new Set(["Pending"]));
-  // Shown under Client Rules, Pending in red.
+  // On Knowledge's Rules page, Pending in red; under Copy, "Do's" and
+  // "Don'ts" without the word Copy again. Not on Discovery.
+  await page.goto(`/clients/${made!.id}/settings/rules`);
+  await expect(page.locator(".panel-h b")).toHaveText(["Language", "Copy (Do's and Don'ts)", "Creative (Do's and Don'ts)"], { timeout: 20_000 });
+  const copy = page.locator("#kb-rules_copy");
+  await expect(copy.locator(".kb-b > b")).toHaveText(["Do's", "Don'ts"]);
+  await expect(page.locator(".kb-pending")).toHaveCount(5);
   await page.goto(`/clients/${made!.id}/settings/knowledge`);
-  const rules = page.locator("#kb-protected_terms");
-  await expect(rules.locator(".panel-h b")).toHaveText("Client Rules");
-  await expect(rules.locator(".kb-pending")).toHaveCount(4);
+  await expect(page.locator("#kb-about")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#kb-rules_copy, #kb-protected_terms")).toHaveCount(0);
 });
 
 test("missing name is caught before submit", async ({ page, frank }) => {
