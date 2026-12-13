@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useMyAgency } from "@/hooks/use-my-agency";
+import { useAgencySettings } from "@/hooks/use-agency-settings";
 import { createPortal } from "react-dom";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
@@ -56,6 +58,10 @@ export function ProjectBoard({
   hidden: ReadonlySet<string> | undefined;
 }) {
   const pick = useStagePick(null);
+  // Its columns as wide as the workspace chose (phase220).
+  const { data: agency } = useMyAgency();
+  const { data: settings } = useAgencySettings(agency?.agencyId);
+  const width = settings?.board_width ?? "default";
   // "Scroll for more" by the pointer, as the post page's ScrollHint is
   // (direct instruction, 13 Dec 2026): over a heading or the board's blank
   // space, when there are columns off to a side; gone once it's scrolled,
@@ -136,7 +142,7 @@ export function ProjectBoard({
 
   return (
     <div
-      className="board"
+      className={`board w-${width}`}
       onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(null)}
       onMouseMove={pointer}
       onMouseLeave={() => {

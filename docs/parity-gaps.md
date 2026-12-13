@@ -8058,6 +8058,20 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The Board's column width, a workspace preference (1.168.14, phase220)
+
+Asked directly: a little wider Board columns, with the width a choice in Settings → General → Preferences, for the whole workspace. A new Board section has a Column width choice (`agency_settings.board_width`). Owners and Admins change it, and it saves when picked, as the page's other choices do.
+
+| Choice | Least width | Most width | Note |
+|---|---|---|---|
+| Default | 270px | 350px | A little wider than the columns were; the new standard |
+| Compact | 240px | 320px | As the columns were |
+| Comfortable | 310px | 400px | |
+
+Columns still share the room, keeping their least before the Board scrolls sideways, and their most when only a few stages are shown.
+
+**Verified**: on staging, phase220 rehearsed in a rolled-back transaction, then applied, and `board_width` selected (default 'default'). As an Admin at 1280px, a column measured 270px at Default. After picking Comfortable, then Compact, in Preferences, each saved to the workspace (read back from the database) and a column measured 310px, then 240px. `project-board` has that as its own test now. `project-board`, `project-calendar`, `notifications-purge` and `settings` pass (36).
+
 ## "Scroll ↔ for more" on the Board (1.168.13)
 
 Asked directly: pointing at a stage's heading or the Board's blank space (between and below the columns) shows "Scroll ↔ for more" by the pointer. It's the same black label as a post's "Scroll to read the caption" (`.scrollhint-tip`). It shows only when there are columns off to a side, not over a card or a column's body, and not while dragging. It goes once the Board is scrolled, until the pointer leaves and comes back.

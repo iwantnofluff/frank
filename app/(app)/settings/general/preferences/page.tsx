@@ -3,7 +3,7 @@
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
-import { useAgencySettings, useSaveNotificationKeep, useSaveReviewApprovedDays } from "@/hooks/use-agency-settings";
+import { useAgencySettings, useSaveBoardWidth, useSaveNotificationKeep, useSaveReviewApprovedDays, type BoardWidth } from "@/hooks/use-agency-settings";
 import { seesAllClients } from "@/lib/roles";
 import { errorMessage } from "@/lib/errors";
 import Link from "next/link";
@@ -35,6 +35,9 @@ export default function PreferencesSettingsPage() {
     : settings
       ? settings.review_approved_days
       : 14;
+  // How wide the Board's columns are (phase220).
+  const saveWidth = useSaveBoardWidth(agency?.agencyId);
+  const boardWidth = saveWidth.isPending ? saveWidth.variables : (settings?.board_width ?? "default");
   // The sample client (direct instruction): add one, keep it, or have it go.
   const { data: clients } = useClients();
   const sample = clients?.find((c) => c.is_sample) ?? null;
@@ -47,10 +50,12 @@ export default function PreferencesSettingsPage() {
 
   return (
     <div className="pad" style={{ maxWidth: 1100 }}>
-      <SettingsHead title="Preferences" description="How your workspace's bell, review links and sample client behave, for everyone in it." />
+      <SettingsHead title="Preferences" description="How your workspace's bell, review links, Board and sample client behave, for everyone in it." />
       {me && !canEdit && <p className="note">Only Owners and Admins can change this.</p>}
-      {(save.error || saveApproved.error || keepSample.error) && (
-        <p className="autherr">{errorMessage(save.error ?? saveApproved.error ?? keepSample.error, "Couldn't save that change")}</p>
+      {(save.error || saveApproved.error || saveWidth.error || keepSample.error) && (
+        <p className="autherr">
+          {errorMessage(save.error ?? saveApproved.error ?? saveWidth.error ?? keepSample.error, "Couldn't save that change")}
+        </p>
       )}
       <section className="panel">
         <div className="panel-h">
@@ -100,6 +105,28 @@ export default function PreferencesSettingsPage() {
             <option value={21}>21 days</option>
             <option value={28}>28 days</option>
             <option value="always">Always</option>
+          </select>
+        </div>
+      </section>
+      <section className="panel">
+        <div className="panel-h">
+          <b>Board</b>
+          {saveWidth.isSuccess && !saveWidth.isPending && <span className="sync">Saved</span>}
+        </div>
+        <div className="srow">
+          <span className="sl">
+            <b>Column width</b>
+            <span>How wide each stage&rsquo;s column is on a project&rsquo;s Board. Wider columns scroll sideways sooner.</span>
+          </span>
+          <select
+            aria-label="Column width"
+            value={boardWidth}
+            disabled={!canEdit || isLoading}
+            onChange={(e) => saveWidth.mutate(e.target.value as BoardWidth)}
+          >
+            <option value="compact">Compact</option>
+            <option value="default">Default</option>
+            <option value="comfortable">Comfortable</option>
           </select>
         </div>
       </section>

@@ -18,7 +18,11 @@ export interface AgencySettingsRow {
   review_approved_days: 7 | 14 | 21 | 28 | null;
   // The house style (phase175); null is the platform's default.
   house_style: string | null;
+  // How wide the Board's columns are (phase220).
+  board_width: BoardWidth;
 }
+
+export type BoardWidth = "compact" | "default" | "comfortable";
 
 export function useAgencySettings(agencyId: string | undefined) {
   return useQuery({
@@ -27,7 +31,7 @@ export function useAgencySettings(agencyId: string | undefined) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("agency_settings")
-        .select("agency_id, theme, logo_asset_id, custom_presets, notification_keep_days, review_approved_days, house_style")
+        .select("agency_id, theme, logo_asset_id, custom_presets, notification_keep_days, review_approved_days, house_style, board_width")
         .eq("agency_id", agencyId!)
         .maybeSingle();
 
@@ -49,6 +53,25 @@ export function useSaveNotificationKeep(agencyId: string | undefined) {
       const { data, error } = await supabase
         .from("agency_settings")
         .upsert({ agency_id: agencyId!, notification_keep_days: days }, { onConflict: "agency_id" })
+        .select("agency_id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Only Owners and Admins can change this.");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["agency-settings", agencyId] }),
+  });
+}
+
+// Preferences → Board (phase220): how wide its columns are, for everyone
+// in the workspace. Owners and Admins only, as above.
+export function useSaveBoardWidth(agencyId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (width: BoardWidth) => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("agency_settings")
+        .upsert({ agency_id: agencyId!, board_width: width }, { onConflict: "agency_id" })
         .select("agency_id")
         .maybeSingle();
       if (error) throw error;

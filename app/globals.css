@@ -2606,19 +2606,29 @@ input[type="checkbox"]:disabled::after {
   padding-bottom: 12px;
 }
 .board-col {
-  /* Sharing the width; narrower, they keep 240px each and the board
+  /* Sharing the width; narrower, they keep their least each and the board
      scrolls sideways (direct instruction, 13 Dec 2026: room over fitting
-     all seven; was 190px). */
+     all seven). As wide as the workspace chose in Preferences (phase220):
+     Default a little wider than the 240px they were, Compact those 240px,
+     Comfortable wider again. */
   flex: 1 1 0;
-  min-width: 240px;
+  min-width: 270px;
   /* With a few stages filtered in, no wider than a card reads well. */
-  max-width: 320px;
+  max-width: 350px;
   background: var(--surface);
   /* Edged and rounded exactly as the Table's (.tblwrap), 13 Dec 2026. */
   border: 1px solid var(--line-2);
   border-radius: var(--r);
   overflow: hidden;
   transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
+}
+.board.w-compact .board-col {
+  min-width: 240px;
+  max-width: 320px;
+}
+.board.w-comfortable .board-col {
+  min-width: 310px;
+  max-width: 400px;
 }
 .board-col.over {
   border-color: var(--action);

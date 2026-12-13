@@ -215,3 +215,27 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(client.getByRole("button", { name: "Board", exact: true })).toHaveCount(0);
   await ctx.close();
 });
+
+// How wide the Board's columns are, for the whole workspace, from Settings
+// → General → Preferences (phase220, decided directly 13 Dec 2026): Default
+// a little wider than they were, Compact as they were, Comfortable wider
+// again. Measured at a width where each column sits at its least.
+test("the Board's column width is the workspace's choice", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const colWidth = async () => {
+    await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await page.getByRole("button", { name: "Board", exact: true }).click({ timeout: 20_000 });
+    return Math.round((await page.locator(".board-col").first().boundingBox())!.width);
+  };
+  expect(await colWidth()).toBe(270);
+  for (const [value, px] of [["comfortable", 310], ["compact", 240]] as const) {
+    await page.goto(`${APP_URL}/settings/general/preferences`);
+    await expect(page.getByLabel("Column width")).toBeEnabled({ timeout: 20_000 });
+    await page.getByLabel("Column width").selectOption(value);
+    await expect(page.locator(".panel", { hasText: "Column width" }).getByText("Saved")).toBeVisible();
+    expect((await admin.from("agency_settings").select("board_width").eq("agency_id", frank.agencyId).single()).data!.board_width).toBe(value);
+    expect(await colWidth()).toBe(px);
+  }
+});
