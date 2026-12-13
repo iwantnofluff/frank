@@ -100,6 +100,11 @@ test("an Admin sees speed, quality, feedback and the clients and people tables",
   await page.getByLabel("Person", { exact: true }).selectOption({ index: 0 });
   await page.getByLabel("Period", { exact: true }).selectOption("30");
   await expect(stat("Created to approved")).toHaveText("6.0 days");
+  // A calendar month too (direct instruction, 13 Dec 2026): the one the
+  // approved post was made in counts it.
+  const made = new Date(daysAgo(10)).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  await page.getByLabel("Period", { exact: true }).selectOption({ label: made });
+  await expect(stat("Created to approved")).toHaveText("6.0 days");
 });
 
 test("the stage log is the agency's Owners' and Admins' only", async ({ frank }) => {

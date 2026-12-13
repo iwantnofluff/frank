@@ -50,6 +50,8 @@ export interface AnalyticsFilters {
   format?: string;
   // Posts created on or after this.
   since?: string | null;
+  // And before this: a chosen month's end (direct instruction, 13 Dec 2026).
+  until?: string | null;
 }
 
 export function filterPosts(posts: APost[], f: AnalyticsFilters): APost[] {
@@ -59,7 +61,8 @@ export function filterPosts(posts: APost[], f: AnalyticsFilters): APost[] {
       (!f.projectId || p.projectId === f.projectId) &&
       (!f.personId || p.personId === f.personId) &&
       (!f.format || p.formats.includes(f.format)) &&
-      (!f.since || p.createdAt >= f.since),
+      (!f.since || p.createdAt >= f.since) &&
+      (!f.until || p.createdAt < f.until),
   );
 }
 

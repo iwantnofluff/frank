@@ -45,17 +45,41 @@ export default function AnalyticsPage() {
   const [projectId, setProjectId] = useState("");
   const [personId, setPersonId] = useState("");
   const [format, setFormat] = useState("");
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>("90");
+  // A rolling period, or a calendar month as "m:2026-12" (direct
+  // instruction, 13 Dec 2026).
+  const [period, setPeriod] = useState<string>("90");
+  // Every month from the workspace's first post to this one, newest first.
+  const months = useMemo(() => {
+    if (!data?.posts.length) return [];
+    const first = data.posts.reduce((m, p) => (p.createdAt < m ? p.createdAt : m), data.posts[0].createdAt);
+    const start = new Date(first);
+    const out: { id: string; label: string }[] = [];
+    for (let d = new Date(dataUpdatedAt); ; d = new Date(d.getFullYear(), d.getMonth() - 1, 1)) {
+      out.push({
+        id: `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+        label: d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
+      });
+      if (d.getFullYear() < start.getFullYear() || (d.getFullYear() === start.getFullYear() && d.getMonth() <= start.getMonth())) break;
+    }
+    return out;
+  }, [data, dataUpdatedAt]);
 
   const view = useMemo(() => {
     if (!data) return null;
-    const days = PERIODS.find((p) => p.id === period)!.days;
+    // A month: from its first day to the next's, in the viewer's time.
+    const month = period.startsWith("m:") ? period.slice(2).split("-").map(Number) : null;
+    const days = month ? null : (PERIODS.find((p) => p.id === period)?.days ?? null);
     const filters: AnalyticsFilters = {
       clientId: clientId || undefined,
       projectId: projectId || undefined,
       personId: personId || undefined,
       format: format || undefined,
-      since: days ? new Date(dataUpdatedAt - days * DAY_MS).toISOString() : null,
+      since: month
+        ? new Date(month[0], month[1] - 1, 1).toISOString()
+        : days
+          ? new Date(dataUpdatedAt - days * DAY_MS).toISOString()
+          : null,
+      until: month ? new Date(month[0], month[1], 1).toISOString() : null,
     };
     const posts = filterPosts(data.posts, filters);
     const now = new Date(dataUpdatedAt);
@@ -68,7 +92,7 @@ export default function AnalyticsPage() {
       byPerson: groupAnalytics(posts, (p) => p.personId, data.events, data.versions, data.comments, now, lead),
       weeks: weeklyTrends(posts, data.events, now, 12),
       // By calendar month, so the period filter doesn't apply; the rest do.
-      contract: contractDelivery(filterPosts(data.posts, { ...filters, since: null }), (c) => data.contracts[c] ?? null, now, 6),
+      contract: contractDelivery(filterPosts(data.posts, { ...filters, since: null, until: null }), (c) => data.contracts[c] ?? null, now, 6),
     };
   }, [data, dataUpdatedAt, clientId, projectId, personId, format, period]);
 
@@ -102,8 +126,13 @@ export default function AnalyticsPage() {
               <option value="">All formats</option>
               {formats.map((f) => <option key={f} value={f}>{formatLabel(f)}</option>)}
             </Pick>
-            <Pick label="Period" value={period} onChange={(v) => setPeriod(v as typeof period)}>
+            <Pick label="Period" value={period} onChange={setPeriod}>
               {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              {months.length > 0 && (
+                <optgroup label="Months">
+                  {months.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                </optgroup>
+              )}
             </Pick>
           </div>
 

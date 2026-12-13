@@ -61,6 +61,9 @@ test("filterPosts: client, project, person, format and date", () => {
   assert.deepEqual(filterPosts(posts, { format: "ig_feed" }).map((p) => p.id), ["a"]);
   assert.deepEqual(filterPosts(posts, { personId: "u2" }).map((p) => p.id), ["b"]);
   assert.deepEqual(filterPosts(posts, { since: d(10) }).map((p) => p.id), ["b"]);
+  // A month: from its start, up to (not including) the next's.
+  assert.deepEqual(filterPosts(posts, { since: d(1), until: d(15) }).map((p) => p.id), ["a"]);
+  assert.deepEqual(filterPosts(posts, { since: d(1), until: d(16) }).map((p) => p.id), ["a", "b"]);
   assert.deepEqual(filterPosts(posts, {}).length, 2);
 });
 

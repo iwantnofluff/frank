@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.15",
+    date: "2026-12-13",
+    title: "Analytics by month",
+    changes: ["Analytics' Period can be a single calendar month, back to your first post."],
+  },
+  {
     version: "1.168.14",
     date: "2026-12-13",
     title: "Board column width",

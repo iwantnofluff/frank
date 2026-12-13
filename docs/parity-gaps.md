@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Analytics by calendar month (1.168.15)
+
+Asked directly: Analytics' Period can be a calendar month as well as a rolling period. Under Last 30 days, Last 90 days, Last 12 months and All time, a "Months" group lists every month from the workspace's first post to this one, newest first ("December 2026"). A month counts the posts created in it, from its first day up to the next month's, in the viewer's time (`AnalyticsFilters.until` beside `since`). Contract delivery stays by its own months, as before, and ignores the Period either way.
+
+**Verified**: with a post made 40 days ago beside this month's, the menu listed December 2026 and November 2026 after the four periods. The older post showed under November only ("1 posts"), not December. A screenshot matched. `analytics` now picks the month its approved post was made in and sees it counted. A unit test covers a month's bounds. `analytics` passes (4), as do the unit tests.
+
 ## The Board's column width, a workspace preference (1.168.14, phase220)
 
 Asked directly: a little wider Board columns, with the width a choice in Settings → General → Preferences, for the whole workspace. A new Board section has a Column width choice (`agency_settings.board_width`). Owners and Admins change it, and it saves when picked, as the page's other choices do.
