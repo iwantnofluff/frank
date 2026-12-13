@@ -377,7 +377,7 @@ export async function POST(request: Request) {
   for (const c of creatives)
     if (c.asset?.storage_key && !emptied.has(c.id))
       keys.add(c.asset.storage_key).add(previewKey(c.asset.storage_key)).add(thumbKey(c.asset.storage_key));
-  for (const r of slideRows) if (r.asset) keys.add(r.asset.storage_key).add(previewKey(r.asset.storage_key));
+  for (const r of slideRows) if (r.asset) keys.add(r.asset.storage_key).add(previewKey(r.asset.storage_key)).add(thumbKey(r.asset.storage_key));
   for (const t of thumbById.values()) keys.add(t.storage_key).add(previewKey(t.storage_key)).add(thumbKey(t.storage_key));
   for (const a of coverById.values()) keys.add(a.storage_key).add(previewKey(a.storage_key)).add(thumbKey(a.storage_key));
   if (settings?.logo_asset) keys.add(settings.logo_asset.storage_key);
@@ -388,8 +388,9 @@ export async function POST(request: Request) {
     for (const s of signed ?? []) if (s.path && s.signedUrl) signedByKey.set(s.path, s.signedUrl);
   }
   const signedUrl = (key: string | null | undefined) => (key ? (signedByKey.get(key) ?? null) : null);
-  // For showing artwork: its copy if there is one, else the original.
-  const artworkUrl = (key: string) => signedUrl(previewKey(key)) ?? signedUrl(key);
+  // For showing artwork: its copy if there is one, else the original, else
+  // the 400px copy kept once the original was removed (phase219).
+  const artworkUrl = (key: string) => signedUrl(previewKey(key)) ?? signedUrl(key) ?? signedUrl(thumbKey(key));
   // For a small tile: its small copy, else as above.
   const smallUrl = (key: string) => signedUrl(thumbKey(key)) ?? artworkUrl(key);
 

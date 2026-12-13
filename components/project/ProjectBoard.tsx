@@ -11,7 +11,8 @@ import { useStagePick } from "@/components/project/StagePillMenu";
 import { IDEA, STAGE_COUNT, exceptionLabel, isIdea, stageColor, stageInk, stageLabel } from "@/lib/stage-labels";
 import { isOverdue, isPastDue } from "@/lib/post-live";
 import { statusOptions, type StatusLike } from "@/lib/project-statuses";
-import { formatsLabel, postFormats } from "@/lib/formats";
+import { postFormats } from "@/lib/formats";
+import { FormatChips } from "@/components/project/FormatChips";
 
 // A project's Board (decided directly, 12 Dec 2026): the posts the Table
 // shows for its month, Filters and view, in a column for each stage, Idea
@@ -95,6 +96,9 @@ export function ProjectBoard({
       // Content's past its due date and not approved.
       late={delivery === "continuous" ? isPastDue(item.c) : isOverdue(item.c)}
       artwork={artwork?.[item.c.id]}
+      // The "No artwork yet" picture in an empty phone, once it's known
+      // there's none, as the Calendar's.
+      artworkKnown={!!artwork}
       thumbnail={thumbnails?.[item.c.id]}
       comments={commentCounts?.[item.c.id] ?? 0}
       dragging={dragId === item.c.id}
@@ -185,6 +189,7 @@ function BoardCard({
   item,
   late,
   artwork,
+  artworkKnown,
   thumbnail,
   comments,
   dragging,
@@ -198,6 +203,7 @@ function BoardCard({
   item: Item;
   late: boolean;
   artwork: PostArtwork | undefined;
+  artworkKnown: boolean;
   thumbnail: ThumbnailAsset | undefined;
   comments: number;
   dragging: boolean;
@@ -229,13 +235,15 @@ function BoardCard({
       onMouseLeave={artwork ? onHoverEnd : undefined}
       title={movable ? "Open it, or drag it to another stage" : undefined}
     >
-      <PostThumb className="board-art" artwork={artwork} thumbnail={thumbnail} />
+      <PostThumb className="board-art" artwork={artwork} thumbnail={thumbnail} emptyIcon={artworkKnown} format={c.format} sizes={c.sizes} removed={!!c.artwork_removed_at} />
       <span className="board-t">
         <b>{c.name}</b>
         <span className="board-m">
           <span className="board-date">{dt ? dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "No date"}</span>
-          {formats.length > 0 && ` · ${formatsLabel(formats)}`}
         </span>
+        {/* Its post types as their pills, as in the Table (direct
+            instruction, 13 Dec 2026). */}
+        {formats.length > 0 && <FormatChips ids={formats} wrap />}
         {/* Its comments, under the post type (direct instruction, 13 Dec
             2026); nothing when it has none. */}
         <CommentCount n={comments} />

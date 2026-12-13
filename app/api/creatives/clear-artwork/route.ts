@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
-import { isCopy, withPreviews } from "@/lib/artwork-preview";
+import { isCopy, pathsToRemove } from "@/lib/artwork-preview";
 
 // Deletes every artwork version of a post — its versions, slides, the
 // comments on them, and the files (phase33). The access check and the
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   let filesRemoved = 0;
   if (paths.length) {
     try {
-      const { data } = await createServiceRoleClient().storage.from("assets").remove(withPreviews(paths));
+      const { data } = await createServiceRoleClient().storage.from("assets").remove(pathsToRemove(paths));
       // Originals only: their copies (lib/artwork-preview.ts) go too.
       filesRemoved = (data ?? []).filter((f) => !isCopy(f.name)).length;
     } catch {

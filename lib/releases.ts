@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.11",
+    date: "2026-12-13",
+    title: "Low-res artwork kept, and a clearer Board",
+    changes: [
+      "When a post's artwork is removed after it goes live, a low-res copy stays, marked as one.",
+      "Removed artwork no longer looks like \"No artwork yet\".",
+      "The Board and Calendar show a post's picture in a small phone, as the Table does.",
+      "A Board card's post types are coloured pills.",
+    ],
+  },
+  {
     version: "1.168.10",
     date: "2026-12-13",
     title: "Roomier Board",

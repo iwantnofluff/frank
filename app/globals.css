@@ -2776,20 +2776,15 @@ input[type="checkbox"]:disabled::after {
 .board-card.archived {
   opacity: 0.55;
 }
-.board-art {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 5px;
-  background: var(--canvas);
-  overflow: hidden;
+/* The Table's small phone (.artmini), its picture the full height
+   (direct instruction, 13 Dec 2026; it was a 44px square). */
+.board-art.artmini {
+  height: 72px;
+  min-height: 0;
 }
-.board-art img,
-.board-art video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.board-art.artmini.tablet {
+  height: auto;
+  width: 64px;
 }
 .board-t {
   display: flex;
@@ -2810,6 +2805,34 @@ input[type="checkbox"]:disabled::after {
 }
 /* No background, the icon and number level along their bottoms (direct
    instruction, 13 Dec 2026). */
+/* A card's post types as the Table's pills (direct instruction, 13 Dec
+   2026). One that fits its line moves down whole; one longer than a line
+   wraps as one pill, its colour on the words so it's cut square where it
+   breaks. */
+.board-t .fmtchips {
+  margin-top: 3px;
+}
+.fmtchips.wrap .fmtchip {
+  padding: 0;
+  background: none;
+  white-space: normal;
+  line-height: 19px;
+}
+.fmtchips.wrap .fmtchip > span {
+  padding: 2px 6px;
+  border-radius: 999px;
+  box-decoration-break: slice;
+  -webkit-box-decoration-break: slice;
+}
+.fmtchips.wrap .fmtchip.video > span {
+  background: var(--stage-approved-bg);
+}
+.fmtchips.wrap .fmtchip.static > span {
+  background: var(--stage-concept-bg);
+}
+.fmtchips.wrap .fmtchip.both > span {
+  background: var(--stage-review-bg);
+}
 .board-t .cmtcount {
   align-self: flex-start;
   align-items: flex-end;
@@ -2931,17 +2954,17 @@ input[type="checkbox"]:disabled::after {
 }
 /* The post's artwork, small, beside its name (direct instruction, 12 Dec
    2026): a little smaller than the Board's, as a day is narrow. */
-.ev .eart {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 4px;
-  /* White, edged in the outlines' grey: with no picture yet it stands out
-     on a day's grey (direct instruction, 13 Dec 2026: it didn't). */
+/* The Table's small phone (.artmini), its picture the full height
+   (direct instruction, 13 Dec 2026; it was a 30px square). White inside,
+   so an empty one stands out on a day's grey. */
+.ev .eart.artmini {
+  height: 44px;
+  min-height: 0;
   background: var(--surface);
-  border: 1px solid var(--line-2);
-  box-sizing: border-box;
-  overflow: hidden;
+}
+.ev .eart.artmini.tablet {
+  height: auto;
+  width: 40px;
 }
 /* With no picture yet, the "No artwork yet" picture, small and centred,
    in the Calendar's square and the table's empty device (13 Dec 2026). */
@@ -2950,6 +2973,58 @@ input[type="checkbox"]:disabled::after {
   display: grid;
   place-items: center;
 }
+/* A post's original artwork removed after it went live, a 400px copy kept
+   (phase219, decided directly 13 Dec 2026): a note over the picture on its
+   page and in the hover, a badge on the small phones. */
+.lowres-note {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 7;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(20, 22, 26, 0.78);
+  color: #fff;
+  font-size: 11.7px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.lowres-note svg,
+.lowres-badge svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.lowres-note svg {
+  width: 13px;
+  height: 13px;
+  margin-top: 1px;
+}
+.artmini {
+  position: relative;
+}
+.lowres-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(20, 22, 26, 0.8);
+  color: #fff;
+}
+.lowres-badge svg {
+  width: 9px;
+  height: 9px;
+}
 .noart-ic {
   width: 60%;
   max-width: 18px;
@@ -2957,13 +3032,6 @@ input[type="checkbox"]:disabled::after {
   stroke: var(--muted);
   fill: none;
   stroke-width: 1.5;
-}
-.ev .eart img,
-.ev .eart video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 .ev .et {
   white-space: nowrap;

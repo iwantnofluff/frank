@@ -7,13 +7,16 @@ export const CREATIVE_SELECT =
   "id, agency_id, project_id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, scheduled_at, formats, destination, due_on, publish_on, concept, reference_url, reference_urls, slide_count, sizes, slide_text, thumbnail_text, voiceover, approach_notes, artwork_removed_at, cx, updated_at, updated_by, projects(id, name, delivery, client_id, clients(name))";
 
 export const CREATIVE_VERSIONS_SELECT =
-  "id, version_no, note, created_at, asset:assets(id, storage_key, filename, mime_type), slides:creative_version_slides(position, asset:assets(id, storage_key, filename, mime_type))";
+  "id, version_no, note, created_at, asset:assets(id, storage_key, filename, mime_type, original_removed_at), slides:creative_version_slides(position, asset:assets(id, storage_key, filename, mime_type, original_removed_at))";
 
 export interface VersionAsset {
   id: string;
   storage_key: string;
   filename: string;
   mime_type: string;
+  // Its original removed after the post went live, its 400px copy kept
+  // (phase219).
+  original_removed_at?: string | null;
 }
 
 export interface CreativeVersionRow {

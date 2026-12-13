@@ -63,6 +63,7 @@ import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { MobilePost } from "@/components/creative-review/MobilePost";
 import { CommentCountJump } from "@/components/review/mobile-gestures";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
+import { LowResNote } from "@/components/creative-review/LowRes";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
 import { publishDate } from "@/lib/publish-date";
 import { isOverdue, isPastDue } from "@/lib/post-live";
@@ -860,6 +861,13 @@ export function CreativeReviewPage({ id }: { id: string }) {
         overVideo={!!isVideo}
         story={isStoryFormat(shownFormat)}
       />
+      {/* Its original removed after the post went live, a low-res copy
+          kept (phase219, decided directly 13 Dec 2026). */}
+      {currentSlide?.asset.original_removed_at && (
+        <LowResNote
+          text={`Original removed on ${dayMonth(currentSlide.asset.original_removed_at)}${creative.scheduled_at ? `, ${keepDays} days after going live` : ""}. This is a low-res copy.`}
+        />
+      )}
     </>
   );
 
@@ -1179,7 +1187,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
               )}
               {/* With no link, the latest thumbnail in Frank to download
                   (decided directly, 7 Dec 2026). */}
-              {isStaff && (thumbLink || latestThumb) && (
+              {/* Not once its original's gone (phase219): only a low-res
+                  copy is left. */}
+              {isStaff && (thumbLink || (latestThumb && !latestThumb.original_removed_at)) && (
                 <div className="vsel">
                   <FinalThumbnail url={thumbLink} asset={latestThumb} />
                 </div>

@@ -8,8 +8,9 @@ export interface PostArtwork {
   versionNo: number;
   // The latest version's file names, in slide order.
   names: string[];
-  // Its first file, for the cell's small phone (direct instruction).
-  first: { storage_key: string; mime_type: string };
+  // Its first file, for the cell's small phone (direct instruction); when
+  // its original was removed, leaving its 400px copy (phase219).
+  first: { storage_key: string; mime_type: string; original_removed_at: string | null };
 }
 
 // The calendar table's "Creative" column (direct instruction): each post's
@@ -27,13 +28,13 @@ export function useArtworkByCreative(creativeIds: string[]) {
       const { data, error } = await supabase
         .from("creative_versions")
         .select(
-          "creative_id, version_no, asset:assets(filename, storage_key, mime_type), slides:creative_version_slides(position, asset:assets(filename, storage_key, mime_type))",
+          "creative_id, version_no, asset:assets(filename, storage_key, mime_type, original_removed_at), slides:creative_version_slides(position, asset:assets(filename, storage_key, mime_type, original_removed_at))",
         )
         .in("creative_id", creativeIds)
         .order("version_no", { ascending: false });
       if (error) throw error;
 
-      type File = { filename: string; storage_key: string; mime_type: string };
+      type File = { filename: string; storage_key: string; mime_type: string; original_removed_at: string | null };
       type Row = {
         creative_id: string;
         version_no: number;
@@ -54,7 +55,7 @@ export function useArtworkByCreative(creativeIds: string[]) {
           result[row.creative_id] = {
             versionNo: row.version_no,
             names: files.map((f) => f.filename),
-            first: { storage_key: files[0].storage_key, mime_type: files[0].mime_type },
+            first: { storage_key: files[0].storage_key, mime_type: files[0].mime_type, original_removed_at: files[0].original_removed_at },
           };
         }
       }

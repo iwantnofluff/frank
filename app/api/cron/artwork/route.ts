@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
-import { isCopy, withPreviews } from "@/lib/artwork-preview";
+import { isCopy, pathsToRemove } from "@/lib/artwork-preview";
 import { logLiveDates } from "@/lib/instagram/live-dates";
 import { deliverSlack } from "@/lib/slack/deliver";
 import { ROOT_DOMAIN } from "@/lib/tenant";
@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   const paths = (keys ?? []) as string[];
   let filesRemoved = 0;
   for (let i = 0; i < paths.length; i += 100) {
-    const { data, error: removeError } = await admin.storage.from("assets").remove(withPreviews(paths.slice(i, i + 100)));
+    const { data, error: removeError } = await admin.storage.from("assets").remove(pathsToRemove(paths.slice(i, i + 100)));
     // The rows are gone already; a file left behind is the known
     // storage-sweep gap, so it's logged rather than failing the run.
     if (removeError) console.error("Artwork file removal failed", removeError);

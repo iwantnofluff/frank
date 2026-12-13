@@ -13,18 +13,31 @@ const CHIP_PAD_X = 6;
 // A post's formats, each coloured by what it is (direct instruction, 3 Dec
 // 2026): Frank's green for video, rust for static, orange for a Story,
 // which can be either. In the tables' Format column and on the calendar.
-export function FormatChips({ ids, small = false, sizes }: { ids: string[]; small?: boolean; sizes?: FormatSizes | null }) {
+export function FormatChips({
+  ids,
+  small = false,
+  sizes,
+  wrap = false,
+}: {
+  ids: string[];
+  small?: boolean;
+  sizes?: FormatSizes | null;
+  // A chip longer than its line breaks onto the next as one pill, cut
+  // square where it breaks (the Board, direct instruction, 13 Dec 2026);
+  // one that fits moves down whole.
+  wrap?: boolean;
+}) {
   // A size other than the format's default, under its chip (direct
   // instruction, 9 Dec 2026: every field in the post's window is in the
   // table). Only those are saved, so the rest are at their default.
   const sized = !!sizes && ids.some((id) => sizes[id]);
   return (
-    <span className={`fmtchips${small ? " sm" : ""}${sized ? " sized" : ""}`}>
+    <span className={`fmtchips${small ? " sm" : ""}${sized ? " sized" : ""}${wrap ? " wrap" : ""}`}>
       {ids.map((id) => {
         const kind = formatKind(id);
         const chip = (
           <span key={id} className={`fmtchip ${kind}`} title={KIND_LABELS[kind]}>
-            {formatById(id)?.label ?? id}
+            {wrap ? <span>{formatById(id)?.label ?? id}</span> : (formatById(id)?.label ?? id)}
           </span>
         );
         const size = sizes?.[id];

@@ -14,6 +14,8 @@ export interface ThumbnailAsset {
   storage_key: string;
   filename: string;
   mime_type: string;
+  // Its original removed, its 400px copy kept (phase219).
+  original_removed_at?: string | null;
 }
 
 export interface ThumbnailVersion {
@@ -37,7 +39,7 @@ export function useThumbnailVersions(creativeId: string | null | undefined) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("thumbnail_versions")
-        .select("id, creative_id, version_no, created_at, asset:assets(id, storage_key, filename, mime_type)")
+        .select("id, creative_id, version_no, created_at, asset:assets(id, storage_key, filename, mime_type, original_removed_at)")
         .eq("creative_id", creativeId!)
         .order("version_no", { ascending: false });
       if (error) throw error;
@@ -58,7 +60,7 @@ export function useThumbnailsByCreative(creativeIds: string[]) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("thumbnail_versions")
-        .select("id, creative_id, version_no, created_at, asset:assets(id, storage_key, filename, mime_type)")
+        .select("id, creative_id, version_no, created_at, asset:assets(id, storage_key, filename, mime_type, original_removed_at)")
         .in("creative_id", creativeIds)
         .order("version_no", { ascending: false });
       if (error) throw error;

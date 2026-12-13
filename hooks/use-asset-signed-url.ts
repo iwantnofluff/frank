@@ -33,8 +33,10 @@ let flushTimer: ReturnType<typeof setTimeout> | null = null;
 // Up to three paths per key; well inside what one createSignedUrls takes.
 const BATCH_KEYS = 100;
 
+// Last, the 400px copy: all that's left once the original was removed
+// after the post went live (phase219).
 const choices = (key: string, size: Size) =>
-  size === "thumb" ? [thumbKey(key), previewKey(key), key] : [previewKey(key), key];
+  size === "thumb" ? [thumbKey(key), previewKey(key), key] : [previewKey(key), key, thumbKey(key)];
 
 async function signBatch(batch: Waiting[]) {
   const paths = [...new Set(batch.flatMap((w) => choices(w.key, w.size)))];

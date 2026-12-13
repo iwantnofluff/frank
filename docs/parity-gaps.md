@@ -8058,6 +8058,37 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A low-res copy kept when artwork is removed (1.168.11, phase219)
+
+Asked directly: removed artwork and no artwork looked the same in the Board, Calendar and Table. Rather than removing it all, a very low-res image stays, with a notice. Decided directly: keep the 400px copy made at upload, and say so on the post's page, in the hover and on the Board, Calendar and Table.
+
+**What changed:**
+- **What's kept:** removing a post's artwork (7 days, or the client's own days, after it went live; or Remove Now) keeps each image's 400px copy (`.thumb`), its asset row and its place in its version and carousel. Only the original and its 1080px copy go, and the asset is marked `assets.original_removed_at`. `strip_creative_artwork` returns kept images as `original:<key>`, which the routes remove as the original and its 1080px copy only (`pathsToRemove`). `creative_has_artwork` no longer counts a kept copy, so a post isn't picked up again.
+- **Showing it:** wherever the picture showed, the 400px copy shows, as the last thing tried after the 1080px copy and the original: in the app, on the post page's first load and on review links.
+- **The notice:**
+  - On the post's page: "Original removed on 13 Dec, 7 days after going live. This is a low-res copy.", over the picture.
+  - In the hover: "Original removed after going live · low-res copy".
+  - On the small phones of the Board, Calendar and Table: a clock badge, with that as its tooltip.
+  - On review links: none, as decided.
+- **Nothing kept:** a post whose artwork went with nothing kept shows the "No artwork yet" picture struck through ("Artwork removed after the post went live"). That covers videos, GIFs, SVGs, images from before 2 Nov 2026, anything used elsewhere, and every post removed before this. It never looks like "No artwork yet".
+- **Off once the original's gone:** the thumbnail download, and the AI checks ("The original artwork was removed after the post went live. Upload it again to check it.").
+
+**Known gaps:** posts already removed can't get a copy back, as their files are gone. A video keeps nothing; its chosen thumbnail image keeps its copy, though no video poster shows it in the small phones yet. A carousel whose slides were partly kept shows only the kept ones, the rest as empty slides. A post that's re-uploaded after removal still carries `artwork_removed_at`, as before; the low-res marks read each image's own `original_removed_at`, so a new upload shows as full.
+
+**Verified**: on staging, phase219 rehearsed in a rolled-back transaction, then applied, and `assets.original_removed_at` selected. The new spec `artwork-low-res` removes a live carousel's artwork through `/api/creatives/remove-artwork` as an Admin. Its slide with a copy was kept and marked, its slide without one went, `creative_has_artwork` was false, and only `one.png.thumb` was left in storage. The post's page then showed that copy with its note, an AI check refused with its reason, the Table and Board showed the badge, and the hover its note. With nothing kept, the Board's phone was struck through. Screenshots of each matched. A unit test covers which files a removal deletes. 189 specs on artwork, removal, thumbnails, the post page, review links and the AI checks pass, as do the unit tests (406).
+
+## The Board's and Calendar's pictures in the Table's phone (1.168.11)
+
+Asked directly: a post's picture on a Board card and in the Calendar is now the Table's small phone (`.artmini`, through `PostThumb`), the picture its full height, where it was a cropped square. Other Content's is its small iPad, as in the Table. It's 72px tall on a Board card (was a 44px square) and 44px in the Calendar (was 30px). An empty one shows the "No artwork yet" picture on the Board too, as the Calendar and Table already did.
+
+**Verified**: with a 1080×1920 image, a Board card's phone measured 40.5×72 and the Calendar's 24.75×44, both showing the whole height. A post without artwork showed the empty phone with its icon in both. `project-board`, `project-calendar`, `continuous-calendar` and `thumbnails` pass (38).
+
+## A Board card's post types as pills (1.168.11)
+
+Asked directly, then made clear: the pills asked for on the Board were a card's post types ("Instagram Carousel"), not its statuses. A card's post types are now the Table's coloured pills (`FormatChips`, `wrap`), on their own line under its date, where they were grey words after it. A pill that fits its line moves down whole; one longer than a line wraps as one pill, its first line ending square and its next starting square, as suggested. The status pills made first (1.168.9) stay, pending a word on whether they're wanted.
+
+**Verified**: screenshots of cards with "LinkedIn Carousel (Document)" and "Instagram Post", and "Instagram Carousel" and "LinkedIn Carousel (Document)". The short pills sat whole, and the long one wrapped as one pill, square where it broke. `project-board` now checks a card's post types are pills. `project-calendar`, `continuous-calendar` and `table-columns` pass (39 with it). The Table's and Calendar's pills are unchanged (`wrap` is off there).
+
 ## A Board status centred, and wider columns (1.168.10)
 
 Asked directly:

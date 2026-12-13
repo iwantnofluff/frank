@@ -124,7 +124,7 @@ export function ContinuousCalendarGrid({
                     {/* No colour bar before the name (direct instruction, 13
                         Dec 2026): the status pill below says the stage. */}
                     {/* Every post's, grey with none yet (13 Dec 2026). */}
-                    <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} emptyIcon={!!artwork} />
+                    <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} emptyIcon={!!artwork} format={c.format} sizes={c.sizes} removed={!!c.artwork_removed_at} />
                     <span className="ebody">
                       <span className="et">{c.name}</span>
                       {/* Its formats, coloured (direct instruction). */}

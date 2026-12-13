@@ -32,6 +32,16 @@ export function withPreviews(paths: string[]): string[] {
   return paths.flatMap((p) => [p, previewKey(p), thumbKey(p)]);
 }
 
+// The files a post's artwork removal frees (strip_creative_artwork): a key
+// on its own, the original and every copy; 'original:<key>', an image whose
+// 400px copy is kept (phase219), only the original and its 1080px copy.
+export const KEEP_SMALL_PREFIX = "original:";
+export function pathsToRemove(keys: string[]): string[] {
+  return keys.flatMap((k) =>
+    k.startsWith(KEEP_SMALL_PREFIX) ? [k.slice(KEEP_SMALL_PREFIX.length), previewKey(k.slice(KEEP_SMALL_PREFIX.length))] : withPreviews([k]),
+  );
+}
+
 // A copy's name, not an original's: for counting the files a removal took.
 export function isCopy(name: string): boolean {
   return name.endsWith(PREVIEW_SUFFIX) || name.endsWith(THUMB_SUFFIX);

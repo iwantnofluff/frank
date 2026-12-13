@@ -1815,7 +1815,7 @@ export function ContinuousCalendarTable({
                                     // None yet: the small device, empty, above its
                                     // Add (13 Dec 2026); a words-only post has none.
                                     exp.artwork ? (
-                                      <EmptyArtworkCell format={c.format} sizes={c.sizes}>
+                                      <EmptyArtworkCell format={c.format} sizes={c.sizes} removed={!!c.artwork_removed_at}>
                                         <span className="artadds">
                                           <MissingContent expected={!c.artwork_removed_at} {...fill(c, "artwork")} />
                                           {addThumb}

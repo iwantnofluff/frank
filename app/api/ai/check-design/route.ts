@@ -84,6 +84,10 @@ export async function POST(request: Request) {
   const isVideo = allSlides.length === 1 && allSlides[0].asset.mime_type.startsWith("video/");
   const slides = allSlides.filter((s) => s.asset.mime_type.startsWith("image/")).slice(0, MAX_SLIDES);
   if (!slides.length && !isVideo) return NextResponse.json({ error: "Upload the artwork first, then check it." }, { status: 400 });
+  // Only a low-res copy left once its original was removed (phase219):
+  // not enough to check.
+  if (allSlides.some((s) => s.asset.original_removed_at))
+    return NextResponse.json({ error: "The original artwork was removed after the post went live. Upload it again to check it." }, { status: 400 });
 
   const noun = frameLimits(postFormats({ format: post.format, formats: post.formats }))?.noun ?? "Image";
   const clientId = (post.projects as unknown as { client_id: string } | null)?.client_id ?? null;

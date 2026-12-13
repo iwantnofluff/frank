@@ -83,6 +83,10 @@ export async function POST(request: Request) {
     ? Math.min(Math.max(post.slide_count ?? frames.min, frames.min, slides.length), frames.max)
     : 1;
   if (!slides.length) return NextResponse.json({ error: "Upload the artwork first, then check it." }, { status: 400 });
+  // Only a low-res copy left once its original was removed (phase219):
+  // not enough to check.
+  if (slides.some((s) => s.asset.original_removed_at))
+    return NextResponse.json({ error: "The original artwork was removed after the post went live. Upload it again to check it." }, { status: 400 });
   if (count === 1 && slides.length === 1 && slides[0].asset.mime_type.startsWith("video/")) {
     return checkVideo(supabase, user.id, {
       agencyId: post.agency_id,

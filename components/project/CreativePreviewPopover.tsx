@@ -15,6 +15,7 @@ import { useProject } from "@/hooks/use-project";
 import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
 import { useClientInstagramFeed, useInstagramConnections } from "@/hooks/use-instagram";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
+import { LowResNote } from "@/components/creative-review/LowRes";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
 
 // The iPad's screen in the preview, a fixed size as on the Review page:
@@ -166,6 +167,8 @@ export function CreativePreviewPopover({
           title={creative.artwork_removed_at ? "Artwork removed" : undefined}
         />
       )}
+      {/* Its original removed, a low-res copy kept (phase219). */}
+      {art?.original_removed_at && <LowResNote text="Original removed after going live · low-res copy" />}
     </>
   );
   const published = creative.published_at ? (

@@ -1,7 +1,7 @@
 import { QueryClient, dehydrate } from "@tanstack/react-query";
 import { SeedQueries } from "@/components/ui/SeedQueries";
 import { createClient } from "@/lib/supabase/server";
-import { previewKey } from "@/lib/artwork-preview";
+import { previewKey, thumbKey } from "@/lib/artwork-preview";
 import { CREATIVE_SELECT, CREATIVE_VERSIONS_SELECT, versionSlides, type CreativeVersionRow } from "@/lib/creative-queries";
 import { CreativeReviewPage } from "./CreativeReviewPage";
 
@@ -33,10 +33,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       // its original otherwise, under the key the page reads (useArtworkUrl).
       const { data: signed } = await supabase.storage
         .from("assets")
-        .createSignedUrls([...keys.map(previewKey), ...keys], 3600);
+        .createSignedUrls([...keys.map(previewKey), ...keys, ...keys.map(thumbKey)], 3600);
       const ok = new Map((signed ?? []).filter((s) => s.path && s.signedUrl && !s.error).map((s) => [s.path!, s.signedUrl]));
       for (const key of keys) {
-        const url = ok.get(previewKey(key)) ?? ok.get(key);
+        // Last, the 400px copy kept once the original was removed (phase219).
+        const url = ok.get(previewKey(key)) ?? ok.get(key) ?? ok.get(thumbKey(key));
         if (url) queryClient.setQueryData(["artwork-url", key], url);
       }
     }

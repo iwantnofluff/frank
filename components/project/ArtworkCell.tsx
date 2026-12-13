@@ -1,5 +1,6 @@
 "use client";
 
+import { LowResBadge, RemovedArtIcon } from "@/components/creative-review/LowRes";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
 import { useArtworkThumbUrl } from "@/hooks/use-asset-signed-url";
@@ -44,11 +45,14 @@ export function ArtworkCell({
   const video = !thumbnail && artwork.first.mime_type.startsWith("video/");
   // The small copy (lib/artwork-preview.ts): the cell is a few dozen pixels.
   const { data: url } = useArtworkThumbUrl(shown.storage_key);
+  // Its original removed, the small copy kept (phase219).
+  const lowRes = !!shown.original_removed_at;
   return (
     <span className="artcell">
       {/* Its version, as Caption/Copy's (direct instruction). */}
       <span className="cc-v">V{artwork.versionNo}</span>
-      <span className={`artmini${tablet ? ` tablet${fill}` : ""}`} aria-hidden="true" style={{ aspectRatio: String(ratio) }}>
+      <span className={`artmini${tablet ? ` tablet${fill}` : ""}`} style={{ aspectRatio: String(ratio) }}>
+        {lowRes && <LowResBadge />}
         {url &&
           (video ? (
             <video src={`${url}#t=0.1`} muted playsInline preload="metadata" />
@@ -79,15 +83,31 @@ export function ArtworkCell({
 // The same cell with no artwork yet (direct instruction, 13 Dec 2026): the
 // small device, empty and grey, in the post's shape, its Add buttons under
 // it; hovering opens the preview's empty phone ("No artwork yet").
-export function EmptyArtworkCell({ format, sizes, children }: { format?: string | null; sizes?: FormatSizes | null; children?: React.ReactNode }) {
+export function EmptyArtworkCell({
+  format,
+  sizes,
+  removed = false,
+  children,
+}: {
+  format?: string | null;
+  sizes?: FormatSizes | null;
+  // Removed after the post went live, nothing kept (phase219): struck
+  // through, never "No artwork yet".
+  removed?: boolean;
+  children?: React.ReactNode;
+}) {
   const tablet = postTemplate(format).device === "tablet";
   const portrait = tablet && tabletOrientation(format, postSize(format, sizes), null) === "portrait";
   const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
   return (
     <span className="artcell artcell-empty">
       {/* The "No artwork yet" picture, small, in it (13 Dec 2026). */}
-      <span className={`artmini artmini-none${tablet ? " tablet" : ""}`} aria-hidden="true" style={{ aspectRatio: String(ratio) }}>
-        <NoArtIcon />
+      <span
+        className={`artmini artmini-none${tablet ? " tablet" : ""}`}
+        title={removed ? "Artwork removed after the post went live" : undefined}
+        style={{ aspectRatio: String(ratio) }}
+      >
+        {removed ? <RemovedArtIcon /> : <NoArtIcon />}
       </span>
       {children}
     </span>
