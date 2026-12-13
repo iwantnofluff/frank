@@ -412,7 +412,8 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
                 className={v ? `an-vs-${v}` : undefined}
                 title={v === "better" ? `Better than ${label}` : v === "worse" ? `Worse than ${label}` : v === "same" ? `About the same as ${label}` : undefined}
               >
-                {label} {fmt(theirs)}
+                <span>{label}</span>
+                <b>{fmt(theirs)}</b>
               </span>
             );
           })}

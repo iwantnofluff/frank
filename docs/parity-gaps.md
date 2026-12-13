@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Analytics' comparisons at the foot of each card (1.168.17)
+
+Asked directly: the comparison figures separated out a little, in the same box, under a line, so they're all aligned. They now sit at the foot of each card, under a faint line, one row each: "All" on the left and its figure on the right, green, red or grey as before. A row of cards is one height, so the lines and rows line up across it, whatever's above them. Also fixed: 1.168.16 carried the comparison styles twice, from an edit run twice; there's one copy now.
+
+**Verified**: screenshots of the Speed row (one card with a second line of description, the rest without) and the Quality row: the lines and the All and Content team rows level across the cards. `analytics` passes (5).
+
 ## Analytics: a pick set against everyone, and a person against their team (1.168.16)
 
 Asked directly: when a person, client or project is picked in Analytics, see their numbers against the average, and a person's against their team (e.g. Harshul against the Content team).

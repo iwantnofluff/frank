@@ -187,13 +187,13 @@ test("a person's numbers set against everyone's and their team's", async ({ page
     await expect(stat.locator(".an-vs")).toHaveCount(0);
     await page.getByLabel("Person", { exact: true }).selectOption({ label: "E2E Staff" });
     await expect(stat.locator(".n")).toHaveText("2.0 days");
-    await expect(stat.locator(".an-vs")).toHaveText(/All 6\.0 days\s*Content team 4\.0 days/);
+    await expect(stat.locator(".an-vs")).toHaveText(/All\s*6\.0 days\s*Content team\s*4\.0 days/);
     await expect(stat.locator(".an-vs-better")).toHaveCount(2);
     await page.getByLabel("Person", { exact: true }).selectOption({ label: "Desi Design" });
     await expect(stat.locator(".n")).toHaveText("10 days");
     // Slower than everyone; the only one in Design, so about the same.
-    await expect(stat.locator(".an-vs-worse")).toHaveText("All 6.0 days");
-    await expect(stat.locator(".an-vs-same")).toHaveText("Design team 10 days");
+    await expect(stat.locator(".an-vs-worse")).toHaveText(/All\s*6\.0 days/);
+    await expect(stat.locator(".an-vs-same")).toHaveText(/Design team\s*10 days/);
   } finally {
     for (const id of people) {
       await admin.from("memberships").delete().eq("user_id", id);
