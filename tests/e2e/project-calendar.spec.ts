@@ -665,13 +665,14 @@ test("project calendar — back from a post, the table is on the view it was on"
 // Today after Calendar, and only once moved off the current month (direct
 // instruction, 3 Dec 2026): on it, Today would do nothing. Table and Calendar (Week went, Table
 // is the old Month) never move, whatever's picked or shown.
-test("project calendar — Table, Calendar and Board, never moving; Today only away from this month", async ({ page, frank }) => {
+test("project calendar — Table, Board and Calendar, never moving; Today only away from this month", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty");
   const bar = page.locator(".calbar");
-  // Board, the team's (decided directly, 12 Dec 2026).
-  await expect(bar.locator(".seg2 button")).toHaveText(["Table", "Calendar", "Board"]);
+  // Board, the team's (decided directly, 12 Dec 2026), before Calendar
+  // (direct instruction, 13 Dec 2026).
+  await expect(bar.locator(".seg2 button")).toHaveText(["Table", "Board", "Calendar"]);
   await expect(bar.locator(".seg2 button[aria-pressed=true]")).toHaveText("Table");
   const today = bar.getByRole("button", { name: "Today", exact: true });
   const month = page.locator(".calmonth");

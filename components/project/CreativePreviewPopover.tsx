@@ -209,8 +209,9 @@ export function CreativePreviewPopover({
           <PlatformPost
             format={creative.format}
             frame="card"
-            accountName={handle ?? project?.clients?.name ?? "Client"}
-            avatarUrl={igPicture ?? clientLogoUrl ?? null}
+            accountName={project?.clients?.name ?? "Client"}
+            avatarUrl={clientLogoUrl ?? null}
+            instagram={handle ? { username: handle, pictureUrl: igPicture } : null}
             media={media}
             // A carousel's dots, as Instagram shows one in the feed.
             slideCount={fetched ? versionSlides(versions?.[0]).length : undefined}

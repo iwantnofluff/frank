@@ -74,6 +74,8 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   // (direct instruction, 13 Dec 2026); nothing on a post with none.
   await expect(col(2).locator(".board-card", { hasText: "Board Production" }).locator(".cmtcount")).toHaveAttribute("aria-label", "2 comments");
   await expect(col(1).locator(".board-card", { hasText: "Board Concept" }).locator(".cmtcount")).toHaveCount(0);
+  // Its statuses as pills, as elsewhere (direct instruction, 13 Dec 2026).
+  await expect(col(2).locator(".board-sth .stg").first()).toBeVisible();
   // Pointing at a card with artwork shows it in its phone, as the table's
   // Creative column does (direct instruction, 12 Dec 2026); one without,
   // nothing.

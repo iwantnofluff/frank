@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.9",
+    date: "2026-12-13",
+    title: "Clearer Board, LinkedIn as LinkedIn",
+    changes: [
+      "The view switch reads Table, Board, Calendar.",
+      "The Board's statuses show as pills, with faint lines between them.",
+      "Post names are bold in the Table and Calendar.",
+      "LinkedIn and Facebook posts show the client's name, with LinkedIn's logo round; only Instagram posts use the Instagram handle.",
+    ],
+  },
+  {
     version: "1.168.8",
     date: "2026-12-13",
     title: "Posts as Instagram shows them",

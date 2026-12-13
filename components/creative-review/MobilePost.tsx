@@ -28,6 +28,7 @@ export function MobilePost({
   fields,
   accountName,
   avatarUrl,
+  instagram,
   media,
   caption,
   copy,
@@ -54,6 +55,8 @@ export function MobilePost({
   fields: Record<string, string> | null | undefined;
   accountName: string;
   avatarUrl: string | null;
+  // The connected Instagram's handle and picture, for an Instagram post.
+  instagram?: { username: string; pictureUrl: string | null } | null;
   // The artwork, its slides or its video, as on the computer.
   media: ReactNode;
   caption: string | null;
@@ -96,6 +99,7 @@ export function MobilePost({
           frame="card"
           accountName={accountName}
           avatarUrl={avatarUrl}
+          instagram={instagram}
           media={media}
           fields={fields}
           fallback={copy}

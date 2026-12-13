@@ -8058,6 +8058,29 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Board statuses as pills, faint lines between them; bold names (1.168.9)
+
+Asked directly:
+- **The Board's statuses as pills:** a status's heading in a Board column is now its pill, as the Table and Calendar show a post's status (`.stg`, in its stage's colour), with its count at the right. Before, it was small grey capitals. A long one wraps onto two lines as one pill: the first line ends square and the second starts square, rounded only at its real ends (`box-decoration-break: slice`), as suggested.
+- **Faint lines:** a faint line now sits between one status and the next, and after any cards above the first.
+- **Bold names:** a post's name in the Table (Post Name) and the Calendar is bold, as on a Board card (600, from 400 and 500).
+
+**Verified**: screenshots of the Board with two statuses filled and the rest empty showed the pills and the lines. With a column squeezed to 150px, "2a. In Progress (Content)" wrapped as one pill, square where it broke. Screenshots of the Table and Calendar showed the names bold. `project-board` now checks a status is a pill. 81 specs for the Board, Table and Calendar pass.
+
+## LinkedIn under the client's name, its logo round (1.168.9)
+
+Reported directly, with a LinkedIn post beside Frank's: once a client's Instagram was connected (1.168.8), its LinkedIn posts showed the Instagram handle ("nofluff.in"). Now only an Instagram post or ad (`ig_` and `meta_` formats) shows the handle and picture; LinkedIn, Facebook and every other platform show the client's name and logo. The choice is made in `PlatformPost` from the post's format (an `instagram` prop beside the name and logo), not by each screen.
+
+Also asked: LinkedIn's logo is round, as LinkedIn shows a page's, where it was square (`.ig-av.li`, was `.sq`). Its name is larger than the post's words (16px against 14.2px), as on LinkedIn, where Instagram's handle stays the caption's size.
+
+**Verified**: in the hover, with an Instagram connection seeded, a LinkedIn post showed "E2E Test Client" with a round logo (50%), its name 16px over 14.2px words; as an Instagram post, the same post showed "e2e_brand". An uploaded logo is round by the same rule. 145 specs across every one showing a post or Instagram pass. Three timed out under load and passed once the test app was restarted.
+
+## Board before Calendar (1.168.9)
+
+Asked directly: a project's view switch now reads Table, Board, Calendar, where it read Table, Calendar, Board, in both kinds of project. A client still sees Table and Calendar, as Board is the team's.
+
+**Verified**: `project-calendar` now checks the order. Its baseline was regenerated after its diff showed only the two buttons swapped. `project-board` passes.
+
 ## Posts as Instagram shows them: time, icons, handle, ads and carousel dots (1.168.8)
 
 Asked directly, with screenshots of a Reel and an ad in Instagram's app:

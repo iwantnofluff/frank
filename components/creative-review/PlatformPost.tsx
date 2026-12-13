@@ -18,8 +18,9 @@ import { safeZoneKind, type SafeZoneKind } from "@/lib/safe-zones";
 export function PlatformPost({
   format,
   frame,
-  accountName,
-  avatarUrl,
+  accountName: clientName,
+  avatarUrl: clientAvatarUrl,
+  instagram,
   media,
   fields,
   captionNode,
@@ -34,8 +35,14 @@ export function PlatformPost({
   // In the phone on a computer, or the phone's own card (where a Story is
   // drawn as a post, as before).
   frame: "phone" | "card";
+  // The client's name and logo.
   accountName: string;
   avatarUrl: string | null;
+  // The client's connected Instagram: its handle and picture, shown on an
+  // Instagram post or ad in place of the name and logo (direct
+  // instruction, 13 Dec 2026), and nowhere else; LinkedIn and Facebook
+  // show the client's own name.
+  instagram?: { username: string; pictureUrl: string | null } | null;
   media: ReactNode;
   // The copy version's fields.
   fields: Record<string, string> | null | undefined;
@@ -59,6 +66,9 @@ export function PlatformPost({
   slideCount?: number;
 }) {
   const t = postTemplate(format);
+  const onInstagram = !!instagram && /^(ig|meta)_/.test(format ?? "");
+  const accountName = onInstagram ? instagram!.username : clientName;
+  const avatarUrl = (onInstagram ? instagram!.pictureUrl : null) ?? clientAvatarUrl;
   const story = t.story && frame === "phone";
   const formatKind = safeZones && frame === "phone" ? safeZoneKind(format) : null;
   const zoneKinds: SafeZoneKind[] = [
@@ -77,7 +87,7 @@ export function PlatformPost({
   const cta = fields?.cta?.trim() || DEFAULT_CTA;
 
   const avatar = (
-    <div className={`ig-av${t.platform === "linkedin" ? " sq" : t.platform === "facebook" ? " plain" : ""}`}>
+    <div className={`ig-av${t.platform === "linkedin" ? " li" : t.platform === "facebook" ? " plain" : ""}`}>
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- Instagram's or storage's short-lived URL
         <img src={avatarUrl} alt="" />

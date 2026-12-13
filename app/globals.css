@@ -1701,7 +1701,8 @@ body.lightrail .search input::placeholder {
 
 .pname {
   font-size: var(--d-fs);
-  font-weight: 400;
+  /* Bold, as a Board card's name (direct instruction, 13 Dec 2026). */
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2674,23 +2675,44 @@ input[type="checkbox"]:disabled::after {
   padding: 2px 0 4px;
   transition: background-color var(--dur-fast) var(--ease-std);
 }
+/* A faint line between one status and the next, and after any cards
+   above the first (direct instruction, 13 Dec 2026). */
+.board-b > * + .board-st {
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  padding-top: 8px;
+}
 .board-st.over {
   background: color-mix(in srgb, var(--action) 10%, transparent);
 }
 .board-sth {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   padding: 6px 4px 0;
   font-size: 10.7px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--muted);
 }
-.board-sth span {
+.board-sth > span:last-child {
   margin-left: auto;
   padding-left: 8px;
   font-variant-numeric: tabular-nums;
+  line-height: 18px;
+}
+/* A status as its pill elsewhere (direct instruction, 13 Dec 2026). A
+   long one wraps, its pieces cut square where the line breaks, so the
+   two lines read as one pill. */
+.board-sth .stg {
+  display: inline;
+  white-space: normal;
+  line-height: 18px;
+  padding: 2px 6px;
+  box-decoration-break: slice;
+  -webkit-box-decoration-break: slice;
+}
+.board-sth .stg-w {
+  min-width: 0;
 }
 .board-none {
   margin: 8px 4px;
@@ -2932,7 +2954,8 @@ input[type="checkbox"]:disabled::after {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: 500;
+  /* Bold, as a Board card's name (direct instruction, 13 Dec 2026). */
+  font-weight: 600;
   display: block;
   color: var(--ink);
 }
@@ -5343,17 +5366,14 @@ select.sort:hover {
 /* A post as its own platform shows it (PlatformPost, decided directly).
    Facebook and LinkedIn share Instagram's shell (.ig, .ig-h, .ig-media)
    so the artwork, its pins and players behave the same in every look. */
-.ig-av.sq,
-.ig-av.sq i,
-.ig-av.sq img {
-  border-radius: 4px;
-}
-.ig-av.sq,
+/* LinkedIn's: round, as LinkedIn shows a page's logo (direct instruction,
+   13 Dec 2026; it was square). */
+.ig-av.li,
 .ig-av.plain {
   background: none;
   padding: 0;
 }
-.ig-av.sq {
+.ig-av.li {
   width: 40px;
   height: 40px;
 }
@@ -5373,6 +5393,11 @@ select.sort:hover {
 .ig.li .ig-h {
   border-bottom: 0;
   align-items: flex-start;
+}
+/* LinkedIn's name larger than the post's words, as LinkedIn has it;
+   Instagram's is the caption's size (direct instruction, 13 Dec 2026). */
+.ig.li .ig-h b {
+  font-size: 16px;
 }
 .ig.li .ig-h .loc + .loc {
   margin-top: 1px;

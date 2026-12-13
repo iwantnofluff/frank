@@ -1227,14 +1227,15 @@ export function ProjectCalendarTable({
           <button type="button" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")}>
             Table
           </button>
-          <button type="button" aria-pressed={viewMode === "calendar"} onClick={() => setViewMode("calendar")}>
-            Calendar
-          </button>
+          {/* Board before Calendar (direct instruction, 13 Dec 2026). */}
           {isStaff && (
             <button type="button" aria-pressed={viewMode === "board"} onClick={() => setViewMode("board")}>
               Board
             </button>
           )}
+          <button type="button" aria-pressed={viewMode === "calendar"} onClick={() => setViewMode("calendar")}>
+            Calendar
+          </button>
         </div>
         {/* After Calendar (direct instruction, 3 Dec 2026), and only once
             moved off the current month: there, it would do nothing. */}

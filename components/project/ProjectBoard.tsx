@@ -157,7 +157,13 @@ export function ProjectBoard({
                 return (
                   <div key={o.id} className={`board-st${over === key ? " over" : ""}`} {...target(key, o.text)}>
                     <div className="board-sth">
-                      {o.text}
+                      {/* As its pill elsewhere (direct instruction, 13 Dec
+                          2026). */}
+                      <span className="stg-w">
+                        <span className="stg" style={{ background: stageColor(stage, null) }}>
+                          {o.text}
+                        </span>
+                      </span>
                       <span>{mine.length}</span>
                     </div>
                     {mine.map((i) => card(i, true))}

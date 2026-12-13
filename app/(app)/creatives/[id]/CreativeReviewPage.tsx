@@ -637,7 +637,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
     ? { href: `/projects/${creative.project_id}/concepts?stage=table`, label: "Concept Generator" }
     : { href: `/projects/${creative.project_id}?post=${creative.id}`, label: creative.projects?.name ?? "Project" };
   const isVideoPost = hasVideoFormat(postFormats(creative));
-  const accountName = igProfile?.username ?? clientName;
+  // The client's name and logo; an Instagram post shows its connected
+  // handle and picture instead (PlatformPost).
+  const accountName = clientName;
   const caption = activeCopyVersion?.fields?.caption;
   // Formats with no copy of their own (Print, a website banner): just the asset.
   const noCopyFormat = postFormats(creative).length > 0 && copyFieldsFor(postFormats(creative)).length === 0;
@@ -909,7 +911,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
         onShowFormat={setViewFormat}
         fields={activeCopyVersion?.fields}
         accountName={accountName}
-        avatarUrl={igProfile?.pictureUrl ?? clientLogoUrl ?? null}
+        avatarUrl={clientLogoUrl ?? null}
+        instagram={igProfile}
         media={media}
         caption={caption || null}
         copy={
@@ -1328,9 +1331,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
                 safeZones={isStaff && expanded && safeZonesOn}
                 feedCrop={isStaff && expanded && feedCropOn}
                 accountName={accountName}
-                // The connected Instagram's own picture, else the client's
-                // logo (direct instruction), else the ring.
-                avatarUrl={igProfile?.pictureUrl ?? clientLogoUrl ?? null}
+                // The client's logo (direct instruction), else the ring; an
+                // Instagram post, the connected account's own picture.
+                avatarUrl={clientLogoUrl ?? null}
+                instagram={igProfile}
                 media={media}
                 // A Meta ad's variants, picked in Versions (VariantSelects).
                 fields={variantFields(activeCopyVersion?.fields, captionVariant, headlineVariant)}
