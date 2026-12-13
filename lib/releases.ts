@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.12",
+    date: "2026-12-13",
+    title: "Board previews for every post",
+    changes: ["Pointing at a Board card with no artwork yet opens its preview too."],
+  },
+  {
     version: "1.168.11",
     date: "2026-12-13",
     title: "Low-res artwork kept, and a clearer Board",

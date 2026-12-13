@@ -23,9 +23,9 @@ import { FormatChips } from "@/components/project/FormatChips";
 // it's given one, so that column takes no cards and its own don't move.
 // Only the stages the status filter shows have a column, and a status
 // whose posts the filter hides (Cancel, unless Show Hidden) has no heading
-// (direct instruction, 12 Dec 2026). Clicking a card opens it as its row does; pointing at one with artwork
+// (direct instruction, 12 Dec 2026). Clicking a card opens it as its row does; pointing at one
 // shows it in its phone, as the table's Creative column does (direct
-// instruction, 12 Dec 2026).
+// instruction, 12 Dec 2026), the empty phone with no artwork yet (13 Dec).
 
 type Item = { c: CreativeListRow; dt: Date | null };
 
@@ -231,8 +231,10 @@ function BoardCard({
       }}
       onDragEnd={onDragEnd}
       onClick={onOpen}
-      onMouseEnter={artwork ? (e) => onHover(e.currentTarget) : undefined}
-      onMouseLeave={artwork ? onHoverEnd : undefined}
+      // Every card, with artwork or not, as the Calendar's (reported
+      // directly, 13 Dec 2026: one without showed nothing).
+      onMouseEnter={(e) => onHover(e.currentTarget)}
+      onMouseLeave={onHoverEnd}
       title={movable ? "Open it, or drag it to another stage" : undefined}
     >
       <PostThumb className="board-art" artwork={artwork} thumbnail={thumbnail} emptyIcon={artworkKnown} format={c.format} sizes={c.sizes} removed={!!c.artwork_removed_at} />

@@ -81,7 +81,7 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(col(2).locator(".board-card", { hasText: "Board Production" }).locator(".fmtchip")).not.toHaveCount(0);
   // Pointing at a card with artwork shows it in its phone, as the table's
   // Creative column does (direct instruction, 12 Dec 2026); one without,
-  // nothing.
+  // the empty phone (reported directly, 13 Dec 2026: it showed nothing).
   // Once its artwork has loaded.
   const withArt = board.locator(".board-card", { hasText: "Board Production" });
   await expect(withArt.locator(".board-art img")).toBeVisible({ timeout: 20_000 });
@@ -92,9 +92,12 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   }).toPass({ timeout: 20_000 });
   await page.mouse.move(5, 500);
   await expect(page.locator(".evpop.on")).toHaveCount(0);
-  await board.locator(".board-card", { hasText: "Board Concept" }).hover();
-  await page.waitForTimeout(600);
-  await expect(page.locator(".evpop.on")).toHaveCount(0);
+  await expect(async () => {
+    await page.mouse.move(5, 500);
+    await board.locator(".board-card", { hasText: "Board Concept" }).hover();
+    await expect(page.locator(".evpop.on")).toContainText("No artwork yet", { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await page.mouse.move(5, 500);
   // A post past its planned date and not live is late: its card's edge
   // and date in red (direct instruction, 13 Dec 2026); no team names.
   const lateId = await frank.createCreativeAtStage(4, "Board Late");

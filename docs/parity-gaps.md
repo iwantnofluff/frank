@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A Board card without artwork opens its hover (1.168.12)
+
+Reported directly: pointing at a Board card with no artwork opened nothing. Every card now opens the hover, as in the Calendar and Table; one without artwork shows its empty phone, "No artwork yet". Also asked: the arrows and fades tried at the Board's edges, to say it scrolls sideways, were taken out before release; they didn't look good.
+
+**Verified**: `project-board` now points at a card without artwork and sees the hover's "No artwork yet" (it checked for no hover before). `project-board` and `project-calendar` pass (26).
+
 ## A low-res copy kept when artwork is removed (1.168.11, phase219)
 
 Asked directly: removed artwork and no artwork looked the same in the Board, Calendar and Table. Rather than removing it all, a very low-res image stays, with a notice. Decided directly: keep the 400px copy made at upload, and say so on the post's page, in the hover and on the Board, Calendar and Table.
