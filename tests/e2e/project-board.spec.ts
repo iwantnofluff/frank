@@ -140,9 +140,12 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   // instruction, 12 Dec 2026), and a new tab starts on Table.
   await board.locator(".board-card", { hasText: "Board Production" }).click();
   await page.waitForURL(`**/creatives/${production}`);
-  await page.goBack();
+  // By the post's own way back: the Board, its card lit light blue, as a
+  // table row is (direct instruction, 13 Dec 2026).
+  await page.locator('a[href*="?post="]').first().click();
   await expect(page.getByRole("button", { name: "Board", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
   await expect(page.locator(".board")).toBeVisible();
+  await expect(board.locator(".board-card", { hasText: "Board Production" })).toHaveClass(/rowflash/, { timeout: 20_000 });
   const fresh = await page.context().newPage();
   await fresh.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(fresh.getByRole("button", { name: "Table", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });

@@ -18452,6 +18452,22 @@ tr.rowflash > td,
 .mproj-card.rowflash {
   animation: rowflash 2.4s var(--ease-std);
 }
+/* A Board's card, the same light blue (13 Dec 2026), its edge lit with it
+   rather than a bar down its side. */
+@keyframes cardflash {
+  0%,
+  45% {
+    background-color: var(--action-soft);
+    border-color: var(--action);
+  }
+  100% {
+    background-color: var(--surface);
+    border-color: var(--line);
+  }
+}
+.board-card.rowflash {
+  animation: cardflash 2.4s var(--ease-std);
+}
 tr.rowflash > td + td {
   animation-name: rowflash-cell;
 }

@@ -203,6 +203,9 @@ function BoardCard({
       type="button"
       className={`board-card${dragging ? " dragging" : ""}${c.archived_at ? " archived" : ""}${late ? " late" : ""}`}
       draggable={movable}
+      // Back from its post, found and lit as a table row is (useFocusRow;
+      // direct instruction, 13 Dec 2026).
+      data-post={c.id}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", c.id);

@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The Board's card lit on coming back (1.168.3)
+
+Asked directly: on the Board, a post clicked, then on coming back, its card flashes light blue as a table row does. Coming back by the post page's way back (its project link, `?post=`), the project opens on the Board as left, and the card is found (`data-post`, `useFocusRow`), brought into view and lit for 2.4 seconds: its background in the light blue (`--action-soft`) and its edge in the action blue, fading to its own (`cardflash`, a card's version of the rows' `rowflash`). As with the table, the browser's own back button doesn't light it.
+
+**Verified**: in the app, a card opened from the Board and come back to by the post's link was lit, the background `rgba(0, 123, 255, 0.08)` and the edge `rgb(0, 123, 255)` mid-flash, on a screenshot too. `project-board` now comes back that way and checks the card lights. It passes with `project-calendar` (26).
+
 ## An empty phone for posts with no creative, in the Table and Calendar (1.168.2)
 
 Asked directly: on the Table and Calendar, the phone that pops up on hover, as for a post with a creative, and with none the grey empty one with its words; the icon in the cells too.
