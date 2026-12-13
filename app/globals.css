@@ -2046,6 +2046,9 @@ body.lightrail .search input::placeholder {
 .tdim {
   color: var(--muted);
 }
+.callegend[hidden] {
+  display: none;
+}
 .callegend {
   display: flex;
   gap: 14px;
@@ -2626,11 +2629,16 @@ input[type="checkbox"]:disabled::after {
   /* Its words from the same 9px in as the Table's and Calendar's. */
   padding: 10px 9px;
   font-size: 13.2px;
-  /* The Table's header (direct instruction, 13 Dec 2026): dark, white and
-     bold, the column's top corners rounded with it. */
-  background: #2c3039;
-  color: #fff;
   letter-spacing: 0.4px;
+  /* Its stage's own colour, in full, with white words (direct
+     instruction, 13 Dec 2026, chosen over near-black after seeing both),
+     set per column as --stage. */
+  background: var(--stage, #6b7280);
+  color: #fff;
+}
+/* The stage's colour is the whole heading: no dot. */
+.board-h i {
+  display: none;
 }
 .board-h i {
   width: 8px;
@@ -2646,7 +2654,9 @@ input[type="checkbox"]:disabled::after {
 }
 .board-h span {
   margin-left: auto;
-  color: rgba(255, 255, 255, 0.7);
+  color: #fff;
+  /* Bold, as white is fainter on the orange and green. */
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .board-b {
@@ -2708,6 +2718,14 @@ input[type="checkbox"]:disabled::after {
 }
 .board-card.dragging {
   opacity: 0.45;
+}
+/* Late (13 Dec 2026): its edge and date in red, as the table's date. */
+.board-card.late {
+  border-color: var(--rose);
+}
+.board-card.late .board-date {
+  color: var(--rose);
+  font-weight: 600;
 }
 .board-card.archived {
   opacity: 0.55;

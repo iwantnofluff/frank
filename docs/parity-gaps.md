@@ -8058,6 +8058,16 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The Board's stage-coloured headings, late cards, no team and no legend (1.168.1)
+
+Asked directly, on the Board:
+- **No team names:** a card shows its artwork, name, date and formats, and Changes Requested or Rejected where set. The team's first names are gone.
+- **Stage-coloured headings:** each column's heading is its stage's colour, in full, with white words, the count bold, and no dot. This was first tried as a pale shade with the words in the stage's darker colour, then changed to full colour as asked. Near-black was suggested for its contrast: 4.8:1 on red, 8.9:1 on orange and 6.5:1 on green, where white reaches 3.8, 2.0 and 2.8, below the usual 4.5:1 for text on the orange and green. White was chosen directly after seeing both, on screenshots and on localhost. Kept as a known contrast shortfall. It's no longer the Table's dark bar (asked for in 1.167.1). The outline, corners and starting position stay as the Table's.
+- **No legend:** the stage legend under the table (0. Idea to 6. Live) is hidden on the Board, whose columns already name the stages; Table and Calendar keep it.
+- **Late in red:** a card is late on the same rule as the table's red date. A planner's post is late once past its planned date and not live; an Other Content post once past its due date and not approved. Its edge and its date turn red (`--rose`), the date bold.
+
+**Verified**: screenshots of the Board with posts in four stages, two past their date and two not, pale then in full colour: the headings in each stage's colour, the legend gone (and back on Table), the two late cards edged in red with their dates red, the others plain, and no names. `project-board` now adds a post three days past its date and finds its card late, edged in red. It passes, with `project-calendar` and `continuous-calendar` (36).
+
 ## Announcements to the workspace (1.168.0)
 
 Asked directly: an Owner can send notifications to the workspace as a pop-up, from Workspace Settings, and only the owner can. Decided directly: the audience is picked each time (the team, or the team and every client's people); "the owner" is the Primary Owner and every Owner; it lives under General → Announcements; pop-up and bell only, no email.

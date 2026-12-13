@@ -2247,7 +2247,9 @@ export function ProjectCalendarTable({
         </div>
       )}
 
-      <div className="callegend">
+      {/* Not under the Board (direct instruction, 13 Dec 2026): its columns
+          already name the stages. */}
+      <div className="callegend" hidden={viewMode === "board"}>
         <span>
           <i style={{ background: IDEA.color }} />
           0. {IDEA.label}

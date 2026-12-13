@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.1",
+    date: "2026-12-13",
+    title: "A clearer Board",
+    changes: [
+      "The Board's column headings are each in their stage's colour.",
+      "A post that's late shows its date and edge in red; cards no longer list the team.",
+      "The stage legend no longer shows under the Board.",
+    ],
+  },
+  {
     version: "1.168.0",
     date: "2026-12-13",
     title: "Announcements",

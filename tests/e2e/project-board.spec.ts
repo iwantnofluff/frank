@@ -80,6 +80,20 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await board.locator(".board-card", { hasText: "Board Concept" }).hover();
   await page.waitForTimeout(600);
   await expect(page.locator(".evpop.on")).toHaveCount(0);
+  // A post past its planned date and not live is late: its card's edge
+  // and date in red (direct instruction, 13 Dec 2026); no team names.
+  const lateId = await frank.createCreativeAtStage(4, "Board Late");
+  await admin.from("creatives").update({ scheduled_at: new Date(Date.now() - 3 * 86400000).toISOString() }).eq("id", lateId);
+  await page.reload();
+  await page.getByRole("button", { name: "Board", exact: true }).click({ timeout: 20_000 });
+  const lateCard = board.locator(".board-card", { hasText: "Board Late" });
+  await expect(lateCard).toHaveClass(/\blate\b/, { timeout: 20_000 });
+  await expect(lateCard).toHaveCSS("border-top-color", "rgb(255, 0, 0)");
+  // The reload started the Board again without Idea: ticked back in.
+  await tickIdea();
+  await expect(board.locator(".board-h b")).toHaveCount(7);
+  // No stage legend under the Board (direct instruction, 13 Dec 2026).
+  await expect(page.locator(".callegend")).toBeHidden();
   // Table-only controls go.
   await expect(page.getByRole("button", { name: /^Columns/ })).toHaveCount(0);
 

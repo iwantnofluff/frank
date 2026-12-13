@@ -6,7 +6,8 @@ import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
 import { PostThumb } from "@/components/project/PostThumb";
 import { useStagePick } from "@/components/project/StagePillMenu";
-import { IDEA, STAGE_COUNT, exceptionLabel, isIdea, stageColor, stageLabel } from "@/lib/stage-labels";
+import { IDEA, STAGE_COUNT, exceptionLabel, isIdea, stageColor, stageInk, stageLabel } from "@/lib/stage-labels";
+import { isOverdue, isPastDue } from "@/lib/post-live";
 import { statusOptions, type StatusLike } from "@/lib/project-statuses";
 import { formatsLabel, postFormats } from "@/lib/formats";
 
@@ -86,6 +87,10 @@ export function ProjectBoard({
     <BoardCard
       key={item.c.id}
       item={item}
+      // Late, as the table's date is red (direct instruction, 13 Dec 2026):
+      // a planner's post past its planned date and not live; Other
+      // Content's past its due date and not approved.
+      late={delivery === "continuous" ? isPastDue(item.c) : isOverdue(item.c)}
       artwork={artwork?.[item.c.id]}
       thumbnail={thumbnails?.[item.c.id]}
       dragging={dragId === item.c.id}
@@ -109,7 +114,7 @@ export function ProjectBoard({
       {!shown.length && <p className="board-none">No statuses shown. Choose some in Filters.</p>}
       {shown.includes("idea") && (
         <section className="board-col" aria-label={`0. ${IDEA.label}, ${ideas.length}`}>
-          <header className="board-h">
+          <header className="board-h" style={stageHead(IDEA.color, IDEA.ink)}>
             <i style={{ background: IDEA.color }} />
             <b>0. {IDEA.label}</b>
             <span>{ideas.length}</span>
@@ -135,7 +140,7 @@ export function ProjectBoard({
             aria-label={`${name}, ${inStage.length}`}
             {...target(String(stage), name)}
           >
-            <header className="board-h">
+            <header className="board-h" style={stageHead(stageColor(stage, null), stageInk(stage, null))}>
               <i style={{ background: stageColor(stage, null) }} />
               <b>{name}</b>
               <span>{inStage.length}</span>
@@ -168,6 +173,7 @@ export function ProjectBoard({
 
 function BoardCard({
   item,
+  late,
   artwork,
   thumbnail,
   dragging,
@@ -179,6 +185,7 @@ function BoardCard({
   onHoverEnd,
 }: {
   item: Item;
+  late: boolean;
   artwork: PostArtwork | undefined;
   thumbnail: ThumbnailAsset | undefined;
   dragging: boolean;
@@ -194,7 +201,7 @@ function BoardCard({
   return (
     <button
       type="button"
-      className={`board-card${dragging ? " dragging" : ""}${c.archived_at ? " archived" : ""}`}
+      className={`board-card${dragging ? " dragging" : ""}${c.archived_at ? " archived" : ""}${late ? " late" : ""}`}
       draggable={movable}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = "move";
@@ -211,12 +218,17 @@ function BoardCard({
       <span className="board-t">
         <b>{c.name}</b>
         <span className="board-m">
-          {dt ? dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "No date"}
+          <span className="board-date">{dt ? dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "No date"}</span>
           {formats.length > 0 && ` · ${formatsLabel(formats)}`}
         </span>
-        {c.team.length > 0 && <span className="board-m">{c.team.map((t) => t.name.split(" ")[0]).join(", ")}</span>}
         {c.exception && <span className="board-ex">{exceptionLabel(c.exception)}</span>}
       </span>
     </button>
   );
+}
+
+// A column's heading in a pale shade of its stage's colour, its words in
+// the stage's own darker ink (direct instruction, 13 Dec 2026).
+function stageHead(color: string, ink: string): React.CSSProperties {
+  return { "--stage": color, "--stage-ink": ink } as React.CSSProperties;
 }
