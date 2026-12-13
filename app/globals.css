@@ -15304,8 +15304,9 @@ button.hbrand-add:hover {
   font-weight: 600;
 }
 /* A picked client, project or person against everyone's, and a person's
-   team's (direct instruction, 13 Dec 2026): green where the pick does
-   better, red worse, grey about the same. At the card's foot, under a
+   team's (direct instruction, 13 Dec 2026), in grey; the pick's own
+   number green where it does better than everyone's, red worse (reported
+   directly, 14 Dec 2026: the colour was on the averages). At the card's foot, under a
    line, one row each with the figure to the right, so the rows line up
    across a row of cards (direct instruction, 14 Dec 2026). */
 .analytics .stat {

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.18",
+    date: "2026-12-14",
+    title: "Analytics colours where they belong",
+    changes: ["In Analytics, the picked person, client or project's own number shows green or red against everyone's, not the averages."],
+  },
+  {
     version: "1.168.17",
     date: "2026-12-14",
     title: "Tidier Analytics comparisons",

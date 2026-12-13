@@ -392,13 +392,17 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
   const compare = useContext(CompareContext);
   const metric = COMPARED[k];
   const mine = compare && metric ? metric.value(compare.mine) : null;
+  // The pick's own number in colour, against everyone's (reported directly,
+  // 14 Dec 2026: the colour was on the averages): green where it does
+  // better, red worse, plain about the same.
+  const vsAll = compare && metric && fmt ? verdict(mine, metric.value(compare.against[0].a), metric.better) : null;
   return (
     <Explain k={k} title={l} className="stat">
-      <div className="n">{n}</div>
+      <div className={`n${vsAll === "better" || vsAll === "worse" ? ` an-vs-${vsAll}` : ""}`}>{n}</div>
       <div className="l">{l}</div>
       {hint && <div className="an-hint">{hint}</div>}
-      {/* Against everyone's, and a person's team's: green where the pick
-          does better, red worse, grey about the same. */}
+      {/* Everyone's, and a person's team's, in grey; how the pick compares
+          with each on hover. */}
       {/* Only with a number of its own, and only the ones with a number to
           set it against. */}
       {compare && metric && fmt && mine !== null && compare.against.some(({ a }) => metric.value(a) !== null) && (
@@ -409,7 +413,6 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
             return (
               <span
                 key={label}
-                className={v ? `an-vs-${v}` : undefined}
                 title={v === "better" ? `Better than ${label}` : v === "worse" ? `Worse than ${label}` : v === "same" ? `About the same as ${label}` : undefined}
               >
                 <span>{label}</span>
