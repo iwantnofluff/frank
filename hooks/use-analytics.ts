@@ -14,7 +14,8 @@ export interface AnalyticsData {
   comments: AComment[];
   clients: { id: string; name: string }[];
   projects: { id: string; name: string; clientId: string }[];
-  people: { id: string; name: string }[];
+  // With their team type (phase205), for comparing a person with their team.
+  people: { id: string; name: string; teamRole: string | null }[];
   // Each client's "sent ahead" promise in days (phase72; 28 unless set).
   leadDays: Record<string, number>;
   // Posts a month the client's contract sets (phase73); absent when not set.
@@ -63,7 +64,7 @@ export function useAnalytics(enabled: boolean) {
             .range(a, b),
         ),
         all((a, b) =>
-          s.from("memberships").select("user_id, client_id, user:users!memberships_user_id_fkey(name)").range(a, b),
+          s.from("memberships").select("user_id, client_id, user:users!memberships_user_id_fkey(name, team_role)").range(a, b),
         ),
         all((a, b) => s.from("client_preferences").select("client_id, lead_days, contracted_posts_per_month").range(a, b)),
       ]);
@@ -76,10 +77,10 @@ export function useAnalytics(enabled: boolean) {
       // place in this agency is at a client (phase63: never both), or the
       // team logging what the client said (phase149).
       const clientPeople = new Set(members.filter((m) => m.client_id).map((m) => m.user_id as string));
-      const teamNames = new Map<string, string>();
+      const teamNames = new Map<string, { name: string; teamRole: string | null }>();
       for (const m of members) {
-        const name = (m.user as unknown as { name: string } | null)?.name;
-        if (!m.client_id && name) teamNames.set(m.user_id as string, name);
+        const user = m.user as unknown as { name: string; team_role: string | null } | null;
+        if (!m.client_id && user?.name) teamNames.set(m.user_id as string, { name: user.name, teamRole: user.team_role ?? null });
       }
 
       return {
@@ -91,7 +92,7 @@ export function useAnalytics(enabled: boolean) {
             .filter((p) => p.contracted_posts_per_month !== null)
             .map((p) => [p.client_id as string, p.contracted_posts_per_month as number]),
         ),
-        people: [...teamNames].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
+        people: [...teamNames].map(([id, p]) => ({ id, ...p })).sort((a, b) => a.name.localeCompare(b.name)),
         posts: creatives
           .filter((c) => clientOfProject.has(c.project_id as string))
           .map((c) => ({

@@ -1466,6 +1466,33 @@ body.lightrail .search input::placeholder {
   background: var(--line);
   color: var(--ink);
 }
+/* Every Close (and the Back beside one): a round button with a faint tint
+   of its own, darker on hover and darker again pressed, seen on white and
+   on the page's grey alike (direct instruction, 13 Dec 2026: Settings'
+   hover was the page's own grey). */
+.iconbtn,
+.help-ib,
+.qcmt-x,
+.tipcard-x {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  transition:
+    background-color var(--dur-fast) var(--ease-std),
+    color var(--dur-fast) var(--ease-std);
+}
+.iconbtn:hover,
+.help-ib:hover,
+.qcmt-x:hover,
+.tipcard-x:hover {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.iconbtn:active,
+.help-ib:active,
+.qcmt-x:active,
+.tipcard-x:active {
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
 .iconbtn svg {
   width: 14px;
   height: 14px;
@@ -11410,12 +11437,7 @@ body.qcomment .m-bar .rv-account {
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  color: var(--muted);
   pointer-events: auto;
-}
-.qcmt-x:hover {
-  background: var(--canvas);
 }
 .qcmt-x svg {
   width: 18px;
@@ -12244,9 +12266,6 @@ body.qcomment .m-bar .rv-account {
   top: 20px;
   right: 20px;
   z-index: 2;
-}
-.set-close:hover {
-  background: var(--surface);
 }
 /* A strip down the right for it, so the page never scrolls under it. */
 .setwrap:has(> .set-close) > .setmain > .pad {
@@ -14100,14 +14119,8 @@ button.feedgrid-live {
 .help-ib {
   width: 30px;
   height: 30px;
-  border-radius: 7px;
   display: grid;
   place-items: center;
-  color: var(--ink);
-  transition: background-color var(--dur-fast) var(--ease-std);
-}
-.help-ib:hover {
-  background: var(--canvas);
 }
 .help-ib svg {
   width: 18px;
@@ -15289,6 +15302,40 @@ button.hbrand-add:hover {
   margin: 16px 0 8px;
   font-size: 13.7px;
   font-weight: 600;
+}
+/* A picked client, project or person against everyone's, and a person's
+   team's (direct instruction, 13 Dec 2026): green where the pick does
+   better, red worse, grey about the same. */
+.an-vs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 6px;
+  font-size: 11.7px;
+  color: var(--muted);
+}
+.an-vs-better {
+  color: var(--stage-approved-ink);
+}
+.an-vs-worse {
+  color: var(--rose);
+}
+/* A picked client, project or person against everyone's, and a person's
+   team's (direct instruction, 13 Dec 2026): green where the pick does
+   better, red worse, grey about the same. */
+.an-vs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 6px;
+  font-size: 11.7px;
+  color: var(--muted);
+}
+.an-vs-better {
+  color: var(--stage-approved-ink);
+}
+.an-vs-worse {
+  color: var(--rose);
 }
 .an-note {
   margin: 4px 0 0;
@@ -17980,12 +18027,6 @@ button.sortbtn:hover {
   height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
-  color: var(--muted);
-  transition: background-color var(--dur-fast) var(--ease-std);
-}
-.tipcard-x:hover {
-  background: var(--canvas);
 }
 .tipcard-x svg {
   width: 14px;

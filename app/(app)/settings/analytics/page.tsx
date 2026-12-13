@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -13,6 +13,9 @@ import { seesAllClients } from "@/lib/roles";
 import { errorMessage } from "@/lib/errors";
 import { Explain } from "@/components/settings/Explain";
 import type { ExplainKey } from "@/lib/analytics-explain";
+import { COMPARED, verdict } from "@/lib/analytics-compare";
+import { teamRoleLabel } from "@/lib/team-roles";
+import type { Analytics } from "@/lib/analytics";
 
 // Settings → Analytics (direct instruction, phase71): how the work moves
 // from concept to approval, what holds it up, and how feedback comes in,
@@ -29,6 +32,13 @@ const PERIODS = [
 const fmtDays = (n: number | null) => (n === null ? "—" : `${n < 10 ? n.toFixed(1) : Math.round(n)} days`);
 const fmtPct = (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)}%`);
 const fmtNum = (n: number | null) => (n === null ? "—" : n.toFixed(1));
+const fmtHours = (n: number | null) => (n === null ? "—" : `${Math.round(n)} h`);
+
+// What a picked client, project or person is set against (direct
+// instruction, 13 Dec 2026; lib/analytics-compare.ts): everyone's posts
+// together, and for a person their team type's.
+type Comparison = { mine: Analytics; against: { label: string; a: Analytics }[] } | null;
+const CompareContext = createContext<Comparison>(null);
 const categoryLabel = (k: string) => ISSUE_CATEGORIES.find((c) => c.key === k)?.label ?? k;
 const formatLabel = (k: string) => (k ? (formatById(k)?.label ?? k) : "No format yet");
 const weeks = (days: number) => `${days / 7} weeks`;
@@ -82,11 +92,28 @@ export default function AnalyticsPage() {
       until: month ? new Date(month[0], month[1], 1).toISOString() : null,
     };
     const posts = filterPosts(data.posts, filters);
+    // The same period and format, without the client, project or person.
+    const everyone = filterPosts(data.posts, { format: filters.format, since: filters.since, until: filters.until });
     const now = new Date(dataUpdatedAt);
     // Each client's promise (phase72), 28 days unless set.
     const lead = (clientId: string) => data.leadDays[clientId] ?? 28;
+    const a = computeAnalytics(posts, data.events, data.versions, data.comments, now, lead);
+    let compare: Comparison = null;
+    if (clientId || projectId || personId) {
+      const against = [{ label: "All", a: computeAnalytics(everyone, data.events, data.versions, data.comments, now, lead) }];
+      const role = personId ? data.people.find((p) => p.id === personId)?.teamRole : null;
+      if (role) {
+        const team = new Set(data.people.filter((p) => p.teamRole === role).map((p) => p.id));
+        against.push({
+          label: `${teamRoleLabel(role) ?? "Their"} team`,
+          a: computeAnalytics(everyone.filter((p) => p.personId && team.has(p.personId)), data.events, data.versions, data.comments, now, lead),
+        });
+      }
+      compare = { mine: a, against };
+    }
     return {
-      a: computeAnalytics(posts, data.events, data.versions, data.comments, now, lead),
+      a,
+      compare,
       byClient: groupAnalytics(posts, (p) => p.clientId, data.events, data.versions, data.comments, now, lead),
       byProject: groupAnalytics(posts, (p) => p.projectId, data.events, data.versions, data.comments, now, lead),
       byPerson: groupAnalytics(posts, (p) => p.personId, data.events, data.versions, data.comments, now, lead),
@@ -140,17 +167,17 @@ export default function AnalyticsPage() {
           {error && <p className="autherr">{errorMessage(error, "Couldn't load Analytics")}</p>}
           {view && view.a.posts === 0 && <p className="note">No posts match these filters.</p>}
           {view && view.a.posts > 0 && (
-            <>
+            <CompareContext.Provider value={view.compare}>
               <Section title="Our promise" sub="How far ahead of going live posts reach the client">
                 <div className="stats">
-                  <Stat n={fmtDays(view.a.promise.medianDaysAhead)} k="sentAhead" l="Sent before going live" hint={`Median, ${view.a.promise.sent} posts sent`} />
+                  <Stat n={fmtDays(view.a.promise.medianDaysAhead)} k="sentAhead" fmt={fmtDays} l="Sent before going live" hint={`Median, ${view.a.promise.sent} posts sent`} />
                   <Stat
                     n={fmtPct(view.a.promise.metShare)}
-                    k="promiseMet" l="Met the client's promise"
+                    k="promiseMet" fmt={fmtPct} l="Met the client's promise"
                     hint={clientId ? `Their promise: ${weeks(data?.leadDays[clientId] ?? 28)}` : "Each post against its own client's promise"}
                   />
                   <Stat n={String(view.a.promise.lateSends.length)} k="lateSends" l={`Late sends`} hint={`Under ${LATE_SEND_DAYS} days to go`} />
-                  <Stat n={fmtDays(view.a.promise.medianDaysPlanned)} k="plannedAhead" l="Planned ahead" hint="Created to live, median" />
+                  <Stat n={fmtDays(view.a.promise.medianDaysPlanned)} k="plannedAhead" fmt={fmtDays} l="Planned ahead" hint="Created to live, median" />
                 </div>
                 <p className="an-note">
                   Sent means first reaching Client Review, recorded from 8 October 2026. Planned ahead covers every post with a live date.
@@ -190,11 +217,11 @@ export default function AnalyticsPage() {
 
               <Section title="Speed" sub={`${view.a.posts} posts, ${view.a.approved} approved`}>
                 <div className="stats">
-                  <Stat n={fmtDays(view.a.speed.medianDaysToApproval)} k="toApproval" l="Created to approved" hint="Median, approved posts" />
-                  <Stat n={fmtDays(view.a.speed.medianDaysInStage.concept)} k="inConcept" l="In Concept" />
-                  <Stat n={fmtDays(view.a.speed.medianDaysInStage.internal)} k="inInternal" l="In Internal Review" />
-                  <Stat n={fmtDays(view.a.speed.medianDaysInStage.client)} k="inClient" l="In Client Review" />
-                  <Stat n={fmtPct(view.a.speed.approvedOnTime)} k="approvedBeforeLive" l="Approved before going live" />
+                  <Stat n={fmtDays(view.a.speed.medianDaysToApproval)} k="toApproval" fmt={fmtDays} l="Created to approved" hint="Median, approved posts" />
+                  <Stat n={fmtDays(view.a.speed.medianDaysInStage.concept)} k="inConcept" fmt={fmtDays} l="In Concept" />
+                  <Stat n={fmtDays(view.a.speed.medianDaysInStage.internal)} k="inInternal" fmt={fmtDays} l="In Internal Review" />
+                  <Stat n={fmtDays(view.a.speed.medianDaysInStage.client)} k="inClient" fmt={fmtDays} l="In Client Review" />
+                  <Stat n={fmtPct(view.a.speed.approvedOnTime)} k="approvedBeforeLive" fmt={fmtPct} l="Approved before going live" />
                 </div>
                 <p className="an-note">
                   Time in each stage counts from 8 October 2026, when Frank began recording every stage change.
@@ -218,10 +245,10 @@ export default function AnalyticsPage() {
 
               <Section title="Quality" sub="How many rounds it takes to get to yes">
                 <div className="stats">
-                  <Stat n={fmtNum(view.a.quality.avgCreativeRounds)} k="artworkVersions" l="Artwork versions" hint="Average, approved posts" />
-                  <Stat n={fmtNum(view.a.quality.avgCopyRounds)} k="copyVersions" l="Copy versions" hint="Average, approved posts" />
-                  <Stat n={fmtPct(view.a.quality.firstTimeRight)} k="firstTime" l="Approved first time" hint="One version each, no changes asked" />
-                  <Stat n={fmtPct(view.a.quality.changesRequestedShare)} k="changesRequested" l="Changes requested" hint={`${view.a.quality.changesRequestedPosts} ${view.a.quality.changesRequestedPosts === 1 ? "post" : "posts"}`} />
+                  <Stat n={fmtNum(view.a.quality.avgCreativeRounds)} k="artworkVersions" fmt={fmtNum} l="Artwork versions" hint="Average, approved posts" />
+                  <Stat n={fmtNum(view.a.quality.avgCopyRounds)} k="copyVersions" fmt={fmtNum} l="Copy versions" hint="Average, approved posts" />
+                  <Stat n={fmtPct(view.a.quality.firstTimeRight)} k="firstTime" fmt={fmtPct} l="Approved first time" hint="One version each, no changes asked" />
+                  <Stat n={fmtPct(view.a.quality.changesRequestedShare)} k="changesRequested" fmt={fmtPct} l="Changes requested" hint={`${view.a.quality.changesRequestedPosts} ${view.a.quality.changesRequestedPosts === 1 ? "post" : "posts"}`} />
                 </div>
               </Section>
 
@@ -229,7 +256,7 @@ export default function AnalyticsPage() {
                 <div className="stats">
                   <Stat
                     n={view.a.accountability.medianTurnaroundHours === null ? "—" : `${Math.round(view.a.accountability.medianTurnaroundHours)} h`}
-                    k="turnaround" l="Our turnaround"
+                    k="turnaround" fmt={fmtHours} l="Our turnaround"
                     hint="Client comment to our reply or new version"
                   />
                   <Stat n={String(view.a.accountability.lastMinuteApprovals)} k="lastMinute" l="Last-minute approvals" hint="Under 48 hours to go" />
@@ -260,7 +287,7 @@ export default function AnalyticsPage() {
                           ? "Oldest under a day"
                           : `Oldest ${fmtDays(view.a.feedback.oldestUnresolvedDays)}`
                     } />
-                  <Stat n={fmtDays(view.a.feedback.medianDaysToResolve)} k="toResolve" l="To resolve" hint="Median" />
+                  <Stat n={fmtDays(view.a.feedback.medianDaysToResolve)} k="toResolve" fmt={fmtDays} l="To resolve" hint="Median" />
                 </div>
                 <div className="an-cols">
                   <div>
@@ -329,7 +356,7 @@ export default function AnalyticsPage() {
               <Section title="People" sub="By who leads each post (or made it, without a lead)">
                 <GroupTable rows={view.byPerson} name={(id) => nameOf(data?.people, id)} first="Person" />
               </Section>
-            </>
+            </CompareContext.Provider>
           )}
         </>
       )}
@@ -361,12 +388,36 @@ function Section({ title, sub, children }: { title: string; sub?: string; childr
 }
 
 // `k`: its explanation, shown on hover (direct instruction).
-function Stat({ k, n, l, hint }: { k: ExplainKey; n: string; l: string; hint?: string }) {
+function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hint?: string; fmt?: (n: number | null) => string }) {
+  const compare = useContext(CompareContext);
+  const metric = COMPARED[k];
+  const mine = compare && metric ? metric.value(compare.mine) : null;
   return (
     <Explain k={k} title={l} className="stat">
       <div className="n">{n}</div>
       <div className="l">{l}</div>
       {hint && <div className="an-hint">{hint}</div>}
+      {/* Against everyone's, and a person's team's: green where the pick
+          does better, red worse, grey about the same. */}
+      {/* Only with a number of its own, and only the ones with a number to
+          set it against. */}
+      {compare && metric && fmt && mine !== null && compare.against.some(({ a }) => metric.value(a) !== null) && (
+        <div className="an-vs">
+          {compare.against.filter(({ a }) => metric.value(a) !== null).map(({ label, a }) => {
+            const theirs = metric.value(a);
+            const v = verdict(mine, theirs, metric.better);
+            return (
+              <span
+                key={label}
+                className={v ? `an-vs-${v}` : undefined}
+                title={v === "better" ? `Better than ${label}` : v === "worse" ? `Worse than ${label}` : v === "same" ? `About the same as ${label}` : undefined}
+              >
+                {label} {fmt(theirs)}
+              </span>
+            );
+          })}
+        </div>
+      )}
     </Explain>
   );
 }

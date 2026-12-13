@@ -8058,6 +8058,31 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Analytics: a pick set against everyone, and a person against their team (1.168.16)
+
+Asked directly: when a person, client or project is picked in Analytics, see their numbers against the average, and a person's against their team (e.g. Harshul against the Content team).
+
+**Decided directly:**
+- The average is everyone's posts together, the workspace's own figure, not an average of each person's.
+- A person is compared with All and with their team type (My Profile's, phase205).
+- The comparison shows under each number.
+
+**What changed:**
+- **The comparison line:** with a client, project or person picked, each number that compares gets a line under it, e.g. "All 6.0 days · Content team 4.0 days". Each figure is green where the pick does better, red where it does worse, and grey within 5% ("About the same", on hover).
+- **Which posts it uses:** the same period and format, without the client, project or person.
+- **The team figure:** for a person with a team type, a second figure covers everyone of that type.
+- **Which numbers compare:** medians, averages and shares (`lib/analytics-compare.ts`, with which way is better for each). These are sent before going live, met the promise, planned ahead, created to approved, each stage, approved before going live, artwork and copy versions, approved first time, changes requested, our turnaround and to resolve.
+
+**Not compared:** plain counts (late sends, last-minute approvals, missed live dates, rework, scope changes, the feedback counts), as one person's or client's count is always smaller than everyone's. Turning them into per-post rates would let them compare; not done. A number with no value, or nothing to set it against, shows no line. The Clients, Projects and People tables are unchanged.
+
+**Verified**: with the test Admin (Content) approving in 2 days, a Content teammate in 6 and a designer in 10, picking the Admin showed 2.0 days against "All 6.0 days" and "Content team 4.0 days", both green. The designer showed 10 days, "All 6.0 days" in red and "Design team 10 days" in grey. Nothing showed with no one picked. A screenshot matched. That's a new `analytics` test, and a unit test covers better, worse and about the same. `analytics` and `team-roles` pass (9), as do the unit tests.
+
+## Close buttons with a background and a hover (1.168.16)
+
+Asked directly: the Close (X) at the top right of Settings, and every other, gets a background and a hover. Settings' hover was the page's own grey, so it showed nothing. Every Close is now one round button with a faint tint of the ink (6%), darker on hover (13%) and darker again pressed (20%), seen on white and on the page's grey alike. That's Settings' (`.set-close`), every window's (`.iconbtn`), Ask Frank's, a project's Discussion and Activity Log, a review link's Help (`.help-ib`), the quick comment box's (`.qcmt-x`) and a tip's (`.tipcard-x`). The Back arrow beside Ask Frank's and Help's Close matches it. The small X's that remove one thing (an attached file, a reference, a version, a draft) are unchanged.
+
+**Verified**: measured on Settings, the Share window and Ask Frank: 6% at rest, 13% on hover. Screenshots of each matched. 71 specs with screenshots or these buttons pass.
+
 ## Analytics by calendar month (1.168.15)
 
 Asked directly: Analytics' Period can be a calendar month as well as a rolling period. Under Last 30 days, Last 90 days, Last 12 months and All time, a "Months" group lists every month from the workspace's first post to this one, newest first ("December 2026"). A month counts the posts created in it, from its first day up to the next month's, in the viewer's time (`AnalyticsFilters.until` beside `since`). Contract delivery stays by its own months, as before, and ignores the Period either way.

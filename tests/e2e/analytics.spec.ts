@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { test, expect, APP_URL, type Frank } from "./fixtures";
+import { test, expect, APP_URL, TOUR_SEEN, type Frank } from "./fixtures";
 
 // Settings → Analytics (phase71, decided directly): Owners and Admins see how
 // posts move from concept to approval, what holds them up and how feedback
@@ -153,4 +153,52 @@ test("a contract's posts a month, set in Preferences, is measured against what's
   test.skip(!inMonth(2) || !inMonth(-3), "the seeded live dates fall in different months today");
   await expect(stat("Approved this month")).toHaveText("1 of 12");
   await expect(stat("Planned this month")).toHaveText("2 of 12");
+});
+
+const ago = (n: number) => new Date(Date.now() - n * 86400_000).toISOString();
+
+// A person against everyone and against their team type (direct
+// instruction, 13 Dec 2026): everyone's posts together, decided directly.
+// The test Admin (Content) approves in 2 days, a Content teammate in 6, a
+// designer in 10: everyone's median is 6, Content's 4.
+test("a person's numbers set against everyone's and their team's", async ({ page, frank }) => {
+  test.setTimeout(150_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  await admin.from("users").update({ team_role: "content" }).eq("id", staffId);
+  const people: string[] = [];
+  for (const [name, role] of [["Mira Content", "content"], ["Desi Design", "design"]] as const) {
+    const email = `e2e-cmp-${Date.now()}-${Math.round(Math.random() * 1e6)}@example.invalid`;
+    const { data: u } = await admin.auth.admin.createUser({ email, password: "E2e-Second-Test-1234!", email_confirm: true });
+    await admin.from("users").insert({ id: u.user!.id, email, name, team_role: role, tour_seen_at: TOUR_SEEN });
+    await admin.from("memberships").insert({ agency_id: frank.agencyId, user_id: u.user!.id, role: "user", accepted_at: new Date().toISOString() });
+    people.push(u.user!.id);
+  }
+  const [mira, desi] = people;
+  try {
+    for (const [who, d] of [[staffId, 2], [mira, 6], [desi, 10]] as const) {
+      const { data: c } = await admin.from("creatives").insert({ project_id: frank.projectId, name: `Cmp ${d}`, format: "ig_feed", stage: 5, created_by: staffId, lead_user_id: who, scheduled_at: ago(-5) }).select("id").single();
+      await admin.from("creatives").update({ stage: 5, created_at: ago(12), approved_at: ago(12 - d) }).eq("id", c!.id);
+    }
+    await frank.loginAsStaff(page);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(`${APP_URL}/settings/analytics`);
+    await page.getByLabel("Period", { exact: true }).selectOption("all", { timeout: 20_000 });
+    const stat = page.locator(".stat", { hasText: "Created to approved" });
+    await expect(stat.locator(".an-vs")).toHaveCount(0);
+    await page.getByLabel("Person", { exact: true }).selectOption({ label: "E2E Staff" });
+    await expect(stat.locator(".n")).toHaveText("2.0 days");
+    await expect(stat.locator(".an-vs")).toHaveText(/All 6\.0 days\s*Content team 4\.0 days/);
+    await expect(stat.locator(".an-vs-better")).toHaveCount(2);
+    await page.getByLabel("Person", { exact: true }).selectOption({ label: "Desi Design" });
+    await expect(stat.locator(".n")).toHaveText("10 days");
+    // Slower than everyone; the only one in Design, so about the same.
+    await expect(stat.locator(".an-vs-worse")).toHaveText("All 6.0 days");
+    await expect(stat.locator(".an-vs-same")).toHaveText("Design team 10 days");
+  } finally {
+    for (const id of people) {
+      await admin.from("memberships").delete().eq("user_id", id);
+      await admin.from("users").delete().eq("id", id);
+      await admin.auth.admin.deleteUser(id);
+    }
+  }
 });
