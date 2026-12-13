@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.13",
+    date: "2026-12-13",
+    title: "The Board says it scrolls",
+    changes: ["Pointing at a Board heading or its blank space says \"Scroll for more\" when there are columns off to a side."],
+  },
+  {
     version: "1.168.12",
     date: "2026-12-13",
     title: "Board previews for every post",

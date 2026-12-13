@@ -68,6 +68,13 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   // squeezing them (direct instruction, 13 Dec 2026).
   for (const n of [0, 6]) expect((await col(n).boundingBox())!.width).toBeGreaterThanOrEqual(240);
   expect(await board.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  // Said so by the pointer, over a heading (direct instruction, 13 Dec 2026).
+  const head = (await col(1).locator(".board-h").boundingBox())!;
+  await page.mouse.move(head.x + 40, head.y + 15);
+  await page.mouse.move(head.x + 60, head.y + 18);
+  await expect(page.locator(".scrollhint-tip")).toHaveText(/Scroll\s*for more/);
+  await page.mouse.move(5, 500);
+  await expect(page.locator(".scrollhint-tip")).toHaveCount(0);
   await expect(col(0)).toContainText("E2E Test Creative");
   await expect(col(1)).toContainText("Board Concept");
   await expect(col(2)).toContainText("Board Production");

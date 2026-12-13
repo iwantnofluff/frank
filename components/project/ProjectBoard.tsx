@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
@@ -55,6 +56,22 @@ export function ProjectBoard({
   hidden: ReadonlySet<string> | undefined;
 }) {
   const pick = useStagePick(null);
+  // "Scroll for more" by the pointer, as the post page's ScrollHint is
+  // (direct instruction, 13 Dec 2026): over a heading or the board's blank
+  // space, when there are columns off to a side; gone once it's scrolled,
+  // until the pointer comes back.
+  const tip = useRef<HTMLSpanElement>(null);
+  const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
+  const scrolled = useRef(false);
+  const pointer = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const t = e.target as Element;
+    const want = !scrolled.current && !dragId && (t === el || !!t.closest(".board-h")) && el.scrollWidth > el.clientWidth + 1;
+    if (!want) {
+      if (tipAt) setTipAt(null);
+    } else if (!tipAt) setTipAt({ x: e.clientX, y: e.clientY });
+    else if (tip.current) tip.current.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 16}px)`;
+  };
   const { data: commentCounts } = useCommentCounts(items.map((i) => i.c.id));
   const [dragId, setDragId] = useState<string | null>(null);
   // Where a dragged card would land: a column ("3") or a status ("3:<id>").
@@ -118,7 +135,19 @@ export function ProjectBoard({
   );
 
   return (
-    <div className="board" onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(null)}>
+    <div
+      className="board"
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(null)}
+      onMouseMove={pointer}
+      onMouseLeave={() => {
+        scrolled.current = false;
+        setTipAt(null);
+      }}
+      onScroll={() => {
+        scrolled.current = true;
+        setTipAt(null);
+      }}
+    >
       {!shown.length && <p className="board-none">No statuses shown. Choose some in Filters.</p>}
       {shown.includes("idea") && (
         <section className="board-col" aria-label={`0. ${IDEA.label}, ${ideas.length}`}>
@@ -181,6 +210,22 @@ export function ProjectBoard({
       })}
       {pick.error && <p className="autherr board-err">{(pick.error as Error).message}</p>}
       {pick.dialog}
+      {tipAt &&
+        createPortal(
+          <span
+            ref={tip}
+            className="scrollhint-tip"
+            aria-hidden="true"
+            style={{ transform: `translate(${tipAt.x + 14}px, ${tipAt.y + 16}px)` }}
+          >
+            Scroll
+            <svg viewBox="0 0 24 24">
+              <path d="M5 12h14M9 8l-4 4 4 4M15 8l4 4-4 4" />
+            </svg>
+            for more
+          </span>,
+          document.body,
+        )}
     </div>
   );
 }

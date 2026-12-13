@@ -8058,9 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## "Scroll ↔ for more" on the Board (1.168.13)
+
+Asked directly: pointing at a stage's heading or the Board's blank space (between and below the columns) shows "Scroll ↔ for more" by the pointer. It's the same black label as a post's "Scroll to read the caption" (`.scrollhint-tip`). It shows only when there are columns off to a side, not over a card or a column's body, and not while dragging. It goes once the Board is scrolled, until the pointer leaves and comes back.
+
+**Verified**: at 1280px it showed over a heading and over the blank space below the columns, and not over a column's body. It went on scrolling and came back after the pointer left and returned. At 2200px, with every column in view, it didn't show. A screenshot matched. `project-board` now checks it over a heading.
+
 ## A Board card without artwork opens its hover (1.168.12)
 
-Reported directly: pointing at a Board card with no artwork opened nothing. Every card now opens the hover, as in the Calendar and Table; one without artwork shows its empty phone, "No artwork yet". Also asked: the arrows and fades tried at the Board's edges, to say it scrolls sideways, were taken out before release; they didn't look good.
+Reported directly: pointing at a Board card with no artwork opened nothing. Every card now opens the hover, as in the Calendar and Table; one without artwork shows its empty phone, "No artwork yet". Also asked: the arrows and fades tried at the Board's edges, to say it scrolls sideways, were taken out before release; they didn't look good. Collapsing empty stages to narrow strips was tried after, and taken out too, before release.
 
 **Verified**: `project-board` now points at a card without artwork and sees the hover's "No artwork yet" (it checked for no hover before). `project-board` and `project-calendar` pass (26).
 
