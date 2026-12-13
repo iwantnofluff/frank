@@ -20,6 +20,7 @@ export function MobilePost({
   stageText,
   stageColor,
   date,
+  late = false,
   name,
   formats,
   shownFormat,
@@ -42,6 +43,8 @@ export function MobilePost({
   stageText: string;
   stageColor: string;
   date: string | null;
+  // Past its date and not done: the date red, as the table's (13 Dec 2026).
+  late?: boolean;
   name: string;
   // Its formats, main first, and which it's shown as (FormatSwitch).
   formats: string[];
@@ -77,7 +80,12 @@ export function MobilePost({
         </span>
         <b className="mpost-t">{name}</b>
         <span className="mpost-d">
-          {date && `${date} · `}
+          {date && (
+            <>
+              <span className={late ? "mpost-date late" : "mpost-date"}>{date}</span>
+              {" · "}
+            </>
+          )}
           <FormatSwitch className="mpost-fmt" formats={formats} shown={shownFormat} onShow={onShowFormat} />
         </span>
       </div>

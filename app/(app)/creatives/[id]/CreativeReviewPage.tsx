@@ -65,6 +65,7 @@ import { CommentCountJump } from "@/components/review/mobile-gestures";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
 import { publishDate } from "@/lib/publish-date";
+import { isOverdue, isPastDue } from "@/lib/post-live";
 import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
 import { lazyWindow } from "@/components/ui/lazyWindow";
 import { useWarmUp } from "@/components/ui/useWarmUp";
@@ -901,6 +902,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
         stageText={creative.exception ? exceptionLabel(creative.exception) : (status?.text ?? `${creative.stage}. ${stageLabel(creative.stage, "scheduled")}`)}
         stageColor={stageColor(creative.stage, creative.exception ?? null)}
         date={publishDate(creative.projects?.delivery, creative.scheduled_at, creative.due_on)}
+        late={creative.projects?.delivery === "continuous" ? isPastDue(creative) : isOverdue(creative)}
         name={creative.name}
         formats={postFormats(creative)}
         shownFormat={shownFormat}

@@ -114,6 +114,17 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   // Board starts.
   await expect(board.locator(".board-h b")).toHaveCount(6);
 
+  // Pressed, before dragging: blue, so it's plain it moves (13 Dec 2026).
+  const pressed = board.locator(".board-card", { hasText: "Board Production" });
+  const pb = (await pressed.boundingBox())!;
+  await page.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2);
+  await page.mouse.down();
+  await expect(pressed).toHaveCSS("border-top-color", "rgb(0, 123, 255)");
+  await page.keyboard.press("Escape");
+  await page.mouse.move(5, 900);
+  await page.mouse.up();
+  // Let go, its own edge again (red here: it's late).
+  await expect(pressed).not.toHaveCSS("border-top-color", "rgb(0, 123, 255)");
   // Dragged on a stage: moved (dragged again should a busy page miss it).
   await expect(async () => {
     if ((await stageOf(production)) !== 3) await board.locator(".board-card", { hasText: "Board Production" }).dragTo(col(3).locator(".board-h"));

@@ -8058,6 +8058,18 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A late post's date red on its own page (1.168.5)
+
+Reported directly: a late post's date on its page wasn't red; it was thought to be already. Only the table's date was, and the live date's "(late)" beside it when it went live after its planned date. Now the post's own date turns red and bold (`--rose`) on the same rule as the table and Board. A planner's post is late once past its planned date and not live; an Other Content post once past its due date and not approved. That's above the phone on a computer (`PostNeighbours`, from the project's own list) and beside the formats on a phone (`MobilePost`). It has "Late" as its tooltip on a computer. A review link's list is unchanged: lateness is the team's, not shown to the client.
+
+**Verified**: new `late-date.spec.ts`: a post three days past its date and in Internal Review shows its date red (`rgb(255, 0, 0)`) on a computer and on a phone; a post five days ahead doesn't. Screenshots of both. `creative-review` (its screenshot differed once in the comments panel's empty words, then matched alone), `mobile-post`, `post-neighbours`, `live-dates` and `project-board` pass.
+
+## A Board card turns blue when pressed (1.168.5)
+
+Asked directly: on the Board, a card pressed (held, not yet dragged) turns blue, so it's plain it can be moved. A card that can move (not an Idea, not archived), while pressed, has the action blue edge, the light blue background and a soft blue shadow, and the cursor closes to a grabbing hand. The drag's picture is taken from it, so it carries the blue. Let go without dragging, and it opens the post as before, back to its own edge (red, when late).
+
+**Verified**: in the app, a pressed card measured `rgba(0, 123, 255, 0.08)` behind and `rgb(0, 123, 255)` at its edge (white and grey before), shown on a screenshot, and letting go opened the post. `project-board` now presses a card, finds it blue, and finds the blue gone once let go. It passes with `project-calendar` (26).
+
 ## The Calendar's empty picture, visible, and the No artwork picture in the cells (1.168.4)
 
 Reported directly: in the Calendar, a post's small picture with no creative yet couldn't be seen: its grey matched the day's grey. It's now white with a 1px edge in the outlines' grey (`--line-2`), so an empty one reads as a blank square on any day, and a picture fills it once there is one.

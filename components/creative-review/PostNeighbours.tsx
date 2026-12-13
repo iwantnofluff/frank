@@ -7,7 +7,7 @@ import { isHiddenPost, useHiddenStatusIds } from "@/hooks/use-stage-statuses";
 import { formatsLabel, postFormats } from "@/lib/formats";
 import { FormatSwitch } from "./FormatSwitch";
 import { publishDate } from "@/lib/publish-date";
-import { liveTiming } from "@/lib/post-live";
+import { isOverdue, isPastDue, liveTiming } from "@/lib/post-live";
 import { usePostLiveDate } from "@/hooks/use-post-live-date";
 
 // The height of the current post's date, title and format above the phone,
@@ -80,6 +80,11 @@ export function PostNeighbours({
   // late (phase99, direct instruction).
   const { data: live } = usePostLiveDate(creativeId);
   const timing = live ? liveTiming({ scheduled_at: scheduledAt, due_on: dueOn, publish_on: publishOn }, delivery, live.live_at) : null;
+  // Late, its date red as the table's is (direct instruction, 13 Dec 2026):
+  // a planner's post past its planned date and not live; Other Content's
+  // past its due date and not approved. Read from the project's own list.
+  const me = rows?.find((c) => c.id === creativeId);
+  const late = !!me && (delivery === "continuous" ? isPastDue(me) : isOverdue(me));
   const liveDate = live ? publishDate("scheduled", live.live_at, null) : null;
   // Ideas aren't on the Review page (direct instruction): only dated posts.
   // Not until it's known which are hidden, so a hidden one never shows.
@@ -125,7 +130,9 @@ export function PostNeighbours({
       <div className="pnav-mid">
         <div className="pnav-cur">
           <span className="pnav-date">
-            {publishDate(delivery, scheduledAt, dueOn) ?? "No date"}
+            <span className={late ? "pnav-late" : undefined} title={late ? "Late" : undefined}>
+              {publishDate(delivery, scheduledAt, dueOn) ?? "No date"}
+            </span>
             {liveDate && (
               <>
                 {" "}
