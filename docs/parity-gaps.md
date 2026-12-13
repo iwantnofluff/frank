@@ -8058,6 +8058,24 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Announcements to the workspace (1.168.0)
+
+Asked directly: an Owner can send notifications to the workspace as a pop-up, from Workspace Settings, and only the owner can. Decided directly: the audience is picked each time (the team, or the team and every client's people); "the owner" is the Primary Owner and every Owner; it lives under General → Announcements; pop-up and bell only, no email.
+- **Sending:** Settings → General → Announcements has a title, a message and Send To, then a confirmation that names who it goes to and that it can't be changed or taken back. Under the form, everything sent, newest first, with its audience, sender and time. Anyone who isn't an Owner is told "Only Owners can send announcements." with no form.
+- **Database (phase218):** a new `announcements` table. Only an Owner can add one, as themselves (`is_agency_owner_or_above`); nobody can change or delete one. The team reads them all; a client's people read only those sent to everyone. A trigger makes each recipient's notification (`kind 'announcement'`, `announcement_id`, in the app only, never emailed) for the team's active members, and for everyone also each client's people. The sender gets none. The notifications' allowed kinds gained 'announcement'. Both test teardown sweeps take the new table.
+- **Receiving:** each unread announcement pops up in a window, oldest first, one at a time ("1 of 2", Next), with its title, its message as written (line breaks kept), and who sent it and when. It arrives live through the bell's existing connection, or on the next visit. Closing it marks it read, so it doesn't come back on another page or device. In the bell it reads "<Owner> announced <title>", with the message under it, and clicking it shows the window again. @mention pop-ups are unaffected.
+- **Not done:** editing, deleting or scheduling an announcement; email; choosing particular people or clients.
+
+**Verified**: phase218 rehearsed on staging, applied, and the local test database rebuilt. New `announcements.spec.ts`, through real sessions:
+- An Admin is told only Owners can send, has no form, and the database refuses their insert.
+- Made an Owner, they send one to the team. The confirmation names the team, and the sent list shows it.
+- It notified a second teammate only: not the sender, not the client.
+- The teammate, already in Frank, got the pop-up live with the message's line break and "From E2E Staff", and Got It marked it read. On another page it didn't come back, and the bell's row reopened it.
+- The client could read no team announcement.
+- One sent to everyone notified the teammate and the client, and the client got it as a pop-up on signing in.
+
+Screenshots of the page, the confirmation, the pop-up (its button moved to the right, as other windows' are) and the bell looked right. The bell, mentions, notifications, Settings, tips, updates and user-rights specs pass (60).
+
 ## Calendar and Board headed as the Table is (1.167.1)
 
 Asked directly: the Calendar's and Board's headers the same as the Table's, then their corners and starting positions exactly consistent with each other.

@@ -85,6 +85,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["shared_links", () => admin.from("shared_links").delete().eq("agency_id", agencyId)],
     // phase60: notifications about its posts (cascade with them anyway).
     ["notifications", () => admin.from("notifications").delete().eq("agency_id", agencyId)],
+    // Owners' announcements (phase218), after their notifications.
+    ["announcements", () => admin.from("announcements").delete().eq("agency_id", agencyId)],
     // phase84: a project's Discussion (before users: its author has no
     // cascade) and its log.
     ["project_discussion", () => admin.from("project_discussion").delete().eq("agency_id", agencyId)],

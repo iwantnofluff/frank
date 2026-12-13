@@ -34,6 +34,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       // Called Column Management (direct instruction, 7 Dec 2026); its
       // address kept, so links to it still work.
       { href: "/settings/general/project-types", label: "Column Management" },
+      // Owners' announcements to the workspace, as pop-ups (phase218).
+      { href: "/settings/general/announcements", label: "Announcements" },
       // What Frank's support has done in the account (phase51), for Owners.
       { href: "/settings/general/support-activity", label: "Support Activity" },
       // Every version of Frank and what changed (direct instruction).

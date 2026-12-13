@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.0",
+    date: "2026-12-13",
+    title: "Announcements",
+    changes: [
+      "Owners can send an announcement to the workspace from Settings, General, Announcements: a title and a message, to your team or to your team and every client's people.",
+      "Each person it's for sees it as a pop-up the moment it's sent, or next time they open Frank, and it stays in their bell.",
+    ],
+  },
+  {
     version: "1.167.1",
     date: "2026-12-13",
     title: "One header for every view",

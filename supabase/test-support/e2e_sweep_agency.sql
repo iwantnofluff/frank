@@ -24,7 +24,7 @@ begin
   end if;
 
   foreach t in array array[
-    'shared_links', 'notifications', 'project_discussion', 'project_activity', 'comments',
+    'shared_links', 'notifications', 'announcements', 'project_discussion', 'project_activity', 'comments',
     'copy_versions', 'creative_version_slides', 'creative_versions', 'thumbnail_versions',
     'designer_notes', 'proofreads', 'production_versions', 'designer_note_versions',
     'reference_images', 'design_directions', 'copy_chat_messages', 'copy_chats',

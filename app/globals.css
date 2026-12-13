@@ -7300,6 +7300,40 @@ textarea.cxin {
   padding: 15px;
   margin-bottom: 16px;
 }
+/* Settings → General → Announcements (phase218): the form, then what's
+   been sent, each with its message in full. */
+.announce-form {
+  padding: 15px;
+  margin-bottom: 16px;
+}
+.announce-row .announce-body {
+  white-space: pre-line;
+}
+.announce-none {
+  padding: 12px 15px;
+}
+/* An announcement as it pops up: its message's own line breaks kept, and
+   who sent it, when, under it. */
+.announce-pop .announce-msg {
+  white-space: pre-line;
+  font-size: 14.2px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+/* Its count, if several are waiting, then its button, at the right as
+   every window's buttons are. */
+.announce-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+.announce-pop .announce-from {
+  margin-top: 14px;
+  font-size: 12.2px;
+  color: var(--muted);
+}
 /* Settings → Knowledge → House Style (phase175). */
 .housestyle-b {
   padding: 15px;

@@ -138,7 +138,12 @@ export function NotificationsPanel({
         </span>
         <span>
           <span className="nt">
-            {n.kind === "discussion_mention" ? (
+            {n.kind === "announcement" ? (
+              <>
+                <b>{n.announcement?.who ?? "An Owner"}</b> announced <b>{n.announcement?.title ?? "something"}</b>
+                {n.announcement?.body && <span className="nq">{n.announcement.body}</span>}
+              </>
+            ) : n.kind === "discussion_mention" ? (
               <>
                 <b>{n.mention?.who ?? "Someone"}</b> mentioned you in <b>{n.mention?.project.name ?? "a project"}</b>
                 {client ? ` · ${client}` : ""}

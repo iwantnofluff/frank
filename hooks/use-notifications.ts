@@ -8,7 +8,7 @@ import { viaText } from "@/lib/comment-for-client";
 // live date whose artwork is waiting on an Owner's or Admin's decision
 // (phase60), the client commenting on or approving a post (phase80), or
 // someone @mentioning them in a project's Discussion (phase84) or a post's
-// comments (phase138).
+// comments (phase138), or an Owner's announcement (phase218).
 export interface NotificationRow {
   id: string;
   kind:
@@ -17,7 +17,11 @@ export interface NotificationRow {
     | "client_approval"
     | "discussion_mention"
     | "live_unapproved"
-    | "comment_mention";
+    | "comment_mention"
+    // An Owner's announcement to the workspace (phase218).
+    | "announcement";
+  // For an announcement: its title, message, who sent it and to whom.
+  announcement: { id: string; title: string; body: string; who: string; audience: "team" | "everyone"; created_at: string } | null;
   // For a comment, or a mention in one: who, and what they said.
   comment: { id: string; body: string; who: string } | null;
   // For a mention: who, what they wrote, and the project.
@@ -45,7 +49,7 @@ export function useNotifications(enabled = true) {
       const { data, error } = await supabase
         .from("notifications")
         .select(
-          "id, kind, comment_id, discussion_id, created_at, read_at, creative:creatives(id, name, format, due_on, publish_on, approved_at, approved_by_name, project:projects(id, name, client:clients(id, name)))",
+          "id, kind, comment_id, discussion_id, announcement_id, created_at, read_at, creative:creatives(id, name, format, due_on, publish_on, approved_at, approved_by_name, project:projects(id, name, client:clients(id, name)))",
         )
         // Only those meant for the bell (a client may want email only).
         .eq("in_app", true)
@@ -104,12 +108,36 @@ export function useNotifications(enabled = true) {
           });
         }
       };
-      // The two are independent: read together, not one after the other.
-      await Promise.all([readComments(), readMentions()]);
+      // Announcements (phase218): their words and who sent them.
+      const announcementIds = data.map((n) => n.announcement_id as string | null).filter((id): id is string => !!id);
+      const announcements = new Map<string, NonNullable<NotificationRow["announcement"]>>();
+      const readAnnouncements = async () => {
+        if (!announcementIds.length) return;
+        const { data: rows } = await supabase.from("announcements").select("id, title, body, audience, created_by, created_at").in("id", announcementIds);
+        const senderIds = [...new Set((rows ?? []).map((r) => r.created_by as string | null).filter((id): id is string => !!id))];
+        const names = new Map<string, string>();
+        if (senderIds.length) {
+          const { data: users } = await supabase.from("users").select("id, name").in("id", senderIds);
+          for (const u of users ?? []) names.set(u.id as string, u.name as string);
+        }
+        for (const r of rows ?? []) {
+          announcements.set(r.id as string, {
+            id: r.id as string,
+            title: r.title as string,
+            body: r.body as string,
+            who: names.get(r.created_by as string) ?? "An Owner",
+            audience: r.audience as "team" | "everyone",
+            created_at: r.created_at as string,
+          });
+        }
+      };
+      // Independent: read together, not one after the other.
+      await Promise.all([readComments(), readMentions(), readAnnouncements()]);
       return data.map((n) => ({
         ...n,
         comment: n.comment_id ? (comments.get(n.comment_id as string) ?? null) : null,
         mention: n.discussion_id ? (mentions.get(n.discussion_id as string) ?? null) : null,
+        announcement: n.announcement_id ? (announcements.get(n.announcement_id as string) ?? null) : null,
       })) as unknown as NotificationRow[];
     },
     enabled,

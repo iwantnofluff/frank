@@ -15,6 +15,7 @@ import { HeaderBrand } from "./HeaderBrand";
 import { AccountMenu } from "./AccountMenu";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { ArtworkDecisionModal } from "./ArtworkDecisionModal";
+import { AnnouncementWindow } from "./AnnouncementPop";
 import { PhoneTabBar } from "./PhoneTabBar";
 
 const STATIC_CRUMBS: Record<string, string> = {
@@ -279,6 +280,8 @@ export function Topbar({
     };
   }, []);
   const [deciding, setDeciding] = useState<NonNullable<NotificationRow["creative"]> | null>(null);
+  // An announcement opened from the bell, read again (phase218).
+  const [reading, setReading] = useState<NonNullable<NotificationRow["announcement"]> | null>(null);
   const router = useRouter();
   const bell = useRef<HTMLButtonElement>(null);
   const { data: notifications } = useNotifications();
@@ -332,6 +335,11 @@ export function Topbar({
         onClose={() => setNotifOpen(false)}
         onOpenItem={(n) => {
           setNotifOpen(false);
+          // An announcement: shown again in its window (phase218).
+          if (n.kind === "announcement") {
+            if (n.announcement) setReading(n.announcement);
+            return;
+          }
           // A mention: the project, its Discussion open (phase84).
           if (n.kind === "discussion_mention") {
             if (n.mention) router.push(`/projects/${n.mention.project.id}?panel=discussion`);
@@ -351,6 +359,7 @@ export function Topbar({
         }}
       />
       {deciding && <ArtworkDecisionModal post={deciding} onClose={() => setDeciding(null)} />}
+      {reading && <AnnouncementWindow announcement={reading} onClose={() => setReading(null)} closeLabel="Close" />}
       <button
         className="bell askbtn"
         type="button"

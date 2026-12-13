@@ -7,6 +7,7 @@ import { ReadOnlyBanner } from "./ReadOnlyBanner";
 import { ViewTransition } from "./ViewTransition";
 import { UpdateReady } from "./UpdateReady";
 import { MentionPop } from "./MentionPop";
+import { AnnouncementPop } from "./AnnouncementPop";
 import { TipCard } from "./TipCard";
 import { TipSpotlight } from "./TipSpotlight";
 import { FrankTour } from "./FrankTour";
@@ -51,6 +52,8 @@ export function AppShell({
         <UpdateReady />
         {/* Someone mentioned you (phase153). */}
         <MentionPop />
+        {/* An Owner's announcement (phase218). */}
+        <AnnouncementPop />
         <TipCard />
         <Suspense fallback={null}>
           <TipSpotlight />
