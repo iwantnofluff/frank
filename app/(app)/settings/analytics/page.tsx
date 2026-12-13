@@ -13,7 +13,7 @@ import { seesAllClients } from "@/lib/roles";
 import { errorMessage } from "@/lib/errors";
 import { Explain } from "@/components/settings/Explain";
 import type { ExplainKey } from "@/lib/analytics-explain";
-import { COMPARED, verdict } from "@/lib/analytics-compare";
+import { COMPARED, GROUP_COMPARED, verdict } from "@/lib/analytics-compare";
 import { teamRoleLabel } from "@/lib/team-roles";
 import type { Analytics } from "@/lib/analytics";
 
@@ -117,6 +117,27 @@ export default function AnalyticsPage() {
       byClient: groupAnalytics(posts, (p) => p.clientId, data.events, data.versions, data.comments, now, lead),
       byProject: groupAnalytics(posts, (p) => p.projectId, data.events, data.versions, data.comments, now, lead),
       byPerson: groupAnalytics(posts, (p) => p.personId, data.events, data.versions, data.comments, now, lead),
+      // Under the Clients and Projects tables (direct instruction, 14 Dec
+      // 2026): every client, or project, in the view together.
+      clientsAll: groupAnalytics(
+        filterPosts(data.posts, { ...filters, clientId: undefined, projectId: undefined }),
+        () => "all", data.events, data.versions, data.comments, now, lead,
+      ).map((row) => ({ label: "All", row })),
+      projectsAll: groupAnalytics(
+        filterPosts(data.posts, { ...filters, projectId: undefined }),
+        () => "all", data.events, data.versions, data.comments, now, lead,
+      ).map((row) => ({ label: "All", row })),
+      // Under the People table (direct instruction, 14 Dec 2026): everyone
+      // in this view together, and each team type, the person filter aside.
+      peopleFoot: (() => {
+        const inView = filterPosts(data.posts, { ...filters, personId: undefined });
+        const roleOf = new Map(data.people.map((p) => [p.id, p.teamRole]));
+        const all = groupAnalytics(inView, (p) => (p.personId ? "all" : null), data.events, data.versions, data.comments, now, lead)[0];
+        const teams = groupAnalytics(inView, (p) => (p.personId ? (roleOf.get(p.personId) ?? null) : null), data.events, data.versions, data.comments, now, lead)
+          .map((row) => ({ label: `${teamRoleLabel(row.id) ?? "Other"} team`, row }))
+          .sort((a, b) => a.label.localeCompare(b.label));
+        return all ? [{ label: "All", row: all }, ...teams] : [];
+      })(),
       weeks: weeklyTrends(posts, data.events, now, 12),
       // By calendar month, so the period filter doesn't apply; the rest do.
       contract: contractDelivery(filterPosts(data.posts, { ...filters, since: null, until: null }), (c) => data.contracts[c] ?? null, now, 6),
@@ -143,7 +164,13 @@ export default function AnalyticsPage() {
             </Pick>
             <Pick label="Project" value={projectId} onChange={setProjectId}>
               <option value="">All projects</option>
-              {data?.projects.filter((p) => !clientId || p.clientId === clientId).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {/* The client first (direct instruction, 14 Dec 2026): project
+                  names repeat across clients. */}
+              {data?.projects
+                .filter((p) => !clientId || p.clientId === clientId)
+                .map((p) => ({ id: p.id, label: `${nameOf(data?.clients, p.clientId)} · ${p.name}` }))
+                .sort((a, b) => a.label.localeCompare(b.label))
+                .map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </Pick>
             <Pick label="Person" value={personId} onChange={setPersonId}>
               <option value="">Everyone</option>
@@ -340,6 +367,7 @@ export default function AnalyticsPage() {
                   name={(id) => nameOf(data?.clients, id)}
                   first="Client"
                   promise={(id) => weeks(data?.leadDays[id] ?? 28)}
+                  foot={view.clientsAll}
                 />
               </Section>
               <Section title="Projects" sub="The same, project by project">
@@ -351,10 +379,11 @@ export default function AnalyticsPage() {
                     return project ? `${nameOf(data?.clients, project.clientId)} · ${project.name}` : "—";
                   }}
                   first="Project"
+                  foot={view.projectsAll}
                 />
               </Section>
               <Section title="People" sub="By who leads each post (or made it, without a lead)">
-                <GroupTable rows={view.byPerson} name={(id) => nameOf(data?.people, id)} first="Person" />
+                <GroupTable rows={view.byPerson} name={(id) => nameOf(data?.people, id)} first="Person" foot={view.peopleFoot} />
               </Section>
             </CompareContext.Provider>
           )}
@@ -395,7 +424,9 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
   // The pick's own number in colour, against everyone's (reported directly,
   // 14 Dec 2026: the colour was on the averages): green where it does
   // better, red worse, plain about the same.
-  const vsAll = compare && metric && fmt ? verdict(mine, metric.value(compare.against[0].a), metric.better) : null;
+  // A count compares as a rate, written its own way (lib/analytics-compare).
+  const show = metric?.rate?.show ?? fmt;
+  const vsAll = compare && metric && show ? verdict(mine, metric.value(compare.against[0].a), metric.better) : null;
   return (
     <Explain k={k} title={l} className="stat">
       <div className={`n${vsAll === "better" || vsAll === "worse" ? ` an-vs-${vsAll}` : ""}`}>{n}</div>
@@ -405,8 +436,15 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
           with each on hover. */}
       {/* Only with a number of its own, and only the ones with a number to
           set it against. */}
-      {compare && metric && fmt && mine !== null && compare.against.some(({ a }) => metric.value(a) !== null) && (
+      {compare && metric && show && mine !== null && compare.against.some(({ a }) => metric.value(a) !== null) && (
         <div className="an-vs">
+          {/* A count's own rate first, to read the others against. */}
+          {metric.rate && (
+            <span className="an-vs-own">
+              <span>{metric.rate.label}</span>
+              <b>{show(mine)}</b>
+            </span>
+          )}
           {compare.against.filter(({ a }) => metric.value(a) !== null).map(({ label, a }) => {
             const theirs = metric.value(a);
             const v = verdict(mine, theirs, metric.better);
@@ -416,7 +454,7 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
                 title={v === "better" ? `Better than ${label}` : v === "worse" ? `Worse than ${label}` : v === "same" ? `About the same as ${label}` : undefined}
               >
                 <span>{label}</span>
-                <b>{fmt(theirs)}</b>
+                <b>{show(theirs)}</b>
               </span>
             );
           })}
@@ -459,12 +497,45 @@ function GroupTable({
   name,
   first,
   promise,
+  foot,
 }: {
   rows: GroupRow[];
   name: (id: string) => string;
   first: string;
   promise?: (id: string) => string;
+  // Rows to read the others against, at the table's foot (Clients,
+  // Projects and People): "All" first, its
+  // figures colouring every other row's, each team type's too (green
+  // better, red worse; direct instruction, 14 Dec 2026).
+  foot?: { label: string; row: GroupRow }[];
 }) {
+  const all = foot?.[0]?.row;
+  // A row's figure against everyone's, where it compares (not a count).
+  const tone = (key: keyof typeof GROUP_COMPARED, r: GroupRow) => {
+    if (!all || r === all) return "";
+    const v = verdict(r[key] as number | null, all[key] as number | null, GROUP_COMPARED[key]);
+    return v === "better" || v === "worse" ? `an-vs-${v}` : "";
+  };
+  const cells = (r: GroupRow) => (
+    <>
+      <td>{r.posts}</td>
+      <td>{r.approved}</td>
+      <td className={tone("medianDaysToApproval", r)}>{fmtDays(r.medianDaysToApproval)}</td>
+      <td className={tone("medianDaysInClientReview", r)}>{fmtDays(r.medianDaysInClientReview)}</td>
+      <td className={tone("avgCreativeRounds", r)}>{fmtNum(r.avgCreativeRounds)}</td>
+      <td className={tone("firstTimeRight", r)}>{fmtPct(r.firstTimeRight)}</td>
+      <td className={tone("changesRequestedShare", r)}>{fmtPct(r.changesRequestedShare)}</td>
+      <td>{r.clientComments}</td>
+      <td className={tone("negativeShare", r)}>{fmtPct(r.negativeShare)}</td>
+      <td className={tone("medianDaysAhead", r)}>{fmtDays(r.medianDaysAhead)}</td>
+      {promise && <td>{r.id === "all" ? "—" : promise(r.id)}</td>}
+      <td className={tone("metShare", r)}>{fmtPct(r.metShare)}</td>
+      <td className={r.lateSends ? "an-late" : ""}>{r.lateSends}</td>
+      <td className={tone("medianTurnaroundHours", r)}>{fmtHours(r.medianTurnaroundHours)}</td>
+      <td>{r.scopeChanges}</td>
+      <td>{r.rework}</td>
+    </>
+  );
   return (
     <div className="an-tablewrap">
       <table className="admintbl an-table">
@@ -493,25 +564,20 @@ function GroupTable({
           {rows.map((r) => (
             <tr key={r.id}>
               <td>{name(r.id)}</td>
-              <td>{r.posts}</td>
-              <td>{r.approved}</td>
-              <td>{fmtDays(r.medianDaysToApproval)}</td>
-              <td>{fmtDays(r.medianDaysInClientReview)}</td>
-              <td>{fmtNum(r.avgCreativeRounds)}</td>
-              <td>{fmtPct(r.firstTimeRight)}</td>
-              <td>{fmtPct(r.changesRequestedShare)}</td>
-              <td>{r.clientComments}</td>
-              <td>{fmtPct(r.negativeShare)}</td>
-              <td>{fmtDays(r.medianDaysAhead)}</td>
-              {promise && <td>{promise(r.id)}</td>}
-              <td>{fmtPct(r.metShare)}</td>
-              <td className={r.lateSends ? "an-late" : ""}>{r.lateSends}</td>
-              <td>{r.medianTurnaroundHours === null ? "—" : `${Math.round(r.medianTurnaroundHours)} h`}</td>
-              <td>{r.scopeChanges}</td>
-              <td>{r.rework}</td>
+              {cells(r)}
             </tr>
           ))}
         </tbody>
+        {foot && foot.length > 0 && (
+          <tfoot>
+            {foot.map(({ label, row }) => (
+              <tr key={label}>
+                <td>{label}</td>
+                {cells(row)}
+              </tr>
+            ))}
+          </tfoot>
+        )}
       </table>
     </div>
   );

@@ -8058,6 +8058,37 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## More of Analytics compared, and clients in the Project list (1.168.19)
+
+Asked directly, after a list of what else could compare:
+- **Clients and Projects tables:** each has an "All" row at its foot, every client or project in the view together. Each row's figures are green where better than it and red where worse, as People's are. A project isn't set against its own client's average; not done.
+- **Counts on the cards, as rates:** with a pick, a count compares as a rate. Its own rate comes first (in ink), then All's and the team's, the card's number kept as the count and coloured by the rate:
+
+  | Card | Rate |
+  |---|---|
+  | Late sends | Of sends |
+  | Last-minute approvals, approved after going live | Of approvals |
+  | Missed live dates | Of posts |
+  | Rework, scope changes, from the client, unresolved | Per post |
+
+  "From the team" isn't compared, as more isn't plainly better or worse.
+- **Project list:** each project has its client's name first ("E2E Test Client · E2E Test Project"), in that order alphabetically, as names repeat across clients.
+
+**Still not compared** (from the same list): the feedback breakdown and mood as shares, the 12-week trends, and how long the ball's been in each court.
+
+**Verified**: with the three seeded people, a client-comments card showed "Per post 0.00" first, then All. The Clients and Projects tables each had an All row at their foot. The Project list read "E2E Test Client · E2E Test Project". Screenshots of the Accountability cards and the Clients table matched. `analytics` checks each of these and passes (5).
+
+## The People table compared (1.168.19)
+
+Asked directly: comparisons in the People table at the end of Analytics.
+- **The foot:** under the people, an "All" row (everyone in the view together) and a row for each team type ("Content team", "Design team"), on a faint grey with a firmer line above.
+- **Colour:** each person's figures, and each team's, are green where they do better than All and red where worse, on the same rule as the cards: about the same is plain, and counts (posts, approved, client comments, late sends, scope changes, rework) aren't coloured. Which figures compare, and which way is better, is in `lib/analytics-compare.ts` (`GROUP_COMPARED`).
+- **What the foot counts:** the view's client, project, format and period, not a picked person, so "All" stays everyone in the view.
+
+The Clients and Projects tables are unchanged.
+
+**Verified**: with the test Admin (Content) approving in 2 days, a Content teammate in 6 and a designer in 10, the table's foot read All, Content team and Design team, To approval 6.0, 4.0 and 10 days. The Admin's 2.0 days was green and the designer's 10 days red. A screenshot matched. That's in `analytics` now, which passes (5).
+
 ## Analytics' colour on the pick's own number (1.168.18)
 
 Reported directly: the green and red were on the averages, where they should say how the picked person, client or project is doing. Now the pick's own number, the large figure, is green where it does better than everyone's, red where it does worse, and plain within 5%. The All and team rows under it are grey; pointing at one still says "Better than All", "Worse than Content team" and so on. A person can beat everyone and trail their team at once, and one number shows one colour, so it follows All; the team's comparison is on its row's hover.

@@ -200,6 +200,34 @@ test("a person's numbers set against everyone's and their team's", async ({ page
     await expect(stat.locator(".n")).toHaveClass(/an-vs-worse/);
     await expect(stat.locator(".an-vs > span").first()).toHaveAttribute("title", "Worse than All");
     await expect(stat.locator(".an-vs > span").last()).toHaveAttribute("title", "About the same as Design team");
+    // The People table: everyone and each team type at its foot, each
+    // person's figures coloured against everyone's (direct instruction, 14
+    // Dec 2026).
+    await page.getByLabel("Person", { exact: true }).selectOption({ index: 0 });
+    const people = page.locator("section", { has: page.getByRole("heading", { name: "People", exact: true }) }).locator(".an-table");
+    await expect(people.locator("tfoot tr")).toHaveCount(3);
+    await expect(people.locator("tfoot tr").nth(0)).toContainText("All");
+    await expect(people.locator("tfoot tr").nth(1)).toContainText("Content team");
+    await expect(people.locator("tfoot tr").nth(2)).toContainText("Design team");
+    const toApproval = (row: string) => people.locator("tbody tr", { hasText: row }).locator("td").nth(3);
+    await expect(toApproval("E2E Staff")).toHaveClass(/an-vs-better/);
+    await expect(toApproval("Desi Design")).toHaveClass(/an-vs-worse/);
+    await expect(people.locator("tfoot tr").nth(0).locator("td").nth(3)).toHaveText("6.0 days");
+    await expect(people.locator("tfoot tr").nth(1).locator("td").nth(3)).toHaveText("4.0 days");
+    // Clients and Projects too: everyone in the view at the foot.
+    for (const heading of ["Clients", "Projects"]) {
+      const table = page.locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) }).locator(".an-table");
+      await expect(table.locator("tfoot tr")).toHaveCount(1);
+      await expect(table.locator("tfoot tr")).toContainText("All");
+    }
+    // The Project list names each project's client first.
+    await expect(page.getByLabel("Project", { exact: true }).locator("option").nth(1)).toHaveText("E2E Test Client · E2E Test Project");
+    // A count compares as a rate: client comments per post, the pick's own
+    // first.
+    await page.getByLabel("Person", { exact: true }).selectOption({ label: "E2E Staff" });
+    const fromClient = page.locator(".stat").filter({ has: page.locator(".l", { hasText: /^From the client$/ }) });
+    await expect(fromClient.locator(".an-vs-own")).toHaveText(/Per post\s*0\.00/);
+    await expect(fromClient.locator(".an-vs")).toContainText("All");
   } finally {
     for (const id of people) {
       await admin.from("memberships").delete().eq("user_id", id);

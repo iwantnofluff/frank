@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.19",
+    date: "2026-12-14",
+    title: "More of Analytics compared",
+    changes: [
+      "The Clients, Projects and People tables end with an All row, each row's figures green or red against it; People adds a row for each team.",
+      "Counts like late sends and rework compare as rates when a person, client or project is picked.",
+      "The Project list shows each project's client first.",
+    ],
+  },
+  {
     version: "1.168.18",
     date: "2026-12-14",
     title: "Analytics colours where they belong",

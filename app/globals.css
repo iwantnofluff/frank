@@ -15336,6 +15336,10 @@ button.hbrand-add:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* A count's own rate, first, to read the others against. */
+.an-vs-own {
+  color: var(--ink);
+}
 .an-vs-better {
   color: var(--stage-approved-ink);
 }
@@ -15423,6 +15427,17 @@ button.hbrand-add:hover {
 .an-table td,
 .an-table th {
   white-space: nowrap;
+}
+/* A table's foot (direct instruction, 14 Dec 2026): everyone in the view,
+   and for People each team type, to read each row against. */
+.an-table tfoot td {
+  background: var(--canvas);
+}
+.an-table tfoot tr:first-child td {
+  border-top: 2px solid var(--line-2);
+}
+.an-table tfoot tr:first-child td:first-child {
+  font-weight: 600;
 }
 .an-count {
   color: var(--muted);
