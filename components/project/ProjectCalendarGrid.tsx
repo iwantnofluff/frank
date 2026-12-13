@@ -122,7 +122,8 @@ export function ProjectCalendarGrid({
                     onClick={() => router.push(`/creatives/${c.id}`)}
                   >
                     <span className="bar4" style={{ background: color }} />
-                    {(artwork?.[c.id] || thumbnails?.[c.id]) && <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} />}
+                    {/* Every post's, grey with none yet (13 Dec 2026). */}
+                    <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} />
                     <span className="ebody">
                       <span className="et">{c.name}</span>
                       {/* Its formats, coloured (direct instruction); no time

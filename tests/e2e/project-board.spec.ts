@@ -149,10 +149,23 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await fresh.close();
 
   // The Calendar shows the same small picture beside a post with artwork
-  // (direct instruction, 12 Dec 2026), none beside one without.
+  // (direct instruction, 12 Dec 2026); one without has the grey icon, no
+  // picture in it (13 Dec 2026).
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
   await expect(page.locator(".ev", { hasText: "Board Production" }).locator(".eart img")).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".ev", { hasText: "Board Concept" }).locator(".eart")).toHaveCount(0);
+  await expect(page.locator(".ev", { hasText: "Board Concept" }).locator(".eart")).toHaveCount(1);
+  await expect(page.locator(".ev", { hasText: "Board Concept" }).locator(".eart img, .eart video")).toHaveCount(0);
+  // On the Table, a post with no artwork: the small phone, empty, and its
+  // preview on hover, the empty phone (13 Dec 2026).
+  await page.getByRole("button", { name: "Table", exact: true }).click();
+  const emptyCell = page.locator("tr", { hasText: "Board Concept" }).locator("td.artcell-td");
+  await expect(emptyCell.locator(".artcell-empty .artmini")).toBeVisible({ timeout: 20_000 });
+  await expect(async () => {
+    await page.mouse.move(5, 800);
+    await emptyCell.hover();
+    await expect(page.locator(".evpop.on")).toContainText("No artwork yet", { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await page.mouse.move(5, 800);
 
   // Not a client's.
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });

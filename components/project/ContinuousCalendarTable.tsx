@@ -50,7 +50,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { isOwnerOrAbove } from "@/lib/roles";
 import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
-import { ArtworkCell } from "@/components/project/ArtworkCell";
+import { ArtworkCell, EmptyArtworkCell } from "@/components/project/ArtworkCell";
 import { SlideTextCell } from "@/components/project/SlideTextCell";
 import { ConceptText } from "@/components/creative-review/ConceptText";
 import { EarlierVersions } from "@/components/project/EarlierVersions";
@@ -1802,18 +1802,32 @@ export function ContinuousCalendarTable({
                               return (
                                 <td
                                   key={key}
-                                  className={art ? "artcell-td" : undefined}
-                                  onMouseEnter={art ? (e) => enterPreview(c, e.currentTarget) : undefined}
-                                  onMouseLeave={art ? scheduleHide : undefined}
+                                  // Its preview on hover with or without artwork, the
+                                  // empty phone for none (13 Dec 2026).
+                                  className="artcell-td"
+                                  onMouseEnter={(e) => enterPreview(c, e.currentTarget)}
+                                  onMouseLeave={scheduleHide}
                                 >
                                   {art ? (
                                     <ArtworkCell artwork={art} thumbnail={thumbnailsByCreative?.[c.id]} after={after} format={c.format} sizes={c.sizes} />
                                   ) : (
-                                    <span className="artadds">
-                                      <MissingContent expected={exp.artwork && !c.artwork_removed_at} {...fill(c, "artwork")} />
-                                      {addThumb}
-                                      {finals}
-                                    </span>
+                                    // None yet: the small device, empty, above its
+                                    // Add (13 Dec 2026); a words-only post has none.
+                                    exp.artwork ? (
+                                      <EmptyArtworkCell format={c.format} sizes={c.sizes}>
+                                        <span className="artadds">
+                                          <MissingContent expected={!c.artwork_removed_at} {...fill(c, "artwork")} />
+                                          {addThumb}
+                                          {finals}
+                                        </span>
+                                      </EmptyArtworkCell>
+                                    ) : (
+                                      <span className="artadds">
+                                        <MissingContent expected={false} {...fill(c, "artwork")} />
+                                        {addThumb}
+                                        {finals}
+                                      </span>
+                                    )
                                   )}
                                 </td>
                               );

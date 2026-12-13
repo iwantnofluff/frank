@@ -8058,6 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## An empty phone for posts with no creative, in the Table and Calendar (1.168.2)
+
+Asked directly: on the Table and Calendar, the phone that pops up on hover, as for a post with a creative, and with none the grey empty one with its words; the icon in the cells too.
+- **Table:** a Creative cell with no artwork shows the small device, empty and grey, in the post's shape (a phone, or Other Content's iPad on its side or upright), above its Add Creative. Hovering any Creative cell now opens the preview, and for none, its empty phone reading "No artwork yet". A words-only post (SMS, push, a search ad) has no device, as before. `EmptyArtworkCell`, beside `ArtworkCell`.
+- **Calendar:** every post has its small picture, grey with none yet. Hovering already opened the preview for every post, the empty phone included.
+- **Not changed:** the Board still opens the preview only for a card with artwork (asked earlier, 12 Dec 2026).
+
+**Verified**: screenshots: the Table with one post without artwork (the empty phone above Add Creative) and one with (its picture), the hover's empty phone ("No artwork yet"), and a Calendar day with both (grey icon and picture). `project-board` now checks the Calendar's grey icon with no picture in it, and on the Table the empty phone and its hover reading "No artwork yet". `project-calendar`, `continuous-calendar`, `thumbnails`, `artwork-removal`, `final-asset`, `linkedin-text` and `default-columns` pass, with `project-board`.
+
 ## The Board's stage-coloured headings, late cards, no team and no legend (1.168.1)
 
 Asked directly, on the Board:

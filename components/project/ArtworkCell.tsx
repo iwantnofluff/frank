@@ -75,3 +75,18 @@ export function ArtworkCell({
     </span>
   );
 }
+
+// The same cell with no artwork yet (direct instruction, 13 Dec 2026): the
+// small device, empty and grey, in the post's shape, its Add buttons under
+// it; hovering opens the preview's empty phone ("No artwork yet").
+export function EmptyArtworkCell({ format, sizes, children }: { format?: string | null; sizes?: FormatSizes | null; children?: React.ReactNode }) {
+  const tablet = postTemplate(format).device === "tablet";
+  const portrait = tablet && tabletOrientation(format, postSize(format, sizes), null) === "portrait";
+  const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
+  return (
+    <span className="artcell artcell-empty">
+      <span className={`artmini${tablet ? " tablet" : ""}`} aria-hidden="true" style={{ aspectRatio: String(ratio) }} />
+      {children}
+    </span>
+  );
+}
