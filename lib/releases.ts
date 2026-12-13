@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.4",
+    date: "2026-12-13",
+    title: "Empty creatives, easier to spot",
+    changes: ["A post with no creative yet shows the No artwork picture in its small phone in the table and in its square in the Calendar, which now stands out on a grey day."],
+  },
+  {
     version: "1.168.3",
     date: "2026-12-13",
     title: "Back to your card",

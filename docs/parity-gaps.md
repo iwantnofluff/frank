@@ -8058,6 +8058,14 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The Calendar's empty picture, visible, and the No artwork picture in the cells (1.168.4)
+
+Reported directly: in the Calendar, a post's small picture with no creative yet couldn't be seen: its grey matched the day's grey. It's now white with a 1px edge in the outlines' grey (`--line-2`), so an empty one reads as a blank square on any day, and a picture fills it once there is one.
+
+Then, asked directly: the "No artwork yet" picture (its own icon, `NoArtIcon`) small and centred in the table's empty Creative device and in the Calendar's empty square. The Calendar shows it once the posts' artwork has loaded, so it never shows for a post that has some. The Board's cards are unchanged.
+
+**Verified**: screenshot of a day with a post without artwork (a white square, edged, with the picture in it) and one with (its picture), and a table Creative cell with no artwork (the empty phone, the picture in it, Add Creative under it). `project-board`, `project-calendar` and `continuous-calendar` pass.
+
 ## The Board's card lit on coming back (1.168.3)
 
 Asked directly: on the Board, a post clicked, then on coming back, its card flashes light blue as a table row does. Coming back by the post page's way back (its project link, `?post=`), the project opens on the Board as left, and the card is found (`data-post`, `useFocusRow`), brought into view and lit for 2.4 seconds: its background in the light blue (`--action-soft`) and its edge in the action blue, fading to its own (`cardflash`, a card's version of the rows' `rowflash`). As with the table, the browser's own back button doesn't light it.

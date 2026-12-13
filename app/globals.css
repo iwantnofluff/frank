@@ -2880,8 +2880,27 @@ input[type="checkbox"]:disabled::after {
   height: 30px;
   flex-shrink: 0;
   border-radius: 4px;
-  background: var(--canvas);
+  /* White, edged in the outlines' grey: with no picture yet it stands out
+     on a day's grey (direct instruction, 13 Dec 2026: it didn't). */
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  box-sizing: border-box;
   overflow: hidden;
+}
+/* With no picture yet, the "No artwork yet" picture, small and centred,
+   in the Calendar's square and the table's empty device (13 Dec 2026). */
+.ev .eart,
+.artmini-none {
+  display: grid;
+  place-items: center;
+}
+.noart-ic {
+  width: 60%;
+  max-width: 18px;
+  height: auto;
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 1.5;
 }
 .ev .eart img,
 .ev .eart video {

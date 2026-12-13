@@ -85,8 +85,23 @@ export function EmptyArtworkCell({ format, sizes, children }: { format?: string 
   const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
   return (
     <span className="artcell artcell-empty">
-      <span className={`artmini${tablet ? " tablet" : ""}`} aria-hidden="true" style={{ aspectRatio: String(ratio) }} />
+      {/* The "No artwork yet" picture, small, in it (13 Dec 2026). */}
+      <span className={`artmini artmini-none${tablet ? " tablet" : ""}`} aria-hidden="true" style={{ aspectRatio: String(ratio) }}>
+        <NoArtIcon />
+      </span>
       {children}
     </span>
+  );
+}
+
+// The "No artwork yet" picture (NoArtwork's), for a small empty device or
+// square: in the table's Creative cell and the Calendar.
+export function NoArtIcon() {
+  return (
+    <svg className="noart-ic" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 15l5-5 4 4 3-3 6 6" />
+      <circle cx="9" cy="9" r="1.4" />
+    </svg>
   );
 }

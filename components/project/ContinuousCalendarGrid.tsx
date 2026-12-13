@@ -123,7 +123,7 @@ export function ContinuousCalendarGrid({
                   >
                     <span className="bar4" style={{ background: color }} />
                     {/* Every post's, grey with none yet (13 Dec 2026). */}
-                    <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} />
+                    <PostThumb className="eart" artwork={artwork?.[c.id]} thumbnail={thumbnails?.[c.id]} emptyIcon={!!artwork} />
                     <span className="ebody">
                       <span className="et">{c.name}</span>
                       {/* Its formats, coloured (direct instruction). */}
