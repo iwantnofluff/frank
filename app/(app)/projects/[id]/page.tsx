@@ -1,5 +1,6 @@
 "use client";
 
+import { ProjectHealth } from "@/components/project/ProjectHealth";
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
 import { SampleBanner } from "@/components/clients/SampleBanner";
@@ -157,6 +158,8 @@ export default function ProjectPage({
   // Fails closed like every other isStaff gate this session: hidden/
   // read-only while still resolving, not shown/editable by default.
   const confirmedStaff = isStaff && !isStaffPending;
+  // The month the table, Board or Calendar shows, for the health pill.
+  const [shownMonth, setShownMonth] = useState<Date | null>(null);
   // Who else on the team has this project open (phase82): the team only.
   const present = useProjectPresence(id, { viewing: null, editing: false }, confirmedStaff);
   // Entry point lives here rather than the topbar, same as the prototype's
@@ -343,6 +346,9 @@ export default function ProjectPage({
                   <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-3-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H2.5a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V2.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 3 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
                 </svg>
               </button>
+              {/* How the month shown is going (decided directly, 14 Dec
+                  2026), after Settings (direct instruction). */}
+              {shownMonth && <ProjectHealth projectId={id} month={shownMonth} />}
             </>
           )}
           {/* The planner's concepts (phase176; the project's, decided
@@ -445,6 +451,7 @@ export default function ProjectPage({
           columnLabels={project.column_labels ?? {}}
           canAddColumns={isAdmin}
           isStaff={confirmedStaff}
+          onMonth={setShownMonth}
           initialFocusDate={calendarFocusDate ?? askedMonth}
           focusPostId={focusPost}
           draftRow={draftRow}
@@ -466,6 +473,7 @@ export default function ProjectPage({
           columnLabels={project.column_labels ?? {}}
           canAddColumns={isAdmin}
           isStaff={confirmedStaff}
+          onMonth={setShownMonth}
           initialFocusDate={calendarFocusDate ?? askedMonth}
           focusPostId={focusPost}
           draftRow={draftRow}

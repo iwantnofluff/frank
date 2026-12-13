@@ -8058,6 +8058,52 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Analytics' lines aligned, and averages at the foot of its tables (1.168.20)
+
+Asked directly:
+- **The lines line up:** the line above each card's comparisons sits at the same height across a row of cards. A count's own rate moved up, under its description ("33% of approvals", "0.20 per post"). Every comparison row now shows on every card, with "—" where there's nothing to compare, so each card's rows below the line are the same.
+- **Averages, not totals, at the foot of the tables:** the foot rows of the Clients, Projects and People tables (All, and each team in People) added up their counts. A team's total can't be set beside one person. Now, column by column:
+  - **Counts:** posts, approved, client comments, late sends, scope changes and rework are an average per person, client or project it covers, to one decimal. Each foot row says how many it covers ("Content team avg of 9 people").
+  - **The rest:** the medians, averages and shares (to approval, In Client Review, artwork versions, first time, changes asked, negative, sent ahead, promise met, our turnaround) stay as they were: across all the group's posts, the fair figure to set beside one person's.
+  - **Not coloured:** counts in the rows above aren't coloured against those averages; how much someone does isn't plainly better or worse.
+
+**Verified**: screenshots of the Accountability cards (the lines level, each count's rate under its description) and the People table (All "avg of 3 people", 1.3 posts each, Content 1.5). `analytics` checks the averages and the rate line and passes, with `project-health`, `project-calendar`, `continuous-calendar`, `project-board` and `project-views` (43), and the unit tests.
+
+## A project's health (1.168.20)
+
+Asked directly: a health tracker on a project's page, for how well the project's getting its posts finished in good time that month, and in good quality.
+
+**Decided directly:**
+- Finished means approved.
+- One overall score, with its parts on hover.
+- Each part is measured against the workspace's average.
+- The team's only.
+
+**What changed:**
+- **The pill:** at the project header's right, after the Settings icon (moved there from beside the toolbar's month, asked directly), "Health 62", out of 100, for the month the Table, Board or Calendar shows (both kinds of project, which tell the header their month). Its breakdown opens leftwards from it. It's green from 75 (level with the workspace or better), amber from 55 and red under. It shows nothing until the month has posts due in it. Pointing at it shows the breakdown: posts planned, due so far and approved on time, then each part with the project's figure, the workspace's and its score.
+- **A post's month:** the month of its planned date, or, for Other Content, its due date (the end of that day). The analytics data gains `dueOn` for it.
+- **Scoring:** each part scores 75 level with the workspace's posts planned that month, more for better and less for worse, by how far off it is relative to the workspace's figure. Shares are never measured against less than 10% and per-post figures against less than 0.5, so a near-zero average doesn't swing it. The overall score weighs the parts that have something to measure (`lib/project-health.ts`).
+
+**The parts and their weights** (proposed, not decided; to change once seen):
+
+| Part | Weight | Measure |
+|---|---|---|
+| Approved on time | 40% | Of the month's posts due by now, approved by their date |
+| Sent ahead, as promised | 15% | |
+| Approved first time | 15% | |
+| Rework | 10% | Per post, lower better |
+| Client comments | 10% | Per post, lower better |
+| Negative feedback | 10% | Share of scored client comments, lower better |
+
+**Known gaps:**
+- **Loading:** the score reads the whole workspace's analytics data, the same as Analytics, so a project's page loads more for the team (cached for a minute across pages). Worked out on the server it would be lighter; not done.
+- **Sent ahead:** this needs the stage log, which only Owners and Admins can read. For anyone else on the team that part has nothing to measure and is left out, so their score can differ a little from an Owner's.
+- **Limited access:** someone who can see only some clients gets a workspace figure over those clients only.
+- **No history:** there's no month-by-month trend; the toolbar's arrows step back a month at a time.
+- **No target:** there's no per-project posts-a-month target. "Finished in good time" is the posts planned that month, not whether enough were planned.
+
+**Verified**: a unit test covers part scores (75 level, more and less, the floors), Other Content's due time, and on time against due posts. The new spec `project-health` seeds last month: ours one on time, one late and one never approved; another project's three all on time. Ours showed "Health 62" in amber, with on time 33% against 67% scoring 50 and Sent ahead not counted (nothing sent). The other project showed "Health 88" in green, and a client's view showed no pill. A screenshot of the breakdown over the table matched, after lifting it above the table's sticky header. Its first version was a table, which put its hidden table before the posts table and failed `continuous-calendar`; it's a grid now. `project-health`, `project-calendar` (25, alone; one test timed out once beside the others), `continuous-calendar`, `project-board`, `analytics`, `table-columns` and `project-views` pass, as do the unit tests (410).
+
 ## More of Analytics compared, and clients in the Project list (1.168.19)
 
 Asked directly, after a list of what else could compare:

@@ -19,6 +19,9 @@ export interface APost {
   createdAt: string;
   approvedAt: string | null;
   scheduledAt: string | null;
+  // Other Content's due date, where it has no planned one (a project's
+  // health, lib/project-health.ts).
+  dueOn?: string | null;
 }
 export interface AEvent {
   creativeId: string;

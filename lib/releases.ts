@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.20",
+    date: "2026-12-14",
+    title: "Project health",
+    changes: [
+      "A project's page shows its health for the month, out of 100, against the workspace; point at it for the breakdown. The team's only.",
+      "Analytics' tables end with averages per person, client or project, not totals.",
+      "Analytics' comparison lines line up across each row of cards.",
+    ],
+  },
+  {
     version: "1.168.19",
     date: "2026-12-14",
     title: "More of Analytics compared",

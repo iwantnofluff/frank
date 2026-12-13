@@ -119,24 +119,37 @@ export default function AnalyticsPage() {
       byPerson: groupAnalytics(posts, (p) => p.personId, data.events, data.versions, data.comments, now, lead),
       // Under the Clients and Projects tables (direct instruction, 14 Dec
       // 2026): every client, or project, in the view together.
-      clientsAll: groupAnalytics(
-        filterPosts(data.posts, { ...filters, clientId: undefined, projectId: undefined }),
-        () => "all", data.events, data.versions, data.comments, now, lead,
-      ).map((row) => ({ label: "All", row })),
-      projectsAll: groupAnalytics(
-        filterPosts(data.posts, { ...filters, projectId: undefined }),
-        () => "all", data.events, data.versions, data.comments, now, lead,
-      ).map((row) => ({ label: "All", row })),
+      clientsAll: (() => {
+        const inView = filterPosts(data.posts, { ...filters, clientId: undefined, projectId: undefined });
+        return groupAnalytics(inView, () => "all", data.events, data.versions, data.comments, now, lead).map((row) => ({
+          label: "All",
+          row,
+          of: new Set(inView.map((p) => p.clientId)).size,
+          noun: ["client", "clients"] as [string, string],
+        }));
+      })(),
+      projectsAll: (() => {
+        const inView = filterPosts(data.posts, { ...filters, projectId: undefined });
+        return groupAnalytics(inView, () => "all", data.events, data.versions, data.comments, now, lead).map((row) => ({
+          label: "All",
+          row,
+          of: new Set(inView.map((p) => p.projectId)).size,
+          noun: ["project", "projects"] as [string, string],
+        }));
+      })(),
       // Under the People table (direct instruction, 14 Dec 2026): everyone
       // in this view together, and each team type, the person filter aside.
       peopleFoot: (() => {
         const inView = filterPosts(data.posts, { ...filters, personId: undefined });
         const roleOf = new Map(data.people.map((p) => [p.id, p.teamRole]));
+        // How many people each covers: its counts are an average of them.
+        const peopleIn = (role: string | null) =>
+          new Set(inView.filter((p) => p.personId && (role === null || roleOf.get(p.personId) === role)).map((p) => p.personId)).size;
         const all = groupAnalytics(inView, (p) => (p.personId ? "all" : null), data.events, data.versions, data.comments, now, lead)[0];
         const teams = groupAnalytics(inView, (p) => (p.personId ? (roleOf.get(p.personId) ?? null) : null), data.events, data.versions, data.comments, now, lead)
-          .map((row) => ({ label: `${teamRoleLabel(row.id) ?? "Other"} team`, row }))
+          .map((row) => ({ label: `${teamRoleLabel(row.id) ?? "Other"} team`, row, of: peopleIn(row.id), noun: ["person", "people"] as [string, string] }))
           .sort((a, b) => a.label.localeCompare(b.label));
-        return all ? [{ label: "All", row: all }, ...teams] : [];
+        return all ? [{ label: "All", row: all, of: peopleIn(null), noun: ["person", "people"] as [string, string] }, ...teams] : [];
       })(),
       weeks: weeklyTrends(posts, data.events, now, 12),
       // By calendar month, so the period filter doesn't apply; the rest do.
@@ -432,20 +445,22 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
       <div className={`n${vsAll === "better" || vsAll === "worse" ? ` an-vs-${vsAll}` : ""}`}>{n}</div>
       <div className="l">{l}</div>
       {hint && <div className="an-hint">{hint}</div>}
+      {/* A count's own rate, up here with what it is, so every card's rows
+          below are the same (direct instruction, 14 Dec 2026: the lines
+          didn't align). */}
+      {compare && metric?.rate && show && mine !== null && (
+        <div className="an-own">
+          {show(mine)} {metric.rate.label.toLowerCase()}
+        </div>
+      )}
       {/* Everyone's, and a person's team's, in grey; how the pick compares
-          with each on hover. */}
+          with each on hover. Every row always, "—" where there's nothing,
+          so a row of cards' lines and rows align. */}
       {/* Only with a number of its own, and only the ones with a number to
           set it against. */}
-      {compare && metric && show && mine !== null && compare.against.some(({ a }) => metric.value(a) !== null) && (
+      {compare && metric && show && (
         <div className="an-vs">
-          {/* A count's own rate first, to read the others against. */}
-          {metric.rate && (
-            <span className="an-vs-own">
-              <span>{metric.rate.label}</span>
-              <b>{show(mine)}</b>
-            </span>
-          )}
-          {compare.against.filter(({ a }) => metric.value(a) !== null).map(({ label, a }) => {
+          {compare.against.map(({ label, a }) => {
             const theirs = metric.value(a);
             const v = verdict(mine, theirs, metric.better);
             return (
@@ -507,7 +522,11 @@ function GroupTable({
   // Projects and People): "All" first, its
   // figures colouring every other row's, each team type's too (green
   // better, red worse; direct instruction, 14 Dec 2026).
-  foot?: { label: string; row: GroupRow }[];
+  // Its counts (posts, approved, comments, late sends, scope changes,
+  // rework) an average of the people, clients or projects it covers, to
+  // set beside one (direct instruction, 14 Dec 2026: they were totals); its
+  // medians and shares are across all their posts, as they are.
+  foot?: { label: string; row: GroupRow; of: number; noun: [string, string] }[];
 }) {
   const all = foot?.[0]?.row;
   // A row's figure against everyone's, where it compares (not a count).
@@ -516,24 +535,26 @@ function GroupTable({
     const v = verdict(r[key] as number | null, all[key] as number | null, GROUP_COMPARED[key]);
     return v === "better" || v === "worse" ? `an-vs-${v}` : "";
   };
-  const cells = (r: GroupRow) => (
+  // A count as it is, or a foot row's average of its people.
+  const count = (n: number, of?: number) => (of ? (n / of).toFixed(1) : String(n));
+  const cells = (r: GroupRow, of?: number) => (
     <>
-      <td>{r.posts}</td>
-      <td>{r.approved}</td>
+      <td>{count(r.posts, of)}</td>
+      <td>{count(r.approved, of)}</td>
       <td className={tone("medianDaysToApproval", r)}>{fmtDays(r.medianDaysToApproval)}</td>
       <td className={tone("medianDaysInClientReview", r)}>{fmtDays(r.medianDaysInClientReview)}</td>
       <td className={tone("avgCreativeRounds", r)}>{fmtNum(r.avgCreativeRounds)}</td>
       <td className={tone("firstTimeRight", r)}>{fmtPct(r.firstTimeRight)}</td>
       <td className={tone("changesRequestedShare", r)}>{fmtPct(r.changesRequestedShare)}</td>
-      <td>{r.clientComments}</td>
+      <td>{count(r.clientComments, of)}</td>
       <td className={tone("negativeShare", r)}>{fmtPct(r.negativeShare)}</td>
       <td className={tone("medianDaysAhead", r)}>{fmtDays(r.medianDaysAhead)}</td>
       {promise && <td>{r.id === "all" ? "—" : promise(r.id)}</td>}
       <td className={tone("metShare", r)}>{fmtPct(r.metShare)}</td>
-      <td className={r.lateSends ? "an-late" : ""}>{r.lateSends}</td>
+      <td className={r.lateSends ? "an-late" : ""}>{count(r.lateSends, of)}</td>
       <td className={tone("medianTurnaroundHours", r)}>{fmtHours(r.medianTurnaroundHours)}</td>
-      <td>{r.scopeChanges}</td>
-      <td>{r.rework}</td>
+      <td>{count(r.scopeChanges, of)}</td>
+      <td>{count(r.rework, of)}</td>
     </>
   );
   return (
@@ -570,10 +591,12 @@ function GroupTable({
         </tbody>
         {foot && foot.length > 0 && (
           <tfoot>
-            {foot.map(({ label, row }) => (
+            {foot.map(({ label, row, of, noun }) => (
               <tr key={label}>
-                <td>{label}</td>
-                {cells(row)}
+                <td>
+                  {label} <span className="an-avg">avg of {of} {noun[of === 1 ? 0 : 1]}</span>
+                </td>
+                {cells(row, of)}
               </tr>
             ))}
           </tfoot>

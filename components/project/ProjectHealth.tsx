@@ -1,0 +1,72 @@
+"use client";
+
+import { useMemo } from "react";
+import { useAnalytics } from "@/hooks/use-analytics";
+import { projectHealth, type HealthPart } from "@/lib/project-health";
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+const show = (p: HealthPart, n: number | null) =>
+  n === null ? "—" : p.kind === "share" ? `${Math.round(n * 100)}%` : n < 1 ? n.toFixed(2) : n.toFixed(1);
+
+// A project's health for the month shown (decided directly, 14 Dec 2026):
+// one score out of 100 beside the month, its colour green at or above the
+// workspace, amber a little under, red well under; pointing at it shows the
+// parts (lib/project-health.ts). The team's only. Nothing until the month
+// has posts planned in it.
+export function ProjectHealth({ projectId, month }: { projectId: string; month: Date }) {
+  const { data, dataUpdatedAt } = useAnalytics(true);
+  const health = useMemo(() => {
+    if (!data) return null;
+    const start = new Date(month.getFullYear(), month.getMonth(), 1);
+    const end = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+    return projectHealth(
+      projectId,
+      data.posts,
+      data.events,
+      data.versions,
+      data.comments,
+      start,
+      end,
+      new Date(dataUpdatedAt),
+      (c) => data.leadDays[c] ?? 28,
+    );
+  }, [data, dataUpdatedAt, projectId, month]);
+
+  if (!health || health.planned === 0) return null;
+  const monthName = `${MONTHS[month.getMonth()]} ${month.getFullYear()}`;
+  return (
+    <div className="health" tabIndex={0} aria-label={`Health for ${monthName}: ${health.score ?? "not yet measured"}`}>
+      <span className={`health-pill${health.tone ? ` ${health.tone}` : ""}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12h4l3-7 4 14 3-7h4" />
+        </svg>
+        Health {health.score ?? "—"}
+      </span>
+      <div className="health-card" role="tooltip">
+        <b>Health, {monthName}</b>
+        <p>
+          {health.planned} {health.planned === 1 ? "post" : "posts"} planned, {health.due} due so far, {health.onTime} approved on time. Each part
+          against the workspace&rsquo;s posts that month: 75 is level with it.
+        </p>
+        {/* A grid, not a table: the page's own table stays the first. */}
+        <div className="health-grid">
+          <span className="health-head" />
+          <span className="health-head">This</span>
+          <span className="health-head">Workspace</span>
+          <span className="health-head">Score</span>
+          {health.parts.map((p) => (
+            <div key={p.key} className={`health-row${p.score === null ? " health-none" : ""}`}>
+              <span>
+                {p.label} <span className="health-w">{p.weight}%</span>
+              </span>
+              <span>{show(p, p.mine)}</span>
+              <span>{show(p, p.average)}</span>
+              <span className={p.score === null ? "" : p.score >= 75 ? "good" : p.score >= 55 ? "fair" : "poor"}>{p.score ?? "—"}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

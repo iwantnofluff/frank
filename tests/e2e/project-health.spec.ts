@@ -1,0 +1,76 @@
+import { createClient } from "@supabase/supabase-js";
+import { test, expect, APP_URL } from "./fixtures";
+
+// A project's health for the month shown (decided directly, 14 Dec 2026):
+// one score out of 100 beside the month, the team's only, its parts on
+// hover, each against the workspace's posts that month (75 is level).
+// Finished means approved; on time, approved by the post's date. Seeded in
+// last month, so every post is due whatever today is.
+
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+test("a project's health for a month, against the workspace's", async ({ page, browser, frank }) => {
+  test.setTimeout(150_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const now = new Date();
+  const day = (n: number) => new Date(now.getFullYear(), now.getMonth() - 1, n, 12).toISOString();
+  const { data: other, error } = await admin.from("projects").insert({ client_id: frank.clientId, name: "Other Project", delivery: "scheduled" }).select("id").single();
+  expect(error).toBeNull();
+  const mk = async (projectId: string, name: string, stage: number, planned: number, approved: number | null) => {
+    const { data: c } = await admin.from("creatives").insert({ project_id: projectId, name, format: "ig_feed", stage: 1, created_by: staffId, scheduled_at: day(planned) }).select("id").single();
+    await admin.from("creatives").update({ stage, approved_at: approved ? day(approved) : null, created_at: day(1) }).eq("id", c!.id);
+  };
+  try {
+    // Ours: one approved on time, one late, one never approved.
+    await mk(frank.projectId, "Ours on time", 5, 8, 6);
+    await mk(frank.projectId, "Ours late", 5, 8, 11);
+    await mk(frank.projectId, "Ours missed", 3, 9, null);
+    // The other project's three, all on time: the workspace is 4 of 6.
+    for (const n of [1, 2, 3]) await mk(other!.id, `Other ${n}`, 5, 8, 6);
+
+    await frank.loginAsStaff(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await page.getByRole("button", { name: "Previous", exact: true }).click({ timeout: 20_000 });
+    const pill = page.locator(".health-pill");
+    // On time 33% against 67% scores 50; the rest level at 75; nothing was
+    // sent to the client, so Sent ahead isn't counted: (50×40 + 75×35) / 75.
+    await expect(pill).toHaveText("Health 62", { timeout: 20_000 });
+    await expect(pill).toHaveClass(/fair/);
+    await page.locator(".health").hover();
+    const card = page.locator(".health-card");
+    await expect(card).toBeVisible();
+    // At the header's right, after Settings (direct instruction, 14 Dec 2026).
+    const gear = (await page.getByRole("button", { name: "Settings", exact: true }).boundingBox())!;
+    const at = (await pill.boundingBox())!;
+    expect(at.x).toBeGreaterThan(gear.x);
+    expect(Math.abs(at.y + at.height / 2 - (gear.y + gear.height / 2))).toBeLessThan(6);
+    const box = (await card.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    await page.waitForTimeout(400);
+    await expect(card).toContainText("3 posts planned, 3 due so far, 1 approved on time");
+    await expect(card.locator(".health-row", { hasText: "Approved on time" })).toContainText(/33%\s*67%\s*50/);
+    await expect(card.locator(".health-row", { hasText: "Sent ahead" })).toHaveClass(/health-none/);
+
+    // The other project, better than the workspace: green.
+    await page.goto(`${APP_URL}/projects/${other!.id}`);
+    await page.getByRole("button", { name: "Previous", exact: true }).click({ timeout: 20_000 });
+    await expect(pill).toHaveText("Health 88", { timeout: 20_000 });
+    await expect(pill).toHaveClass(/good/);
+
+    // Not a client's.
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const c = await ctx.newPage();
+    await frank.loginAsClient(c);
+    await c.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await c.getByRole("button", { name: "Previous", exact: true }).click({ timeout: 20_000 });
+    await c.waitForTimeout(1500);
+    await expect(c.locator(".health")).toHaveCount(0);
+    await ctx.close();
+  } finally {
+    await admin.from("creatives").delete().eq("project_id", other!.id);
+    await admin.from("projects").delete().eq("id", other!.id);
+  }
+});

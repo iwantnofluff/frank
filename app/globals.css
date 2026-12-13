@@ -15303,6 +15303,120 @@ button.hbrand-add:hover {
   font-size: 13.7px;
   font-weight: 600;
 }
+/* A project's health for the month shown (decided directly, 14 Dec 2026):
+   a pill beside the month, green, amber or red, its parts on hover. */
+.health {
+  position: relative;
+  /* Over the table under it, its sticky header included. */
+  z-index: 70;
+  outline: none;
+}
+.health-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 12.7px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.health-pill svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.health-pill.good {
+  background: var(--stage-approved-bg);
+  color: var(--stage-approved-ink);
+}
+.health-pill.fair {
+  background: var(--stage-review-bg);
+  color: var(--stage-review-ink);
+}
+.health-pill.poor {
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  color: var(--rose);
+}
+.health-card {
+  position: absolute;
+  top: calc(100% + 8px);
+  /* Opening leftwards from the pill, at the header's right (direct
+     instruction, 14 Dec 2026). */
+  right: 0;
+  z-index: 60;
+  width: 380px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(20, 22, 26, 0.14);
+  font-size: 12.2px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-std);
+}
+.health:hover .health-card,
+.health:focus-within .health-card {
+  visibility: visible;
+  opacity: 1;
+}
+.health-card p {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.health-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+}
+.health-row {
+  display: contents;
+}
+.health-head {
+  text-align: right;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 0 0 4px 12px;
+}
+.health-row > span {
+  text-align: right;
+  padding: 3px 0 3px 12px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.health-row > span:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.health-w {
+  color: var(--muted);
+  font-size: 11.2px;
+}
+.health-row > .good {
+  color: var(--stage-approved-ink);
+  font-weight: 600;
+}
+.health-row > .fair {
+  color: var(--stage-review-ink);
+  font-weight: 600;
+}
+.health-row > .poor {
+  color: var(--rose);
+  font-weight: 600;
+}
+.health-none > span {
+  color: var(--muted);
+}
 /* A picked client, project or person against everyone's, and a person's
    team's (direct instruction, 13 Dec 2026), in grey; the pick's own
    number green where it does better than everyone's, red worse (reported
@@ -15336,9 +15450,12 @@ button.hbrand-add:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* A count's own rate, first, to read the others against. */
-.an-vs-own {
+/* A count's own rate, under its description, to read the rows against. */
+.an-own {
+  margin-top: 4px;
+  font-size: 11.7px;
   color: var(--ink);
+  font-weight: 600;
 }
 .an-vs-better {
   color: var(--stage-approved-ink);
@@ -15438,6 +15555,13 @@ button.hbrand-add:hover {
 }
 .an-table tfoot tr:first-child td:first-child {
   font-weight: 600;
+}
+/* What a foot row's counts average over. */
+.an-avg {
+  margin-left: 4px;
+  font-size: 11.2px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .an-count {
   color: var(--muted);

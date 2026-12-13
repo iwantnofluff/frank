@@ -22,6 +22,7 @@ export interface Metric {
 const share = (n: number, of: number) => (of ? n / of : null);
 const pctOf = (label: string) => ({ label, show: (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)}%`) });
 const perPost = { label: "Per post", show: (n: number | null) => (n === null ? "—" : n < 1 ? n.toFixed(2) : n.toFixed(1)) };
+// Written after the pick's own rate: "33% of approvals", "0.20 per post".
 
 export const COMPARED: Record<string, Metric> = {
   sentAhead: { value: (a) => a.promise.medianDaysAhead, better: "higher" },

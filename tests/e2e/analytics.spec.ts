@@ -214,6 +214,11 @@ test("a person's numbers set against everyone's and their team's", async ({ page
     await expect(toApproval("Desi Design")).toHaveClass(/an-vs-worse/);
     await expect(people.locator("tfoot tr").nth(0).locator("td").nth(3)).toHaveText("6.0 days");
     await expect(people.locator("tfoot tr").nth(1).locator("td").nth(3)).toHaveText("4.0 days");
+    // Counts at the foot are an average per person (direct instruction, 14
+    // Dec 2026): 4 posts by 3 people, Content's 3 by 2.
+    await expect(people.locator("tfoot tr").nth(0).locator("td").nth(0)).toContainText("avg of 3 people");
+    await expect(people.locator("tfoot tr").nth(0).locator("td").nth(1)).toHaveText("1.3");
+    await expect(people.locator("tfoot tr").nth(1).locator("td").nth(1)).toHaveText("1.5");
     // Clients and Projects too: everyone in the view at the foot.
     for (const heading of ["Clients", "Projects"]) {
       const table = page.locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) }).locator(".an-table");
@@ -226,7 +231,7 @@ test("a person's numbers set against everyone's and their team's", async ({ page
     // first.
     await page.getByLabel("Person", { exact: true }).selectOption({ label: "E2E Staff" });
     const fromClient = page.locator(".stat").filter({ has: page.locator(".l", { hasText: /^From the client$/ }) });
-    await expect(fromClient.locator(".an-vs-own")).toHaveText(/Per post\s*0\.00/);
+    await expect(fromClient.locator(".an-own")).toHaveText("0.00 per post");
     await expect(fromClient.locator(".an-vs")).toContainText("All");
   } finally {
     for (const id of people) {

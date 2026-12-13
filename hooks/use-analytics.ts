@@ -48,7 +48,7 @@ export function useAnalytics(enabled: boolean) {
         all((a, b) =>
           s
             .from("creatives")
-            .select("id, name, project_id, format, formats, lead_user_id, created_by, stage, created_at, approved_at, scheduled_at")
+            .select("id, name, project_id, format, formats, lead_user_id, created_by, stage, created_at, approved_at, scheduled_at, due_on")
             .is("archived_at", null)
             .order("created_at")
             .range(a, b),
@@ -106,6 +106,7 @@ export function useAnalytics(enabled: boolean) {
             createdAt: c.created_at as string,
             approvedAt: c.approved_at as string | null,
             scheduledAt: c.scheduled_at as string | null,
+            dueOn: c.due_on as string | null,
           })),
         events: events.filter((e) => ownPosts.has(e.creative_id as string)).map((e) => ({
           creativeId: e.creative_id as string,

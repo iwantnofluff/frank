@@ -327,6 +327,7 @@ export function ProjectCalendarTable({
   columnLabels = {},
   canAddColumns = false,
   isStaff,
+  onMonth,
   initialFocusDate,
   focusPostId,
   draftRow,
@@ -351,6 +352,9 @@ export function ProjectCalendarTable({
   // Owners and Admins: + Add Column in the Columns picker (phase96).
   canAddColumns?: boolean;
   isStaff: boolean;
+  // The month shown, for the project's header (its health, decided
+  // directly, 14 Dec 2026).
+  onMonth?: (month: Date) => void;
   // The date to open on — defaults to today. The caller passes the
   // scheduled_at of a just-created brief (with a remount, via `key`) so a
   // post briefed for a different month doesn't land invisible outside
@@ -1062,6 +1066,11 @@ export function ProjectCalendarTable({
 
   // The month short, never in full (direct instruction): "Nov 2026".
   const monthLabel = `${MONTH_ABBR[anchor.getMonth()]} ${anchor.getFullYear()}`;
+  // The month shown, told to the project's header.
+  const anchorKey = anchor.getTime();
+  useEffect(() => {
+    onMonth?.(new Date(anchorKey));
+  }, [anchorKey, onMonth]);
 
   const todayKey = dateKey(today);
 
