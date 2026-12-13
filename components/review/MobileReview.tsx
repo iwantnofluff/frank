@@ -43,6 +43,10 @@ export function MobileReview({
   // The team's own pins and areas, Private ones included (phase184).
   const { marks: teamMarks } = useTeamMarks(active?.id, team);
   const clientLogoUrl = controller.data?.status === "ok" ? controller.data.client_logo_url : null;
+  // The post under the client's Instagram handle and picture once it's
+  // connected, as Instagram shows it (direct instruction, 13 Dec 2026);
+  // its name and logo until then.
+  const igProfile = controller.liveFeed?.profile ?? null;
   // Swiping sideways moves between posts (direct instruction), as on
   // Instagram; not when it starts on a carousel's slides or a video, where a
   // thumb is after the arrows or the timeline.
@@ -214,8 +218,8 @@ export function MobileReview({
                 <PlatformPost
                   format={controller.shownFormat}
                   frame="card"
-                  accountName={clientName}
-                  avatarUrl={clientLogoUrl}
+                  accountName={igProfile?.username ?? clientName}
+                  avatarUrl={igProfile?.pictureUrl ?? clientLogoUrl}
                   media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} />}
                   fields={active.copy?.fields}
                   commentButton={<CommentJump variant="mobile" />}

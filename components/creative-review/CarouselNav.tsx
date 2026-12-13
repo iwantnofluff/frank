@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 // Left and right arrows, a "2 / 5" count and dots over a carousel's image
 // (the post page and the review link). Not in the prototype, which has no
@@ -24,6 +25,13 @@ export function CarouselNav({
   story?: boolean;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
+  // Under the picture, where the post's layout has a place for the dots
+  // (PlatformPost's .pp-dots, direct instruction, 13 Dec 2026: Instagram
+  // puts them there); over it elsewhere, as Fullscreen.
+  const [dotsAt, setDotsAt] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setDotsAt(anchor.current?.closest(".ig")?.querySelector<HTMLElement>(".pp-dots") ?? null);
+  }, [count]);
   const latest = useRef({ index, count, onChange });
   useEffect(() => {
     latest.current = { index, count, onChange };
@@ -113,11 +121,18 @@ export function CarouselNav({
           <span className="car-count" aria-live="polite">
             {index + 1} / {count}
           </span>
-          <div className={`car-dots${overVideo ? " over-video" : ""}`} aria-hidden="true">
-            {Array.from({ length: count }, (_, i) => (
-              <i key={i} className={i === index ? "on" : ""} />
-            ))}
-          </div>
+          {dotsAt ? (
+            createPortal(
+              Array.from({ length: count }, (_, i) => <i key={i} className={i === index ? "on" : ""} />),
+              dotsAt,
+            )
+          ) : (
+            <div className={`car-dots${overVideo ? " over-video" : ""}`} aria-hidden="true">
+              {Array.from({ length: count }, (_, i) => (
+                <i key={i} className={i === index ? "on" : ""} />
+              ))}
+            </div>
+          )}
         </>
       )}
     </>

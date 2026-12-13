@@ -226,8 +226,11 @@ test("a carousel's video slide has its own timeline, and its comments stay on th
 
   await media.getByRole("button", { name: "Next slide" }).click();
   await expect(media.locator(".vtime")).toContainText(/\/ 0:0[23]/, { timeout: 15_000 });
-  // The dots sit above the video's controls.
-  await expect(media.locator(".car-dots.over-video")).toHaveCount(1);
+  // The dots under the picture, above Instagram's icons (direct instruction, 13
+  // Dec 2026), so never on the video's controls; the second lit.
+  await expect(media.locator(".car-dots")).toHaveCount(0);
+  await expect(page.locator(".ig .pp-dots i.on")).toHaveCount(1);
+  await expect(page.locator(".ig .pp-dots i").nth(1)).toHaveClass("on");
   await clickTimelineAt(page, ".ig-media", 0.5);
   // Paused, the box names the moment ("Add a comment at 0:01…").
   await page.getByPlaceholder(/^Add a comment at 0:0\d…$/).last().fill("On the video slide");

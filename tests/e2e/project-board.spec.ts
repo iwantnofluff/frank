@@ -34,6 +34,12 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await admin.from("creatives").update({ stage: 2, status_id: null }).eq("id", production);
   // The fixture's own post, undated: an Idea.
   await admin.from("creatives").update({ scheduled_at: null, stage: 1 }).eq("id", frank.creativeId);
+  // Two comments on it and a deleted one; none on the Concept.
+  await admin.from("comments").insert([
+    { creative_id: production, guest_name: "Priya", body: "One", visibility: "public" },
+    { creative_id: production, guest_name: "Priya", body: "Two", visibility: "public", resolved_at: now },
+    { creative_id: production, guest_name: "Priya", body: "Gone", visibility: "public", deleted_at: now },
+  ]);
   const stageOf = async (id: string) => (await admin.from("creatives").select("stage").eq("id", id).single()).data!.stage;
 
   await frank.loginAsStaff(page);
@@ -64,6 +70,10 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(col(0)).toContainText("E2E Test Creative");
   await expect(col(1)).toContainText("Board Concept");
   await expect(col(2)).toContainText("Board Production");
+  // Its comments under its post type, as the post's page counts them
+  // (direct instruction, 13 Dec 2026); nothing on a post with none.
+  await expect(col(2).locator(".board-card", { hasText: "Board Production" }).locator(".cmtcount")).toHaveAttribute("aria-label", "2 comments");
+  await expect(col(1).locator(".board-card", { hasText: "Board Concept" }).locator(".cmtcount")).toHaveCount(0);
   // Pointing at a card with artwork shows it in its phone, as the table's
   // Creative column does (direct instruction, 12 Dec 2026); one without,
   // nothing.

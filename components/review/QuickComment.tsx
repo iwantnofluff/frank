@@ -1,5 +1,6 @@
 "use client";
 
+import { IgComment } from "@/components/creative-review/ig-icons";
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 // A comment without scrolling down to the box (direct instruction, 3 Dec
@@ -75,9 +76,7 @@ export function QuickCommentButton({ className = "" }: { className?: string }) {
         openQuickComment();
       }}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 20.5l1.5-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z" />
-      </svg>
+      <IgComment />
     </button>
   );
 }

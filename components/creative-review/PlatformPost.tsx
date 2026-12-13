@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DEFAULT_CTA, postTemplate } from "@/lib/post-templates";
 import { copyFieldsFor, defaultSize } from "@/lib/formats";
 import { StoryReplyBar } from "./StoryReplyBar";
+import { IgComment, IgHeart, IgRepost, IgSave, IgSend } from "./ig-icons";
 import { SafeZoneContext, SafeZoneOverlay } from "./SafeZoneOverlay";
 import { safeZoneKind, type SafeZoneKind } from "@/lib/safe-zones";
 
@@ -27,6 +28,7 @@ export function PlatformPost({
   footer,
   safeZones = false,
   feedCrop = false,
+  slideCount,
 }: {
   format: string | null | undefined;
   // In the phone on a computer, or the phone's own card (where a Story is
@@ -51,6 +53,10 @@ export function PlatformPost({
   safeZones?: boolean;
   // A Reel's crop in the feed (its middle 1080×1440), the same way.
   feedCrop?: boolean;
+  // A carousel shown at its first slide, with nothing to move it (the
+  // hover's preview): its dots, the first lit. Where it can move,
+  // CarouselNav puts its own here.
+  slideCount?: number;
 }) {
   const t = postTemplate(format);
   const story = t.story && frame === "phone";
@@ -79,11 +85,6 @@ export function PlatformPost({
         <i />
       )}
     </div>
-  );
-  const comment = commentButton ?? (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 20.5l1.5-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z" />
-    </svg>
   );
   const globe = (
     <svg className="pp-globe" viewBox="0 0 24 24" aria-hidden="true">
@@ -599,6 +600,11 @@ export function PlatformPost({
         {/* A text post is its words alone. */}
         {!t.textOnly && <div className="ig-media">{media}</div>}
         {ctaBar}
+        {/* A carousel's dots, under its picture (direct instruction, 13 Dec
+            2026). */}
+        <div className="pp-dots" aria-hidden="true">
+          {slideCount && slideCount > 1 ? Array.from({ length: slideCount }, (_, i) => <i key={i} className={i === 0 ? "on" : ""} />) : null}
+        </div>
         <div className="pp-acts">
           <span>{thumb}Like</span>
           <span>{commentButton ?? commentIcon}Comment</span>
@@ -654,21 +660,28 @@ export function PlatformPost({
         {avatar}
         <div>
           <b>{accountName}</b>
-          {t.ad && <span className="loc">Sponsored</span>}
+          {/* "Ad", as Instagram marks one now (direct instruction, 13 Dec
+              2026). */}
+          {t.ad && <span className="loc">Ad</span>}
         </div>
         <div className="dots">•••</div>
       </div>
       <div className="ig-media">{shownMedia}</div>
       {ctaBar}
+      {/* A carousel's dots, centred above the icons (direct instruction, 13
+          Dec 2026; CarouselNav puts them here). */}
+      <div className="pp-dots" aria-hidden="true">
+        {slideCount && slideCount > 1 ? Array.from({ length: slideCount }, (_, i) => <i key={i} className={i === 0 ? "on" : ""} />) : null}
+      </div>
+      {/* As Instagram's app has them now, Repost included, though not on
+          an ad, which has none (direct instruction, 13 Dec 2026); never its
+          counts, which Frank can't know. */}
       <div className="ig-acts">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z" />
-        </svg>
-        {comment}
-        {send}
-        <svg className="save" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-        </svg>
+        <IgHeart />
+        {commentButton ?? <IgComment />}
+        {!t.ad && <IgRepost />}
+        <IgSend />
+        <IgSave className="save" />
       </div>
       {story && !t.ad && <StoryReplyBar />}
       {(text || fallback) && (

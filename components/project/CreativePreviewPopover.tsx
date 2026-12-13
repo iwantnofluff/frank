@@ -13,6 +13,7 @@ import type { CreativeListRow } from "@/hooks/use-creatives";
 import { usePathname } from "next/navigation";
 import { useProject } from "@/hooks/use-project";
 import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
+import { useClientInstagramFeed, useInstagramConnections } from "@/hooks/use-instagram";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
 
@@ -65,6 +66,15 @@ export function CreativePreviewPopover({
   const projectId = usePathname().match(/^\/projects\/([^/]+)/)?.[1] ?? "";
   const { data: project } = useProject(projectId);
   const clientLogoUrl = useClientLogoUrl(project?.client_id);
+  // Its Instagram handle and picture once the client's connected, as the
+  // post's page shows (direct instruction, 13 Dec 2026); its name and logo
+  // until then. The handle from the connection, at once; the picture from
+  // the feed, as Instagram's own picture links expire.
+  const { data: connections } = useInstagramConnections();
+  const handle = connections?.find((c) => c.client_id === project?.client_id)?.username;
+  const { data: igPages } = useClientInstagramFeed(handle ? project?.client_id : null);
+  const igFirst = igPages?.pages[0];
+  const igPicture = igFirst?.status === "ok" ? igFirst.feed.profile.pictureUrl : null;
   const { data: versions, isPending: versionsPending } = useCreativeVersions(creative.id);
   // A video's thumbnail shows instead of the video, when it has one
   // (phase118, decided directly).
@@ -199,9 +209,11 @@ export function CreativePreviewPopover({
           <PlatformPost
             format={creative.format}
             frame="card"
-            accountName={project?.clients?.name ?? "Client"}
-            avatarUrl={clientLogoUrl ?? null}
+            accountName={handle ?? project?.clients?.name ?? "Client"}
+            avatarUrl={igPicture ?? clientLogoUrl ?? null}
             media={media}
+            // A carousel's dots, as Instagram shows one in the feed.
+            slideCount={fetched ? versionSlides(versions?.[0]).length : undefined}
             fields={latestCopy?.fields}
             footer={published}
           />

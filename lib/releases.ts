@@ -13,6 +13,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.8",
+    date: "2026-12-13",
+    title: "Posts as Instagram shows them",
+    changes: [
+      "Once a client's Instagram is connected, posts show under its handle and picture, in the hover and on review links too.",
+      "Instagram's own icons under a post, Repost included, and the same comment bubble across Frank.",
+      "Ads say \"Ad\", with a larger call to action and no Repost.",
+      "A carousel's dots sit under its picture, centred above the icons.",
+      "A post's time sits right under its caption in the hover.",
+      "Board cards show how many comments each post has.",
+    ],
+  },
+  {
     version: "1.168.7",
     date: "2026-12-13",
     title: "Tidier post details",

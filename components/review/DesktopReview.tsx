@@ -73,6 +73,10 @@ export function DesktopReview({
   // is (tabletOrientation), the iPad a fixed size (decided directly).
   const orientation = (artRatio: number | null) => tabletOrientation(controller.shownFormat, active ? postSize(controller.shownFormat, active.sizes) : null, artRatio);
   const clientLogoUrl = controller.data?.status === "ok" ? controller.data.client_logo_url : null;
+  // The post under the client's Instagram handle and picture once it's
+  // connected, as Instagram shows it (direct instruction, 13 Dec 2026);
+  // its name and logo until then.
+  const igProfile = controller.liveFeed?.profile ?? null;
   // Each post starts at the top of the phone's screen.
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -219,8 +223,8 @@ export function DesktopReview({
                   <PlatformPost
                     format={controller.shownFormat}
                     frame="phone"
-                    accountName={clientName}
-                    avatarUrl={clientLogoUrl}
+                    accountName={igProfile?.username ?? clientName}
+                    avatarUrl={igProfile?.pictureUrl ?? clientLogoUrl}
                     media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} reelFull />}
                     fields={variantFields(active.copy?.fields, captionVariant, headlineVariant)}
                     commentButton={<CommentJump variant="desktop" />}

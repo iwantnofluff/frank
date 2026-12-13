@@ -7,7 +7,7 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 });
 
 // A post as its platform shows it (decided directly): Instagram as before,
-// a Meta ad Sponsored with its call to action, Facebook and LinkedIn as
+// a Meta ad marked Ad (as Instagram marks one now) with its call to action, Facebook and LinkedIn as
 // theirs. A post with several formats picks which to show it as, on the
 // post page and on the review link.
 test("a post is drawn as its platform shows it, and several formats can each be shown", async ({ page, frank }) => {
@@ -39,7 +39,9 @@ test("a post is drawn as its platform shows it, and several formats can each be 
 
   await sw.selectOption({ label: "Meta Feed Ad" });
   await expect(post).toHaveAttribute("data-platform", "instagram");
-  await expect(post.locator(".ig-h")).toContainText("Sponsored");
+  await expect(post.locator(".ig-h .loc")).toHaveText("Ad");
+  // No Repost on an ad, as Instagram has none (direct instruction, 13 Dec 2026).
+  await expect(post.locator(".ig-acts > svg")).toHaveCount(4);
   await expect(post.locator(".pp-ctabar")).toContainText("U-14 trials, this Saturday");
   await expect(post.locator(".pp-ctabar")).toContainText("Book now");
   await expect(post.locator(".ig-cap")).toContainText("Book a slot before Friday.");

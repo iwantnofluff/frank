@@ -5,6 +5,8 @@ import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
 import { PostThumb } from "@/components/project/PostThumb";
+import { CommentCount } from "@/components/review/CommentCount";
+import { useCommentCounts } from "@/hooks/use-comment-counts";
 import { useStagePick } from "@/components/project/StagePillMenu";
 import { IDEA, STAGE_COUNT, exceptionLabel, isIdea, stageColor, stageInk, stageLabel } from "@/lib/stage-labels";
 import { isOverdue, isPastDue } from "@/lib/post-live";
@@ -52,6 +54,7 @@ export function ProjectBoard({
   hidden: ReadonlySet<string> | undefined;
 }) {
   const pick = useStagePick(null);
+  const { data: commentCounts } = useCommentCounts(items.map((i) => i.c.id));
   const [dragId, setDragId] = useState<string | null>(null);
   // Where a dragged card would land: a column ("3") or a status ("3:<id>").
   const [over, setOver] = useState<string | null>(null);
@@ -93,6 +96,7 @@ export function ProjectBoard({
       late={delivery === "continuous" ? isPastDue(item.c) : isOverdue(item.c)}
       artwork={artwork?.[item.c.id]}
       thumbnail={thumbnails?.[item.c.id]}
+      comments={commentCounts?.[item.c.id] ?? 0}
       dragging={dragId === item.c.id}
       movable={movable && !item.c.archived_at}
       onDragStart={() => {
@@ -176,6 +180,7 @@ function BoardCard({
   late,
   artwork,
   thumbnail,
+  comments,
   dragging,
   movable,
   onDragStart,
@@ -188,6 +193,7 @@ function BoardCard({
   late: boolean;
   artwork: PostArtwork | undefined;
   thumbnail: ThumbnailAsset | undefined;
+  comments: number;
   dragging: boolean;
   movable: boolean;
   onDragStart: () => void;
@@ -224,6 +230,9 @@ function BoardCard({
           <span className="board-date">{dt ? dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "No date"}</span>
           {formats.length > 0 && ` · ${formatsLabel(formats)}`}
         </span>
+        {/* Its comments, under the post type (direct instruction, 13 Dec
+            2026); nothing when it has none. */}
+        <CommentCount n={comments} />
         {c.exception && <span className="board-ex">{exceptionLabel(c.exception)}</span>}
       </span>
     </button>

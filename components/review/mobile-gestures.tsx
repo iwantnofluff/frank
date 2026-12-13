@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { IgComment } from "@/components/creative-review/ig-icons";
 
 // A sideways swipe of at least 60px, clearly more across than down: -1 for
 // a swipe right (the post before), 1 for a swipe left (the next one).
@@ -44,9 +45,8 @@ export function CommentJump({ variant }: { variant: "mobile" | "desktop" }) {
         box?.focus({ preventScroll: true });
       }}
     >
-      <svg viewBox="0 0 24 24">
-        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 20.5l1.5-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z" />
-      </svg>
+      {/* Instagram's own bubble, as in its row (direct instruction). */}
+      <IgComment />
     </button>
   );
 }
@@ -71,9 +71,7 @@ export function CommentCountJump({ count, scope }: { count: number; scope: "app"
         box?.focus({ preventScroll: true });
       }}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 20.5l1.5-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z" />
-      </svg>
+      <IgComment />
       <span>{count}</span>
     </button>
   );

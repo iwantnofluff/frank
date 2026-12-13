@@ -164,6 +164,8 @@ export function useCreateComment(creativeId: string) {
       void queryClient.invalidateQueries({ queryKey: ["comments", creativeId] });
       // The table's Client Feedback column, when it's the client's.
       void queryClient.invalidateQueries({ queryKey: ["latest-feedback-by-creative"] });
+      // The Board's count on its card.
+      void queryClient.invalidateQueries({ queryKey: ["comment-counts"] });
     },
   });
 }

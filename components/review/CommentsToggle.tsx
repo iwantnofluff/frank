@@ -1,5 +1,6 @@
 "use client";
 
+import { IgComment } from "@/components/creative-review/ig-icons";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
@@ -114,9 +115,7 @@ export function CommentsRail({ open, onShow, comments }: { open: number; onShow?
       title="Show comments (C)"
       onClick={() => (onShow ? onShow() : setCommentsHidden(false))}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
+      <IgComment />
       {open > 0 && (
         <span key={open} className={`cmts-rail-n${open !== first ? " bump" : ""}${mentioned ? " mentioned" : ""}`}>
           {open}

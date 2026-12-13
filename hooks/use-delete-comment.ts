@@ -31,6 +31,8 @@ export function useDeleteComment(creativeId: string) {
         queryClient.invalidateQueries({ queryKey: ["comments", creativeId] }),
         // The table's Client Feedback column, which showed it.
         queryClient.invalidateQueries({ queryKey: ["latest-feedback-by-creative"] }),
+        // The Board's count on its card.
+        queryClient.invalidateQueries({ queryKey: ["comment-counts"] }),
       ]),
   });
 }

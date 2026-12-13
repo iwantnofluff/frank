@@ -2771,6 +2771,16 @@ input[type="checkbox"]:disabled::after {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+/* No background, the icon and number level along their bottoms (direct
+   instruction, 13 Dec 2026). */
+.board-t .cmtcount {
+  align-self: flex-start;
+  align-items: flex-end;
+  margin-top: 4px;
+  padding: 0;
+  background: none;
+  line-height: 1;
+}
 .board-ex {
   align-self: flex-start;
   margin-top: 2px;
@@ -3152,6 +3162,18 @@ input[type="checkbox"]:disabled::after {
   padding: 1px 10px 0;
   font-size: 11.7px;
   color: var(--muted);
+}
+/* The caption's next line, as Instagram's time is under a post's (direct
+   instruction, 13 Dec 2026, twice), lined up with it; the caption's room
+   below moves below it. */
+.phonepop .ig-cap:has(+ .pp-pending, + .pp-published) {
+  padding-bottom: 0;
+}
+.phonepop .ig-cap + .pp-pending,
+.phonepop .ig-cap + .pp-published {
+  padding: 2px 12px 20px;
+  /* Plain, as Instagram's "2 days ago" is (direct instruction). */
+  font-style: normal;
 }
 .pp-cap {
   padding: 4px 10px 8px;
@@ -5252,12 +5274,35 @@ select.sort:hover {
   height: 22px;
   stroke: #14161a;
   fill: none;
-  stroke-width: 1.6;
+  /* As heavy as Instagram's own (direct instruction, 13 Dec 2026). */
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .ig-acts .save {
   margin-left: auto;
+}
+/* A carousel's dots under its picture, as Instagram has them (direct
+   instruction, 13 Dec 2026): centred above the icons, Instagram's blue
+   for the one showing; under Facebook's picture. Empty, nothing. */
+.pp-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 0 2px;
+  pointer-events: none;
+}
+.pp-dots:empty {
+  display: none;
+}
+.pp-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c7c7c7;
+}
+.pp-dots i.on {
+  background: #0095f6;
 }
 /* The comment icon, as a button: goes to the comments (direct
    instruction). Looks exactly like the icon beside it. */
@@ -5408,10 +5453,15 @@ select.sort:hover {
   background: #0095f6;
   color: #fff;
   border-bottom: 0;
+  /* As large as the caption, as Instagram's is (direct instruction, 13
+     Dec 2026). */
+  padding: 12px;
+  font-size: 14.2px;
 }
 .pp-ctabar.instagram .pp-ctabtn {
   background: none;
   padding: 0;
+  font-size: inherit;
 }
 .pp-ctabar.linkedin .pp-ctabtn {
   background: none;
