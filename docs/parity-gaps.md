@@ -8058,6 +8058,16 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A Board status centred, and wider columns (1.168.10)
+
+Asked directly:
+- **Even spacing:** a status's pill on the Board is now as far from what's above it as from what's below: 8px from the line (or the column's top) to the pill, and 8px from the pill to its first card or, when it has none, the next line. Before, it was 14px above and 6px below. The same holds for a status after cards with no status, and for the last in a column.
+- **Wider columns:** each Board column is now at least 240px (was 190px), so cards and long statuses have room. The Board scrolls sideways when they don't all fit, as fitting all seven on a screen isn't required.
+
+**Also fixed:** `manage-clients-projects` checked a client page's project row had no buttons, from when an arrow was removed. A project's star (1.161.0) is a button on that row, so it failed. It now checks for no button but the star.
+
+**Verified**: measured every status in two filled columns at 1440px: 8px above and 8px below each, with cards under it or not, first or last. Columns measured 240px, and the board scrolled sideways. A screenshot matched. `project-board` now checks the 240px and the sideways scroll in place of "all seven fit". 341 specs on and around the Board pass. `ask-frank` failed once under load and passed alone. `manage-clients-projects` passes with its check corrected.
+
 ## Board statuses as pills, faint lines between them; bold names (1.168.9)
 
 Asked directly:

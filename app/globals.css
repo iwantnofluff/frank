@@ -2606,10 +2606,11 @@ input[type="checkbox"]:disabled::after {
   padding-bottom: 12px;
 }
 .board-col {
-  /* Sharing the width, all seven on a laptop's screen; narrower, they
-     keep 190px each and the board scrolls sideways. */
+  /* Sharing the width; narrower, they keep 240px each and the board
+     scrolls sideways (direct instruction, 13 Dec 2026: room over fitting
+     all seven; was 190px). */
   flex: 1 1 0;
-  min-width: 190px;
+  min-width: 240px;
   /* With a few stages filtered in, no wider than a card reads well. */
   max-width: 320px;
   background: var(--surface);
@@ -2663,17 +2664,29 @@ input[type="checkbox"]:disabled::after {
 .board-b {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   padding: 8px;
   min-height: 64px;
 }
+/* Cards under a stage's own heading, 6px apart. */
+.board-b > .board-card + .board-card {
+  margin-top: 6px;
+}
+/* A status's pill as far from what's above it as from what's below
+   (direct instruction, 13 Dec 2026): 8px each way, from the line or the
+   column's top above, to its cards or the next line below. */
 .board-st {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   border-radius: 6px;
-  padding: 2px 0 4px;
+  padding: 8px 0;
   transition: background-color var(--dur-fast) var(--ease-std);
+}
+.board-b > .board-st:first-child {
+  padding-top: 0;
+}
+.board-b > .board-st:last-child {
+  padding-bottom: 0;
 }
 /* A faint line between one status and the next, and after any cards
    above the first (direct instruction, 13 Dec 2026). */
@@ -2681,7 +2694,9 @@ input[type="checkbox"]:disabled::after {
   border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-  padding-top: 8px;
+}
+.board-b > .board-card + .board-st {
+  margin-top: 8px;
 }
 .board-st.over {
   background: color-mix(in srgb, var(--action) 10%, transparent);
@@ -2689,7 +2704,7 @@ input[type="checkbox"]:disabled::after {
 .board-sth {
   display: flex;
   align-items: flex-start;
-  padding: 6px 4px 0;
+  padding: 0 4px;
   font-size: 10.7px;
   font-weight: 600;
   color: var(--muted);

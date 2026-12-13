@@ -64,9 +64,10 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await tickIdea();
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
   await expect(board.locator(".board-h b")).toHaveText(["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"]);
-  // All seven fit at this width.
-  const last = (await col(6).boundingBox())!;
-  expect(last.x + last.width).toBeLessThanOrEqual(1600);
+  // Each column at least 240px, the board scrolling sideways rather than
+  // squeezing them (direct instruction, 13 Dec 2026).
+  for (const n of [0, 6]) expect((await col(n).boundingBox())!.width).toBeGreaterThanOrEqual(240);
+  expect(await board.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
   await expect(col(0)).toContainText("E2E Test Creative");
   await expect(col(1)).toContainText("Board Concept");
   await expect(col(2)).toContainText("Board Production");

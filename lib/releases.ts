@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.10",
+    date: "2026-12-13",
+    title: "Roomier Board",
+    changes: [
+      "Each status on the Board sits evenly between the lines around it.",
+      "Board columns are wider, scrolling sideways when they don't all fit.",
+    ],
+  },
+  {
     version: "1.168.9",
     date: "2026-12-13",
     title: "Clearer Board, LinkedIn as LinkedIn",

@@ -109,8 +109,8 @@ test("edit (name, type and details) and archive/unarchive a project from its pro
   await expect(page.locator(".crow", { hasText: "E2E Renamed Project" })).toContainText(
     "Paid Campaign",
   );
-  // No arrow left on the row.
-  await expect(page.locator(".crow:not(.head)").first().locator("button")).toHaveCount(0);
+  // No arrow left on the row; its star (1.161.0) is the only button.
+  await expect(page.locator(".crow:not(.head)").first().locator('button:not([aria-label^="Star "])')).toHaveCount(0);
 
   await openSettings();
   const renamed = page.getByRole("dialog", { name: "E2E Renamed Project" });
