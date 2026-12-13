@@ -19,7 +19,8 @@ test("a copy-only post shows as a post for staff, clients and a review link", as
   await expect(art).toContainText("No artwork yet");
   await expect(art.getByRole("button", { name: /^Upload (Video|Creative|Creatives)$/ })).toBeVisible();
   await expect(page.locator(".ig-cap")).toContainText("Copy only, no artwork yet.");
-  await expect(page.locator(".ig-time")).toContainText("Copy saved");
+  // No "Copy saved" date under it (direct instruction, 13 Dec 2026).
+  await expect(page.locator(".ig-time")).not.toContainText("Copy saved");
   await page.getByPlaceholder("Add a comment…").fill("Staff note on a copy-only post");
   await page.getByRole("button", { name: "Post", exact: true }).click();
   // The posted comment, not the box it was typed in (it can still hold the

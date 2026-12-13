@@ -1373,11 +1373,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
                   // day itself can still differ across midnight between
                   // the server's time zone and the person's.
                   <div className="ig-time" suppressHydrationWarning>
+                    {/* Not "Copy saved" (direct instruction, 13 Dec 2026). */}
                     {slides.length > 0 && activeCreativeVersion
                       ? `Uploaded ${new Date(activeCreativeVersion.created_at).toLocaleDateString("en-GB")}`
-                      : activeCopyVersion
-                        ? `Copy saved ${new Date(activeCopyVersion.created_at).toLocaleDateString("en-GB")}`
-                        : null}
+                      : null}
                   </div>
                 }
               />

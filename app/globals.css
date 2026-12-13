@@ -5270,7 +5270,8 @@ select.sort:hover {
   cursor: pointer;
 }
 .ig-cap {
-  padding: 22px 12px;
+  /* 5px higher (direct instruction, 13 Dec 2026; was 22px all round). */
+  padding: 17px 12px 22px;
   font-size: 14.2px;
   line-height: 1.42;
   position: relative;
@@ -11652,11 +11653,21 @@ body.qcomment .m-bar .rv-account {
   margin-left: 6px;
   white-space: nowrap;
 }
-/* Each time a fixed width (set from the video's length), right-aligned,
-   so the bar beside it never changes length (13 Dec 2026). */
+/* The time so far in a fixed room: the length written in noughts, kept
+   invisible underneath, the time over it at the right; so the bar beside
+   it never changes length (13 Dec 2026). */
 .vtime-n {
-  display: inline-block;
-  text-align: right;
+  display: inline-grid;
+}
+.vtime-room,
+.vtime-at {
+  grid-area: 1 / 1;
+}
+.vtime-room {
+  visibility: hidden;
+}
+.vtime-at {
+  justify-self: end;
 }
 /* A comment at a moment in a video ("0:12"). The paused moment a new one
    is made at is in the comment box's own words (direct instruction, 11 Dec

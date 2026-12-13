@@ -396,13 +396,18 @@ export function VideoPlayer({
           })()}
         </div>
         {/* A fixed width for the whole video (direct instruction, 13 Dec
-            2026: the bar moved as the numbers changed width): each time as
-            wide as the video's length written out, right-aligned. */}
+            2026: the bar moved as the numbers changed width): the time so
+            far sits in room for the length written in noughts ("0:00" for
+            1:19), right-aligned; the length itself as it is, just after the
+            slash ("0:36 / 1:19"). */}
         <span className="vtime">
-          <span className="vtime-n" style={{ minWidth: `${formatVideoTime(duration).length}ch` }}>
-            {formatVideoTime(time)}
+          <span className="vtime-n">
+            <span className="vtime-room" aria-hidden="true">
+              {formatVideoTime(duration).replace(/\d/g, "0")}
+            </span>
+            <span className="vtime-at">{formatVideoTime(time)}</span>
           </span>{" "}
-          / <span className="vtime-n" style={{ minWidth: `${formatVideoTime(duration).length}ch` }}>{formatVideoTime(duration)}</span>
+          / {formatVideoTime(duration)}
         </span>
         {frameAction && paused && (started || !cover) && (
           <button

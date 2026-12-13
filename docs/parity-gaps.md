@@ -8058,6 +8058,20 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The caption 5px higher, and no "Copy saved" date (1.168.7)
+
+Asked directly:
+- **The caption up 5px:** the caption under a post's likes row has 17px above it where it had 22px (`.ig-cap`), the same 22px below. It's one look, so it moves in the hover's phone, on a post's page and on review links alike.
+- **No "Copy saved":** the line under the phone on a post's page no longer says "Copy saved" and its date when there's copy but no artwork yet. With artwork it still says "Uploaded" and its date, which wasn't asked about.
+
+**Verified**: `copy-only-post` now checks a copy-only post shows no "Copy saved". The `creative-review` baselines were regenerated after their diff showed only the caption's line 5px higher. `shared-review-public`, `comment-visibility`, `platform-templates`, `project-calendar`, `stories` and `mobile-post` pass (58).
+
+## A video's time spaced evenly (1.168.7)
+
+Reported directly after 1.168.6: the video's time had a wide gap after its slash ("0:36 /    1:19"). Both times had been given room for the length in characters, right-aligned, and the length itself, which never changes, sat at the right of its room. Now only the time so far has a fixed room: the video's length written in noughts ("0:00" for 1:19), kept invisible underneath, with the time over it at the right. The length follows the slash as it is: "0:36 / 1:19". The bar still keeps one length all through.
+
+**Verified**: measured with the app's own styles and font, the bar beside every kind of time: a 1:19 video stayed 302.16px at 0:00, 0:01, 0:08, 0:11, 0:36 and 1:19; a 0:18 one 297.53px; a 12:30 one 281.56px. A screenshot at 0:36, 0:01 and 1:19 showed "0:36 / 1:19" evenly spaced, the bar the same length each time. `video-review`, `thumbnail-frame`, `safe-zones` and `check-creative` pass.
+
 ## A video's bar a fixed length (1.168.6)
 
 Reported directly: a video's timeline changed length as the time beside it changed width ("0:18 / 0:18" against "0:01 / 0:18"); both should be fixed. Each time in the player (`.vtime-n`) is now a fixed width for that video: as wide as its length written out ("0:18" is 4 characters), right-aligned. The bar keeps one length for the whole video. The time also sits 6px clear of the bar's end, where its marker reaches half past it. A longer video's time is wider and its bar shorter, but each stays fixed while it plays.
