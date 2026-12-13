@@ -8058,6 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Calendar and Board headed as the Table is (1.167.1)
+
+Asked directly: the Calendar's and Board's headers the same as the Table's, then their corners and starting positions exactly consistent with each other.
+- **Headers:** the Calendar's day names and each Board column's heading are now the Table's header: its dark bar (#2c3039), white bold names at 13.2px with 0.4px spacing, and the Table's dividers between the days. The Board's counts are white at 70%. Status headings inside a Board column stay light, as they're inside the column.
+- **Edges and corners:** all three have the Table's own outline (1px `--line-2`) and corners (`--r`, 6px). The Calendar has rounded top corners on its day row and rounded bottom corners on its grid. The Board's columns changed from 10px and a lighter grey. Each header sits 1px inside its outline, as the Table's does.
+- **Starting positions:** measured in the app at 1440 wide, all three start at the same left (114px) and top, 14px under the bar with Table, Calendar and Board. Their headers' words start 9px in: the Board's had been 12px.
+
+**Verified**: measured each view's box (left, top, gap under the bar, corner, outline) and header in the app, and looked at each top-left corner side by side. `project-calendar`, `continuous-calendar` and `project-board` pass (36). The local test app had stalled and was restarted. Its first runs after that timed out on pages still building, and two timed out again under load, then passed alone.
+
 ## A client's Rules, a Knowledge page of its own (1.167.0)
 
 Asked directly: in a client's Knowledge, Client Rules gets its own page above Discovery, named Rules, with Language, Copy (Do's and Don'ts) and Creative (Do's and Don'ts), still used by Frank when proofreading or drafting. Decided directly: Copy and Creative each hold a Do's and a Don'ts note; Language is spelling, grammar and punctuation; Client Rules notes that fit neither (Basic Ground Rules, General) go to Copy.

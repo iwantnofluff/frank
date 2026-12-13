@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.167.1",
+    date: "2026-12-13",
+    title: "One header for every view",
+    changes: ["The Calendar and Board are headed as the Table is, with the same dark bar, outline and corners, each starting in the same place."],
+  },
+  {
     version: "1.167.0",
     date: "2026-12-13",
     title: "Rules, their own page",

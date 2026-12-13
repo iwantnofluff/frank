@@ -2609,8 +2609,10 @@ input[type="checkbox"]:disabled::after {
   /* With a few stages filtered in, no wider than a card reads well. */
   max-width: 320px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  /* Edged and rounded exactly as the Table's (.tblwrap), 13 Dec 2026. */
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  overflow: hidden;
   transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
 }
 .board-col.over {
@@ -2621,9 +2623,14 @@ input[type="checkbox"]:disabled::after {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
+  /* Its words from the same 9px in as the Table's and Calendar's. */
+  padding: 10px 9px;
   font-size: 13.2px;
+  /* The Table's header (direct instruction, 13 Dec 2026): dark, white and
+     bold, the column's top corners rounded with it. */
+  background: #2c3039;
+  color: #fff;
+  letter-spacing: 0.4px;
 }
 .board-h i {
   width: 8px;
@@ -2632,14 +2639,14 @@ input[type="checkbox"]:disabled::after {
   flex-shrink: 0;
 }
 .board-h b {
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .board-h span {
   margin-left: auto;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.7);
   font-variant-numeric: tabular-nums;
 }
 .board-b {
@@ -2756,20 +2763,35 @@ input[type="checkbox"]:disabled::after {
 .calhead {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  background: #fafbfc;
-  border-bottom: 1px solid var(--line);
+  /* The Table's header (direct instruction, 13 Dec 2026): its dark bar,
+     white bold names and dividers, its top corners rounded as the
+     table's. */
+  background: #2c3039;
+  /* Edged and rounded exactly as the Table's (.tblwrap), the grid below
+     carrying the outline on down (13 Dec 2026). */
+  border: 1px solid var(--line-2);
+  border-bottom: 0;
+  border-radius: var(--r) var(--r) 0 0;
+  overflow: hidden;
 }
 .calhead div {
-  padding: 8px 10px;
-  font-size: 12.2px;
-  font-weight: 500;
-  color: var(--muted);
+  padding: 7px 9px;
+  font-size: 13.2px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #fff;
+  border-right: 1px solid #3d4450;
+}
+.calhead div:last-child {
+  border-right: 0;
 }
 .calgrid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   border: 1px solid var(--line-2);
   border-top: none;
+  border-radius: 0 0 var(--r) var(--r);
+  overflow: hidden;
 }
 .cell {
   min-width: 0;
