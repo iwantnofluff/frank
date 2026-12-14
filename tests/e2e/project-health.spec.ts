@@ -51,6 +51,8 @@ test("a project's health for a month, against the workspace's", async ({ page, b
     expect(box.x).toBeGreaterThanOrEqual(0);
     await page.waitForTimeout(400);
     await expect(card).toContainText("3 posts planned, 3 due so far, 1 approved on time");
+    // Headed by the project's name, not "This" (direct instruction, 14 Dec 2026).
+    await expect(card.locator(".health-name")).toHaveText("E2E Test Project");
     await expect(card.locator(".health-row", { hasText: "Approved on time" })).toContainText(/33%\s*67%\s*50/);
     await expect(card.locator(".health-row", { hasText: "Sent ahead" })).toHaveClass(/health-none/);
 

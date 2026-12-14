@@ -14,7 +14,7 @@ const show = (p: HealthPart, n: number | null) =>
 // workspace, amber a little under, red well under; pointing at it shows the
 // parts (lib/project-health.ts). The team's only. Nothing until the month
 // has posts planned in it.
-export function ProjectHealth({ projectId, month }: { projectId: string; month: Date }) {
+export function ProjectHealth({ projectId, projectName, month }: { projectId: string; projectName: string; month: Date }) {
   const { data, dataUpdatedAt } = useAnalytics(true);
   const health = useMemo(() => {
     if (!data) return null;
@@ -52,7 +52,11 @@ export function ProjectHealth({ projectId, month }: { projectId: string; month: 
         {/* A grid, not a table: the page's own table stays the first. */}
         <div className="health-grid">
           <span className="health-head" />
-          <span className="health-head">This</span>
+          {/* The project by name, not "This" (direct instruction, 14 Dec
+              2026), cut short when long. */}
+          <span className="health-head health-name" title={projectName}>
+            {projectName}
+          </span>
           <span className="health-head">Workspace</span>
           <span className="health-head">Score</span>
           {health.parts.map((p) => (

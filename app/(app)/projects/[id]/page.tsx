@@ -348,7 +348,7 @@ export default function ProjectPage({
               </button>
               {/* How the month shown is going (decided directly, 14 Dec
                   2026), after Settings (direct instruction). */}
-              {shownMonth && <ProjectHealth projectId={id} month={shownMonth} />}
+              {shownMonth && <ProjectHealth projectId={id} projectName={project.name} month={shownMonth} />}
             </>
           )}
           {/* The planner's concepts (phase176; the project's, decided

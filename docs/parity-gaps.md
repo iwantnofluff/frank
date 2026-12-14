@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The health breakdown headed by the project's name (1.168.21)
+
+Asked directly: the health breakdown's first figure column is headed by the project's name, where it said "This". A long name is cut short at 120px with "…", the full name on hover, so the breakdown keeps its width.
+
+**Verified**: `project-health` checks the column reads "E2E Test Project" and passes.
+
 ## Analytics' lines aligned, and averages at the foot of its tables (1.168.20)
 
 Asked directly:

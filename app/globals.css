@@ -15387,6 +15387,12 @@ button.hbrand-add:hover {
   color: var(--muted);
   padding: 0 0 4px 12px;
 }
+.health-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .health-row > span {
   text-align: right;
   padding: 3px 0 3px 12px;

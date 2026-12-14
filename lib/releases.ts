@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.21",
+    date: "2026-12-14",
+    title: "Health named",
+    changes: ["A project's health breakdown is headed by the project's name."],
+  },
+  {
     version: "1.168.20",
     date: "2026-12-14",
     title: "Project health",
