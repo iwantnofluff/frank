@@ -447,7 +447,8 @@ test.describe("on a phone", () => {
     // Stuck at the top of the post's screen, under the bar saying who's
     // looking (direct instruction, 14 Dec 2026).
     const under = (await box(".rv-bar"))!;
-    await expect.poll(async () => Math.abs((await box(".m-card .ig-h"))!.y - (under.y + under.height))).toBeLessThan(2);
+    // 14px below it, the page's grey between (direct instruction, 15 Dec 2026).
+    await expect.poll(async () => Math.abs((await box(".m-card .ig-h"))!.y - (under.y + under.height + 14))).toBeLessThan(2);
     const head = (await box(".m-card .ig-h"))!;
     const btn = (await box(".vexpand"))!;
     const frame = (await box(".vframe"))!;

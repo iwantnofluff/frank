@@ -8058,6 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A phone's stuck post header clear of the top (1.168.28)
+
+Asked directly, with a screenshot: on a phone, a post's header (the account's logo and handle) stuck right on the screen's top edge as it scrolled, its card's corners cut off. Now it stops 14px below the review header, the gap the post starts with, with the page's grey above it and the card's round top corners and top line kept, as before it scrolled.
+- **The grey above it:** a 14px strip of grey sticks at the top of the post's scroll (`.m-stickgap`), so nothing shows scrolling through the gap.
+- **Its round top corners:** the header's white is its own rounded layer over grey at its top corners, with a 1px line above it.
+- **The Reel's expand button** stops 14px lower too (65px), below the header.
+
+**Verified**: screenshots on a 390px phone with artwork, before scrolling (unchanged) and scrolled 300px: the header sat 14px under the review header, grey above it, its corners round. `video-review`'s phone Reel test now expects the header 14px under the bar. 26 phone specs (125) pass. `review-link-pins` failed once in the run and passed alone (8).
+
 ## The review header sized as the app's; the client back at the list's top (1.168.27)
 
 Asked directly:

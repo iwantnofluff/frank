@@ -10065,9 +10065,44 @@ a.inlink {
    post once the comments come (direct instruction), as Instagram's own. */
 .m-card .ig-h {
   position: sticky;
-  top: 0;
+  /* Clear of the screen's top by the gap the post starts with, the page's
+     grey above it and its top corners still round (direct instruction, 15
+     Dec 2026: it stuck right on the edge). */
+  top: 14px;
   z-index: 3;
+  /* Its white on its own layer, rounded, over the page's grey at its top
+     corners, so stuck it keeps the card's round top. */
+  background: none;
+  border-radius: 11px 11px 0 0;
+  box-shadow: 0 -1px 0 var(--line);
+  isolation: isolate;
+}
+.m-card .ig-h::before,
+.m-card .ig-h::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+.m-card .ig-h::before {
+  height: 12px;
+  background: var(--canvas);
+  z-index: -2;
+}
+.m-card .ig-h::after {
+  bottom: 0;
   background: var(--surface);
+  border-radius: 11px 11px 0 0;
+  z-index: -1;
+}
+.m-stickgap {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: 14px;
+  margin: -14px -16px 0;
+  background: var(--canvas);
 }
 /* Everything on the artwork (a carousel's count, dots and arrows, pins)
    scrolls under that header, not over it (direct instruction): the
@@ -11288,7 +11323,7 @@ button.avatar {
    .ig-h, 51px), over the video's top: the button stops below it, inside
    the video (reported directly). */
 .m-card .vexpand-stick {
-  top: 51px;
+  top: 65px;
 }
 /* Expanded: the screen's top right (direct instruction, 3 Dec 2026: it sat
    at the video's own top, which on a tall phone is well down the screen).

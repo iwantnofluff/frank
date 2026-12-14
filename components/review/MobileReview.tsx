@@ -191,6 +191,9 @@ export function MobileReview({
             </div>
           ) : (
           <div className="m-body" onTouchStart={swipe.start} onTouchEnd={swipe.end}>
+            {/* The page's grey above a post's stuck header, as before it
+                scrolled (direct instruction, 15 Dec 2026). */}
+            <div className="m-stickgap" aria-hidden="true" />
             {!active ? (
               <div className="m-empty">
                 <b>Nothing to review</b>
