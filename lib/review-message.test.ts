@@ -65,3 +65,33 @@ test("no Approve when the link can't approve", () => {
   assert.ok(request.includes("Comment directly on anything you’d like changed.\n"));
   assert.ok(!request.includes("Approve"));
 });
+
+test("Link + Post List: to the client, every post numbered, then the link", () => {
+  const msg = reviewMessage({
+    kind: "list",
+    postName: "MCQ 1: taste",
+    others: true,
+    link: "https://x/r",
+    canApprove: true,
+    clientName: "ITO EN",
+    postNames: ["MCQ 1: taste", "Bento vs tiffin", "The sugar spoon count"],
+  });
+  assert.equal(
+    msg,
+    [
+      "Hi ITO EN,",
+      "",
+      "Please review the following posts and share your feedback:",
+      "",
+      "1. MCQ 1: taste",
+      "2. Bento vs tiffin",
+      "3. The sugar spoon count",
+      "",
+      "https://x/r",
+      "",
+      "Comment on anything you’d like changed, or approve the ones you’re happy with.",
+    ].join("\n"),
+  );
+  // Without approving, it doesn't offer it.
+  assert.ok(reviewMessage({ kind: "list", postName: "A", others: true, link: "l", canApprove: false, postNames: ["A", "B"] }).endsWith("Comment on anything you’d like changed."));
+});

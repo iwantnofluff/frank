@@ -51,6 +51,9 @@ const SCOPE_OPTIONS: {
 // format — a deliberate loss of the per-format-accurate shape in exchange
 // for looking like the same grid.
 const COPY_OPTIONS: { kind: ReviewMessageKind; label: string }[] = [
+  // Every post named, for a link to several (direct instruction, 14 Dec
+  // 2026); only shown then.
+  { kind: "list", label: "Link + Post List" },
   // The fullest first (direct instruction, 25 Nov 2026).
   { kind: "request", label: "Link + Request" },
   { kind: "instructions", label: "Link + Instructions" },
@@ -60,6 +63,7 @@ const COPIED_NOTE: Record<ReviewMessageKind, string> = {
   link: "Link",
   instructions: "Link and instructions",
   request: "Link and request",
+  list: "Link and post list",
 };
 
 function PieceTile({
@@ -143,7 +147,7 @@ export function ShareModal({
   // A client that can't approve at all: no link lets them.
   const approveLocked = !!prefs && !prefs.client_can_approve;
   // The link made, with what its message names it and whether it lets them approve.
-  const [link, setLink] = useState<{ url: string; postName: string; others: boolean; canApprove: boolean } | null>(null);
+  const [link, setLink] = useState<{ url: string; postName: string; others: boolean; canApprove: boolean; postNames: string[] } | null>(null);
   // Copied to the clipboard (direct instruction: say so, and grey the button).
   const [copied, setCopied] = useState<{ kind: ReviewMessageKind; ok: boolean } | null>(null);
   // The copy button under the pointer or focus, and where it is: its full
@@ -299,6 +303,8 @@ export function ShareModal({
       postName: firstPicked ?? currentName,
       others: scope === "pick" && picked.size > 1,
       canApprove: canApprove && !approveLocked,
+      // Every post it's for, as the grid lists them.
+      postNames: scope === "pick" ? creatives.filter((c) => picked.has(c.id)).map((c) => c.name) : [currentName],
     });
   }
 
@@ -353,7 +359,7 @@ export function ShareModal({
           <div className="field">
             <label>Copy and send</label>
             <div className="sharecopy">
-              {COPY_OPTIONS.map((opt) => {
+              {COPY_OPTIONS.filter((opt) => opt.kind !== "list" || link.postNames.length > 1).map((opt) => {
                 const done = copied?.kind === opt.kind && copied.ok;
                 return (
                   <button
@@ -367,7 +373,7 @@ export function ShareModal({
                     onBlur={() => setPreviewing(null)}
                     onClick={() =>
                       navigator.clipboard
-                        .writeText(reviewMessage({ kind: opt.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove }))
+                        .writeText(reviewMessage({ kind: opt.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove, clientName: brandName, postNames: link.postNames }))
                         .then(
                           () => setCopied({ kind: opt.kind, ok: true }),
                           () => setCopied({ kind: opt.kind, ok: false }),
@@ -581,7 +587,7 @@ export function ShareModal({
     </Modal>
     {previewing && link && (
       <MessagePreview
-        text={reviewMessage({ kind: previewing.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove })}
+        text={reviewMessage({ kind: previewing.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove, clientName: brandName, postNames: link.postNames })}
         anchorRect={previewing.rect}
       />
     )}

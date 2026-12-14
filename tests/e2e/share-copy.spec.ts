@@ -108,6 +108,14 @@ test("a link for several posts names this one, and others", async ({ page, conte
     expect(text).toContain('Hello,\n\nThe post "E2E Test Creative", and others are ready for review:\n\n');
     expect(text).not.toContain("The project");
   }
+  // And every post by name, to the client (direct instruction, 14 Dec 2026),
+  // offered first, only for a link to several.
+  await expect(dialog.locator(".sharecopy button").first()).toHaveText("Link + Post List");
+  await dialog.getByRole("button", { name: "Link + Post List" }).click();
+  const list = await page.evaluate(() => navigator.clipboard.readText());
+  expect(list).toMatch(/^Hi E2E Test Client,\n\nPlease review the following posts and share your feedback:\n\n1\. .+\n2\. .+\n\nhttp/);
+  expect(list).toContain("E2E Test Creative");
+  expect(list).toContain("Second Post");
 });
 
 // The share window's grid newest first (direct instruction: it was the

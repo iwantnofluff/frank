@@ -8058,6 +8058,27 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Share several posts with a list of them (1.168.22)
+
+Asked directly: when a review link is for several posts, a copy option with every post named. The share window's Copy and Send gains "Link + Post List", first, shown only for a link to more than one post (Multiple Posts with two or more picked). It copies:
+
+```
+Hi <client>,
+
+Please review the following posts and share your feedback:
+
+1. <post>
+2. <post>
+
+<link>
+
+Comment on anything you'd like changed, or approve the ones you're happy with.
+```
+
+It's the user's wording, lightly edited: "review and share your feedback", and a last line saying they can approve, which drops to "Comment on anything you'd like changed." when the link doesn't let them. The posts run in the share window's grid order, newest first. Hovering the button previews it, as the others do.
+
+**Verified**: a unit test checks the message word for word, with and without approve. `share-copy` now creates a link for two posts and reads the clipboard: "Hi E2E Test Client," then both posts numbered, then the link. A one-post link still shows only the other three. At 1280px the four buttons sit on one line; the share window doesn't open on a phone. `share-copy` and `share-link` pass (4), as do the unit tests (411).
+
 ## The health breakdown headed by the project's name (1.168.21)
 
 Asked directly: the health breakdown's first figure column is headed by the project's name, where it said "This". A long name is cut short at 120px with "…", the full name on hover, so the breakdown keeps its width.

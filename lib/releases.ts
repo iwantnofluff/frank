@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.22",
+    date: "2026-12-14",
+    title: "Share with a post list",
+    changes: ["Sharing several posts for review can copy a message to the client listing every post by name."],
+  },
+  {
     version: "1.168.21",
     date: "2026-12-14",
     title: "Health named",
