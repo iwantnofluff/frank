@@ -5,6 +5,7 @@ import { applyTheme, normaliseTheme } from "@/lib/theme";
 import { useReviewController } from "@/hooks/use-review-controller";
 import { MobileReview } from "@/components/review/MobileReview";
 import { DesktopReview } from "@/components/review/DesktopReview";
+import { ReviewBar } from "@/components/review/ReviewBar";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { UpdateReady } from "@/components/app-shell/UpdateReady";
 
@@ -110,6 +111,8 @@ export default function SharedReviewPage({
 
   return (
     <div className="reviewpage">
+      {/* Who's looking, along the top (direct instruction, 14 Dec 2026). */}
+      <ReviewBar agencyName={agencyName} clientName={clientName} postId={controller.active?.id ?? null} />
       {phone ? (
         <MobileReview controller={controller} clientName={clientName} projectName={projectName} agencyName={agencyName} logoUrl={branding?.logo_url ?? null} shown />
       ) : (

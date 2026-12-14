@@ -444,7 +444,10 @@ test.describe("on a phone", () => {
     // Scrolled until the header sticks over the video's top.
     await page.evaluate(() => document.querySelector(".ph-screen")!.scrollBy(0, 420));
     const box = (s: string) => page.locator(s).first().boundingBox();
-    await expect.poll(async () => (await box(".m-card .ig-h"))!.y).toBeLessThan(2);
+    // Stuck at the top of the post's screen, under the bar saying who's
+    // looking (direct instruction, 14 Dec 2026).
+    const under = (await box(".rv-bar"))!;
+    await expect.poll(async () => Math.abs((await box(".m-card .ig-h"))!.y - (under.y + under.height))).toBeLessThan(2);
     const head = (await box(".m-card .ig-h"))!;
     const btn = (await box(".vexpand"))!;
     const frame = (await box(".vframe"))!;

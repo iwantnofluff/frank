@@ -8058,6 +8058,28 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A bar along a review link's top, in place of the picture (1.168.24)
+
+Asked directly: the picture by the logos (1.168.23) didn't work, so there's a bar along the top instead. For someone signed out, its icon is where they sign in.
+- **The bar (`ReviewBar`):** 36px, on every review link, above the page, which takes the rest of the height.
+  - **Signed in:** their picture or initials, "Signed in as Raj Rana · No Fluff" (whose: the agency for its team, the client for the client's people), then Open in Frank (the post shown) and Sign out (the link stays open, as a guest's).
+  - **On a phone:** whose and Open in Frank are left off, so it stays on one line.
+  - **A guest:** a plain person icon and "Sign in", to Frank's sign-in with `redirect_to` back to this link.
+  - **While loading:** it's blank until it's known which, so it never flips from guest to signed in.
+- **The picture's gone:** it's off the logos' row, and the agency logo is back in the phone's top row.
+- **"Commenting as":** it has 14px above it, clear of the last comment.
+
+**Verified**: `review-signed-in` was rewritten for the bar and checks:
+- A guest's Sign in goes to `/login?redirect_to=/review/…`.
+- The team sees "Signed in as E2E Staff · E2E Test Agency", Open in Frank to the post and "Commenting as E2E Staff", and the page still fits the window.
+- On a 390px phone the bar is one line (≤40px), with the agency logo visible.
+- Sign out leaves the link with Sign in.
+
+Screenshots of each matched.
+- `shared-review-public` now expects each layout to fill the window under the bar. Its two baselines were regenerated after their diffs showed only everything moved down by the bar, with Sign in at the top right.
+- `video-review`'s phone Reel test expects the post's header to stick under the bar, not at the screen's top.
+- 36 review specs, then 29 more (108), pass. One failed in the batch and passed after its fix (9).
+
 ## A review link says who's signed in (1.168.23)
 
 Asked directly, from suggestions (1 and 2): a review link said nothing about who was signed in.

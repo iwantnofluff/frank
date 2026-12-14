@@ -20,8 +20,11 @@ test("shared review — on a phone, the phone layout fills the screen", async ({
   await expect(page.locator(".dk-list")).toHaveCount(0);
   await expect(page.getByText("Shared review", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Desktop" })).toHaveCount(0);
+  // Under the bar along the top that says who's looking (direct
+  // instruction, 14 Dec 2026), the rest of the screen.
+  const bar = (await page.locator(".rv-bar").boundingBox())!.height;
   const box = await page.locator(".phone").boundingBox();
-  expect(box).toEqual({ x: 0, y: 0, width: PHONE_VIEWPORT.width, height: PHONE_VIEWPORT.height });
+  expect(box).toEqual({ x: 0, y: bar, width: PHONE_VIEWPORT.width, height: PHONE_VIEWPORT.height - bar });
   await expect(page).toHaveScreenshot("shared-review-phone.png");
 });
 
@@ -143,8 +146,11 @@ test("shared review — on a computer, the desktop layout fills the window", asy
   await expect(page.locator(".m-top")).toHaveCount(0);
   await expect(page.getByText("Shared review", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Phone" })).toHaveCount(0);
+  // Under the bar along the top that says who's looking (direct
+  // instruction, 14 Dec 2026), the rest of the window.
+  const bar = (await page.locator(".rv-bar").boundingBox())!.height;
   const box = await page.locator(".browser").boundingBox();
-  expect(box).toEqual({ x: 0, y: 0, width: 1440, height: 900 });
+  expect(box).toEqual({ x: 0, y: bar, width: 1440, height: 900 - bar });
   await expect(page).toHaveScreenshot("shared-review-desktop.png");
 
   // Narrowed to a phone's width, it becomes the phone layout.

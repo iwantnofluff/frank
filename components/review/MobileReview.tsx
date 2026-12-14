@@ -15,7 +15,6 @@ import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { QuickCommentBar, QuickCommentContext } from "./QuickComment";
 import { LinkHelp } from "./LinkHelp";
-import { ReviewMe } from "./ReviewMe";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
@@ -118,8 +117,6 @@ export function MobileReview({
                   </svg>
                 </button>
               </div>
-              {/* Who's signed in, beside Help (direct instruction, 14 Dec 2026). */}
-              <ReviewMe agencyName={agencyName} clientName={clientName} postId={active?.id ?? null} />
               {/* Help for the link (decided directly), at the top right. */}
               <LinkHelp />
               </>

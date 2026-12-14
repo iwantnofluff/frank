@@ -27,7 +27,6 @@ import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
 import { GuestComposer } from "./GuestComposer";
 import { LinkHelp } from "./LinkHelp";
-import { ReviewMe } from "./ReviewMe";
 import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { publishDate } from "@/lib/publish-date";
@@ -115,9 +114,6 @@ export function DesktopReview({
               projectId={controller.data?.status === "ok" ? controller.data.project.id : null}
               count={`${creatives.length} ${creatives.length === 1 ? "post" : "posts"}`}
               clientLogoUrl={clientLogoUrl}
-              // Who's signed in, at the logos' right (direct instruction, 14
-              // Dec 2026); the comments' heading had no room for it.
-              tools={<ReviewMe agencyName={agencyName} clientName={clientName} postId={active?.id ?? null} />}
             />
           </div>
           <div className="dk-items">
