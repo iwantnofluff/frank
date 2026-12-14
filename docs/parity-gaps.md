@@ -8058,6 +8058,23 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A review link's header, as the app's but white (1.168.26)
+
+Asked directly: the review link's top bar becomes a header like the main app's, kept white, with Frank's logo and the client's logo on the left.
+- **Its layout:** 72px (the app's), white, with a line under it. From the left: Frank's logo, a divider and the agency's logo (its branding on Growth and up, phase41). Then the breadcrumb: the client's round logo and name, then the project in bold and how many posts the link holds. The client and project open in Frank for anyone who can, and ask anyone signed out to sign in first, as before.
+- **At the right:** Help, then the signed-in picture and its menu, or a guest's Sign in.
+- **On a phone:** 56px, with the breadcrumb down to the client's logo and name, cut short with "…".
+- **A first version** put the client's logo in the agency's place. It was caught by `branding` (the agency's logo on a link is a paid feature) and fixed before release.
+- **What moved:** the logos and client rows at the top of a computer's post list, Help from the comments' corner and the phone's top row, and the logos in the phone's top row are all gone, now in the header. The phone's row keeps Brief, Content and Feed, and the post's line under them.
+
+**Known gap:** on a phone, the view buttons now sit alone at the right of their row, and the client's name shows again in the line under them, as well as in the header.
+
+**Verified**: screenshots on a computer as a guest and signed in, and on a 390px phone. One Frank logo and one Help on the page, which still fits the window.
+- `review-signed-in` checks the phone's header holds the agency logo and is at most 57px.
+- `review-link-help` opens Help from the header, on a computer and a phone.
+- `shared-review-public`'s names test uses the header's breadcrumb. Its two baselines were regenerated after their diffs showed the header in place of the old bar, the post list starting higher and the phone's layout lower.
+- 43 review specs, then 28 more (100), pass.
+
 ## The review bar down to a picture and its menu (1.168.25)
 
 Asked directly: no need to spell out "Signed in as Raj Rana · No Fluff", and Open in Frank and Sign out can sit in a menu from the picture at the top right. Signed in, the bar now holds just their picture (or initials) at its right; pointing at it shows their name. Clicking it opens a menu with their name and whose they are, Open in Frank and Sign out. A guest's bar is unchanged: the plain person icon and Sign in.

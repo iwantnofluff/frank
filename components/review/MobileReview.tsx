@@ -14,7 +14,6 @@ import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { QuickCommentBar, QuickCommentContext } from "./QuickComment";
-import { LinkHelp } from "./LinkHelp";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
@@ -74,6 +73,9 @@ export function MobileReview({
             clientId={controller.data?.status === "ok" ? controller.data.client_id : null}
             projectName={projectName}
             projectId={controller.data?.status === "ok" ? controller.data.project.id : null}
+            // The logos and Help are in the page's header (direct
+            // instruction, 15 Dec 2026).
+            logos={false}
             // Brief, Content and Feed as the Review page's icons, in line
             // with the logos (direct instruction), in place of the switch
             // under it.
@@ -117,8 +119,6 @@ export function MobileReview({
                   </svg>
                 </button>
               </div>
-              {/* Help for the link (decided directly), at the top right. */}
-              <LinkHelp />
               </>
             }
             // The client, then the post and its format under it (direct

@@ -24,7 +24,11 @@ export function ReviewBrandHeader({
   tools,
   detail,
   clientLogoUrl,
+  logos = true,
 }: {
+  // Frank's and the agency's logos at the row's start; off where the review
+  // link's header has them (direct instruction, 15 Dec 2026).
+  logos?: boolean;
   agencyName: string;
   agencyLogoUrl: string | null;
   clientName: string;
@@ -46,10 +50,14 @@ export function ReviewBrandHeader({
   return (
     <div className="rv-head">
       <div className="rv-brand">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG, drawn as is */}
-        <img className="rv-frank" src={BRAND.headerStrapline} alt="Frank" />
-        <span className="rv-sep" aria-hidden="true" />
-        <Round url={agencyLogoUrl} name={agencyName} className="rv-agency" />
+        {logos && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG, drawn as is */}
+            <img className="rv-frank" src={BRAND.headerStrapline} alt="Frank" />
+            <span className="rv-sep" aria-hidden="true" />
+            <Round url={agencyLogoUrl} name={agencyName} className="rv-agency" />
+          </>
+        )}
         {tools}
       </div>
       <div className="rv-client">
@@ -83,7 +91,7 @@ export function ReviewBrandHeader({
   );
 }
 
-function Round({ url, name, className }: { url: string | null; name: string; className: string }) {
+export function Round({ url, name, className }: { url: string | null; name: string; className: string }) {
   return (
     <span className={className} title={name}>
       {url ? (

@@ -10,7 +10,7 @@ test("a review link's Help opens its four articles, on a computer and a phone", 
   const token = await frank.createSharedLink();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/review/${token}`);
-  const help = page.locator(".dk-side").getByRole("button", { name: "Help", exact: true });
+  const help = page.locator(".rv-bar").getByRole("button", { name: "Help", exact: true });
   await expect(help).toBeVisible({ timeout: 20_000 });
   await help.click();
   const panel = page.getByRole("complementary", { name: "Help" });
@@ -27,7 +27,7 @@ test("a review link's Help opens its four articles, on a computer and a phone", 
   const ctx = await browser.newContext({ viewport: PHONE_VIEWPORT });
   const phone = await ctx.newPage();
   await phone.goto(`/review/${token}`);
-  await phone.locator(".m-top").getByRole("button", { name: "Help", exact: true }).click({ timeout: 20_000 });
+  await phone.locator(".rv-bar").getByRole("button", { name: "Help", exact: true }).click({ timeout: 20_000 });
   await expect(phone.getByRole("complementary", { name: "Help" }).locator(".help-row b")).toHaveText(TITLES);
   await ctx.close();
 
@@ -35,7 +35,7 @@ test("a review link's Help opens its four articles, on a computer and a phone", 
   await frank.loginAsStaff(page);
   await page.goto(`/review/${token}`);
   await expect(page.locator(".rv-team")).toBeVisible({ timeout: 20_000 });
-  await page.locator(".dk-side").getByRole("button", { name: "Help", exact: true }).click();
+  await page.locator(".rv-bar").getByRole("button", { name: "Help", exact: true }).click();
   await expect(page.getByRole("complementary", { name: "Help" }).locator(".help-row")).toHaveCount(4);
 });
 

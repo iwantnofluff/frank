@@ -38,12 +38,12 @@ test("a review link's bar says who's looking", async ({ page, browser, frank }) 
   // The page still fits the window, the bar above it.
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
 
-  // On a phone: one line, the agency logo back in the top row.
+  // On a phone: the header, the agency logo in it.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/review/${token}`);
   await expect(me).toBeVisible({ timeout: 20_000 });
-  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(40);
-  await expect(page.locator(".m-top .rv-agency")).toBeVisible();
+  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(57);
+  await expect(page.locator(".rv-bar .rv-agency").first()).toBeVisible();
 
   // Sign out: the link stays, as a guest's.
   await page.setViewportSize({ width: 1440, height: 900 });

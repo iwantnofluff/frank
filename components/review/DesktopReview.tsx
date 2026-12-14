@@ -11,7 +11,6 @@ import { SharedFeedGrid } from "./SharedFeedGrid";
 import { CommentCount } from "./CommentCount";
 import { LinkCommentHead } from "./LinkCommentHead";
 import { TeamComments, useTeamMarks, useTeamOnPost } from "./TeamComments";
-import { ReviewBrandHeader } from "./ReviewBrandHeader";
 import { CommentJump } from "./mobile-gestures";
 import { reviewGroup } from "./review-group";
 import { STAGE } from "@/lib/stage-labels";
@@ -26,7 +25,6 @@ import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
 import { GuestComposer } from "./GuestComposer";
-import { LinkHelp } from "./LinkHelp";
 import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { publishDate } from "@/lib/publish-date";
@@ -47,9 +45,7 @@ const SECTIONS: { id: ReviewSection; label: string }[] = [
 export function DesktopReview({
   controller,
   clientName,
-  projectName,
   agencyName,
-  logoUrl,
   shown,
 }: {
   controller: ReviewController;
@@ -104,18 +100,8 @@ export function DesktopReview({
     <div className="browser">
       <div className={`br-screen${commentsHidden ? " cmtshidden" : ""}`}>
         <div className="dk-list">
-          <div className="dk-lh">
-            <ReviewBrandHeader
-              agencyName={agencyName}
-              agencyLogoUrl={logoUrl}
-              clientName={clientName}
-              clientId={controller.data?.status === "ok" ? controller.data.client_id : null}
-              projectName={projectName}
-              projectId={controller.data?.status === "ok" ? controller.data.project.id : null}
-              count={`${creatives.length} ${creatives.length === 1 ? "post" : "posts"}`}
-              clientLogoUrl={clientLogoUrl}
-            />
-          </div>
+          {/* The logos, client and project are in the page's header now
+              (direct instruction, 15 Dec 2026). */}
           <div className="dk-items">
             {/* One level of heading (direct instruction): what this link
                 was sent for, then the project's other posts waiting for
@@ -254,8 +240,6 @@ export function DesktopReview({
         </div>
 
         <div className="dk-side">
-          {/* Help for the link (decided directly), at the top right. */}
-          <LinkHelp />
           {/* The team, signed in: the post's own comments (phase150). */}
           {active && team ? (
             <TeamComments creativeId={active.id} controller={controller} canAnnotate={hasPictures(active)} hideable />

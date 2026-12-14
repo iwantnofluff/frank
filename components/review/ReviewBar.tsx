@@ -5,14 +5,40 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useReviewViewer } from "@/hooks/use-review-viewer";
 import { forgetSignedUrls, useAvatarUrls } from "@/hooks/use-avatar-urls";
+import { BRAND } from "@/lib/brand";
+import { GatedLink } from "./GatedLink";
+import { LinkHelp } from "./LinkHelp";
+import { Round } from "./ReviewBrandHeader";
 
-// Who's looking, in a bar along the top of a review link (direct
-// instruction, 14 Dec 2026: a picture by the logos didn't work). Signed
-// in: just their picture or initials at the right, opening a menu with
-// their name and whose they are, Open in Frank (the post shown) and Sign
-// out (direct instruction, 15 Dec 2026: no need to spell it all out). A
-// guest: a plain person and Sign in, back to this link after.
-export function ReviewBar({ agencyName, clientName, postId }: { agencyName: string | null; clientName: string | null; postId: string | null }) {
+// A review link's header, as the app's own but white (direct instruction,
+// 15 Dec 2026): Frank's logo and the agency's (its branding, phase41), then
+// where this is, the client after its logo, then the project (opening them
+// in Frank for anyone who can), then
+// Help and who's looking at the right. Signed in: their picture or
+// initials, opening a menu with their name and whose they are, Open in
+// Frank (the post shown) and Sign out. A guest: a plain person and Sign in,
+// back to this link after.
+export function ReviewBar({
+  agencyName,
+  agencyLogoUrl,
+  clientName,
+  clientId,
+  clientLogoUrl,
+  projectName,
+  projectId,
+  count,
+  postId,
+}: {
+  agencyName: string;
+  agencyLogoUrl: string | null;
+  clientName: string;
+  clientId: string | null;
+  clientLogoUrl: string | null;
+  projectName: string;
+  projectId: string | null;
+  count: number;
+  postId: string | null;
+}) {
   const { data: viewer, isPending } = useReviewViewer();
   const { data: urls } = useAvatarUrls([viewer?.avatarAssetId]);
   const photo = viewer?.avatarAssetId ? urls?.[viewer.avatarAssetId] : null;
@@ -35,13 +61,51 @@ export function ReviewBar({ agencyName, clientName, postId }: { agencyName: stri
     };
   }, [open]);
 
-  // Nothing until it's known which, so it never flips from guest to you.
-  if (isPending || !viewer) return <div className="rv-bar" aria-hidden="true" />;
+  const header = (right: React.ReactNode) => (
+    <header className="rv-bar">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG, drawn as is */}
+      <img className="rv-bar-frank" src={BRAND.headerStrapline} alt="Frank" />
+      <span className="rv-bar-sep" aria-hidden="true" />
+      <Round url={agencyLogoUrl} name={agencyName} className="rv-agency rv-bar-client" />
+      <nav className="rv-bar-crumb" aria-label="Where this is">
+        <Round url={clientLogoUrl} name={clientName} className="rv-agency rv-clientlogo rv-bar-clientlogo" />
+        {clientId ? (
+          <GatedLink href={`/clients/${clientId}`} what={clientName} workspaceName={agencyName}>
+            {clientName}
+          </GatedLink>
+        ) : (
+          <span>{clientName}</span>
+        )}
+        <span className="rv-bar-slash" aria-hidden="true">
+          /
+        </span>
+        <b>
+          {projectId ? (
+            <GatedLink href={`/projects/${projectId}`} what={projectName} workspaceName={agencyName}>
+              {projectName}
+            </GatedLink>
+          ) : (
+            projectName
+          )}
+        </b>
+        <span className="rv-bar-count">
+          {count} {count === 1 ? "post" : "posts"}
+        </span>
+      </nav>
+      <span className="rv-bar-grow" />
+      <LinkHelp />
+      {right}
+    </header>
+  );
+
+  // Nothing at the right until it's known who, so it never flips from guest
+  // to you.
+  if (isPending || !viewer) return header(null);
 
   if (!viewer.signedIn) {
     const back = typeof window === "undefined" ? "/" : window.location.pathname;
-    return (
-      <div className="rv-bar">
+    return header(
+      <>
         <a className="rv-bar-in" href={`/login?redirect_to=${encodeURIComponent(back)}`}>
           <span className="rv-bar-av guest" aria-hidden="true">
             <svg viewBox="0 0 24 24">
@@ -51,7 +115,7 @@ export function ReviewBar({ agencyName, clientName, postId }: { agencyName: stri
           </span>
           Sign in
         </a>
-      </div>
+      </>,
     );
   }
 
@@ -75,8 +139,7 @@ export function ReviewBar({ agencyName, clientName, postId }: { agencyName: stri
     window.location.reload();
   }
 
-  return (
-    <div className="rv-bar">
+  return header(
       <div className="rv-bar-me" ref={box}>
         <button
           type="button"
@@ -110,7 +173,6 @@ export function ReviewBar({ agencyName, clientName, postId }: { agencyName: stri
             </button>
           </div>
         )}
-      </div>
-    </div>
+      </div>,
   );
 }

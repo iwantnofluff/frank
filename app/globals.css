@@ -14063,18 +14063,94 @@ button.feedgrid-live {
   min-height: 0;
   height: auto;
 }
+/* The header, as the app's but white (direct instruction, 15 Dec 2026):
+   72px, Frank's logo, the client's, where this is, then Help and who's
+   looking. 56px on a phone, the client alone. */
 .rv-bar {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  min-height: 36px;
-  padding: 0 16px;
+  gap: 12px;
+  height: 72px;
+  padding: 0 20px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   font-size: 12.7px;
   color: var(--muted);
+}
+.rv-bar-frank {
+  height: 36px;
+  width: auto;
+  display: block;
+  flex: none;
+}
+.rv-bar-sep {
+  width: 1px;
+  height: 26px;
+  background: var(--line-2);
+  flex: none;
+}
+.rv-bar .rv-bar-client {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.rv-bar-crumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 14.2px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rv-bar-crumb > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-bar-crumb a,
+.rv-bar-crumb button {
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+}
+.rv-bar-crumb a:hover,
+.rv-bar-crumb button:hover {
+  text-decoration: underline;
+}
+.rv-bar-crumb b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-bar .rv-bar-clientlogo {
+  width: 24px;
+  height: 24px;
+  font-size: 10.4px;
+  overflow: hidden;
+}
+.rv-bar-slash {
+  flex: none;
+  color: var(--line-2);
+}
+.rv-bar-count {
+  flex: none;
+  font-size: 12.7px;
+}
+.rv-bar-grow {
+  flex: 1;
+}
+.reviewpage:has(> .phone) .rv-bar {
+  height: 56px;
+  padding: 0 14px;
+  gap: 10px;
+}
+.reviewpage:has(> .phone) .rv-bar-frank {
+  height: 28px;
+}
+.reviewpage:has(> .phone) .rv-bar-slash,
+.reviewpage:has(> .phone) .rv-bar-crumb > b,
+.reviewpage:has(> .phone) .rv-bar-count {
+  display: none;
 }
 .rv-bar-av {
   flex: none;
