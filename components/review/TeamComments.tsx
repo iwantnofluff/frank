@@ -55,6 +55,7 @@ export function TeamComments({
   // here only after a long wait).
   useLiveComments(creativeId);
   const { latestVersionId } = useTeamMarks(creativeId, true);
+  const { data: viewer } = useReviewViewer();
   return (
     <div className="rv-team">
       <CommentsPanel
@@ -68,6 +69,7 @@ export function TeamComments({
         draft={controller.mark ? { anchor: controller.mark, creativeVersionId: latestVersionId } : null}
         onClearDraft={() => controller.setMark(null)}
         hideable={hideable}
+        commentingAs={viewer?.name ?? viewer?.email}
       />
     </div>
   );

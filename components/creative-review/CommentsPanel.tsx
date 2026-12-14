@@ -729,7 +729,11 @@ export function CommentsPanel({
   compose = false,
   hideable = false,
   onHide,
+  commentingAs,
 }: {
+  // On a review link, signed in: whose name the comment goes under, said
+  // over the box (direct instruction, 14 Dec 2026).
+  commentingAs?: string | null;
   creativeId: string;
   // On a computer: a button in the header folds the comments away
   // (CommentsToggle).
@@ -1020,6 +1024,11 @@ export function CommentsPanel({
         ))}
       </div>
 
+      {commentingAs && (
+        <p className="cmt-as">
+          Commenting as <b>{commentingAs}</b>
+        </p>
+      )}
       <Composer
         placeholder="Add a comment…"
         asked={compose}

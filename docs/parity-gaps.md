@@ -8058,6 +8058,22 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A review link says who's signed in (1.168.23)
+
+Asked directly, from suggestions (1 and 2): a review link said nothing about who was signed in.
+- **Their picture:** a signed-in viewer's picture, or initials, shows on the link (`ReviewMe`). On a computer it's at the right of the Frank and agency logos, top left. A first try beside Help on the comments side pushed the comments header's fold button onto a second line. On a phone it's beside Help, in the agency logo's place, as the row had no room for both: Help was pushed off a 390px screen.
+- **Its menu:** clicking it shows "Signed in as", their name and whose they are (the agency for its team, the client for the client's people), with Open in Frank (this post, in the app) and Sign out. Signing out keeps the link open, as a guest's. A guest sees none of it.
+- **"Commenting as":** over the comment box, "Commenting as Raj Rana", for the team (the post's own comments panel, given `commentingAs` only on a link) and for a client's person signed in (their picked name). The post's page in Frank is unchanged.
+
+**Verified**: the new spec `review-signed-in` checks the following, with screenshots of both layouts.
+- A guest sees no picture or line.
+- The team sees their picture, "Commenting as E2E Staff", and a menu with E2E Staff, E2E Test Agency and Open in Frank linking to the post.
+- On a 390px phone, the picture is in the agency logo's place and Help is on the screen.
+- A client's person sees E2E Test Client in the menu.
+- Sign out leaves the link open with no picture.
+
+The fixture's client user isn't on the client's list of people who comment, so the client's "Commenting as" wasn't seen in a test. 43 specs on review links and comments: ten failed in the full run, each at a timeout or under load, and all passed run alone after restarting the test app (23 and 37).
+
 ## Share several posts with a list of them (1.168.22)
 
 Asked directly: when a review link is for several posts, a copy option with every post named. The share window's Copy and Send gains "Link + Post List", first, shown only for a link to more than one post (Multiple Posts with two or more picked). It copies:

@@ -14049,6 +14049,94 @@ button.feedgrid-live {
 .dk-side .cmts-h {
   padding-right: 40px;
 }
+/* Who's signed in (direct instruction, 14 Dec 2026): their picture or
+   initials, a menu under it. On a computer at the logos' right; on a
+   phone beside Help, in the agency logo's place, as the row has no room
+   for both. */
+.rv-me {
+  position: relative;
+  flex-shrink: 0;
+}
+.rv-brand > .rv-me {
+  margin-left: auto;
+}
+.m-top .rv-brand:has(.rv-me) > .rv-agency,
+.m-top .rv-brand:has(.rv-me) > .rv-sep {
+  display: none;
+}
+.rv-me-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--action);
+  color: #fff;
+  font-size: 11.7px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.rv-me-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.m-top .rv-me-btn {
+  width: 28px;
+  height: 28px;
+}
+.rv-me-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 80;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(20, 22, 26, 0.14);
+}
+.rv-me-who {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  font-size: 12.2px;
+  color: var(--muted);
+}
+.rv-me-who b {
+  font-size: 14.2px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-me-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13.2px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rv-me-item:hover {
+  background: var(--canvas);
+}
+/* "Commenting as …" over the comment box, for someone signed in (direct
+   instruction, 14 Dec 2026). */
+.cmt-as {
+  margin: 0 0 6px;
+  font-size: 12.2px;
+  color: var(--muted);
+}
+.cmt-as b {
+  font-weight: 600;
+  color: var(--ink);
+}
 /* Room for it at the end of the phone's top row: the row's gaps a little
    closer, the "?" a little smaller (it was cut off at 390px wide). */
 .m-top .rv-brand {

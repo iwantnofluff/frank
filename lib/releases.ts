@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.23",
+    date: "2026-12-14",
+    title: "Signed in on review links",
+    changes: [
+      "A review link shows your picture when you're signed in, with who you are, Open in Frank and Sign out.",
+      "The comment box says who you're commenting as.",
+    ],
+  },
+  {
     version: "1.168.22",
     date: "2026-12-14",
     title: "Share with a post list",

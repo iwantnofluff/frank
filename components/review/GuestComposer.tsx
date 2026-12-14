@@ -260,6 +260,13 @@ export function GuestComposer({
       {/* Nobody on the list: nothing to write a comment as, so no box. */}
       {!noOne && (
         <>
+          {/* Who the comment goes as, for someone signed in (direct
+              instruction, 14 Dec 2026). */}
+          {viewer?.signedIn && name && (
+            <p className="cmt-as">
+              Commenting as <b>{name}</b>
+            </p>
+          )}
           {/* Pin and Area (phase184), on a computer as on the post's page:
               placed on the artwork, then said here. */}
           {/* A phone's too since 7 Dec 2026, its mic staying beside Post. */}
