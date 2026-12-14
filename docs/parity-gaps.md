@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The review bar down to a picture and its menu (1.168.25)
+
+Asked directly: no need to spell out "Signed in as Raj Rana · No Fluff", and Open in Frank and Sign out can sit in a menu from the picture at the top right. Signed in, the bar now holds just their picture (or initials) at its right; pointing at it shows their name. Clicking it opens a menu with their name and whose they are, Open in Frank and Sign out. A guest's bar is unchanged: the plain person icon and Sign in.
+
+**Verified**: `review-signed-in` checks the bar no longer says "Signed in as", and that the picture's menu holds E2E Staff, E2E Test Agency, Open in Frank to the post and Sign out (which leaves the link signed out). A screenshot of the open menu matched. `review-signed-in`, `shared-review-public` and `video-review` pass. `review-link-pins` failed three times in that batch, each in seconds under load, and passed alone (8), as it did a release before.
+
 ## A bar along a review link's top, in place of the picture (1.168.24)
 
 Asked directly: the picture by the logos (1.168.23) didn't work, so there's a bar along the top instead. For someone signed out, its icon is where they sign in.

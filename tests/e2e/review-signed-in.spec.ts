@@ -23,8 +23,17 @@ test("a review link's bar says who's looking", async ({ page, browser, frank }) 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/review/${token}`);
   const bar = page.locator(".rv-bar");
-  await expect(bar).toContainText("Signed in as E2E Staff · E2E Test Agency", { timeout: 20_000 });
-  await expect(bar.getByRole("link", { name: "Open in Frank" })).toHaveAttribute("href", `/creatives/${frank.creativeId}`);
+  // Just the picture; who, Open in Frank and Sign out in its menu (direct
+  // instruction, 15 Dec 2026).
+  const me = bar.getByRole("button", { name: "Your account: E2E Staff" });
+  await expect(me).toBeVisible({ timeout: 20_000 });
+  await expect(bar).not.toContainText("Signed in as");
+  await me.click();
+  const menu = page.getByRole("menu", { name: "Your account" });
+  await expect(menu).toContainText("E2E Staff");
+  await expect(menu).toContainText("E2E Test Agency");
+  await expect(menu.getByRole("menuitem", { name: "Open in Frank" })).toHaveAttribute("href", `/creatives/${frank.creativeId}`);
+  await page.keyboard.press("Escape");
   await expect(page.locator(".cmt-as")).toHaveText("Commenting as E2E Staff");
   // The page still fits the window, the bar above it.
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
@@ -32,14 +41,15 @@ test("a review link's bar says who's looking", async ({ page, browser, frank }) 
   // On a phone: one line, the agency logo back in the top row.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/review/${token}`);
-  await expect(bar).toContainText("Signed in as E2E Staff", { timeout: 20_000 });
+  await expect(me).toBeVisible({ timeout: 20_000 });
   expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(40);
   await expect(page.locator(".m-top .rv-agency")).toBeVisible();
 
   // Sign out: the link stays, as a guest's.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/review/${token}`);
-  await bar.getByRole("button", { name: "Sign out" }).click({ timeout: 20_000 });
+  await me.click({ timeout: 20_000 });
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page.locator(".rv-bar").getByRole("link", { name: "Sign in" })).toBeVisible({ timeout: 20_000 });
   expect(page.url()).toContain(`/review/${token}`);
 });
