@@ -14267,6 +14267,38 @@ button.feedgrid-live {
 .m-top .rv-brand {
   gap: 8px;
 }
+/* The client, post and format up at the top left, the comment count
+   under them; the views at the top right and the arrows for more posts at
+   the bottom right (direct instruction, 15 Dec 2026). */
+.m-top .rv-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+.m-top .rv-brand {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.m-top .rv-client {
+  display: contents;
+}
+.m-top .rv-client-t {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.m-top .m-aside {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+}
+.m-top .m-cmts {
+  display: block;
+  margin-top: 6px;
+}
 .m-top .rv-help {
   width: 28px;
   height: 28px;

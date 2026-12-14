@@ -137,15 +137,21 @@ export function MobileReview({
                     )}
                   </span>
                   <FormatSwitch className="" formats={postFormats(active)} shown={controller.shownFormat} onShow={controller.setShownFormat} />
+                  {/* Its comment count under the format (direct instruction,
+                      15 Dec 2026), to its comment box. */}
+                  {controller.view === "post" && (
+                    <span className="m-cmts">
+                      <CommentCountJump count={active.comments.length} scope="review" />
+                    </span>
+                  )}
                 </>
               ) : undefined
             }
             aside={
               // Which post of how many, with the arrows beside it (direct
-              // instruction: in place of the bar under the switch); the
-              // post's comment count before them, to its comment box.
+              // instruction: in place of the bar under the switch), at the
+              // block's bottom right (15 Dec 2026).
               <div className="m-aside">
-              {active && controller.view === "post" && <CommentCountJump count={active.comments.length} scope="review" />}
               <div className="m-step">
                 {creatives.length > 1 && (
                   <button

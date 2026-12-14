@@ -8058,6 +8058,19 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A phone's top section in two columns (1.168.29)
+
+Asked directly: on a phone, the client's name, the post's name and its format move up to the left of the views, with the comment count under the format, and the arrows for more posts at the section's bottom right. The section (`.m-top .rv-head`) is now a grid:
+
+| | Left | Right |
+|---|---|---|
+| Top | the client, post and format, the comment count under them | Brief, Content and Feed |
+| Bottom | | "1 / 2" with its arrows, level with the comment count |
+
+The views' row no longer stands alone above an empty left.
+
+**Verified**: on a 390px phone with two posts in the link, measured and screenshotted. The client block started level with the views (y 67), and the comment count and the arrows sat on the same line at the bottom (y 144 to 145). `shared-review-public`'s phone baseline was regenerated after its diff showed only the block moving up beside the views. 25 phone specs (117) pass. `instagram-connections` and `phone-bar` each failed once in the run and passed alone (11).
+
 ## A phone's stuck post header clear of the top (1.168.28)
 
 Asked directly, with a screenshot: on a phone, a post's header (the account's logo and handle) stuck right on the screen's top edge as it scrolled, its card's corners cut off. Now it stops 14px below the review header, the gap the post starts with, with the page's grey above it and the card's round top corners and top line kept, as before it scrolled.
