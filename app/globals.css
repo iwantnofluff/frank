@@ -14064,77 +14064,44 @@ button.feedgrid-live {
   height: auto;
 }
 /* The header, as the app's but white (direct instruction, 15 Dec 2026):
-   72px, Frank's logo, the client's, where this is, then Help and who's
-   looking. 56px on a phone, the client alone. */
+   72px, Frank's logo and the agency's, then Help and who's looking; the
+   client and project stay at the post list's top. 56px on a phone. */
 .rv-bar {
   flex: none;
   display: flex;
   align-items: center;
   gap: 12px;
   height: 72px;
-  padding: 0 20px;
+  /* Sized as the app's header, measured (direct instruction, 15 Dec 2026):
+     its logo 25px in, its picture 14px from the right. */
+  padding: 0 14px 0 25px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   font-size: 12.7px;
   color: var(--muted);
 }
 .rv-bar-frank {
-  height: 36px;
+  height: 32.5px;
   width: auto;
   display: block;
   flex: none;
+  margin-right: 2.5px;
 }
 .rv-bar-sep {
   width: 1px;
-  height: 26px;
-  background: var(--line-2);
+  height: 22px;
+  /* The app's light header's divider. */
+  background: rgba(0, 0, 0, 0.15);
   flex: none;
+}
+.rv-bar > .rv-help {
+  width: 32px;
+  height: 32px;
 }
 .rv-bar .rv-bar-client {
   width: 28px;
   height: 28px;
   flex: none;
-}
-.rv-bar-crumb {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  font-size: 14.2px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.rv-bar-crumb > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rv-bar-crumb a,
-.rv-bar-crumb button {
-  color: inherit;
-  text-decoration: none;
-  font: inherit;
-}
-.rv-bar-crumb a:hover,
-.rv-bar-crumb button:hover {
-  text-decoration: underline;
-}
-.rv-bar-crumb b {
-  font-weight: 600;
-  color: var(--ink);
-}
-.rv-bar .rv-bar-clientlogo {
-  width: 24px;
-  height: 24px;
-  font-size: 10.4px;
-  overflow: hidden;
-}
-.rv-bar-slash {
-  flex: none;
-  color: var(--line-2);
-}
-.rv-bar-count {
-  flex: none;
-  font-size: 12.7px;
 }
 .rv-bar-grow {
   flex: 1;
@@ -14147,23 +14114,28 @@ button.feedgrid-live {
 .reviewpage:has(> .phone) .rv-bar-frank {
   height: 28px;
 }
-.reviewpage:has(> .phone) .rv-bar-slash,
-.reviewpage:has(> .phone) .rv-bar-crumb > b,
-.reviewpage:has(> .phone) .rv-bar-count {
+/* The post list's logo row, empty now its logos are in the header. */
+.rv-brand:empty {
   display: none;
 }
+/* The app's own picture in its light header: 32px, its initials on a grey
+   tint. */
 .rv-bar-av {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--action);
-  color: #fff;
-  font-size: 10.4px;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--ink);
+  font-size: 12.2px;
   font-weight: 600;
+}
+.rv-bar-me,
+.rv-bar-in {
+  margin-left: 21px;
 }
 .rv-bar-av img {
   width: 100%;

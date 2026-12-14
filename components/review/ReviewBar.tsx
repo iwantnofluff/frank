@@ -6,14 +6,13 @@ import { createClient } from "@/lib/supabase/client";
 import { useReviewViewer } from "@/hooks/use-review-viewer";
 import { forgetSignedUrls, useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { BRAND } from "@/lib/brand";
-import { GatedLink } from "./GatedLink";
 import { LinkHelp } from "./LinkHelp";
 import { Round } from "./ReviewBrandHeader";
 
 // A review link's header, as the app's own but white (direct instruction,
-// 15 Dec 2026): Frank's logo and the agency's (its branding, phase41), then
-// where this is, the client after its logo, then the project (opening them
-// in Frank for anyone who can), then
+// 15 Dec 2026): Frank's logo and the agency's (its branding, phase41); the
+// client and project stay at the top of the post list (direct instruction),
+// then
 // Help and who's looking at the right. Signed in: their picture or
 // initials, opening a menu with their name and whose they are, Open in
 // Frank (the post shown) and Sign out. A guest: a plain person and Sign in,
@@ -22,21 +21,11 @@ export function ReviewBar({
   agencyName,
   agencyLogoUrl,
   clientName,
-  clientId,
-  clientLogoUrl,
-  projectName,
-  projectId,
-  count,
   postId,
 }: {
   agencyName: string;
   agencyLogoUrl: string | null;
   clientName: string;
-  clientId: string | null;
-  clientLogoUrl: string | null;
-  projectName: string;
-  projectId: string | null;
-  count: number;
   postId: string | null;
 }) {
   const { data: viewer, isPending } = useReviewViewer();
@@ -67,31 +56,6 @@ export function ReviewBar({
       <img className="rv-bar-frank" src={BRAND.headerStrapline} alt="Frank" />
       <span className="rv-bar-sep" aria-hidden="true" />
       <Round url={agencyLogoUrl} name={agencyName} className="rv-agency rv-bar-client" />
-      <nav className="rv-bar-crumb" aria-label="Where this is">
-        <Round url={clientLogoUrl} name={clientName} className="rv-agency rv-clientlogo rv-bar-clientlogo" />
-        {clientId ? (
-          <GatedLink href={`/clients/${clientId}`} what={clientName} workspaceName={agencyName}>
-            {clientName}
-          </GatedLink>
-        ) : (
-          <span>{clientName}</span>
-        )}
-        <span className="rv-bar-slash" aria-hidden="true">
-          /
-        </span>
-        <b>
-          {projectId ? (
-            <GatedLink href={`/projects/${projectId}`} what={projectName} workspaceName={agencyName}>
-              {projectName}
-            </GatedLink>
-          ) : (
-            projectName
-          )}
-        </b>
-        <span className="rv-bar-count">
-          {count} {count === 1 ? "post" : "posts"}
-        </span>
-      </nav>
       <span className="rv-bar-grow" />
       <LinkHelp />
       {right}

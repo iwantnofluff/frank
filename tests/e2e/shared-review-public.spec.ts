@@ -414,7 +414,7 @@ test("shared review — names link into Frank: sign in first, and the post for t
   const token = await frank.createSharedLink();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/review/${token}`);
-  const head = page.locator(".rv-bar-crumb");
+  const head = page.locator(".dk-list .rv-client");
   await expect(head.getByRole("link", { name: "E2E Test Client" })).toBeVisible({ timeout: 20_000 });
   await head.getByRole("link", { name: "E2E Test Project" }).click();
   const win = page.getByRole("dialog", { name: "Sign in to Frank" });
@@ -434,7 +434,7 @@ test("shared review — names link into Frank: sign in first, and the post for t
   );
   await page.goto(`/review/${token}`);
   await known;
-  await page.locator(".rv-bar-crumb").getByRole("link", { name: "E2E Test Client" }).click();
+  await page.locator(".dk-list .rv-client").getByRole("link", { name: "E2E Test Client" }).click();
   await page.waitForURL(`**/clients/${frank.clientId}`, { timeout: 20_000 });
 
   // A Client: the names work, the post's name stays text.
@@ -442,7 +442,7 @@ test("shared review — names link into Frank: sign in first, and the post for t
   const client = await ctx.newPage();
   await frank.loginAsClient(client);
   await client.goto(`/review/${token}`);
-  await expect(client.locator(".rv-bar-crumb").getByRole("link", { name: "E2E Test Project" })).toBeVisible({ timeout: 20_000 });
+  await expect(client.locator(".dk-list .rv-client").getByRole("link", { name: "E2E Test Project" })).toBeVisible({ timeout: 20_000 });
   await ctx.close();
 });
 

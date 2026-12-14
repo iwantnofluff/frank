@@ -112,16 +112,11 @@ export default function SharedReviewPage({
   return (
     <div className="reviewpage">
       {/* The header, as the app's but white (direct instruction, 15 Dec
-          2026): the logos, where this is, Help and who's looking. */}
+          2026): the logos, Help and who's looking. */}
       <ReviewBar
         agencyName={agencyName}
         agencyLogoUrl={branding?.logo_url ?? null}
         clientName={clientName}
-        clientId={data.client_id}
-        clientLogoUrl={data.client_logo_url}
-        projectName={projectName}
-        projectId={data.project.id}
-        count={controller.creatives.length}
         postId={controller.active?.id ?? null}
       />
       {phone ? (

@@ -8058,6 +8058,24 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## The review header sized as the app's; the client back at the list's top (1.168.27)
+
+Asked directly:
+- **The client back at the post list's top:** the client's logo and name, with "Social Media Planner · 4 posts" under it, are back at the top of the post list on a computer, where they were. The header loses its breadcrumb, so it holds Frank's logo and the agency's on the left, and Help and who's looking on the right. On a phone the header no longer repeats the client, as the row under it has it. The post list's logo row, emptied, is hidden.
+- **Sizes match the app's header:** each was measured in the app's header and in the link's at 1440px and set to match.
+
+  | | Size and place |
+  |---|---|
+  | Frank's logo | 112.5 × 32.5px, 25px in |
+  | Divider | 22px |
+  | Agency logo | 28px |
+  | Help | 32px, its icon 19px |
+  | The picture | 32px, 14px from the right, 33px after Help, initials 12.2px |
+
+  The picture and divider take the app's light-header look: the initials in ink on a grey tint, and a grey divider. Before, the picture was 24px and blue.
+
+**Verified**: re-measured, each matched the app's to the pixel (the logo half a pixel higher). Screenshots on a computer and a 390px phone matched. `shared-review-public`'s names test is back on the post list's client block, and its two baselines were regenerated after their diffs showed only the breadcrumb gone, the client block back and the header's sizes. 22 review specs, then 121 (`phone-bar` failed once in that run and passed alone, 4), pass.
+
 ## A review link's header, as the app's but white (1.168.26)
 
 Asked directly: the review link's top bar becomes a header like the main app's, kept white, with Frank's logo and the client's logo on the left.

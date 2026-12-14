@@ -1,6 +1,7 @@
 "use client";
 
 import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPreview";
+import { ReviewBrandHeader } from "./ReviewBrandHeader";
 import { CommentsRail, HideCommentsButton, commentsHiddenNow, setCommentsHidden, useCommentsHidden, useCommentsShortcut } from "./CommentsToggle";
 import { useComments } from "@/hooks/use-comments";
 import { useOpenAtNewest } from "@/components/creative-review/open-at-newest";
@@ -45,6 +46,7 @@ const SECTIONS: { id: ReviewSection; label: string }[] = [
 export function DesktopReview({
   controller,
   clientName,
+  projectName,
   agencyName,
   shown,
 }: {
@@ -100,8 +102,21 @@ export function DesktopReview({
     <div className="browser">
       <div className={`br-screen${commentsHidden ? " cmtshidden" : ""}`}>
         <div className="dk-list">
-          {/* The logos, client and project are in the page's header now
-              (direct instruction, 15 Dec 2026). */}
+          {/* The client and project at the list's top (direct instruction,
+              15 Dec 2026); the logos are in the page's header. */}
+          <div className="dk-lh">
+            <ReviewBrandHeader
+              agencyName={agencyName}
+              agencyLogoUrl={null}
+              logos={false}
+              clientName={clientName}
+              clientId={controller.data?.status === "ok" ? controller.data.client_id : null}
+              projectName={projectName}
+              projectId={controller.data?.status === "ok" ? controller.data.project.id : null}
+              count={`${creatives.length} ${creatives.length === 1 ? "post" : "posts"}`}
+              clientLogoUrl={clientLogoUrl}
+            />
+          </div>
           <div className="dk-items">
             {/* One level of heading (direct instruction): what this link
                 was sent for, then the project's other posts waiting for
