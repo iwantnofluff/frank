@@ -38,7 +38,7 @@ test("Share copies the Table's link, which a client signs in to open", async ({ 
   expect(link).toBe(`${APP_URL}/projects/${frank.projectId}`);
 
   // The statuses it opens on (direct instruction): none can't be shared.
-  await dlg.getByRole("button", { name: "Status" }).click();
+  await dlg.getByRole("button", { name: "Status", exact: true }).click();
   const statuses = page.getByRole("dialog", { name: "Statuses" });
   await statuses.getByRole("checkbox", { name: "All Statuses" }).click();
   await expect(dlg.getByText("Pick at least one status to share.")).toBeVisible();
@@ -46,7 +46,7 @@ test("Share copies the Table's link, which a client signs in to open", async ({ 
   await statuses.getByRole("checkbox", { name: /^1\./ }).click();
   await statuses.getByRole("checkbox", { name: /^4\./ }).click();
   await statuses.getByRole("button", { name: "Done" }).click();
-  await expect(dlg.getByRole("button", { name: "Status" })).toHaveText("2 Statuses");
+  await expect(dlg.getByRole("button", { name: "Status", exact: true })).toHaveText("2 Statuses");
   await expect(dlg.locator(".linkrow code")).toHaveText(`${APP_URL}/projects/${frank.projectId}?statuses=1,4`);
 
   // And the month it opens on (direct instruction): the months with posts,
@@ -57,7 +57,7 @@ test("Share copies the Table's link, which a client signs in to open", async ({ 
   await page.getByRole("button", { name: "Share Table" }).click();
   const month = dlg.getByLabel("Month it opens on");
   await expect(month.locator("option", { hasText: "March 2027" })).toHaveText("March 2027 · 3 posts");
-  await dlg.getByRole("button", { name: "Status" }).click();
+  await dlg.getByRole("button", { name: "Status", exact: true }).click();
   await statuses.getByRole("checkbox", { name: "All Statuses" }).click();
   await statuses.getByRole("checkbox", { name: /^1\./ }).click();
   await statuses.getByRole("checkbox", { name: /^4\./ }).click();
@@ -84,7 +84,7 @@ test("Share copies the Table's link, which a client signs in to open", async ({ 
   await expect(page.getByRole("heading", { name: /E2E Test Project/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share Table" })).toHaveCount(0);
   await openFilters(page);
-  await expect(page.getByRole("button", { name: "Status" })).toHaveText("2 Statuses");
+  await expect(page.getByRole("button", { name: "Status", exact: true })).toHaveText("2 Statuses");
   // On March, without moving there.
   await expect(page.locator(".calmonth")).toHaveText("Mar 2027");
   await expect(page.locator("tr[data-row]", { hasText: "Shared Concept Post" })).toBeVisible({ timeout: 15_000 });

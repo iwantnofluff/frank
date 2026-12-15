@@ -3,7 +3,7 @@ import { test, expect, goToMonth, chooseFormat, showStatuses, openFilters } from
 // The saved-view Save button is a .split; so, now, is New Post's — this is
 // the one that saves the view.
 function viewSaveSplit(page: import("@playwright/test").Page) {
-  return page.locator(".split", { hasText: "Save as New View" });
+  return page.locator(".split", { hasText: "Save View" });
 }
 
 test("project calendar", async ({ page, frank }) => {
@@ -389,7 +389,7 @@ test("project calendar — resizing a column shows the Save button, Discard Chan
   await page.mouse.move(gripBox.x + 80, gripBox.y + 5, { steps: 5 });
   await page.mouse.up();
 
-  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save as New View");
+  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save View");
   const resizedWidth = (await statusTh.boundingBox())!.width;
   expect(resizedWidth).toBeGreaterThan(originalWidth + 50);
 
@@ -431,7 +431,7 @@ test("project calendar — dragging a column header reorders the table", async (
   const newConceptIndex = after.findIndex((t) => t.startsWith("Concept"));
   const newStatusIndex = after.findIndex((t) => t.startsWith("Status"));
   expect(newConceptIndex).toBeLessThan(newStatusIndex);
-  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save as New View");
+  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save View");
 });
 
 test("project calendar — hiding a column via the Columns picker also marks the view dirty", async ({
@@ -449,7 +449,7 @@ test("project calendar — hiding a column via the Columns picker also marks the
   await page.getByRole("checkbox", { name: /^Show Concept/ }).click();
   await page.keyboard.press("Escape");
 
-  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save as New View");
+  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save View");
 });
 
 test("project calendar — a post past its date is red, and Pending opens its Edit window at that field", async ({ page, frank }) => {
@@ -637,7 +637,7 @@ test("project calendar — back from a post, the table is on the view it was on"
   await page.waitForSelector(".colpop");
   await page.getByRole("checkbox", { name: /^Show Concept/ }).click();
   await page.keyboard.press("Escape");
-  await page.click('.split button:has-text("Save as New View")');
+  await page.click('.split button:has-text("Save View")');
   await page.fill("#viewName", "Kept View");
   await page.click('.scrim button:has-text("Save")');
   const kept = page.locator('.vtab[aria-selected="true"]', { hasText: "Kept View" });

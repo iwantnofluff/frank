@@ -8,7 +8,20 @@ import { useViewportFit } from "@/hooks/use-viewport-fit";
 // 2 Dec 2026: the toolbar wrapped onto a second line): Status, Platform and
 // Active/Archived, each as it is in the toolbar, in a small menu. A dot on
 // the button while any of them isn't at its usual setting.
-export function FiltersMenu({ active, children }: { active: boolean; children: React.ReactNode }) {
+export function FiltersMenu({
+  active,
+  children,
+  label = "Filters",
+  icon,
+  className = "",
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  // The same button for another menu (Sort, direct instruction, 15 Dec 2026).
+  label?: string;
+  icon?: React.ReactNode;
+  className?: string;
+}) {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const pop = usePresence(anchor);
   const ref = useRef<HTMLDivElement>(null);
@@ -40,23 +53,26 @@ export function FiltersMenu({ active, children }: { active: boolean; children: R
       <button
         ref={triggerRef}
         type="button"
-        className="btn sm filtersbtn"
+        className={`btn sm filtersbtn ${className}`.trim()}
+        title={label}
         aria-haspopup="dialog"
         aria-expanded={!!anchor}
-        aria-label={active ? "Filters, some on" : "Filters"}
+        aria-label={active ? `${label}, some on` : label}
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           setAnchor((prev) => (prev ? null : rect));
         }}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 6h16M7 12h10M10 18h4" />
-        </svg>
-        Filters
+        {icon ?? (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+        )}
+        <span className="fb-label">{label}</span>
         {active && <span className="filters-dot" aria-hidden="true" />}
       </button>
       {pop.shown && (
-        <div className={`colpop on filterspop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Filters">
+        <div className={`colpop on filterspop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label={label}>
           <div className="cp-b">{children}</div>
         </div>
       )}

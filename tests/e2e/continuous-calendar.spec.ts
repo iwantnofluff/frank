@@ -8,7 +8,7 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 // The saved-view Save button is a .split; so, now, is New Post's — this is
 // the one that saves the view.
 function viewSaveSplit(page: import("@playwright/test").Page) {
-  return page.locator(".split", { hasText: "Save as New View" });
+  return page.locator(".split", { hasText: "Save View" });
 }
 
 // ContinuousCalendarTable — a copy of ProjectCalendarTable/project-calendar
@@ -203,7 +203,7 @@ test("continuous calendar — resizing a column marks the view dirty, Discard Ch
   await page.mouse.move(gripBox.x + 80, gripBox.y + 5, { steps: 5 });
   await page.mouse.up();
 
-  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save as New View");
+  await expect(viewSaveSplit(page).locator(".btn.primary").first()).toHaveText("Save View");
   const resizedWidth = (await statusTh.boundingBox())!.width;
   expect(resizedWidth).toBeGreaterThan(originalWidth + 50);
 
@@ -226,9 +226,9 @@ test("continuous calendar — saved views are scoped separately from Scheduled's
   await page.waitForSelector(".colpop");
   await page.getByRole("checkbox", { name: /^Show Principles/ }).click();
   await page.keyboard.press("Escape");
-  await page.click('.split button:has-text("Save as New View")');
+  await page.click('.split button:has-text("Save View")');
   await page.fill("#viewName", "Continuous-Only View");
-  // Scoped to the modal — the toolbar's own "Save as New View" trigger
+  // Scoped to the modal — the toolbar's own "Save View" trigger
   // button (still visible behind it) also matches a plain :has-text("Save").
   await page.click('.scrim button:has-text("Save")');
   await expect(page.locator(".vtab", { hasText: "Continuous-Only View" })).toBeVisible();
@@ -275,7 +275,7 @@ test("continuous calendar — back from a post, the table is on the view it was 
   await page.waitForSelector(".colpop");
   await page.getByRole("checkbox", { name: /^Show Principles/ }).click();
   await page.keyboard.press("Escape");
-  await page.click('.split button:has-text("Save as New View")');
+  await page.click('.split button:has-text("Save View")');
   await page.fill("#viewName", "Planner Kept View");
   await page.click('.scrim button:has-text("Save")');
   const kept = page.locator('.vtab[aria-selected="true"]', { hasText: "Planner Kept View" });

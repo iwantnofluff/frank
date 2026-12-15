@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.31",
+    date: "2026-12-15",
+    title: "Sort a project's table",
+    changes: [
+      "Sort a project's table by Planned Date, Post Name or Status, from the new Sort button or by clicking those column headings. Pick either direction, and a saved view keeps its sort.",
+      "Sorting by name or status shows the month you're on as one list.",
+      "Planned Date's heading shows an arrow, as the table is sorted by it to begin with.",
+      "Save as New View is now Save View.",
+    ],
+  },
+  {
     version: "1.168.30",
     date: "2026-12-15",
     title: "Easier reading on a phone",

@@ -8058,6 +8058,43 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Sort on a project's Table (1.168.31)
+
+Asked directly, then decided directly: a Table can be sorted by Planned Date (the default), Post Name or Status.
+- **Weeks:** by date it keeps its weeks; by name or status the month shown is one list, no weeks. Ideas stay under it either way.
+- **Directions:** either way round: Earliest or Latest, A–Z or Z–A (numbers in order, "post 9" before "post 10"), Concept or Live, each named in full on hover ("Concept first").
+- **Status order:** by stage, then the stage's statuses in their order (2a before 2b), a post with no status first in its stage, as the Board lists them.
+- **Choosing it:** from a Sort button beside Filters, or by the column headings.
+- **The menu** (`SortMenu`, revised directly the same day): the three as rows, each with its two directions as small buttons side by side at its right. They show on hover, and always on the row in use with its direction picked. It opens on Planned Date, Earliest. This replaced a tick on the row in use and a separate direction switch under the rows.
+- **The headings:** Planned Date's, Post Name's and Status's labels are buttons ("Sort by Status"), with an arrow on the one in use, Planned Date's by default. A second click flips it, and the rest of the heading still drags. Planned Date's column is 16px wider (115px, 118px in the narrow window's single date column) to fit its arrow, which it cut off before.
+- **Renamed:** "Save as New View" is now "Save View" on both tables.
+- **Saved with a view:** in its filters (`filters.sort`, no database change). Changing it shows Save, and the view opens sorted. Left out when it's the default.
+- **Other Content's Table:** the same, by Due Date and Asset Name (`lib/table-sort.ts`, both tables).
+
+**Kept on one line:** with Sort added, Cancel and Save View dropped to a second line at 1000px. At 900px they already did by 4px before this, and by 62px with Sort.
+- Below 1180px, Sort and Filters show their icons alone, named on hover, and the toolbar's gaps are 8px (from 10px).
+- Below 1000px, Columns does too. It gains a grid icon at every width.
+- Measured at 1440, 1100, 1000 and 900px with a sort and unsaved changes, everything sits on one line.
+
+**Verified**: unit tests cover each order, either way, and a saved sort. The new spec `table-sort` covers the following:
+- The headings sort by name, flipping it, with the weeks gone.
+- Planned Date's heading has its arrow on opening. The menu opens with Planned Date, Earliest picked and Latest showing, and Status's two only on hover.
+- The menu sorts by Status, Concept first.
+- A post in the next month never appears in this month's list, by name or status. Before this, the one list took in every month's posts.
+- Saving a view stores `{ key: "status", dir: "asc" }`, and reopening it is sorted with no weeks.
+- Other Content sorts by Asset Name, its menu reading Due Date, Asset Name, Status.
+
+Screenshots of the Table and the open menu matched, the menu also on hover over another row. The arrow was measured inside its heading at 1440px and 1000px.
+- The Sort button first shared a class with the status filter's button, which drew that button's chevron over "Sort". Seen in the baseline diff and fixed with its own class.
+- The heading buttons are named "Sort by …", as "Status" alone matched the Status filter's button too. `share-table`'s Status buttons are now exact.
+- `project-calendar`'s baseline was regenerated after its diff showed only the Sort button and the Columns icon.
+- `table-sort`, `project-calendar`, `view-filters`, `shared-views`, `table-columns`, `continuous-calendar` and `project-board` pass after the rename and the menu change.
+- The project, Board and Calendar specs pass, run in small batches. The full set at once timed out under load.
+
+**Seen while checking, not from this change:**
+- `admin-users` fails on its workspace filter ("All Workspaces" where "E2E Test Agency" was picked), alone too. The admin area uses nothing changed here.
+- A project's page reports a hydration mismatch: its title is "Project" on the server and the client's and project's names in the browser.
+
 ## A phone's review text at the app's sizes, and Help's divider (1.168.30)
 
 Asked directly, with screenshots: on a phone, the review link's account menu and Help were too small, against the app's phone sizes. Also, no divider could be seen between Help and the picture.

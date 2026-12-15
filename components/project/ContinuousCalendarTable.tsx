@@ -1,5 +1,7 @@
 "use client";
 
+import { SortMenu } from "@/components/project/SortMenu";
+import { DEFAULT_SORT, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
 import { useProjectTypes } from "@/hooks/use-project-types";
 import { useSetColumnSection } from "@/hooks/use-custom-columns";
 import { fieldSectionOf } from "@/lib/field-sections";
@@ -213,6 +215,10 @@ export const TOGGLABLE_COLUMNS = [
   { key: "principles", label: "Principles", sub: "Psychological angle", width: 180 },
 ] as const;
 
+// The columns whose heading sorts the table, and by what (direct
+// instruction, 15 Dec 2026).
+const SORTABLE: Record<string, SortKey | undefined> = { date: "date", creative: "name", status: "status" };
+
 // Hidden in a new project's Main Table until turned on (decided directly);
 // phase140 set every existing project's to the same.
 export const DEFAULT_HIDDEN_COLUMNS: string[] = ["slides", "voiceover", "notes", "imageOnText", "copy", "altText", "approach", "principles"];
@@ -354,6 +360,10 @@ export function ContinuousCalendarTable({
   if (draftRow && viewMode !== "table") setViewModeState("table");
   // Status and platform (lib/post-filters.ts; direct instruction).
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(() => initialStatuses ?? ALL_STATUSES);
+  // Its order (direct instruction, 15 Dec 2026): saved with a view. A
+  // heading sorts by its own, and flips it when it's already that.
+  const [sort, setSort] = useState<TableSort>(DEFAULT_SORT);
+  const sortBy = (key: SortKey) => setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
   // On the Board, Idea is left out to start with (direct instruction, 12
   // Dec 2026), ticked back in its Status menu: the Board's own, so the
   // view's filter, the Table and Save are untouched by it.
@@ -528,6 +538,7 @@ export function ContinuousCalendarTable({
     type: ((view?.filters?.type as TypeFilter | undefined) ?? "all"),
     creative: ((view?.filters?.creative as HasFilter | undefined) ?? "all"),
     copy: ((view?.filters?.copy as HasFilter | undefined) ?? "all"),
+    sort: sortOf(view?.filters?.sort),
   });
   // What's saved: each left out when it's everything.
   const filtersToSave = () => ({
@@ -537,6 +548,7 @@ export function ContinuousCalendarTable({
     ...(typeFilter !== "all" ? { type: typeFilter } : {}),
     ...(creativeFilter !== "all" ? { creative: creativeFilter } : {}),
     ...(copyFilter !== "all" ? { copy: copyFilter } : {}),
+    ...(!sameSort(sort, DEFAULT_SORT) ? { sort } : {}),
   });
 
   function loadView(view: CalendarViewRow | null, keepFilters = false) {
@@ -550,6 +562,7 @@ export function ContinuousCalendarTable({
       setTypeFilter(f.type);
       setCreativeFilter(f.creative);
       setCopyFilter(f.copy);
+      setSort(f.sort);
     }
     setColumnOrder(view ? view.column_order : projectOrder);
     setColumnVisibility(Object.fromEntries((view ? view.hidden_columns : defaultHidden).map((k) => [k, false])));
@@ -859,12 +872,24 @@ export function ContinuousCalendarTable({
   // section under the weeks whatever the month, while Idea is among the
   // statuses shown. Only the team ever gets them (phase106).
   const ideas = useMemo(() => creatives.filter((c) => isIdea(c) && matchesFilter(c, shownFilter)), [creatives, shownFilter]);
+  // By date, its weeks (latest first, flipped); by name or status, the
+  // month as one list, no weeks (direct instruction, 15 Dec 2026). Ideas
+  // stay under them either way.
   const sections = useMemo(
     () => [
-      ...weeks.map((w) => ({ key: dateKey(w.days[0]), days: w.days as Date[] | null, items: w.items as { c: CreativeListRow; dt: Date | null }[] })),
-      ...(ideas.length ? [{ key: "ideas", days: null, items: ideas.map((c) => ({ c, dt: null })) }] : []),
+      ...(sort.key === "date"
+        ? (sort.dir === "asc" ? weeks : [...weeks].reverse()).map((w) => ({
+            key: dateKey(w.days[0]),
+            days: w.days as Date[] | null,
+            flat: false,
+            items: sortPosts(w.items as { c: CreativeListRow; dt: Date | null }[], sort, projectStatuses),
+          }))
+        : weeks.length
+          ? [{ key: "sorted", days: null, flat: true, items: sortPosts(weeks.flatMap((w) => w.items) as { c: CreativeListRow; dt: Date | null }[], sort, projectStatuses) }]
+          : []),
+      ...(ideas.length ? [{ key: "ideas", days: null, flat: false, items: ideas.map((c) => ({ c, dt: null })) }] : []),
     ],
-    [weeks, ideas],
+    [weeks, ideas, sort, projectStatuses],
   );
 
   const totalShown = weeks.reduce((n, w) => n + w.items.length, 0);
@@ -918,7 +943,8 @@ export function ContinuousCalendarTable({
     platformFilter !== filtersOf(activeView).platform ||
     typeFilter !== filtersOf(activeView).type ||
     creativeFilter !== filtersOf(activeView).creative ||
-    copyFilter !== filtersOf(activeView).copy;
+    copyFilter !== filtersOf(activeView).copy ||
+    !sameSort(sort, filtersOf(activeView).sort);
   const visibleOrderedKeys = resolvedOrder.filter((k) => columnVisibility[k] !== false);
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
@@ -1148,6 +1174,8 @@ export function ContinuousCalendarTable({
           </button>
         )}
         <div style={{ flex: 1 }} />
+        {/* Its order, beside Filters (direct instruction, 15 Dec 2026). */}
+        {viewMode === "table" && <SortMenu sort={sort} onChange={setSort} dateLabel="Due Date" nameLabel="Asset Name" />}
         {/* Status, Language, Platform, Type and Active/Archived in one
             Filters button at every width (direct instruction, 3 Dec 2026:
             less clutter). */}
@@ -1216,12 +1244,21 @@ export function ContinuousCalendarTable({
           </FiltersMenu>
         {viewMode === "table" && (
           <button
-            className="btn sm"
+            className="btn sm colsbtn"
             type="button"
             ref={columnsBtnRef}
+            title={`Columns ${visibleColumnCount}/${totalColumnCount}`}
+            aria-label={`Columns ${visibleColumnCount}/${totalColumnCount}`}
             onClick={() => setColumnsPopoverAnchor(columnsBtnRef.current!.getBoundingClientRect())}
           >
-            Columns {visibleColumnCount}/{totalColumnCount}
+            {/* Its icon, alone on a narrow window (buttons never wrap). */}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M9 4v16M15 4v16" />
+            </svg>
+            <span className="fb-label">
+              Columns {visibleColumnCount}/{totalColumnCount}
+            </span>
           </button>
         )}
         {viewMode !== "calendar" && isStaff && isDirty && (
@@ -1241,7 +1278,7 @@ export function ContinuousCalendarTable({
                   : setSaveModal({ mode: "create", initialName: "" })
               }
             >
-              {ownView(activeView) ? "Save" : "Save as New View"}
+              {ownView(activeView) ? "Save" : "Save View"}
             </button>
             <button
               type="button"
@@ -1284,7 +1321,7 @@ export function ContinuousCalendarTable({
                       setSaveModal({ mode: "create", initialName: "" });
                     }}
                   >
-                    <span className="cn">Save as New View</span>
+                    <span className="cn">Save View</span>
                   </button>
                   <button
                     type="button"
@@ -1452,7 +1489,28 @@ export function ContinuousCalendarTable({
                     >
                       {/* The Columns window's grip (decided directly, 7 Dec 2026), on hover. */}
                       {c.draggable && <GripIcon className="th-grip" />}
-                      {c.label}
+                      {/* Due Date, Asset Name and Status sort the table
+                          (direct instruction, 15 Dec 2026): the label, not
+                          the heading, so it still drags. */}
+                      {SORTABLE[c.key] ? (
+                        <button
+                          type="button"
+                          className={`th-sort${sort.key === SORTABLE[c.key] ? " on" : ""}`}
+                          onMouseDown={(e) => e.stopPropagation()}
+                          onClick={() => sortBy(SORTABLE[c.key]!)}
+                          title={`Sort by ${c.label}`}
+                          aria-label={`Sort by ${c.label}`}
+                        >
+                          {c.label}
+                          {sort.key === SORTABLE[c.key] && (
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d={sort.dir === "asc" ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6"} />
+                            </svg>
+                          )}
+                        </button>
+                      ) : (
+                        c.label
+                      )}
                       {c.sub && <small>{c.sub}</small>}
                       {c.draggable && (
                         <span
@@ -1485,9 +1543,9 @@ export function ContinuousCalendarTable({
                   })}
                 </tr>
               )}
-              {sections.map(({ key: sectionKey, days, items }) => (
+              {sections.map(({ key: sectionKey, days, flat, items }) => (
                 <Fragment key={sectionKey}>
-                  {!days ? (
+                  {flat ? null : !days ? (
                     <tr className="wkband ideaband">
                       <td colSpan={columns.length + (isStaff ? 1 : 0)}>
                         <span className="bandin">
@@ -2091,7 +2149,7 @@ export function ContinuousCalendarTable({
                 onAdd={async (column) => {
                   const id = await createColumn.mutateAsync({ ...column, position: customColumns.length });
                   // Into this table's arrangement, so it's a change to
-                  // save: Save on a saved view, Save as New View on the
+                  // save: Save on a saved view, Save View on the
                   // Main Table (direct instruction).
                   setColumnOrder([...resolvedOrder, `cx:${id}`]);
                   setAddedColumns((keys) => [...keys, `cx:${id}`]);

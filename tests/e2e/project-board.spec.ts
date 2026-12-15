@@ -132,7 +132,7 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await statuses.getByRole("button", { name: "Done" }).click();
   await page.keyboard.press("Escape");
   await expect(board.locator(".board-h b")).toHaveText(["1. Concept", "2. In Production", "3. Internal Review"]);
-  await expect(page.getByRole("button", { name: "Save as New View" }).or(page.getByRole("button", { name: "Save", exact: true })).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save View" }).or(page.getByRole("button", { name: "Save", exact: true })).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   // The view's statuses back; Idea, unticked above, left out as the

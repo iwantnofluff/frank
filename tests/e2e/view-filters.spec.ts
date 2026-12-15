@@ -3,7 +3,7 @@ import { test, expect, APP_URL, openFilters } from "./fixtures";
 
 // A view keeps its filters (phase189, direct instruction): changing the
 // statuses, languages, platform or type shown is a change to the view, to save
-// (Save as New View on the Main Table) or Cancel; a saved view brings its
+// (Save View on the Main Table) or Cancel; a saved view brings its
 // filters back when it's opened.
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -17,7 +17,7 @@ test("changing a filter asks to save the view or Cancel; a saved view keeps its 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty", { timeout: 20_000 });
-  const save = page.locator(".split", { hasText: "Save as New View" });
+  const save = page.locator(".split", { hasText: "Save View" });
   const cancel = page.locator(".calbar").getByRole("button", { name: "Cancel", exact: true });
   // Every filter is in the Filters menu (direct instruction, 3 Dec 2026).
   const platform = page.getByRole("dialog", { name: "Filters" }).getByLabel("Platform");

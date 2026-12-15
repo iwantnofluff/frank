@@ -228,14 +228,14 @@ test("only its maker or an Owner renames, deletes or takes off someone else's vi
   await expect(page.locator(".colpop .cpr .cn")).toHaveText(["Pin View"]);
   await page.keyboard.press("Escape");
   await page.mouse.click(700, 800);
-  // Changed: only Save as New View, never Save to it.
+  // Changed: only Save View, never Save to it.
   await page.getByRole("button", { name: /^Filters/ }).click();
   await page.getByRole("dialog", { name: "Filters" }).getByLabel("Platform").selectOption("linkedin");
   await page.keyboard.press("Escape");
   const split = page.locator(".calbar .split");
-  await expect(split.locator(".btn").first()).toHaveText("Save as New View");
+  await expect(split.locator(".btn").first()).toHaveText("Save View");
   await split.locator(".split-t").click();
-  await expect(page.locator(".colpop .cpr", { hasText: "Save as New View" })).toBeVisible();
+  await expect(page.locator(".colpop .cpr", { hasText: "Save View" })).toBeVisible();
   await expect(page.locator(".colpop .cpr", { hasText: "Save to" })).toHaveCount(0);
   await page.keyboard.press("Escape");
 

@@ -2303,7 +2303,7 @@ body.lightrail .search input::placeholder {
   stroke-width: 2.2;
 }
 
-/* Split button (Save / Save as New View, with a chevron for the dropdown). */
+/* Split button (Save / Save View, with a chevron for the dropdown). */
 .split {
   display: inline-flex;
   position: relative;
@@ -4081,6 +4081,120 @@ a.fd-ref:hover {
   flex-direction: column;
   gap: 10px;
   padding: 12px;
+}
+/* A project table's Sort (direct instruction, 15 Dec 2026): its three
+   orders as rows, each with its two ways round side by side at its right,
+   shown on hover and always on the row in use; the sorting headings'
+   labels as buttons with an arrow for the one in use. */
+.sortpop {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+}
+.sortpop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 3px 0;
+  border-radius: 6px;
+}
+.sortpop-row:hover {
+  background: var(--canvas);
+}
+.sortpop-opt {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 13.2px;
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+}
+.sortpop-opt[aria-pressed="true"] {
+  font-weight: 600;
+}
+.th-sort svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.sortpop-dir {
+  display: flex;
+  gap: 2px;
+  visibility: hidden;
+}
+.sortpop-row:hover .sortpop-dir,
+.sortpop-row:focus-within .sortpop-dir,
+.sortpop-row.on .sortpop-dir {
+  visibility: visible;
+}
+.sortpop-dir button {
+  padding: 3px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  background: var(--surface, #fff);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sortpop-dir button:hover {
+  color: var(--ink);
+}
+.sortpop-dir button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+/* Sort's and Filters' icons alone on a narrower window, each named on
+   hover, so the toolbar stays on one line with Cancel and Save showing
+   (buttons never wrap). */
+@media (max-width: 1180px) {
+  .filtersbtn .fb-label {
+    display: none;
+  }
+  .calbar {
+    gap: 8px;
+  }
+}
+/* The Columns button's icon (a grid), and alone at the narrowest. */
+.colsbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.colsbtn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  flex: none;
+}
+@media (max-width: 1000px) {
+  .colsbtn .fb-label {
+    display: none;
+  }
+}
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.th-sort:hover {
+  text-decoration: underline;
+}
+.th-sort svg {
+  width: 12px;
+  height: 12px;
 }
 .filters-row {
   display: flex;

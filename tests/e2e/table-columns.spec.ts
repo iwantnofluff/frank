@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL } from "./fixtures";
 
 // A table's own columns (direct instruction, 1 Dec 2026): adding one is a
-// change to save, asked as Save as New View on the Main Table; one that
+// change to save, asked as Save View on the Main Table; one that
 // was added can be deleted by an Owner or Admin, while the standard
 // columns can only be hidden.
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -25,7 +25,7 @@ test("adding a column asks to save a new view; an added column can be deleted, t
   await expect(pop.getByLabel("Name of Shoot Notes")).toBeVisible({ timeout: 15_000 });
   const columnId = (await admin.from("custom_columns").select("id").eq("project_id", frank.projectId).eq("label", "Shoot Notes").single()).data!.id;
   // A change to save while the menu is still open, and asked on closing it.
-  await expect(page.locator(".split", { hasText: "Save as New View" })).toBeVisible();
+  await expect(page.locator(".split", { hasText: "Save View" })).toBeVisible();
   await page.keyboard.press("Escape");
   const save = page.getByRole("dialog", { name: "Save As New View" });
   await expect(save).toBeVisible();
@@ -55,14 +55,14 @@ test("adding a column asks to save a new view; an added column can be deleted, t
   await expect(page.locator(".tbl th", { hasText: "Shoot Notes" })).toHaveCount(0);
 });
 
-// Reported directly: added and then deleted, a column left Save as New View
+// Reported directly: added and then deleted, a column left Save View
 // showing though the table was as it started.
 test("a column added then deleted leaves nothing to save", async ({ page, frank }) => {
   test.setTimeout(120_000);
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await page.waitForSelector(".tblwrap, .empty", { timeout: 20_000 });
-  const save = page.locator(".split", { hasText: "Save as New View" });
+  const save = page.locator(".split", { hasText: "Save View" });
   await expect(save).toHaveCount(0);
   await page.getByRole("button", { name: /^Columns/ }).click();
   const pop = page.locator(".colpop");

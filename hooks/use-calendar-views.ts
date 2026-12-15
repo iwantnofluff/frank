@@ -185,6 +185,9 @@ export interface ViewFilters {
   // With or without artwork, and copy: "yes" or "no" (3 Dec 2026).
   creative?: string;
   copy?: string;
+  // Its order (direct instruction, 15 Dec 2026, lib/table-sort.ts); left
+  // out when it's the date, earliest first.
+  sort?: { key: string; dir: string };
 }
 
 // calendar_views has no parent row to derive agency_id from via trigger
