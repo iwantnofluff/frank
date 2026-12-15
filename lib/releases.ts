@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.30",
+    date: "2026-12-15",
+    title: "Easier reading on a phone",
+    changes: [
+      "On a phone, a review link's account menu and Help use the app's larger text, and Help's topics are larger in the app too.",
+      "A divider between Help and your picture on review links, as in the app.",
+    ],
+  },
+  {
     version: "1.168.29",
     date: "2026-12-15",
     title: "A tidier phone top",

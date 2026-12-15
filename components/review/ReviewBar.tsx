@@ -58,6 +58,9 @@ export function ReviewBar({
       <Round url={agencyLogoUrl} name={agencyName} className="rv-agency rv-bar-client" />
       <span className="rv-bar-grow" />
       <LinkHelp />
+      {/* The app's divider between Help and who's looking (direct
+          instruction, 15 Dec 2026: there wasn't one to see). */}
+      {right && <span className="rv-bar-tsep" aria-hidden="true" />}
       {right}
     </header>
   );

@@ -8058,6 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A phone's review text at the app's sizes, and Help's divider (1.168.30)
+
+Asked directly, with screenshots: on a phone, the review link's account menu and Help were too small, against the app's phone sizes. Also, no divider could be seen between Help and the picture.
+- **The account menu, on a phone:** the app's own. The picture is 35px (initials 13.4px) and the menu 288px wide. The name is 17px and whose it is 15.8px, the items 17px, with the app's padding. A guest's Sign in is 16px.
+- **Help's list, on a phone:** each topic's title is 16.5px, its line 14px, and the heading over them 14px. Each set its own smaller size, which beat the phone's scale, so this holds in the app's Help too.
+- **The divider:** the app's header has one between Help and the picture (22px, 4px either side), and the link's header had none. Now it does, in a grey that shows on white. The picture stays where the app's is.
+
+**Verified**: on a 390px phone, the menu measured 17px, 15.8px and 17px, and Help 16.5px, 14px and 14px; screenshots matched. At 1440px, Help, the divider and the picture sat at 1329, 1377 and 1394, the app's 33px between Help and the picture. `shared-review-public`'s phone baseline was regenerated after its diff showed only the larger Sign in and the divider. Eight Help and review specs (48) pass.
+
 ## A phone's top section in two columns (1.168.29)
 
 Asked directly: on a phone, the client's name, the post's name and its format move up to the left of the views, with the comment count under the format, and the arrows for more posts at the section's bottom right. The section (`.m-top .rv-head`) is now a grid:

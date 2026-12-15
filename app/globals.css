@@ -14168,9 +14168,14 @@ button.feedgrid-live {
   font-size: 12.2px;
   font-weight: 600;
 }
-.rv-bar-me,
-.rv-bar-in {
-  margin-left: 21px;
+/* The app's divider between Help and the picture, its 4px either side
+   making the app's 33px between them; a grey that shows on white. */
+.rv-bar-tsep {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--line-2);
+  flex: none;
 }
 .rv-bar-av img {
   width: 100%;
@@ -21417,6 +21422,44 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
     font-size: var(--m-body);
   }
   .help-cat {
+    font-size: var(--m-body);
+  }
+  /* Each topic's title and line, which set their own smaller sizes
+     (direct instruction, 15 Dec 2026: too small on a phone). */
+  .help-row b {
+    font-size: var(--m-name);
+  }
+  .help-row span {
+    font-size: var(--m-meta);
+  }
+  .help-k {
+    font-size: var(--m-meta);
+  }
+
+  /* A review link's header and its menu, as the app's on a phone (direct
+     instruction, 15 Dec 2026). */
+  .rv-bar-av {
+    width: 35px;
+    height: 35px;
+    font-size: 13.4px;
+  }
+  .rv-bar-menu {
+    width: 288px;
+  }
+  .rv-bar-who {
+    padding: 9.6px 9.6px 12px;
+  }
+  .rv-bar-who b {
+    font-size: 17px;
+  }
+  .rv-bar-who span {
+    font-size: 15.8px;
+  }
+  .rv-bar-item {
+    padding: 8.4px 9.6px;
+    font-size: 17px;
+  }
+  .rv-bar-in {
     font-size: var(--m-body);
   }
 }
