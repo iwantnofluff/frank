@@ -8058,6 +8058,15 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Paid Campaign's Principles, the agency's own list (1.168.33)
+
+Asked directly: the Principles field on a Paid Campaign ad now lists these 17, in this order: The Fear Factor, Ego Morphing, Transfer, The Bandwagon Effect, The Means-End Chain, The Transtheoretical Model, The Inoculation Theory, Belief Re-ranking, Elaboration Likelihood Model, The 6 Weapons of Influence, Message Organization, Examples V Statistics, Message Sideness, Repetition and Redundancy, Rhetorical Questions, Evidence, Heuristics.
+- They replace the 19 from Reciprocity to Halo Effect. No ad had picked any of those, checked on staging and live before the change.
+- `phase221_paid_campaign_principles` changes every Paid Campaign type still on its default, the default itself (`paid_campaign_columns()`), and every Paid Campaign project's Principles field. A type a workspace had already changed keeps its own list.
+- The list is data, not code, so nothing in the app changed.
+
+**Verified**: rehearsed on staging, then applied there: 17 types and 1 project's field updated, read back in order. A new Paid Campaign project's ad showed all 17 in its Edit window's Brief tab, in order. `new-project` now checks the list in order and picks two of the new ones; it, `copy-variants` and `project-types` pass. On live, rechecked that no ad had picked one, then rehearsed and applied: 6 types and all 4 projects' fields updated, read back in order.
+
 ## The caption hint in front of Fullscreen (1.168.32)
 
 Reported directly: in a post's Fullscreen, "Scroll to read the caption" showed dimmed behind Fullscreen's dark backdrop. The hint sat on layer 300 and Fullscreen on 950 (its comments on 951 and 952). The hint now sits on 960, still under the status pill's menu (1000) and the tour (2000).

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.33",
+    date: "2026-12-15",
+    title: "New ad principles",
+    changes: ["A Paid Campaign ad's Principles are now the agency's own 17, from The Fear Factor to Heuristics, in that order."],
+  },
+  {
     version: "1.168.32",
     date: "2026-12-15",
     title: "A clearer caption hint",

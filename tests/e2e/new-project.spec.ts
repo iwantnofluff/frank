@@ -237,7 +237,12 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   expect(cols!.map((c) => [c.label, c.type])).toEqual([
     ["Product", "text"], ["Principles", "multi_select"], ["TG", "long_text"], ["Objective", "dropdown"], ["Funnel", "dropdown"],
   ]);
-  expect((cols!.find((c) => c.label === "Principles")!.options as unknown[]).length).toBe(19);
+  // The agency's own list, in its order (decided directly, 15 Dec 2026).
+  expect((cols!.find((c) => c.label === "Principles")!.options as { label: string }[]).map((o) => o.label)).toEqual([
+    "The Fear Factor", "Ego Morphing", "Transfer", "The Bandwagon Effect", "The Means-End Chain", "The Transtheoretical Model",
+    "The Inoculation Theory", "Belief Re-ranking", "Elaboration Likelihood Model", "The 6 Weapons of Influence", "Message Organization",
+    "Examples V Statistics", "Message Sideness", "Repetition and Redundancy", "Rhetorical Questions", "Evidence", "Heuristics",
+  ]);
   const { data: proj } = await admin.from("projects").select("type, column_labels").eq("id", projectId).single();
   expect(proj).toEqual({ type: "Paid Campaign", column_labels: { creative: "Ad Name" } });
 
@@ -284,11 +289,11 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   await page.keyboard.press("Escape");
   // Principles: several ticked, kept as the list ticked.
   const principles = page.locator('.modal [role="group"][aria-label="Principles"]');
-  await principles.getByRole("button", { name: "Scarcity" }).click();
-  await principles.getByRole("button", { name: "Authority" }).click();
-  await expect(principles.locator('[aria-pressed="true"]')).toHaveText(["Authority", "Scarcity"]);
+  await principles.getByRole("button", { name: "Evidence" }).click();
+  await principles.getByRole("button", { name: "Transfer" }).click();
+  await expect(principles.locator('[aria-pressed="true"]')).toHaveText(["Transfer", "Evidence"]);
   await page.locator(".modal").getByRole("button", { name: "Update", exact: true }).last().click();
   await expect
     .poll(async () => Object.values((await admin.from("creatives").select("cx").eq("id", post!.id).single()).data!.cx ?? {}).find(Array.isArray))
-    .toEqual(["scarcity", "authority"]);
+    .toEqual(["evidence", "transfer"]);
 });
