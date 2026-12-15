@@ -638,4 +638,20 @@ test("a Reel's timeline takes a click or a drag anywhere, and the pointer's labe
   await page.mouse.move(5, 5);
   await page.mouse.move(phone.x + phone.width / 2, phone.y + phone.height / 3);
   await expect(page.locator(".scrollhint-tip")).toHaveText("Scroll to read the caption");
+
+  // In Fullscreen too, in front of its dark, not behind it (reported
+  // directly, 15 Dec 2026).
+  await page.mouse.move(5, 5);
+  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await expect(page.getByRole("dialog", { name: "The post full size" })).toBeVisible();
+  const big = (await page.locator(".pexpand.on .phoneframe").boundingBox())!;
+  await page.mouse.move(big.x + big.width / 2, big.y + big.height / 3);
+  await page.mouse.move(big.x + big.width / 2 + 5, big.y + big.height / 3 + 5);
+  const tip = page.locator(".scrollhint-tip");
+  await expect(tip).toBeVisible();
+  // It lets the pointer through, so it's compared by layer, not by what's
+  // under the pointer.
+  const layer = (sel: string) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).zIndex));
+  expect(await layer(".scrollhint-tip")).toBeGreaterThan(await layer(".pexpand.on"));
+  if (process.env.TMP_SHOT) await page.screenshot({ path: process.env.TMP_SHOT });
 });

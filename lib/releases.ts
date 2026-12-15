@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.32",
+    date: "2026-12-15",
+    title: "A clearer caption hint",
+    changes: ["In Fullscreen, \"Scroll to read the caption\" shows in front, no longer dimmed behind it."],
+  },
+  {
     version: "1.168.31",
     date: "2026-12-15",
     title: "Sort a project's table",

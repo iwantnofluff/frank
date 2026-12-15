@@ -15403,12 +15403,14 @@ button.feedgrid-live {
   margin-right: auto;
 }
 /* Scrolling a review's phone (ScrollHint): a small label following the
-   pointer over the phone (direct instruction), not a line under it. */
+   pointer over the phone (direct instruction), not a line under it.
+   Above Fullscreen (.pexpand.on, 950) and its comments (951, 952), so it
+   isn't dimmed behind it (reported directly, 15 Dec 2026). */
 .scrollhint-tip {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 300;
+  z-index: 960;
   display: inline-flex;
   align-items: center;
   gap: 5px;
