@@ -21,7 +21,7 @@ import { useUpdateCreativeCx } from "@/hooks/use-update-creative-cx";
 import { PostChangedError, useUpdateBrief, type BriefFields } from "@/hooks/use-update-brief";
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { useProjectTeam } from "@/hooks/use-project-team";
-import { useProjectRoles } from "@/hooks/use-project-roles";
+import { useProjectRoleParts, useProjectRoles } from "@/hooks/use-project-roles";
 import { useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
 import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { useProject } from "@/hooks/use-project";
@@ -1375,6 +1375,8 @@ export function CreativeModal(props: CreativeModalProps) {
   // Each person's role on the project, after their name in Team (direct
   // instruction, 8 Dec 2026): set there, else their role type.
   const { data: projectRoles } = useProjectRoles(projectId);
+  // Each person's team, to group the Team list by.
+  const { data: roleParts } = useProjectRoleParts(projectId);
   const [teamPrefilled, setTeamPrefilled] = useState(!isCreate);
   if (!teamPrefilled && projectRow && teamMembers && projectTeam) {
     setTeamPrefilled(true);
@@ -2933,7 +2935,12 @@ export function CreativeModal(props: CreativeModalProps) {
                     (m.accepted_at && !m.removed_at && !!projectTeam?.includes(m.user_id)) ||
                     teamUserIds.includes(m.user_id),
                 )
-                .map((m) => ({ id: m.user_id, name: m.user?.name ?? m.user?.email ?? "—", role: projectRoles?.[m.user_id] ?? null }))}
+                .map((m) => ({
+                  id: m.user_id,
+                  name: m.user?.name ?? m.user?.email ?? "—",
+                  role: projectRoles?.[m.user_id] ?? null,
+                  team: roleParts?.types[m.user_id] ?? null,
+                }))}
               value={teamUserIds}
               onChange={(next) => {
                 setTeamPrefilled(true);

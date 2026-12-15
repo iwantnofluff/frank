@@ -259,10 +259,15 @@ test("a post's Team holds several people, picked in its window and listed in the
     await frank.loginAsStaff(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await openBrief();
-    const add = page.getByLabel("Add someone to this post's team");
-    // Each listed with their role (TeamPicker).
-    await add.selectOption({ label: "Raj Second (Content)" });
-    await add.selectOption({ label: "E2E Staff (Content)" });
+    const add = page.getByRole("button", { name: "Add someone to this post's team" });
+    // Found by searching, then picked (TeamPicker).
+    await add.click();
+    await page.getByRole("searchbox", { name: "Search the team" }).fill("raj");
+    const list = page.getByRole("listbox", { name: "Add someone to this post's team" });
+    await expect(list.getByRole("option")).toHaveText(["Raj Second"]);
+    await list.getByRole("option", { name: "Raj Second" }).click();
+    await add.click();
+    await list.getByRole("option", { name: "E2E Staff" }).click();
     await expect(page.locator(".tchip")).toHaveText([/^Raj Second/, /^E2E Staff/]);
     await page.getByRole("button", { name: "Update", exact: true }).click();
     await expect

@@ -118,7 +118,8 @@ test("the post's Team shows each person's role after their name", async ({ page,
     }
     await team.getByRole("button", { name: "Update Team", exact: true }).click();
     await expect(page.locator(".teampick .tchip")).toHaveText(["E2E Staff(Content)"]);
-    await expect(page.locator("#nbTeam option")).toContainText(["Dana Design (Design)"]);
+    await page.locator("#nbTeam").click();
+    await expect(page.getByRole("group", { name: "Design" }).getByRole("option")).toHaveText(["Dana Design"]);
   } finally {
     await admin.from("memberships").delete().eq("user_id", u.user!.id);
     await admin.from("users").delete().eq("id", u.user!.id);

@@ -8,6 +8,7 @@ import { useTeamMembers } from "@/hooks/use-team-members";
 import { useProjectTeam } from "@/hooks/use-project-team";
 import { useProject } from "@/hooks/use-project";
 import { useProjectTypes } from "@/hooks/use-project-types";
+import { useProjectRoleParts } from "@/hooks/use-project-roles";
 import { typeFormatCategories } from "@/lib/project-type-columns";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
@@ -67,6 +68,8 @@ export function useDraftPost({
   const { data: team } = useTeamMembers(agency?.agencyId);
   // Only the project's own team (direct instruction).
   const { data: projectTeam } = useProjectTeam(projectId);
+  // Each person's role and team, for the Team list (TeamPicker).
+  const { data: roleParts } = useProjectRoleParts(projectId);
   // Its type's format categories (Paid Campaign's ads only, decided
   // directly 11 Dec 2026).
   const { data: project } = useProject(projectId);
@@ -139,6 +142,7 @@ export function useDraftPost({
     delivery,
     onlyCategories,
     team: (team ?? []).filter((m) => m.accepted_at && !m.removed_at && !!projectTeam?.includes(m.user_id)),
+    roleParts,
   };
 }
 
@@ -310,7 +314,12 @@ export function DraftField({
       return (
         <TeamPicker
           compact
-          options={draft.team.map((m) => ({ id: m.user_id, name: m.user?.name ?? m.user?.email ?? "—" }))}
+          options={draft.team.map((m) => ({
+            id: m.user_id,
+            name: m.user?.name ?? m.user?.email ?? "—",
+            role: draft.roleParts?.set[m.user_id] ?? draft.roleParts?.types[m.user_id] ?? null,
+            team: draft.roleParts?.types[m.user_id] ?? null,
+          }))}
           value={values.teamUserIds}
           onChange={(ids) => set("teamUserIds", ids)}
         />

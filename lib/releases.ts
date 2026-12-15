@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.34",
+    date: "2026-12-15",
+    title: "Find your team faster",
+    changes: [
+      "A post's Team list has a search, and people are grouped under their teams.",
+      "No more thin white line beside a post's image or video in the phone, in Fullscreen or on the page.",
+    ],
+  },
+  {
     version: "1.168.33",
     date: "2026-12-15",
     title: "New ad principles",

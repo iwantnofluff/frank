@@ -8058,6 +8058,21 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## No white line beside a phone's artwork (1.168.34)
+
+Reported directly: in Fullscreen, images and videos had a thin white line down both sides. The phone is scaled, and at some scales the browser rounds its 12px frame to whole pixels, leaving a sliver between the frame and the screen that showed the frame's own white background. The frame's background is now black, as its bezel, so any sliver disappears into it. It happened on the post page and review links too, at some window sizes.
+
+**Verified**: reproduced at double pixel density (as on a Retina screen) at 1512, 1600, 1602 and 1728px wide: one white CSS pixel each side, on the page and in Fullscreen. After the change, none at any of six sizes. `shared-review-public`'s desktop baseline was regenerated after its diff showed only that seam (the white line on its right, now black). The phone specs (`review-back-expand`, `video-review`, `creative-review`, `comment-visibility`, `client-workspace`) pass.
+
+## A post's Team: search and teams (1.168.34)
+
+Asked directly: the Team field's "+ Add someone" now opens Frank's own menu, not the browser's dropdown.
+- **Search:** a box at its top, matching name, role or team. Arrow keys and Enter pick; Escape closes the menu only, not the window.
+- **Teams:** people under their team's heading (role type), in the workspace's order (Account Management to Other), anyone with none under "No team" last. A role set for someone on the project still shows after their name where it differs from their team.
+- **The same everywhere it's used:** the post's window and the table's new-post row. It follows its button as the window scrolls; closing on a scroll shut it while the window was still scrolling to its section.
+
+**Verified**: with people in five teams and one with none, the menu showed them in team order, searching "des" left Design's two, and arrow keys and Enter added one. The menu opened above the button near the bottom of the window and stayed on it after a search. `new-brief`, `project-panel` and `team-roles` now open the menu, search it and check the headings; they pass, with `post-team-default`, `project-calendar`, `project-access` and the copy and platform specs.
+
 ## Paid Campaign's Principles, the agency's own list (1.168.33)
 
 Asked directly: the Principles field on a Paid Campaign ad now lists these 17, in this order: The Fear Factor, Ego Morphing, Transfer, The Bandwagon Effect, The Means-End Chain, The Transtheoretical Model, The Inoculation Theory, Belief Re-ranking, Elaboration Likelihood Model, The 6 Weapons of Influence, Message Organization, Examples V Statistics, Message Sideness, Repetition and Redundancy, Rhetorical Questions, Evidence, Heuristics.
