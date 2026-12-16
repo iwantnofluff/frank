@@ -646,44 +646,45 @@ function CommentCard({
             const replyAuthor = replyWho.name;
             return (
               <div className="reply" key={r.id}>
-                <PersonAvatar
-                  className="who"
-                  style={{ background: avatarColour(replyAuthor) }}
-                  initials={initialsOf(replyAuthor)}
-                  photoUrl={replyWho.photo && r.author?.avatar_asset_id ? photos?.[r.author.avatar_asset_id] : null}
-                  hasPhoto={replyWho.photo}
-                />
-                <div className="rb">
-                  {/* Its name, pill and, at the right, when it was made
-                      (direct instruction, 11 Dec 2026), as a comment's. */}
-                  <div className="reply-h">
-                    <b>
-                      {replyAuthor}
-                      {replyWho.after}
-                    </b>
-                    <VisibilityTag
-                      visibility={r.visibility}
-                      fixed={onVoThread || !!thread.resolved_at}
-                      isStaff={isStaff}
-                      onToggle={() =>
-                        onToggleVisibility(r.id, r.visibility === "private" ? "public" : "private")
-                      }
-                    />
-                    <CommentWhen iso={r.created_at} date={formatWhen(r.created_at)} />
-                  </div>
-                  <CommentBody
-                    body={r.body}
-                    editedAt={r.edited_at}
-                    editing={editingId === r.id}
-                    onEditingChange={(on) => setEditingId(on ? r.id : null)}
-                    onSave={(body, mentions) => onEdit(r.id, body, mentions)}
-                    mentions={r.mentions}
-                    team={team}
+                {/* Laid out as a comment (direct instruction, 16 Dec 2026):
+                    its name, then its words under the picture's left, its
+                    pill at the left of its foot. */}
+                <div className="reply-h">
+                  <PersonAvatar
+                    className="who"
+                    style={{ background: avatarColour(replyAuthor) }}
+                    initials={initialsOf(replyAuthor)}
+                    photoUrl={replyWho.photo && r.author?.avatar_asset_id ? photos?.[r.author.avatar_asset_id] : null}
+                    hasPhoto={replyWho.photo}
                   />
-                  {!r.id.startsWith("pending-") && (
-                    <ReactionBar reactions={reactionsOf(r.id)} onToggle={(kind) => onReact(r.id, kind)} readOnly={!!thread.resolved_at} />
-                  )}
-                  {/* At the right, spaced as the comment's own (direct
+                  <b>
+                    {replyAuthor}
+                    {replyWho.after}
+                  </b>
+                  <CommentWhen iso={r.created_at} date={formatWhen(r.created_at)} />
+                </div>
+                <CommentBody
+                  body={r.body}
+                  editedAt={r.edited_at}
+                  editing={editingId === r.id}
+                  onEditingChange={(on) => setEditingId(on ? r.id : null)}
+                  onSave={(body, mentions) => onEdit(r.id, body, mentions)}
+                  mentions={r.mentions}
+                  team={team}
+                />
+                {!r.id.startsWith("pending-") && (
+                  <ReactionBar reactions={reactionsOf(r.id)} onToggle={(kind) => onReact(r.id, kind)} readOnly={!!thread.resolved_at} />
+                )}
+                <div className="reply-f">
+                  <VisibilityTag
+                    visibility={r.visibility}
+                    fixed={onVoThread || !!thread.resolved_at}
+                    isStaff={isStaff}
+                    onToggle={() =>
+                      onToggleVisibility(r.id, r.visibility === "private" ? "public" : "private")
+                    }
+                  />
+                  {/* At the right, as the comment's own (direct
                       instruction); none while the thread is resolved:
                       Reopen brings them back. */}
                   {!thread.resolved_at && !r.id.startsWith("pending-") && (r.author_id === currentUserId || canDelete(r)) && (

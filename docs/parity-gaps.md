@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Replies laid out as comments (1.168.37)
+
+Asked directly: a reply's words and its Private or Public pill now sit as a comment's do, not after its picture and beside its name. Its picture, name and time come first, its words under them from the picture's left, then its thumbs, then a foot with the pill at the left and Edit and Delete at the right. The replies are indented 24px, under a line that starts where they do (direct instruction, same day: aligned with the replies, not across the comment), a fine line between one reply and the next. A light grey box around them was tried first and taken out (direct instruction, same day).
+
+**Verified**: screenshots of a Private comment with two Private replies, before, with the box, and without it. The comment, reply, delete, resolve, edit, mention, thumbs, for-client and phone post specs pass; `comment-resolve`'s check that a reply's Delete sits at its right still holds.
+
 ## Thumbs up and down on comments (1.168.36)
 
 Asked directly: two small thumbs under a comment's words, at the left, on comments and replies. Pressing one gives it a number, and pressing it again takes yours back. Pointing at one shows who.

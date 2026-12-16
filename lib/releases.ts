@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.37",
+    date: "2026-12-16",
+    title: "Tidier replies",
+    changes: ["Replies are laid out like comments, their words and Private or Public label lined up the same way, and indented under the comment."],
+  },
+  {
     version: "1.168.36",
     date: "2026-12-16",
     title: "Thumbs on comments",
