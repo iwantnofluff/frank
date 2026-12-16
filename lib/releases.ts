@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.35",
+    date: "2026-12-16",
+    title: "Approve for your client",
+    changes: ["With On behalf of your client ticked, Approve records the approval as the client's, with where they said it, as a comment on their behalf does."],
+  },
+  {
     version: "1.168.34",
     date: "2026-12-15",
     title: "Find your team faster",

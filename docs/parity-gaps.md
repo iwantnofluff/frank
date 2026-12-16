@@ -8058,6 +8058,16 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Approve on the client's behalf (1.168.35)
+
+Reported directly: with "On behalf of <client>" ticked, a comment was logged as the client's, but Approve ignored the tick and recorded the team member's own approval. Approve now follows the tick, on the post's page and on review links for the team.
+- **What's recorded:** the post is approved as before, in the team member's name (`approved_by_name`, `approved_by_email`), so notifications and Slack still say who pressed it. Its comment is the client's: "Client Approved", marked for the client with the source picked (phone, WhatsApp, email, meeting), shown as "<Client> via <name>", and counted with the client's feedback, as phase149's comments for the client are.
+- **Who can:** only the team. `approve_post` refuses "for the client" from a client's own people (`phase222_approve_for_client`, which adds the two optional arguments; the old call still works).
+- **After:** the tick clears, as after posting a comment on their behalf. Approve's hover says "Approve on behalf of <client>" while it's ticked.
+- `TeamComments` said the review link had no Approve for the team; it has had one at Client, and its note now says so.
+
+**Verified**: `post-approval`'s new test, through real sessions: a client asking to approve for the client is refused and the post stays at Client; the team, ticking On behalf and picking WhatsApp, approves; the comment is `Client Approved`, the staff member's, `for_client`, `whatsapp`; the card shows the client "via E2E Staff". On a review link on a phone, the same, from a screenshot before and after. `comment-for-client`, `comment-visibility`, `text-on-image-comments` and `review-link-pins` pass. `phase222` applied to staging and the local test database, then rehearsed and applied on live before the push, its new arguments read back.
+
 ## No white line beside a phone's artwork (1.168.34)
 
 Reported directly: in Fullscreen, images and videos had a thin white line down both sides. The phone is scaled, and at some scales the browser rounds its 12px frame to whole pixels, leaving a sliver between the frame and the screen that showed the frame's own white background. The frame's background is now black, as its bezel, so any sliver disappears into it. It happened on the post page and review links too, at some window sizes.

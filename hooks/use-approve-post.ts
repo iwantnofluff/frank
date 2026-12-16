@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 // anyone on the team, from the post's comments. The database checks who may
 // and that it's still at Client, moves it to Approved, records who approved
 // it, and leaves the comment in their name ("Client Approved" or
-// "Approved").
+// "Approved"), or for the client when the team approves on their behalf.
 // A client's own people only when the client's Preferences let them
 // (phase171); unknown (still loading) counts as no.
 export function canApprovePost(
@@ -21,9 +21,15 @@ export function canApprovePost(
 export function useApprovePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (creativeId: string) => {
+    // With client: the team approving on the client's behalf, and where the
+    // client said so (phase222); its comment is then the client's.
+    mutationFn: async ({ creativeId, client = null }: { creativeId: string; client?: { source: string | null } | null }) => {
       const supabase = createClient();
-      const { error } = await supabase.rpc("approve_post", { p_creative_id: creativeId });
+      const { error } = await supabase.rpc("approve_post", {
+        p_creative_id: creativeId,
+        p_for_client: !!client,
+        p_client_source: client?.source ?? null,
+      });
       if (error) throw error;
       return creativeId;
     },

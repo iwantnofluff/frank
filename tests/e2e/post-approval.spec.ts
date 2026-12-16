@@ -110,3 +110,36 @@ test("when the agency approves, a client has no Approve and is refused; the team
   expect(staffError).toBeNull();
   expect((await post(id)).stage).toBe(5);
 });
+
+// Approved on the client's behalf (phase222, direct instruction, 16 Dec
+// 2026): the team, with On behalf of the client ticked, approves; the
+// comment is the client's, logged by them, with where the client said it.
+// A client's own people can't approve "for the client".
+test("the team approves on the client's behalf, and it's recorded as the client's", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const id = await frank.createCreativeAtStage(4, "Approved For Client");
+  const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await c.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
+  const { error } = await c.rpc("approve_post", { p_creative_id: id, p_for_client: true });
+  expect(error?.message).toContain("Only the team can approve for the client");
+  expect((await post(id)).stage).toBe(4);
+
+  await frank.loginAsStaff(page);
+  await page.goto(`/creatives/${id}`);
+  const composer = page.locator(".composer");
+  await expect(composer).toBeVisible({ timeout: 15_000 });
+  await composer.getByRole("checkbox", { name: /^On behalf of / }).check();
+  await composer.getByLabel("Where the client said it").selectOption("whatsapp");
+  await expect(composer.getByRole("button", { name: "Approve", exact: true })).toHaveAttribute("title", /^Approve on behalf of /);
+  await composer.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.locator(".stagesel .stg")).toHaveText(/^5\./, { timeout: 15_000 });
+  expect((await post(id)).approved_by_email).toBe(frank.staffEmail);
+  const { data } = await admin.from("comments").select("body, author_id, visibility, for_client, client_source").eq("creative_id", id);
+  expect(data).toEqual([
+    { body: "Client Approved", author_id: await userId(frank.staffEmail), visibility: "public", for_client: true, client_source: "whatsapp" },
+  ]);
+  // Shown as the client's, via whoever logged it.
+  const card = page.locator(".cmt", { hasText: "Client Approved" });
+  await expect(card).toContainText("E2E Test Client", { timeout: 15_000 });
+  await expect(card).toContainText(/via E2E Staff/);
+});

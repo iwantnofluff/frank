@@ -169,8 +169,10 @@ function Composer({
   clientName?: string | null;
   // The project's team, offered on @ (phase138); none for a client.
   team?: TeamMember[];
-  // Another action beside Post (Approve Concept, phase115).
-  beside?: React.ReactNode;
+  // Another action beside Post (Approve Concept, phase115). Given whether
+  // On behalf of the client is ticked (and its source), so Approve can be
+  // the client's (phase222), and a way to untick it once done.
+  beside?: React.ReactNode | ((client: { source: string | null } | null, done: () => void) => React.ReactNode);
   // A video paused at this moment: the comment is attached to it unless
   // the chip is turned off. Receives the moment it was posted at, or null.
   moment?: number | null;
@@ -381,7 +383,13 @@ function Composer({
           >
             {submitting ? "Posting…" : submitLabel}
           </button>
-          {beside}
+          {typeof beside === "function"
+            ? beside(clientName && forClient ? { source: source || null } : null, () => {
+                setInternal(true);
+                setForClient(false);
+                setSource("");
+              })
+            : beside}
           {/* The mic here where there's no row above the box: a reply, or
               a phone, which hides that row (.dictate-phone). */}
           {dictate.mic(tools !== undefined ? "dictate-phone" : "", "button")}
@@ -1093,15 +1101,21 @@ export function CommentsPanel({
             </button>
           ) : // Approve (phase170, direct instruction): at Client, for the
           // client or the team. It moves the post to Approved.
+          // With On behalf of the client ticked, approved for them
+          // (phase222, direct instruction, 16 Dec 2026): its comment the
+          // client's, "via" whoever pressed it.
           creative && membership && canApprovePost(creative, { isStaff, clientCanApprove: clientPrefs?.client_can_approve }) ? (
-            <button
-              type="button"
-              className="btn sm approve-concept"
-              disabled={approvePost.isPending}
-              onClick={() => approvePost.mutate(creativeId)}
-            >
-              {approvePost.isPending ? "Approving…" : "Approve"}
-            </button>
+            (client: { source: string | null } | null, done: () => void) => (
+              <button
+                type="button"
+                className="btn sm approve-concept"
+                disabled={approvePost.isPending}
+                title={client && clientName ? `Approve on behalf of ${clientName}` : undefined}
+                onClick={() => approvePost.mutate({ creativeId, client }, { onSuccess: () => client && done() })}
+              >
+                {approvePost.isPending ? "Approving…" : "Approve"}
+              </button>
+            )
           ) : null
         }
         onSubmit={async (body, visibility, at, mentions, client, sendToSlack) => {

@@ -14,8 +14,9 @@ import type { ReviewMark } from "./ReviewMedia";
 // instruction: the team comments from the link without opening Frank). The
 // post's own comments, as on its page in Frank: Private ones too, the
 // Private switch, On behalf of the client and @mentions, in place of the
-// link's list and its name picker. No Approve: that's the client's. Only
-// when they can see the post themselves; otherwise the link's own view.
+// link's list and its name picker. Approve at Client, as on its page, for
+// the client when On behalf of them is ticked (phase222). Only when they
+// can see the post themselves; otherwise the link's own view.
 export function useTeamOnPost(creativeId: string | undefined): boolean {
   const { data: viewer } = useReviewViewer();
   const { data } = useQuery({ ...creativeQuery(creativeId ?? ""), enabled: !!creativeId && !!viewer?.isTeam });
