@@ -8058,6 +8058,26 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Thumbs up and down on comments (1.168.36)
+
+Asked directly: two small thumbs under a comment's words, at the left, on comments and replies. Pressing one gives it a number, and pressing it again takes yours back. Pointing at one shows who.
+- **Decided directly:** one per person, up or down; pressing the other moves it. Guests on review links can react too, as the client contact they picked.
+- **Schema (`phase223_comment_reactions`):** `comment_reactions`, one row per person per comment: `user_id` for someone signed in, or `guest_name` and `guest_email` for a guest. Its post and workspace come from the comment by trigger. Reading follows the comments' own rule, so a Private comment's thumbs stay with the team. There are no write rules. Changes go through `toggle_comment_reaction` (signed in, checked against the comments' rule) and `toggle_shared_comment_reaction` (the link and passcode checked, the email on the client's list, the comment public and on a post the link shares). Kept live through Supabase's live updates, as comments are.
+- **On the post's page and the team's review link view:** `ReactionBar` under each comment's and reply's words. Your own is in Frank's blue, and the hover label lists names ("Raj Rana, Daksh Yadav and 2 others" past eight). On a resolved thread they're counts only, hidden when there are none, since only Reopen is pressed there.
+- **For guests on a review link:** the loader returns each comment's thumbs (name, which, a guest's or not), read with the server key only for the comments the link's function returned. The page's 8-second check counts a new thumb as a change. A guest's own is matched by the name they picked. Before picking, the thumbs show who but say "Pick who you are in the comment box to react". Once a name is picked, a thumb works and remembers them, as posting does.
+- **Size:** made 20% smaller after a first look (direct instruction, same day): 19px tall, 10.4px icons, 9.6px counts. The hover label stays at its own size.
+- **Not done:** on a phone there's no hover, so the names show only to screen readers (in each button's name). A tap reacts.
+- **Seen, not from this change:** `profile`'s client photo upload fails on the local test database (the photo never saves) but passes against staging; the local copy's storage rules likely differ.
+
+**Verified**: the new `comment-reactions` spec, through real sessions:
+- The team presses up (shown at once, saved, named on hover), down moves it, and pressing again takes it back. A reply has its own. The client, signed in, sees the team's and adds theirs.
+- On a Private comment the client is refused and reads none of the team's.
+- A guest sees who before picking, picks, presses (saved under their contact name and email), stays theirs after a reload, and takes it back. The database refuses an email off the client's list and a Private comment. The team sees a guest's by name.
+- Screenshots of the post page with the hover label, and of the review link on a computer and a phone, looked right.
+- `comment-visibility`'s baseline was regenerated after its diff showed only the new thumbs row.
+- `comment-resolve` caught thumbs pressable on a resolved thread, now counts only.
+- The comment, review link, approval and video specs pass, run in batches. `phase223` is applied to staging and the local test database, then rehearsed and applied on live before the push (the table, both functions and its live updates read back).
+
 ## Approve on the client's behalf (1.168.35)
 
 Reported directly: with "On behalf of <client>" ticked, a comment was logged as the client's, but Approve ignored the tick and recorded the team member's own approval. Approve now follows the tick, on the post's page and on review links for the team.

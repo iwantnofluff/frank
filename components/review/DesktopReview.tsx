@@ -25,6 +25,7 @@ import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
+import { LinkReactions } from "./LinkReactions";
 import { GuestComposer } from "./GuestComposer";
 import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
@@ -281,6 +282,7 @@ export function DesktopReview({
                     </div>
                     <MomentBadge comment={c} controller={controller} />
                     <SharedCommentText comment={c} controller={controller} />
+                    <LinkReactions comment={c} controller={controller} />
                   </div>
                 ))}
               </div>

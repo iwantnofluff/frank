@@ -10,6 +10,7 @@ import {
 } from "./use-shared-review";
 import {
   useSubmitSharedComment,
+  useToggleSharedReaction,
   useSubmitSharedApproval,
   useSubmitSharedRequestChanges,
   useEditSharedComment,
@@ -18,6 +19,7 @@ import {
 import { useGuestIdentityStore } from "@/store/guest-identity-store";
 import { postFormats } from "@/lib/formats";
 import type { PinAnchor, RegionAnchor } from "@/lib/annotations";
+import type { ReactionKind } from "@/lib/comment-reactions";
 import type { ToolMode } from "@/components/creative-review/AnnotationLayer";
 import { DEFAULT_APPROVED_DAYS, reviewGroup, reviewSections } from "@/components/review/review-group";
 
@@ -82,6 +84,9 @@ export function useReviewController(token: string) {
       if (clientKey) identities.forget(clientKey);
     },
   };
+  // The contact picked in the comment box, before they've posted (for
+  // thumbs, phase223).
+  const [picked, setPicked] = useState<{ name: string; email: string } | null>(null);
   const submitComment = useSubmitSharedComment(token, passcode);
   const submitApproval = useSubmitSharedApproval(token, passcode);
   const submitRequestChanges = useSubmitSharedRequestChanges(token, passcode);
@@ -188,6 +193,24 @@ export function useReviewController(token: string) {
     });
   }
 
+  // Thumbs up or down on a comment (phase223), as the contact this browser
+  // remembers, or the one just picked in the box (pressing one then
+  // remembers them, as posting does); none until one's picked that's still
+  // on the client's list.
+  const toggleReaction = useToggleSharedReaction(token, passcode);
+  const onList = (email: string | null | undefined) => !!email && contacts.some((c) => c.email.toLowerCase() === email.toLowerCase());
+  const reactor =
+    identity.name && onList(identity.email)
+      ? { name: identity.name, email: identity.email! }
+      : picked && onList(picked.email)
+        ? picked
+        : null;
+  function react(commentId: string, kind: ReactionKind) {
+    if (!active || !reactor) return;
+    if (reactor !== null && identity.email !== reactor.email) identity.setIdentity(reactor.name, reactor.email);
+    toggleReaction.mutate({ creativeId: active.id, commentId, kind, guestName: reactor.name, guestEmail: reactor.email });
+  }
+
   async function requestChanges(name: string, email: string) {
     if (!active) return;
     identity.setIdentity(name, email);
@@ -232,6 +255,9 @@ export function useReviewController(token: string) {
     postComment,
     approve,
     requestChanges,
+    react,
+    reactor,
+    setPicked,
     editComment,
     deleteComment,
     posting: submitComment.isPending,

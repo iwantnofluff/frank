@@ -75,6 +75,9 @@ export interface SharedCreative {
     resolved?: boolean;
     // When its author last changed it (phase75).
     edited_at?: string | null;
+    // Its thumbs, oldest first (phase223): a guest's by the contact name
+    // they picked.
+    reactions?: { name: string; kind: "up" | "down"; guest: boolean }[];
   }[];
 }
 

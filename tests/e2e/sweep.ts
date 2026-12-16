@@ -91,6 +91,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // cascade) and its log.
     ["project_discussion", () => admin.from("project_discussion").delete().eq("agency_id", agencyId)],
     ["project_activity", () => admin.from("project_activity").delete().eq("agency_id", agencyId)],
+    // Before its comments (phase223); they'd cascade, but in order.
+    ["comment_reactions", () => admin.from("comment_reactions").delete().eq("agency_id", agencyId)],
     ["comments", () => admin.from("comments").delete().eq("agency_id", agencyId)],
     ["copy_versions", () => admin.from("copy_versions").delete().eq("agency_id", agencyId)],
     ["creative_version_slides", () => admin.from("creative_version_slides").delete().eq("agency_id", agencyId)],

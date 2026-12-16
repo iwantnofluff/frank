@@ -21662,3 +21662,92 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
     font-size: var(--m-body);
   }
 }
+
+/* A comment's or reply's thumbs (phase223, direct instruction, 16 Dec
+   2026): two small buttons under its words at the left, each with how
+   many; the viewer's own in Frank's blue; who on hover, in a black label
+   above, as Scroll for more. 20% smaller than first made (direct
+   instruction, 16 Dec 2026). */
+.rx {
+  display: flex;
+  gap: 3px;
+  margin: 6px 0 2px;
+}
+.rx-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 19px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 9.6px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+.rx-btn:hover {
+  color: var(--ink);
+  border-color: var(--line-2);
+}
+.rx-btn[aria-pressed="true"] {
+  color: var(--action);
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+.rx-btn[aria-disabled="true"],
+.rx-btn.still {
+  cursor: default;
+}
+.rx-btn.still:hover {
+  color: var(--muted);
+  border-color: var(--line);
+}
+.rx-icon {
+  display: inline-flex;
+}
+.rx-btn.down .rx-icon {
+  transform: scaleY(-1);
+}
+.rx-icon svg {
+  width: 10.4px;
+  height: 10.4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rx-btn[aria-pressed="true"] .rx-icon svg {
+  fill: var(--action-soft);
+}
+.rx-btn::after {
+  content: attr(data-who);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: 240px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.rx-btn:hover::after,
+.rx-btn:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}

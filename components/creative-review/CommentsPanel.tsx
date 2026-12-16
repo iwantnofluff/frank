@@ -28,6 +28,10 @@ import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { useCreative } from "@/hooks/use-creative";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useMyAgency } from "@/hooks/use-my-agency";
+import { useCommentReactions, useLiveCommentReactions, useToggleCommentReaction } from "@/hooks/use-comment-reactions";
+import { useMyProfile } from "@/hooks/use-my-profile";
+import { ReactionBar } from "@/components/ui/ReactionBar";
+import { NO_REACTIONS, type CommentReactions, type ReactionKind } from "@/lib/comment-reactions";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useComments, useDeletedThreadHeads, type CommentRow } from "@/hooks/use-comments";
 import { useCreateComment } from "@/hooks/use-create-comment";
@@ -475,6 +479,8 @@ function CommentCard({
   clientName,
   team,
   slack = null,
+  reactionsOf,
+  onReact,
 }: {
   // The project's team, for @mentions; empty for a client.
   team: TeamMember[];
@@ -512,6 +518,9 @@ function CommentCard({
   versionTag?: VersionTag | null;
   // For the team, to log a reply the client gave outside Frank.
   clientName: string | null;
+  // Each comment's and reply's thumbs, and pressing one (phase223).
+  reactionsOf: (commentId: string) => CommentReactions;
+  onReact: (commentId: string, kind: ReactionKind) => void;
 }) {
   const [replying, setReplying] = useState(false);
   // Which of the thread's comments (it, or a reply) is being edited.
@@ -570,6 +579,10 @@ function CommentCard({
         mentions={thread.mentions}
         team={team}
       />}
+      {/* Its thumbs, under its words at the left (phase223). */}
+      {!thread.deleted && !pending && (
+        <ReactionBar reactions={reactionsOf(thread.id)} onToggle={(kind) => onReact(thread.id, kind)} readOnly={!!thread.resolved_at} />
+      )}
 
       {/* Public or Private at the left, Reply first of the actions on the
           right (direct instruction). */}
@@ -667,6 +680,9 @@ function CommentCard({
                     mentions={r.mentions}
                     team={team}
                   />
+                  {!r.id.startsWith("pending-") && (
+                    <ReactionBar reactions={reactionsOf(r.id)} onToggle={(kind) => onReact(r.id, kind)} readOnly={!!thread.resolved_at} />
+                  )}
                   {/* At the right, spaced as the comment's own (direct
                       instruction); none while the thread is resolved:
                       Reopen brings them back. */}
@@ -838,6 +854,11 @@ export function CommentsPanel({
     (!!c.voiceover_version_id && !!voiceoverVersionId && c.voiceover_version_id !== voiceoverVersionId) ||
     (!!c.slide_text_version_id && !!slideTextVersionId && c.slide_text_version_id !== slideTextVersionId);
   const { data: currentUser } = useCurrentUser();
+  const { data: myProfile } = useMyProfile();
+  // The comments' thumbs, kept live (phase223).
+  const { data: reactions } = useCommentReactions(creativeId, currentUser?.id);
+  useLiveCommentReactions(creativeId);
+  const react = useToggleCommentReaction(creativeId, currentUser?.id, myProfile?.name ?? "You");
   const { data: membership } = useMyMembership(creative?.agency_id);
   const { data: comments, isLoading, isError } = useComments(creativeId);
   const { data: photos } = useAvatarUrls((comments ?? []).map((c) => c.author?.avatar_asset_id));
@@ -991,6 +1012,8 @@ export function CommentsPanel({
             replies={repliesByParent.get(thread.id) ?? []}
             isStaff={isStaff}
             currentUserId={currentUser?.id}
+            reactionsOf={(id) => reactions?.get(id) ?? NO_REACTIONS}
+            onReact={(commentId, kind) => react.mutate({ commentId, kind })}
             isHighlighted={highlightedCommentId === thread.id}
             photos={photos}
             fromName={fromName}

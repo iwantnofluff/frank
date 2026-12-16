@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.36",
+    date: "2026-12-16",
+    title: "Thumbs on comments",
+    changes: [
+      "Give any comment or reply a thumbs up or down. Each shows how many, and pointing at one shows who. Press yours again to take it back.",
+      "Your client's people can too, on review links, as the name they pick.",
+    ],
+  },
+  {
     version: "1.168.35",
     date: "2026-12-16",
     title: "Approve for your client",

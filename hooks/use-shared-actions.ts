@@ -7,6 +7,7 @@ import { classifyComment } from "@/lib/ai/classify-comment-client";
 import { useGuestEditKeysStore } from "@/store/guest-edit-keys-store";
 import type { SharedReviewResult as SharedReviewData } from "./use-shared-review";
 import type { PinAnchor, RegionAnchor } from "@/lib/annotations";
+import { toggledLink, type ReactionKind } from "@/lib/comment-reactions";
 
 interface ActionResult {
   status: string;
@@ -331,6 +332,55 @@ export function useRequestSharedAccount(token: string, passcode: string | null) 
       });
       const data = (await res.json().catch(() => null)) as { status?: AccountRequestStatus } | null;
       return data?.status ?? "error";
+    },
+  });
+}
+
+// A guest's thumbs up or down on a comment (phase223), as the contact they
+// picked; shown at once, put back if it isn't saved.
+export function useToggleSharedReaction(token: string, passcode: string | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { creativeId: string; commentId: string; kind: ReactionKind; guestName: string; guestEmail: string }): Promise<ActionResult> => {
+      const { data, error } = await createClient().rpc("toggle_shared_comment_reaction", {
+        p_token: token,
+        p_passcode: passcode,
+        p_comment_id: input.commentId,
+        p_kind: input.kind,
+        p_guest_email: input.guestEmail,
+      });
+      if (error) throw error;
+      return data as ActionResult;
+    },
+    onMutate: async (input) => {
+      await queryClient.cancelQueries({ queryKey: ["shared-review", token] });
+      const previous = queryClient.getQueriesData<SharedReviewData>({ queryKey: ["shared-review", token] });
+      queryClient.setQueriesData<SharedReviewData>({ queryKey: ["shared-review", token] }, (data) => {
+        if (!data || data.status !== "ok") return data;
+        return {
+          ...data,
+          creatives: data.creatives.map((c) =>
+            c.id !== input.creativeId
+              ? c
+              : {
+                  ...c,
+                  comments: c.comments.map((m) =>
+                    m.id === input.commentId ? { ...m, reactions: toggledLink(m.reactions, input.kind, input.guestName) } : m,
+                  ),
+                },
+          ),
+        };
+      });
+      return { previous };
+    },
+    onError: (_error, _input, context) => {
+      for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
+    },
+    onSuccess: (result, _input, context) => {
+      if (result.status !== "ok") for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["shared-review", token] });
     },
   });
 }

@@ -83,6 +83,8 @@ export function GuestComposer({
       setName(contact.name);
       setEmail(contact.email);
     }
+    // Who the thumbs are from, before they post (phase223).
+    controller.setPicked(contact ? { name: contact.name, email: contact.email } : null);
   }
 
   async function handlePost() {
@@ -203,6 +205,7 @@ export function GuestComposer({
               setName("");
               setEmail("");
               setPickerValue("");
+              controller.setPicked(null);
             }}
           >
             Not you?

@@ -39,6 +39,35 @@ interface RpcCreative {
 // The service role key, used only here and only after the token (and
 // passcode, if any) has already been validated by the RPC, is what signs
 // the URL instead.
+// The thumbs on the comments a link shows (phase223), by comment, oldest
+// first: who (a guest by the contact name they picked, someone signed in by
+// their name), which, and whether a guest gave it, so the page can tell a
+// guest's own. Read only for comment ids the link's function returned.
+type LinkReaction = { name: string; kind: "up" | "down"; guest: boolean };
+async function loadReactions(serviceRole: ReturnType<typeof createServiceRoleClient>, commentIds: string[]): Promise<Map<string, LinkReaction[]>> {
+  const out = new Map<string, LinkReaction[]>();
+  if (!commentIds.length) return out;
+  const { data: rows } = await serviceRole
+    .from("comment_reactions")
+    .select("comment_id, user_id, guest_name, kind, created_at")
+    .in("comment_id", commentIds)
+    .order("created_at", { ascending: true });
+  if (!rows?.length) return out;
+  const userIds = [...new Set(rows.map((r) => r.user_id as string | null).filter((id): id is string => !!id))];
+  const { data: users } = userIds.length ? await serviceRole.from("users").select("id, name").in("id", userIds) : { data: [] };
+  const names = new Map((users ?? []).map((u) => [u.id as string, (u.name as string) || "Someone"]));
+  for (const r of rows) {
+    const list = out.get(r.comment_id as string) ?? [];
+    list.push({
+      name: r.user_id ? (names.get(r.user_id as string) ?? "Someone") : ((r.guest_name as string) ?? "Someone"),
+      kind: r.kind as "up" | "down",
+      guest: !r.user_id,
+    });
+    out.set(r.comment_id as string, list);
+  }
+  return out;
+}
+
 export async function POST(request: Request) {
   // pulse: just a fingerprint of what a visitor would see change (comments,
   // stages, versions), for the page to check every few seconds (direct
@@ -102,11 +131,14 @@ export async function POST(request: Request) {
   }
 
   if (body.pulse) {
+    // A thumb pressed elsewhere counts as a change too (phase223).
+    const pulseReactions = serviceRole ? await loadReactions(serviceRole, creatives.flatMap((c) => c.comments.map((m) => m.id))) : new Map();
     const fingerprint = createHash("sha1")
       .update(
-        JSON.stringify(
+        JSON.stringify([
           creatives.map((c) => [c.id, c.stage, c.exception, c.asset?.version_no ?? null, c.copy?.version_no ?? null, c.comments]),
-        ),
+          [...pulseReactions.entries()],
+        ]),
       )
       .digest("hex");
     return NextResponse.json({ status: "ok", pulse: fingerprint });
@@ -139,6 +171,9 @@ export async function POST(request: Request) {
           ),
         ).then((lists) => latestByCreative(lists.flat()), () => new Map())
       : Promise.resolve(new Map());
+
+  // The comments' thumbs (phase223), alongside the rest.
+  const reactionsPromise = serviceRole ? loadReactions(serviceRole, commentIds) : Promise.resolve(new Map<string, LinkReaction[]>());
 
   // Everything that only needs the validated token, at once.
   const [creativeRows, anchorRows, versionRows, settings, clientLogo, prefs, reviewPrefs] = serviceRole
@@ -243,6 +278,7 @@ export async function POST(request: Request) {
       },
     ]),
   );
+  const reactionsById = await reactionsPromise;
   const anchorById = new Map<string, unknown>();
   for (const r of anchorRows) if (r.anchor) anchorById.set(r.id, r.anchor);
   const editedById = new Map(anchorRows.map((r) => [r.id, r.edited_at as string | null]));
@@ -440,6 +476,7 @@ export async function POST(request: Request) {
         from_client: fromClientById.get(m.id) ?? false,
         edited_at: editedById.get(m.id) ?? null,
         resolved: resolvedById.get(m.id) ?? false,
+        reactions: reactionsById.get(m.id) ?? [],
       })),
       // A fresh asset object that never includes storage_key, rather than
       // spreading the original and overwriting it — `{ ...asset,

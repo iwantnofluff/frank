@@ -17,6 +17,7 @@ import { QuickCommentBar, QuickCommentContext } from "./QuickComment";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
 import { SharedCommentText } from "./SharedCommentText";
+import { LinkReactions } from "./LinkReactions";
 import { GuestComposer } from "./GuestComposer";
 import { STAGE } from "@/lib/stage-labels";
 
@@ -259,6 +260,7 @@ export function MobileReview({
                 </div>
                 <MomentBadge comment={c} controller={controller} />
                 <SharedCommentText comment={c} controller={controller} />
+                <LinkReactions comment={c} controller={controller} />
               </div>
             ))}
           </div>
