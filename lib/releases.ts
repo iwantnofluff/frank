@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.38",
+    date: "2026-12-16",
+    title: "Softer comment edges",
+    changes: ["The comments list fades at its top and bottom where there's more to scroll to, instead of cutting off at the edge."],
+  },
+  {
     version: "1.168.37",
     date: "2026-12-16",
     title: "Tidier replies",

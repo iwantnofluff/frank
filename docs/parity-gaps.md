@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Comments fade at the edges (1.168.38)
+
+Asked directly: the comments list fades at its top and bottom edges instead of cutting off there. The fade only shows where there's more to scroll to: none at the top until the list is scrolled down, and none at the bottom once it's scrolled to the end. A short list that doesn't scroll has none at all. A new `useScrollFade` (components/ui/scroll-fade.ts) marks the list as it scrolls, resizes and changes, and its CSS mask fades 36px at each marked edge. This covers the post's page and the team's comments on a review link.
+
+**Verified**: with nine comments, the marks and screenshots at the bottom (top fading), the middle (both) and the top (bottom fading). The comment, review link, phone and post page specs pass, and the screenshot baselines match without being regenerated. One run's screenshots all differed because the local test app had lost the app's font; with the fade switched off they still differed, and after restarting the test app they all matched.
+
 ## Replies laid out as comments (1.168.37)
 
 Asked directly: a reply's words and its Private or Public pill now sit as a comment's do, not after its picture and beside its name. Its picture, name and time come first, its words under them from the picture's left, then its thumbs, then a foot with the pill at the left and Edit and Delete at the right. The replies are indented 24px, under a line that starts where they do (direct instruction, same day: aligned with the replies, not across the comment), a fine line between one reply and the next. A light grey box around them was tried first and taken out (direct instruction, same day).

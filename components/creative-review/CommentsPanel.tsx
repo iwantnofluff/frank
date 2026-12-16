@@ -31,6 +31,7 @@ import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCommentReactions, useLiveCommentReactions, useToggleCommentReaction } from "@/hooks/use-comment-reactions";
 import { useMyProfile } from "@/hooks/use-my-profile";
 import { ReactionBar } from "@/components/ui/ReactionBar";
+import { useScrollFade } from "@/components/ui/scroll-fade";
 import { NO_REACTIONS, type CommentReactions, type ReactionKind } from "@/lib/comment-reactions";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useComments, useDeletedThreadHeads, type CommentRow } from "@/hooks/use-comments";
@@ -873,6 +874,9 @@ export function CommentsPanel({
 
   const [filter, setFilter] = useState<Filter>("all");
   const list = useOpenAtNewest(creativeId, !!comments);
+  // Its edges fade where there's more to scroll to (direct instruction, 16
+  // Dec 2026).
+  useScrollFade(list);
   // Pin or Area picked: on a phone, the post comes into view to place it on.
   const pickTool = (mode: ToolMode) => {
     onToolModeChange(mode);

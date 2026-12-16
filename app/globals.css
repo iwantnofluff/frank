@@ -6783,6 +6783,18 @@ select.sort:hover {
   flex: 1;
   overflow-y: auto;
   padding: 22px 14px 14px;
+  /* Its edges fade where there's more to scroll to (direct instruction,
+     16 Dec 2026), not cut off; set by useScrollFade. */
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+}
+.cmts-b[data-fade-top] {
+  --fade-top: 36px;
+}
+.cmts-b[data-fade-bottom] {
+  --fade-bottom: 36px;
 }
 /* On a post's page, the first comment's top level with the Creative
    version dropdown's (direct instruction, 4 Dec 2026). */
