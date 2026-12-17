@@ -15,6 +15,21 @@ function keysFor(counts: VariantCounts) {
   return { captions: CAPTION_VARIANTS.slice(0, counts.captions), headlines: HEADLINE_VARIANTS.slice(0, counts.headlines) };
 }
 
+// Which caption and headline are showing: the ones picked, or A where a
+// pick is empty or past the ad's counts (as variantFields draws them), so a
+// comment on their words is on the right one (direct instruction, 17 Dec
+// 2026).
+export function shownVariantKeys(
+  fields: Record<string, string> | null | undefined,
+  caption: string,
+  headline: string,
+  counts: VariantCounts = DEFAULT_VARIANT_COUNTS,
+): { caption: string; headline: string } {
+  const keys = keysFor(counts);
+  const has = (k: string) => (keys.captions.includes(k) || keys.headlines.includes(k)) && !!fields?.[k]?.trim();
+  return { caption: has(caption) ? caption : "primary", headline: has(headline) ? headline : "headline" };
+}
+
 // The fields to draw, the variants picked standing in for the Primary
 // Text and Headline (A). One picked since emptied falls back to A.
 export function variantFields(

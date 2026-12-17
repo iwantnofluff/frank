@@ -11,7 +11,7 @@ import { dayMonth, ARTWORK_KEEP_DAYS } from "@/lib/artwork-removal";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
-import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, opensFullInPhone, isStoryFormat, postFormats, postSize, artworkNoun, variantCountsOf } from "@/lib/formats";
+import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, opensFullInPhone, isStoryFormat, postFormats, postSize, artworkNoun, variantCountsOf, hasCopyVariants } from "@/lib/formats";
 import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPreview";
 import { useCopyVersions } from "@/hooks/use-copy-versions";
 import { useArtworkUrl, usePreloadAssets } from "@/hooks/use-asset-signed-url";
@@ -42,7 +42,7 @@ import { FrameDialog } from "@/components/creative-review/FrameDialog";
 import { useProductionVersions } from "@/hooks/use-production-versions";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { PNAV_CURRENT_H, PostNeighbours } from "@/components/creative-review/PostNeighbours";
-import { VariantSelects, restoreVideos, variantFields } from "@/components/creative-review/VariantPicker";
+import { VariantSelects, restoreVideos, shownVariantKeys, variantFields } from "@/components/creative-review/VariantPicker";
 import { useClientInstagramFeed } from "@/hooks/use-instagram";
 import { CommentsPanel } from "@/components/creative-review/CommentsPanel";
 import { CommentsRail, useCommentsHidden, useCommentsShortcut, setCommentsHidden } from "@/components/review/CommentsToggle";
@@ -477,8 +477,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
         (c) =>
           activeCopyVersion &&
           c.copy_version_id === activeCopyVersion.id &&
-          isHighlightAnchor(c.anchor) &&
-          c.anchor.field === "caption",
+          isHighlightAnchor(c.anchor),
       )
       .map((c) => ({ ...(c.anchor as HighlightAnchor), commentId: c.id }));
 
@@ -645,6 +644,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // handle and picture instead (PlatformPost).
   const accountName = clientName;
   const caption = activeCopyVersion?.fields?.caption;
+  // An ad's caption and headline showing (picked in Versions), their words
+  // commented on as that one (direct instruction, 17 Dec 2026).
+  const shownKeys = shownVariantKeys(activeCopyVersion?.fields, captionVariant, headlineVariant, variantCountsOf(creative));
   // Formats with no copy of their own (Print, a website banner): just the asset.
   const noCopyFormat = postFormats(creative).length > 0 && copyFieldsFor(postFormats(creative)).length === 0;
   const isVideo = currentSlide?.asset.mime_type.startsWith("video/");
@@ -1352,19 +1354,40 @@ export function CreativeReviewPage({ id }: { id: string }) {
                 media={media}
                 // A Meta ad's variants, picked in Versions (VariantSelects).
                 fields={variantFields(activeCopyVersion?.fields, captionVariant, headlineVariant, variantCountsOf(creative))}
-                captionNode={
-                  caption ? (
+                captionNode={(() => {
+                  // The caption, or a Meta ad's caption showing.
+                  const t = postTemplate(shownFormat);
+                  const field =
+                    t.textField === "caption" ? "caption" : t.textField === "primary" && hasCopyVariants([shownFormat ?? ""]) ? shownKeys.caption : null;
+                  const words = field ? activeCopyVersion?.fields?.[field]?.trim() : null;
+                  return field && words ? (
                     <CaptionHighlighter
-                      text={caption}
-                      field="caption"
-                      highlights={captionHighlights}
+                      text={words}
+                      field={field}
+                      highlights={captionHighlights.filter((h) => h.field === field)}
                       highlightedCommentId={highlightedCommentId}
                       draft={draftWords}
                       onSelect={setHighlightedCommentId}
                       onPlace={(anchor) => place({ copyVersionId: activeCopyVersion?.id ?? null, anchor })}
                     />
-                  ) : undefined
-                }
+                  ) : undefined;
+                })()}
+                headlineNode={(() => {
+                  // A Meta ad's headline showing, in its bar.
+                  if (!hasCopyVariants([shownFormat ?? ""])) return undefined;
+                  const words = activeCopyVersion?.fields?.[shownKeys.headline]?.trim();
+                  return words ? (
+                    <CaptionHighlighter
+                      text={words}
+                      field={shownKeys.headline}
+                      highlights={captionHighlights.filter((h) => h.field === shownKeys.headline)}
+                      highlightedCommentId={highlightedCommentId}
+                      draft={draftWords}
+                      onSelect={setHighlightedCommentId}
+                      onPlace={(anchor) => place({ copyVersionId: activeCopyVersion?.id ?? null, anchor })}
+                    />
+                  ) : undefined;
+                })()}
                 fallback={
                   // A format with no copy of its own (Print, say) says nothing
                   // about copy (direct instruction).

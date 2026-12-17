@@ -13,7 +13,7 @@ import { useCreativeVersions } from "@/hooks/use-creative-versions";
 import { useCopyVersions } from "@/hooks/use-copy-versions";
 import { useProductionVersions, type ProductionVersion } from "@/hooks/use-production-versions";
 import { useProjectSlack, useSlackConnection } from "@/hooks/use-slack";
-import { COPY_FIELD_LABELS } from "@/lib/formats";
+import { COPY_FIELD_LABELS, copyFieldLabel } from "@/lib/formats";
 import { errorMessage } from "@/lib/errors";
 import { CommentWhen } from "./CommentWhen";
 import { CommentBody, EditCommentButton } from "./CommentBody";
@@ -99,6 +99,9 @@ export function AnchorBadge({ anchor }: { anchor: CommentRow["anchor"] }) {
       <span className="anchor hl-a">
         {anchor.field === "slide_text" && <>Text on Image{slide ? `, Slide ${slide}` : ""}: </>}
         {anchor.field === "voiceover" && <>VO: </>}
+        {/* A Meta ad's caption or headline (direct instruction, 17 Dec
+            2026): which one. */}
+        {/^(primary|headline)(_[a-j])?$/.test(anchor.field) && <>{copyFieldLabel(anchor.field, ["meta_feed"])}: </>}
         &ldquo;{anchor.quote}&rdquo;
       </span>
     );

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.43",
+    date: "2026-12-17",
+    title: "Comment on an ad's words",
+    changes: ["Select words in an ad's caption or headline to comment on them, as on a post's caption. The comment names which caption or headline it's about."],
+  },
+  {
     version: "1.168.42",
     date: "2026-12-17",
     title: "New projects for everyone",

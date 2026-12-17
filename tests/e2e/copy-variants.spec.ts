@@ -222,3 +222,61 @@ test("an ad's Brief sets how many captions and headlines; the Content tab, table
   await menu.locator("#vCaption").selectOption({ label: "E" });
   await expect(page.locator(".phoneframe")).toContainText("Cap E words");
 });
+
+// A Meta ad's caption and headline take comments on their words, as a
+// post's caption does (reported directly, 17 Dec 2026), on the one
+// showing: a comment on Caption B's words is Caption B's.
+test("an ad's caption and headline words can be commented on, as the variant showing", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await admin.from("creatives").update({ format: "meta_feed", formats: ["meta_feed"] }).eq("id", frank.creativeId);
+  await seedCopy(frank.creativeId, frank.staffEmail, FIELDS);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  const select = (where: string, words: string) =>
+    page.locator(where).first().evaluate((el, w) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        const at = (node.textContent ?? "").indexOf(w);
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + w.length);
+        window.getSelection()!.removeAllRanges();
+        window.getSelection()!.addRange(range);
+        el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+        return;
+      }
+      throw new Error(`"${w}" not found`);
+    }, words);
+  const composer = page.locator("aside.cmts > .composer");
+  const anchorOf = async (body: string) =>
+    (await admin.from("comments").select("anchor").eq("creative_id", frank.creativeId).eq("body", body).maybeSingle()).data?.anchor;
+
+  // Caption B shown, its words picked.
+  await expect(page.locator(".phoneframe")).toContainText("Caption A, the first ask.", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Versions" }).click();
+  await page.getByRole("dialog", { name: "Versions" }).locator("#vCaption").selectOption({ label: "B" });
+  await page.keyboard.press("Escape");
+  await expect(async () => {
+    await select(".phoneframe .ig-cap .hl-target", "softer ask");
+    await expect(composer.locator(".cdraft")).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(composer.locator(".cdraft .hl-a")).toHaveText("Caption B: “softer ask”");
+  await page.keyboard.type("Softer still");
+  await composer.getByRole("button", { name: "Post" }).click();
+  await expect.poll(() => anchorOf("Softer still"), { timeout: 10_000 }).toMatchObject({ type: "highlight", field: "primary_b", quote: "softer ask" });
+  await expect(page.locator(".cmt", { hasText: "Softer still" }).locator(".hl-a")).toHaveText("Caption B: “softer ask”");
+  await expect(page.locator(".phoneframe .ig-cap .hl-mark")).toHaveText("softer ask");
+
+  // The headline in the ad's bar: Headline A's words.
+  await expect(async () => {
+    await select(".phoneframe .pp-ctabar .hl-target", "Headline A");
+    await expect(composer.locator(".cdraft")).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(composer.locator(".cdraft .hl-a")).toHaveText("Headline A: “Headline A”");
+  await page.keyboard.type("Shorter headline");
+  await composer.getByRole("button", { name: "Post" }).click();
+  await expect.poll(() => anchorOf("Shorter headline"), { timeout: 10_000 }).toMatchObject({ type: "highlight", field: "headline", quote: "Headline A" });
+});

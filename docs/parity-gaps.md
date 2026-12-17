@@ -8058,6 +8058,16 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Comment on an ad's caption and headline words (1.168.43)
+
+Reported directly: on an ad, the caption and headline couldn't be picked to comment on their words, as a post's caption can. Only a format whose text is a post's caption (`caption`) had the words highlighter. A Meta ad's text is its Caption A, B… and its headline sits in the bar under its artwork. Now, on the post's page:
+- **The caption showing:** whichever is picked in Versions takes comments on its words, as that variant (`field: "primary_b"` for Caption B).
+- **The headline:** in the bar likewise (`headline`, `headline_b`…). `PlatformPost` takes a `headlineNode` beside its `captionNode`, and draws the page's caption node for any text field.
+- **The comment's label:** names which one, "Caption B: “softer ask”".
+- **Not done:** review links don't take comments on words for any post, so nor for ads; this is the post's page, for the team and a client's signed-in people.
+
+**Verified**: `copy-variants`'s new test shows Caption B, picks "softer ask" in it, and posts. The comment is anchored to `primary_b` with that quote, labelled "Caption B: “softer ask”", and the words are marked in the caption. It then picks "Headline A" in the ad's bar, anchored to `headline`. A screenshot shows both marks clearly, the headline's in the blue bar. The variants, Text on Image comments, old version, production picker, creative review and platform template specs pass.
+
 ## Versions' Reset fills the phone again (1.168.42)
 
 Asked directly: pressing Reset in Versions puts a video that opens filling the phone (a Reel, a Story, a vertical ad) back to filling it, as it opened, beside putting every version and the caption and headline back. Reset sends a page-wide signal (`restoreVideos`, beside the collapse one) that `VideoPlayer` answers by going back to how it started, full only if it starts full. On review links (computer and phone) and the post's page. On the post's page, another caption or headline picked now shows Reset too, as on a review link; before, Reset only came for an earlier saved version.

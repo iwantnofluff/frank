@@ -24,6 +24,7 @@ export function PlatformPost({
   media,
   fields,
   captionNode,
+  headlineNode,
   fallback,
   commentButton,
   footer,
@@ -49,6 +50,9 @@ export function PlatformPost({
   // The caption with comments on it (the post page): used for the main
   // text when that is the caption.
   captionNode?: ReactNode;
+  // An ad's headline in its bar under the artwork, likewise (direct
+  // instruction, 17 Dec 2026: to comment on its words).
+  headlineNode?: ReactNode;
   // When there's no main text: the post's other copy, or what's missing.
   fallback?: ReactNode;
   // The comment icon as a button (the review link's jump to comments).
@@ -76,7 +80,9 @@ export function PlatformPost({
     ...(feedCrop && frame === "phone" && format === "ig_reel" ? (["feedCrop"] as const) : []),
   ];
   const raw = fields?.[t.textField]?.trim() ?? "";
-  const text = raw ? (t.textField === "caption" && captionNode ? captionNode : <span>{raw}</span>) : null;
+  // Its words as the page gives them, to comment on (a caption, or an ad's
+  // caption shown), else as they are.
+  const text = raw ? (captionNode ?? <span>{raw}</span>) : null;
   // An ad's headline: the first, where the copy lists several, one a line
   // (a Google ad's alternatives).
   const headline =
@@ -122,7 +128,7 @@ export function PlatformPost({
   // The call to action under an ad's artwork, as Meta and LinkedIn lay it.
   const ctaBar = t.ad ? (
     <div className={`pp-ctabar ${t.platform}`}>
-      <b>{headline || accountName}</b>
+      <b>{headline ? (headlineNode ?? headline) : accountName}</b>
       <span className="pp-ctabtn">{cta}</span>
     </div>
   ) : null;
@@ -186,7 +192,7 @@ export function PlatformPost({
         {t.ad ? (
           <div className="pp-ctabar youtube">
             <span className="pp-adtag">Sponsored</span>
-            <b>{headline || accountName}</b>
+            <b>{headline ? (headlineNode ?? headline) : accountName}</b>
             <span className="pp-ctabtn">{cta}</span>
           </div>
         ) : (
@@ -448,7 +454,7 @@ export function PlatformPost({
               <div className="ig-media">{media}</div>
               <div className="amz-sb-copy">
                 <span className="tb-muted">Sponsored</span>
-                <b>{headline || accountName}</b>
+                <b>{headline ? (headlineNode ?? headline) : accountName}</b>
                 <span className="amz-shop">Shop {accountName}</span>
               </div>
             </div>
