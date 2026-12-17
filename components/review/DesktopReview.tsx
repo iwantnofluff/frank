@@ -6,7 +6,7 @@ import { CommentsRail, HideCommentsButton, commentsHiddenNow, setCommentsHidden,
 import { useComments } from "@/hooks/use-comments";
 import { useOpenAtNewest } from "@/components/creative-review/open-at-newest";
 import { useEffect, useRef, useState } from "react";
-import { VariantSelects, hasVariantChoice, variantFields } from "@/components/creative-review/VariantPicker";
+import { VariantSelects, hasVariantChoice, restoreVideos, variantFields } from "@/components/creative-review/VariantPicker";
 import { VersionsMenu } from "@/components/creative-review/VersionsMenu";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { SharedFeedGrid } from "./SharedFeedGrid";
@@ -192,6 +192,7 @@ export function DesktopReview({
                 onReset={() => {
                   setCaptionVariant("primary");
                   setHeadlineVariant("headline");
+                  restoreVideos();
                 }}
               >
                 <VariantSelects

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.42",
+    date: "2026-12-17",
+    title: "New projects for everyone",
+    changes: [
+      "Anyone on your team who creates a project now sets up its columns too, without an error. Changing them later stays with Owners and Admins.",
+      "Planners left without their columns by that error have them now.",
+      "Reset in Versions puts a Reel or Story back to filling the phone.",
+    ],
+  },
+  {
     version: "1.168.41",
     date: "2026-12-17",
     title: "See the copy you pick",

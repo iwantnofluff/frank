@@ -12,7 +12,7 @@ import { CommentCountJump, CommentJump, useSwipe } from "./mobile-gestures";
 import { copySummaryParts, postFormats, variantCountsOf } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
-import { VariantSelects, hasVariantChoice, variantFields } from "@/components/creative-review/VariantPicker";
+import { VariantSelects, hasVariantChoice, restoreVideos, variantFields } from "@/components/creative-review/VariantPicker";
 import { VersionsMenu } from "@/components/creative-review/VersionsMenu";
 import { useState } from "react";
 import { ReviewMedia, hasPictures } from "./ReviewMedia";
@@ -160,6 +160,7 @@ export function MobileReview({
                           onReset={() => {
                             setCaptionVariant("primary");
                             setHeadlineVariant("headline");
+                            restoreVideos();
                           }}
                         >
                           <VariantSelects

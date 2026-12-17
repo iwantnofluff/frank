@@ -687,6 +687,11 @@ test("picking another caption in Versions takes a full-size video back to its ow
   await page.locator(".phoneframe .pf-scroll").evaluate((el) => (el.scrollTop = 0));
   await page.getByRole("dialog", { name: "Versions" }).locator("#vHeadline").selectOption({ label: "B" });
   await expect.poll(() => onScreen(".pp-ctabar")).toBe(true);
+  // Reset: A again, and the video filling the phone again, as it opened
+  // (direct instruction, 17 Dec 2026).
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.locator(".vplayer.full")).toBeVisible();
+  await expect(page.locator(".phoneframe")).toContainText("Caption A words");
 
   // On a phone, the page brings it into view.
   await page.setViewportSize({ width: 390, height: 844 });
@@ -702,4 +707,15 @@ test("picking another caption in Versions takes a full-size video back to its ow
     )
     .toBe(true);
   await expect(page.locator(".m-card .vplayer.full")).toHaveCount(0);
+
+  // The post's page in Frank: the same, Reset filling the phone again.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await expect(page.locator(".vplayer.full")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Versions" }).click();
+  await page.getByRole("dialog", { name: "Versions" }).locator("#vCaption").selectOption({ label: "B" });
+  await expect(page.locator(".vplayer.full")).toHaveCount(0);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.locator(".vplayer.full")).toBeVisible();
 });

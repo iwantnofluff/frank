@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState, type CSSProperties, type React
 import { formatVideoTime } from "@/lib/annotations";
 import { avatarColour } from "@/lib/avatar-colour";
 import { VideoSafeZones } from "./SafeZoneOverlay";
-import { COLLAPSE_VIDEO_EVENT } from "./VariantPicker";
+import { COLLAPSE_VIDEO_EVENT, RESTORE_VIDEO_EVENT } from "./VariantPicker";
 import { captureFrame } from "@/lib/video-frame";
 import { FrameDialog } from "./FrameDialog";
 import { QuickCommentButton, QuickCommentContext } from "@/components/review/QuickComment";
@@ -118,11 +118,17 @@ export function VideoPlayer({
   const [fullAsked, setFull] = useState(expandable && startFull);
   // Back to its own size when another caption or headline is picked
   // (VariantSelects), so the words picked show.
+  // Back as it opened when Versions is reset: full again if it opens full.
   useEffect(() => {
     const collapse = () => setFull(false);
+    const restore = () => setFull(expandable && startFull);
     window.addEventListener(COLLAPSE_VIDEO_EVENT, collapse);
-    return () => window.removeEventListener(COLLAPSE_VIDEO_EVENT, collapse);
-  }, []);
+    window.addEventListener(RESTORE_VIDEO_EVENT, restore);
+    return () => {
+      window.removeEventListener(COLLAPSE_VIDEO_EVENT, collapse);
+      window.removeEventListener(RESTORE_VIDEO_EVENT, restore);
+    };
+  }, [expandable, startFull]);
   // Back to its own size while a pin or area is being placed (pauseNow), so
   // the mark lands where it's put (direct instruction, 7 Dec 2026).
   const full = fullAsked && !pauseNow;

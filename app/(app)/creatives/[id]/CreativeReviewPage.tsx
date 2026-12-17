@@ -42,7 +42,7 @@ import { FrameDialog } from "@/components/creative-review/FrameDialog";
 import { useProductionVersions } from "@/hooks/use-production-versions";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { PNAV_CURRENT_H, PostNeighbours } from "@/components/creative-review/PostNeighbours";
-import { VariantSelects, variantFields } from "@/components/creative-review/VariantPicker";
+import { VariantSelects, restoreVideos, variantFields } from "@/components/creative-review/VariantPicker";
 import { useClientInstagramFeed } from "@/hooks/use-instagram";
 import { CommentsPanel } from "@/components/creative-review/CommentsPanel";
 import { CommentsRail, useCommentsHidden, useCommentsShortcut, setCommentsHidden } from "@/components/review/CommentsToggle";
@@ -523,7 +523,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // default). Any of these showing an earlier version: Reset (direct
   // instruction, 10 Dec 2026) puts them all back to the latest.
   const oldThumb = !!thumbnailId && activeThumbnail?.id !== thumbnailVersions?.find((v) => v.asset)?.id;
-  const anyOld = oldCreative || oldCopy || oldToi || oldVo || oldThumb;
+  // Another caption or headline picked counts too, so Reset is there to
+  // put it back, as on a review link (direct instruction, 17 Dec 2026).
+  const anyOld = oldCreative || oldCopy || oldToi || oldVo || oldThumb || captionVariant !== "primary" || headlineVariant !== "headline";
   function resetVersions() {
     setCaptionVariant("primary");
     setHeadlineVariant("headline");
@@ -532,6 +534,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
     setThumbnailId(null);
     setToiVersionId(null);
     setVoVersionId(null);
+    restoreVideos();
   }
   // The toolbar never wraps (direct instruction, 10 Dec 2026): where it
   // would, Versions moves down to the post's top-right corner, above

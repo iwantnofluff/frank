@@ -8058,6 +8058,30 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Versions' Reset fills the phone again (1.168.42)
+
+Asked directly: pressing Reset in Versions puts a video that opens filling the phone (a Reel, a Story, a vertical ad) back to filling it, as it opened, beside putting every version and the caption and headline back. Reset sends a page-wide signal (`restoreVideos`, beside the collapse one) that `VideoPlayer` answers by going back to how it started, full only if it starts full. On review links (computer and phone) and the post's page. On the post's page, another caption or headline picked now shows Reset too, as on a review link; before, Reset only came for an earlier saved version.
+
+**Verified**: `video-review`'s full-size test, after the caption and headline picks on a review link, presses Reset and sees the video full again with Caption A. It fails with the review link's restore switched off. Then on the post's page: full to start, a caption picked takes it out, Reset puts it back. That part first failed because the post page showed no Reset for a caption pick, which is now fixed. The Versions, old version, production picker, version delete, expand and video specs pass.
+
+## Whoever creates a project sets up its columns (1.168.42)
+
+Reported directly: Oshin (a User) made a Paid Campaign planner and the New Project window showed "new row violates row-level security policy for table custom_columns", though the planner was made. Anyone on the team who sees a client can create a project there. But only Owners and Admins may add a project's own columns (`custom_columns_insert`) or change its column order (phase101's `projects_details_admin_only`). So the Columns step was refused after the project existed, leaving it without its own columns (Product, Principles, TG, Objective, Funnel) or column order. Four Paid Campaign planners on live were left so: BabyUp's PPC Ads Planner (15 Dec), and Magic Sparkles' Ad Copy Master 2027, Ad Copy Master 2027 - Test and Test 2 (17 Dec).
+- **Decided directly:** whoever creates a project sets up its starting columns, whatever their role. Changing them afterwards stays with Owners and Admins.
+- **`phase225_new_project_columns`:**
+  - `set_up_new_project_columns` saves the Columns step. It's for anyone on the team who can see the project, and only once, while the project is new (no column order, none of its own columns).
+  - Its own columns are keyed as the window keyed them (`custom_column_key`: the name slugged, then a suffix), so a type's columns are still recognised as the type's.
+  - phase101's guard lets that one save through, for that project, in that transaction only (a mark the function sets; nobody can set it through the API). Every other change to a project's details by a User is still refused.
+  - The planners left without columns are given them, as the window would have saved them from their type. Checked against the planner made correctly on 16 Dec: the same five columns, order, hidden columns and "Ad Name".
+- **App:** `useSetProjectColumns` calls the function instead of adding columns and saving the order itself.
+- A wrong first guess, corrected: a User's missing New Project button in a first local try came from that test User not having the client. A User sees a client through `staff_client_access`.
+
+**Verified**: `new-project`'s new test, through a real session as a User given the client:
+- They create a Paid Campaign planner with no error, landing on it, with its five columns, its order pointing at them and "Ad Name".
+- Using the function again is refused ("already set up"), and so are adding a column directly and changing the order afterwards.
+- The other new-project, project-type, table-column and manage-clients specs pass.
+- `phase225` is applied to staging and the local test database. Rehearsed on live with rollback, then applied before the push: all four planners now have their five columns and order, and the guard lets the setup through.
+
 ## A caption or headline picked is scrolled into view (1.168.41)
 
 Asked directly: after picking a caption or headline in Versions, the phone scrolls to it once the video has left full size. A caption goes to the caption under the post, a headline to the ad's bar under its artwork. It scrolls just enough, with 16px of room. On a review link, which keeps its computer and phone layouts both on the page, it goes to the one showing. On the post's page and on review links, computer and phone.

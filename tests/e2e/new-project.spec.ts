@@ -297,3 +297,59 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
     .poll(async () => Object.values((await admin.from("creatives").select("cx").eq("id", post!.id).single()).data!.cx ?? {}).find(Array.isArray))
     .toEqual(["evidence", "transfer"]);
 });
+
+// A User who can create a project sets up its columns too (phase225,
+// reported directly 17 Dec 2026: Oshin's Paid Campaign planner was made,
+// then "new row violates row-level security policy for table
+// custom_columns"). Once, while it's new: changing them later stays with
+// admins and owners.
+test("a User creates a Paid Campaign planner with its own columns, set up once", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const { createClient } = await import("@supabase/supabase-js");
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  // A User given the client, as Oshin has Magic Sparkles.
+  const { data: m } = await admin
+    .from("memberships")
+    .update({ role: "user" })
+    .eq("user_id", staffId)
+    .eq("agency_id", frank.agencyId)
+    .is("client_id", null)
+    .select("id, role")
+    .single();
+  expect(m!.role).toBe("user");
+  const { error: accessError } = await admin.from("staff_client_access").insert({ membership_id: m!.id, client_id: frank.clientId });
+  if (accessError) throw accessError;
+
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/clients/${frank.clientId}`);
+  await page.waitForSelector(".clients, .empty");
+  await page.click('button:has-text("New Project")');
+  await page.click('.kopt:has-text("Content Planner")');
+  await page.fill("#newName", "A User's Planner");
+  await page.locator("#newType").selectOption("Paid Campaign");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.waitForURL(/\/projects\/.+/, { timeout: 20_000 });
+  await expect(page.locator(".modal .autherr")).toHaveCount(0);
+
+  const projectId = page.url().split("/projects/")[1].split(/[?#]/)[0];
+  const { data: cols } = await admin.from("custom_columns").select("id, label").eq("project_id", projectId).order("position");
+  expect(cols!.map((c) => c.label)).toEqual(["Product", "Principles", "TG", "Objective", "Funnel"]);
+  const { data: proj } = await admin.from("projects").select("default_column_order, column_labels").eq("id", projectId).single();
+  expect(proj!.default_column_order).toContain(`cx:${cols![0].id}`);
+  expect(proj!.column_labels).toEqual({ creative: "Ad Name" });
+
+  // Not again, and not a column of their own straight in.
+  const user = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await user.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const again = await user.rpc("set_up_new_project_columns", { p_project_id: projectId, p_columns: {}, p_order: [], p_hidden: [], p_labels: {} });
+  expect(again.error?.message).toContain("already set up");
+  const direct = await user.from("custom_columns").insert({ project_id: projectId, key: "extra_x", label: "Extra", type: "text", position: 9 }).select("id");
+  expect(direct.error?.message).toContain("row-level security");
+  expect((await admin.from("custom_columns").select("id").eq("project_id", projectId)).data).toHaveLength(5);
+  // Nor its column order afterwards: still the admins'.
+  const reorder = await user.from("projects").update({ default_column_order: ["creative"] }).eq("id", projectId).select("id");
+  expect(reorder.error?.message).toContain("Only Owners and Admins can change a project's details");
+});

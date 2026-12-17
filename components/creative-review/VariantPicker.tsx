@@ -52,6 +52,12 @@ export function hasVariantChoice(
 // caption or headline is picked, so the words picked show (direct
 // instruction, 17 Dec 2026). Heard by VideoPlayer.
 export const COLLAPSE_VIDEO_EVENT = "frank-collapse-video";
+// And Versions' Reset puts a video that opens filling the phone (a Reel, a
+// Story) back to filling it (direct instruction, 17 Dec 2026).
+export const RESTORE_VIDEO_EVENT = "frank-restore-video";
+export function restoreVideos() {
+  window.dispatchEvent(new Event(RESTORE_VIDEO_EVENT));
+}
 // Then the words picked brought into view in the phone (direct
 // instruction, 17 Dec 2026): the caption, or the headline in the ad's bar
 // under its artwork; once the video's left full size and the post's laid
