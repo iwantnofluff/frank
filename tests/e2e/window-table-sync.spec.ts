@@ -59,6 +59,10 @@ const IN_TABLE: Record<string, string | string[]> = {
   "Headline D": "Headline D",
   "Headline E": "Headline E",
   "Caption A–C, Headline A–E": ["Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E"],
+  // How many of each, in the Brief (phase224): the table's Caption and
+  // Headline columns, one past C or E for each more an ad has.
+  Captions: ["Caption A", "Caption B", "Caption C"],
+  Headlines: ["Headline A", "Headline B", "Headline C", "Headline D", "Headline E"],
   Headline: "Caption/Copy",
   Description: "Caption/Copy",
   "Call to Action": "Caption/Copy",

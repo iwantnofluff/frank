@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runAiTask } from "@/lib/ai/run-ai-task";
-import { copyFieldsFor, copyFieldLabel, copyVariantsNote, postFormats } from "@/lib/formats";
+import { copyFieldsFor, copyFieldLabel, copyVariantsNote, postFormats, variantCountsOf } from "@/lib/formats";
 import { buildWiifmPrompt, parseWiifmNotes } from "@/lib/ai/wiifm-prompt";
 
 // Ported the reasoning behind removing the manual "Approach notes — WIIFM
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
   const { data: creative, error: creativeError } = await supabase
     .from("creatives")
-    .select("concept, format, formats")
+    .select("concept, format, formats, caption_count, headline_count")
     .eq("id", creativeId)
     .single();
   if (creativeError || !creative) {
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   // format that isn't caption/headline/cta shaped). Same field-plus-label
   // join CreativeModal.tsx's own copyTextForCheck uses client-side.
   // A post with several formats has all their fields, combined.
-  const copyFieldSpecs = copyFieldsFor(postFormats(creative)).map((key) => ({
+  const copyFieldSpecs = copyFieldsFor(postFormats(creative), variantCountsOf(creative)).map((key) => ({
     key,
     label: copyFieldLabel(key, postFormats(creative)),
   }));

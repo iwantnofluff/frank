@@ -44,6 +44,9 @@ export interface CreativeListRow {
   // When its artwork was removed after going live (phase60).
   artwork_removed_at: string | null;
   cx: Record<string, string | number | boolean | string[] | null>;
+  // A Meta ad's numbers of captions and headlines (phase224).
+  caption_count: number;
+  headline_count: number;
   archived_at: string | null;
   lead: { name: string } | null;
   team: { id: string; name: string }[];
@@ -67,7 +70,7 @@ export function useCreatives(projectId: string) {
       const { data: rows, error } = await supabase
         .from("creatives")
         .select(
-          "id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, thumbnail_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, archived_at",
+          "id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, thumbnail_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, caption_count, headline_count, archived_at",
         )
         .eq("project_id", projectId)
         .order("position");

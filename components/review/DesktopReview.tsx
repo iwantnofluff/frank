@@ -6,7 +6,8 @@ import { CommentsRail, HideCommentsButton, commentsHiddenNow, setCommentsHidden,
 import { useComments } from "@/hooks/use-comments";
 import { useOpenAtNewest } from "@/components/creative-review/open-at-newest";
 import { useEffect, useRef, useState } from "react";
-import { VariantPicker, hasVariantChoice, variantFields, VARIANT_PICKER_H } from "@/components/creative-review/VariantPicker";
+import { VariantSelects, hasVariantChoice, variantFields } from "@/components/creative-review/VariantPicker";
+import { VersionsMenu } from "@/components/creative-review/VersionsMenu";
 import type { ReviewController } from "@/hooks/use-review-controller";
 import { SharedFeedGrid } from "./SharedFeedGrid";
 import { CommentCount } from "./CommentCount";
@@ -17,7 +18,7 @@ import { reviewGroup } from "./review-group";
 import { STAGE } from "@/lib/stage-labels";
 import { type ReviewSection } from "@/components/creative-review/ReviewNav";
 import { SectionRail } from "@/components/creative-review/SectionRail";
-import { copySummaryParts, formatsLabel, postFormats, postSize } from "@/lib/formats";
+import { copySummaryParts, formatsLabel, postFormats, postSize, variantCountsOf } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { postTemplate, tabletOrientation } from "@/lib/post-templates";
@@ -86,11 +87,15 @@ export function DesktopReview({
   // Folded away (CommentsToggle), to the open count: the team's unresolved
   // threads, a visitor's every comment (all they see is open).
   const commentsHidden = useCommentsHidden();
-  // A Meta ad's caption and headline shown (VariantPicker): A to start.
+  // A Meta ad's caption and headline shown (Versions): A to start.
   const [captionVariant, setCaptionVariant] = useState("primary");
   const [headlineVariant, setHeadlineVariant] = useState("headline");
   const variantFormats = [controller.shownFormat].filter(Boolean) as string[];
-  const pickerShown = !!active && hasVariantChoice(active.copy?.fields, variantFormats);
+  // Versions, as on the post's page (direct instruction, 17 Dec 2026):
+  // only an ad's captions and headlines here, the link showing the latest
+  // of everything else.
+  const versionsShown =
+    controller.view === "post" && !!active && hasVariantChoice(active.copy?.fields, variantFormats, variantCountsOf(active));
   useCommentsShortcut(!!active);
   const { data: teamComments } = useComments(team && active ? active.id : "");
   const openComments = team ? (teamComments ?? []).filter((c) => !c.parent_id && !c.resolved_at).length : (active?.comments.length ?? 0);
@@ -179,6 +184,29 @@ export function DesktopReview({
             active={controller.view === "post" ? "content" : controller.view}
             onSelect={(section) => controller.setView(section === "feed" || section === "brief" ? section : "post")}
           />
+          {versionsShown && active && (
+            <div className="dk-versions">
+              <VersionsMenu
+                old={captionVariant !== "primary" || headlineVariant !== "headline"}
+                flashAt={null}
+                onReset={() => {
+                  setCaptionVariant("primary");
+                  setHeadlineVariant("headline");
+                }}
+              >
+                <VariantSelects
+                  separator={false}
+                  fields={active.copy?.fields}
+                  formats={variantFormats}
+                  counts={variantCountsOf(active)}
+                  caption={captionVariant}
+                  headline={headlineVariant}
+                  onCaption={setCaptionVariant}
+                  onHeadline={setHeadlineVariant}
+                />
+              </VersionsMenu>
+            </div>
+          )}
         </div>
         <div className="dk-main">
           {controller.view === "feed" ? (
@@ -206,7 +234,7 @@ export function DesktopReview({
                   desktop only; the phone layout is the phone itself). It
                   fits the window, and the post scrolls inside it. */}
               <ScrollHint formats={active ? postFormats(active) : []}>
-              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserve={RESERVE + (pickerShown ? VARIANT_PICKER_H : 0)}>
+              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserve={RESERVE}>
                 {/* The phone's "Posts" bar; not on an iPad. */}
                 {!tablet && (
                   <div className="lpv-bar">
@@ -229,7 +257,7 @@ export function DesktopReview({
                     avatarUrl={clientLogoUrl}
                     instagram={igProfile}
                     media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} reelFull />}
-                    fields={variantFields(active.copy?.fields, captionVariant, headlineVariant)}
+                    fields={variantFields(active.copy?.fields, captionVariant, headlineVariant, variantCountsOf(active))}
                     commentButton={<CommentJump variant="desktop" />}
                     fallback={
                       // No main text: the post's other copy (a listing's
@@ -242,14 +270,6 @@ export function DesktopReview({
                 </div>
               </PhoneFrame>
               </ScrollHint>
-              <VariantPicker
-                fields={active.copy?.fields}
-                formats={variantFormats}
-                caption={captionVariant}
-                headline={headlineVariant}
-                onCaption={setCaptionVariant}
-                onHeadline={setHeadlineVariant}
-              />
             </div>
           )}
         </div>

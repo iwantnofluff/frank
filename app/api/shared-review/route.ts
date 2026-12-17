@@ -184,7 +184,7 @@ export async function POST(request: Request) {
         // Looked up for exactly the creatives that function just returned
         // for this validated token, nothing wider.
         ids.length
-          ? serviceRole.from("creatives").select("id, formats, slide_count, sizes, artwork_removed_at, due_on, publish_on, thumbnail_text, slide_text, concept, reference_urls, team_user_ids").in("id", ids).then((r) => r.data ?? [])
+          ? serviceRole.from("creatives").select("id, formats, slide_count, sizes, artwork_removed_at, due_on, publish_on, thumbnail_text, slide_text, concept, reference_urls, team_user_ids, caption_count, headline_count").in("id", ids).then((r) => r.data ?? [])
           : [],
         // Each comment's anchor — get_shared_review returns only the text —
         // so a comment made at a moment in a video can show, and jump to,
@@ -450,6 +450,11 @@ export async function POST(request: Request) {
       sizes: sizesById.get(raw.id) ?? {},
       slides: slidesById.get(raw.id) ?? [],
       slide_count: slideCountById.get(raw.id) ?? null,
+      // A Meta ad's numbers of captions and headlines (phase224).
+      ...(() => {
+        const r = (creativeRows as { id: string; caption_count?: number; headline_count?: number }[]).find((x) => x.id === raw.id);
+        return { caption_count: r?.caption_count ?? 3, headline_count: r?.headline_count ?? 5 };
+      })(),
       artwork_removed_at: removedById.get(raw.id) ?? null,
       // A continuous project's Live Date, for the date after the post's
       // name in the list (scheduled_at comes from get_shared_review).

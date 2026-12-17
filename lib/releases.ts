@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.40",
+    date: "2026-12-17",
+    title: "As many captions and headlines as you need",
+    changes: [
+      "Choose in an ad's Brief how many captions and headlines it needs, up to 10 each. Its Content tab asks for that many, and the table adds a column for each extra one.",
+      "Review links have Versions, as in Frank, to see each caption and headline, on a phone too.",
+      "Picking another caption or headline takes a full-size video back to its own size, so the words show.",
+    ],
+  },
+  {
     version: "1.168.39",
     date: "2026-12-17",
     title: "Cancel a reply",

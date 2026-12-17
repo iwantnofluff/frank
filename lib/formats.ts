@@ -31,9 +31,26 @@ export interface FormatDefinition {
 }
 
 // A Meta ad's caption and headline variants, as copy fields: A is the
-// Primary Text and Headline (decided directly, 11 Dec 2026).
-export const CAPTION_VARIANTS = ["primary", "primary_b", "primary_c"] as const;
-export const HEADLINE_VARIANTS = ["headline", "headline_b", "headline_c", "headline_d", "headline_e"] as const;
+// Primary Text and Headline (decided directly, 11 Dec 2026). As many as
+// the ad's Brief asks for (phase224, decided directly, 17 Dec 2026): 3
+// captions and 5 headlines to start, each up to 10.
+export const VARIANT_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"] as const;
+export const CAPTION_VARIANTS = VARIANT_LETTERS.map((l, i) => (i === 0 ? "primary" : `primary_${l.toLowerCase()}`));
+export const HEADLINE_VARIANTS = VARIANT_LETTERS.map((l, i) => (i === 0 ? "headline" : `headline_${l.toLowerCase()}`));
+export interface VariantCounts {
+  captions: number;
+  headlines: number;
+}
+export const DEFAULT_VARIANT_COUNTS: VariantCounts = { captions: 3, headlines: 5 };
+export const MAX_VARIANTS = VARIANT_LETTERS.length;
+const ALL_VARIANTS: VariantCounts = { captions: MAX_VARIANTS, headlines: MAX_VARIANTS };
+// A post's own, from its row (caption_count, headline_count).
+export function variantCountsOf(c: { caption_count?: number | null; headline_count?: number | null } | null | undefined): VariantCounts {
+  return {
+    captions: c?.caption_count ?? DEFAULT_VARIANT_COUNTS.captions,
+    headlines: c?.headline_count ?? DEFAULT_VARIANT_COUNTS.headlines,
+  };
+}
 // Whether a post's formats take them.
 export function hasCopyVariants(ids: string[]): boolean {
   return ids.some((id) => formatById(id)?.copyFields.includes("primary_b"));
@@ -55,7 +72,7 @@ export function copyVariantsNote(ids: string[], fields: Record<string, string> |
   if (!hasCopyVariants(ids) || !fields) return null;
   const written = [...CAPTION_VARIANTS.slice(1), ...HEADLINE_VARIANTS.slice(1)].some((k) => !!fields[k]?.trim());
   if (!written) return null;
-  return "Caption A, B and C are alternative versions of this ad's primary text, and Headline A to E of its headline: Meta shows them in rotation to find which works best. Judge each on its own as a complete ad with the others, and say which caption or headline each point is about.";
+  return "Its captions (Caption A, B and on) are alternative versions of this ad's primary text, and its headlines (Headline A, B and on) of its headline: Meta shows them in rotation to find which works best. Judge each on its own as a complete ad with the others, and say which caption or headline each point is about.";
 }
 
 // Key -> human label, ported verbatim from the prototype's COPYLBL.
@@ -69,13 +86,9 @@ export const COPY_FIELD_LABELS: Record<string, string> = {
   primary: "Primary Text",
   // A Meta ad's variants (decided directly, 11 Dec 2026): Caption A is its
   // Primary Text and Headline A its Headline (copyFieldLabel).
-  primary_b: "Caption B",
-  primary_c: "Caption C",
+  ...Object.fromEntries(CAPTION_VARIANTS.slice(1).map((k, i) => [k, `Caption ${VARIANT_LETTERS[i + 1]}`])),
   headline: "Headline",
-  headline_b: "Headline B",
-  headline_c: "Headline C",
-  headline_d: "Headline D",
-  headline_e: "Headline E",
+  ...Object.fromEntries(HEADLINE_VARIANTS.slice(1).map((k, i) => [k, `Headline ${VARIANT_LETTERS[i + 1]}`])),
   cta: "Call to Action",
   body: "Body Copy",
   subject: "Subject Line",
@@ -292,11 +305,19 @@ export function formatsLabel(ids: string[]): string {
   return ids.map((id) => formatById(id)?.label ?? id).join(" + ");
 }
 
-// Every chosen format's copy fields, once each, in first-seen order.
-export function copyFieldsFor(ids: string[]): string[] {
+// Every chosen format's copy fields, once each, in first-seen order; a
+// Meta ad's captions and headlines as many as its counts (phase224), 3 and
+// 5 unless given.
+export function copyFieldsFor(ids: string[], counts: VariantCounts = DEFAULT_VARIANT_COUNTS): string[] {
   const out: string[] = [];
+  const beyond = (key: string) => {
+    const c = CAPTION_VARIANTS.indexOf(key);
+    if (c >= 0) return c >= counts.captions;
+    const h = HEADLINE_VARIANTS.indexOf(key);
+    return h >= 0 && h >= counts.headlines;
+  };
   for (const id of ids) {
-    for (const key of formatById(id)?.copyFields ?? []) if (!out.includes(key)) out.push(key);
+    for (const key of formatById(id)?.copyFields ?? []) if (!out.includes(key) && !beyond(key)) out.push(key);
   }
   return out;
 }
@@ -506,10 +527,12 @@ export function formatRatio(id: string | null | undefined, sizes?: FormatSizes |
 export function copySummaryParts(
   fields: Record<string, string>,
   formatIds: string[],
+  // A Meta ad's own; every one written unless given.
+  counts: VariantCounts = ALL_VARIANTS,
 ): { caption: string | null; others: { label: string; text: string }[] } {
   // Not Alt Text (direct instruction: it's for the platform, not the
   // planner).
-  const filled = copyFieldsFor(formatIds).filter((key) => key !== "alt" && fields[key]?.trim());
+  const filled = copyFieldsFor(formatIds, counts).filter((key) => key !== "alt" && fields[key]?.trim());
   return {
     caption: filled.includes("caption") ? fields.caption.trim() : null,
     others: filled.filter((key) => key !== "caption").map((key) => ({ label: COPY_FIELD_LABELS[key] ?? key, text: fields[key].trim() })),
@@ -517,8 +540,8 @@ export function copySummaryParts(
 }
 
 // The same as one text, as the cell shows it and its Copy button copies.
-export function copySummary(fields: Record<string, string>, formatIds: string[]): string {
-  const { caption, others } = copySummaryParts(fields, formatIds);
+export function copySummary(fields: Record<string, string>, formatIds: string[], counts?: VariantCounts): string {
+  const { caption, others } = copySummaryParts(fields, formatIds, counts);
   return [caption, ...others.map((o) => o.text)].filter(Boolean).join("\n\n");
 }
 

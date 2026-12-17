@@ -4,7 +4,7 @@ import type { CreativeRow } from "@/hooks/use-creative";
 import { useRefreshWiifmNote } from "@/hooks/use-refresh-wiifm-note";
 import { errorMessage } from "@/lib/errors";
 import type { CopyVersionRow } from "@/hooks/use-copy-versions";
-import { copyFieldsFor, copyFieldLabel, formatsLabel, postFormats } from "@/lib/formats";
+import { copyFieldsFor, copyFieldLabel, formatsLabel, postFormats , variantCountsOf } from "@/lib/formats";
 import { AiErrorText } from "@/components/ai/AiErrorText";
 
 // Informational only, same as BriefPanel — mirrors the read-only half of
@@ -23,7 +23,7 @@ export function ChecksPanel({
   isStaff: boolean;
 }) {
   const refresh = useRefreshWiifmNote(creative.id);
-  const copyFieldSpecs = copyFieldsFor(postFormats(creative)).map((key) => ({
+  const copyFieldSpecs = copyFieldsFor(postFormats(creative), variantCountsOf(creative)).map((key) => ({
     key,
     label: copyFieldLabel(key, postFormats(creative)),
   }));

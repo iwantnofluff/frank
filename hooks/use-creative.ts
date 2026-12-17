@@ -44,6 +44,9 @@ export interface CreativeRow {
   artwork_removed_at: string | null;
   // The table's own fields (Funnel, Notes for Designer, custom columns).
   cx: Record<string, string | number | boolean | string[] | null> | null;
+  // A Meta ad's numbers of captions and headlines (phase224).
+  caption_count: number;
+  headline_count: number;
   // When it last changed, and who by (phase82): a save checks it still
   // matches what was opened, so nobody's changes are silently undone.
   updated_at: string;

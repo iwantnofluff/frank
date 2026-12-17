@@ -8058,6 +8058,34 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Versions on review links; a pick takes a video out of full size (1.168.40)
+
+Asked directly: the client review screen has the same Versions menu as the post's page in Frank, holding the Caption and Headline choices, in place of the buttons under the phone. On a computer it's at the right of the bar with the Brief, Content and Feed icons. On a phone it's beside the comment count under the post's name. It shows on the Content view, for an ad with more than one caption or headline written. It holds only Caption and Headline (no line above them), since a link always shows the latest artwork and copy. Reset puts both back to A. The buttons under the phone (`VariantPicker`) are gone, with their styles.
+- **Out of full size:** asked directly, picking another caption or headline takes a video that's filling the phone back to its own size, so the words picked show. On the post's page too. A page-wide signal from `VariantSelects` that `VideoPlayer` listens for.
+- **On a phone:** the header is its own layer under the post's sticky name row, so the menu opened behind the post. The header lifts above it while the menu's open. The count and Versions share a line only when Versions is there, so a post without it is laid out as before.
+
+**Verified**: `copy-variants` opens Versions on review links on a computer and a phone, sees just Caption and Headline, picks B and C and sees their words, and Reset brings A back. Its other review link checks use the menu too. `video-review`'s new test has a full-size video on a review link leave full size when Caption B is picked. It fails with the signal switched off and passes with it. Screenshots on a computer and a phone, with the menu open over the post, looked right. `shared-review-public`'s phone baseline caught the count's line moving up 2px, fixed so it matches unchanged. The review link, video and copy variant specs pass.
+
+## How many captions and headlines, per ad (1.168.40)
+
+Reported directly: extra caption and headline columns added by hand to a Campaign Planner (Caption D, E, F and Headline F on Bahlko's "Ad Copy Master 2026") didn't reach review links. They were the project's own columns, which never go to a link and aren't part of an ad's copy. Decided directly: the number of captions and headlines is chosen per ad, in its Brief, starting at 3 and 5 (as every Meta ad has had), each from 1 to 10.
+- **Schema (`phase224_copy_variant_counts`):** `creatives.caption_count` (default 3) and `headline_count` (default 5), each checked between 1 and 10. The words stay in the copy version's fields as before (`primary`, `primary_b`… and `headline`, `headline_b`…), now up to `_j`. The hand-made Caption D–F and Headline F columns are removed by the migration, only while nothing is written in them (checked on live: four, all empty).
+- **Brief:** "Captions" and "Headlines" side by side under Language, on a Meta ad only ("5 (A to E)"), saved as they change, or with a new ad when it's made.
+- **Content tab:** asks for that many, Caption A, B… (each a box for paragraphs) and Headline A, B….
+- **Everywhere after:** the phone's Caption and Headline choice (post page Versions, review links on a computer and a phone), Frank's checks, WIIFM and copy chat (`copyFieldsFor` takes the ad's counts; 3 and 5 when not given, so nothing else changed).
+- **The table:** past Caption C and Headline E, a column for each more any ad in the project has (Caption D…, Headline F…), straight after the last caption or headline column shown. An ad with fewer reads a dash in the columns past its own number, even if words are left there from before it was lowered.
+- **Not done:**
+  - The extra columns aren't in Columns, and can't be dragged or hidden: they come and go with the ads.
+  - Lowering an ad's count hides the words past it rather than deleting them; raising it again brings them back.
+
+**Verified**: `copy-variants`'s new test sets an ad's Brief to 5 and 2 (saved at once), sees Caption A–E and Headline A–B in its Content tab, and in a Paid Campaign planner sees Caption D and E straight after Caption C with an ad's words in them, no Caption F or Headline F, and its old Headline C hidden. On a review link it's offered Caption A, D and E (the ones written) and Headline A and B, and E shows its words. Unit tests cover `copyFieldsFor` with counts, labels to J, and summaries. Screenshots of the Brief and of the table, with a dash under D and E for an ad of three, looked right. `window-table-sync` maps the counts to the variant columns. The project, table, column, brief, copy chat, proofread, review link and phone specs pass. `phase224` is applied to staging and the local test database, then on live before the push: every one of live's 595 posts reads 3 and 5, and the four empty hand-made columns are gone (rechecked empty just before).
+
+## An ad's captions and headlines on a phone's review link (1.168.40)
+
+Reported directly: an ad's extra captions and headlines (Caption B and C, Headline B to E) didn't show on review links sent to clients. The link always had them, and on a computer its Content view offered Caption and Headline choices under the phone (VariantPicker). On a phone it had no such choice and only ever showed A, and clients often open links on their phones. The phone's Content view now has the same choices under the ad, switching its words and headline as on a computer (since moved into Versions, the same day: see above). Live data checked read-only first: the Bahlko ads' latest copy has all eight fields filled, and the link's function returns them.
+
+**Verified**: `copy-variants`'s new test opens a review link on a computer and on a phone, picks Caption B and Headline C, and sees their words. It fails with the phone's old view and passes with the new one. A phone screenshot shows Caption A to C and Headline A to E on a line each under the ad, B and E picked and shown. The review link specs pass; two of `review-link-pins`' tests timed out in a full batch and passed alone.
+
 ## Close a reply without replying (1.168.39)
 
 Reported directly: once a comment's Reply was opened there was no clear way to close it, short of pressing the comment's Reply again. Its box now has Cancel beside its own Reply, and Escape in the box closes it too (once any @mention list is closed). Whatever was typed is let go, as nothing was sent.

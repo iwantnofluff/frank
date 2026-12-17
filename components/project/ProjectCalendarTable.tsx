@@ -49,7 +49,7 @@ import { SaveViewModal } from "@/components/project/SaveViewModal";
 import { PermanentDeleteConfirm } from "@/components/project/PermanentDeleteConfirm";
 import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
-import { artworkNoun, copyNoun, copySummary, expectedContent, postFormats, hasVideoFormat, hasCopyVariants } from "@/lib/formats";
+import { artworkNoun, copyNoun, copySummary, expectedContent, postFormats, hasVideoFormat, hasCopyVariants, CAPTION_VARIANTS, HEADLINE_VARIANTS, VARIANT_LETTERS, variantCountsOf } from "@/lib/formats";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
 import { isOverdue } from "@/lib/post-live";
 import { EditPostWindow } from "@/components/project/EditPostWindow";
@@ -255,17 +255,18 @@ export const DEFAULT_HIDDEN_COLUMNS: string[] = ["slides", "altText", "lead"];
 const CUSTOM_COLUMN_WIDTH = 140;
 const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key);
 
-// Each variant column's copy field.
-const VARIANT_FIELDS: Record<string, string> = {
-  captionA: "primary",
-  captionB: "primary_b",
-  captionC: "primary_c",
-  headlineA: "headline",
-  headlineB: "headline_b",
-  headlineC: "headline_c",
-  headlineD: "headline_d",
-  headlineE: "headline_e",
-};
+// Each variant column's copy field, Caption A–J and Headline A–J.
+const VARIANT_FIELDS: Record<string, string> = Object.fromEntries([
+  ...CAPTION_VARIANTS.map((f, i) => [`caption${VARIANT_LETTERS[i]}`, f]),
+  ...HEADLINE_VARIANTS.map((f, i) => [`headline${VARIANT_LETTERS[i]}`, f]),
+]);
+// Past the three captions and five headlines every Paid Campaign has as
+// columns: shown only while an ad in the project has that many (phase224,
+// decided directly, 17 Dec 2026), after the last caption or headline
+// column shown, in order; not in Columns, and not moved by hand.
+const EXTRA_CAPTION_COLUMNS = VARIANT_LETTERS.slice(3).map((l) => ({ key: `caption${l}`, label: `Caption ${l}`, sub: "Meta ad caption", width: 300 }));
+const EXTRA_HEADLINE_COLUMNS = VARIANT_LETTERS.slice(5).map((l) => ({ key: `headline${l}`, label: `Headline ${l}`, sub: "Meta ad headline", width: 200 }));
+const EXTRA_VARIANT_KEYS = new Set([...EXTRA_CAPTION_COLUMNS, ...EXTRA_HEADLINE_COLUMNS].map((c) => c.key));
 
 // A live date as Planned Date reads ("12 Dec 26").
 function liveDay(iso: string) {
@@ -1050,6 +1051,23 @@ export function ProjectCalendarTable({
     copyFilter !== filtersOf(activeView).copy ||
     !sameSort(sort, filtersOf(activeView).sort);
   const visibleOrderedKeys = resolvedOrder.filter((k) => columnVisibility[k] !== false);
+  // As many caption and headline columns as the project's ads have
+  // (phase224): Caption D… and Headline F… after the last of their kind
+  // shown, while one is shown at all.
+  const mostVariants = creatives.reduce(
+    (m, c) => (hasCopyVariants(postFormats(c)) ? { captions: Math.max(m.captions, c.caption_count ?? 3), headlines: Math.max(m.headlines, c.headline_count ?? 5) } : m),
+    { captions: 0, headlines: 0 },
+  );
+  for (const [extras, prefix, fixed, most] of [
+    [EXTRA_CAPTION_COLUMNS, "caption", 3, mostVariants.captions],
+    [EXTRA_HEADLINE_COLUMNS, "headline", 5, mostVariants.headlines],
+  ] as const) {
+    const wanted = extras.slice(0, Math.max(0, most - fixed));
+    const last = visibleOrderedKeys.reduce((at, k, i) => (k.startsWith(prefix) && VARIANT_FIELDS[k] ? i : at), -1);
+    if (!wanted.length || last < 0) continue;
+    for (const c of wanted) allColumnDefs[c.key] = { label: c.label, sub: c.sub, width: c.width };
+    visibleOrderedKeys.splice(last + 1, 0, ...wanted.map((c) => c.key));
+  }
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
   // other rather than the checkbox overlapping Week.
@@ -1071,7 +1089,7 @@ export function ProjectCalendarTable({
       width: widthOf(key),
       stickyClass: "",
       left: 0,
-      draggable: true,
+      draggable: !EXTRA_VARIANT_KEYS.has(key),
     })),
   ];
   const tableWidth = columns.reduce((sum, c) => sum + c.width, 0) + skOffset;
@@ -2181,7 +2199,19 @@ export function ProjectCalendarTable({
                             case "headlineB":
                             case "headlineC":
                             case "headlineD":
-                            case "headlineE": {
+                            case "headlineE":
+                            case "captionD":
+                            case "captionE":
+                            case "captionF":
+                            case "captionG":
+                            case "captionH":
+                            case "captionI":
+                            case "captionJ":
+                            case "headlineF":
+                            case "headlineG":
+                            case "headlineH":
+                            case "headlineI":
+                            case "headlineJ": {
                               // One of a Meta ad's variants, from its latest copy:
                               // as Caption/Copy is, its Copy button and its
                               // earlier versions on hover (direct instruction,
@@ -2189,13 +2219,18 @@ export function ProjectCalendarTable({
                               const field = VARIANT_FIELDS[key];
                               const latest = copyVersionsByCreative?.[c.id]?.[0];
                               const text = (latest?.fields?.[field] ?? "").trim();
-                              const name = TOGGLABLE_COLUMNS.find((t) => t.key === key)!.label;
+                              const name = allColumnDefs[key]?.label ?? key;
+                              // Past this ad's own number (phase224): a dash.
+                              const counts = variantCountsOf(c);
+                              const within = key.startsWith("caption")
+                                ? CAPTION_VARIANTS.indexOf(field) < counts.captions
+                                : HEADLINE_VARIANTS.indexOf(field) < counts.headlines;
                               const variantRows = (copyVersionsByCreative?.[c.id] ?? [])
                                 .map((v) => ({ versionNo: v.versionNo, text: (v.fields?.[field] ?? "").trim() }))
                                 .filter((v) => v.text);
                               return (
                                 <td key={key} className="cellw">
-                                  {latest && text ? (
+                                  {latest && text && within ? (
                                     <span className="copyc">
                                       <span className="cc-v">V{latest.versionNo}</span>
                                       <ClampText
@@ -2221,7 +2256,7 @@ export function ProjectCalendarTable({
                                       )}
                                     </span>
                                   ) : (
-                                    <MissingContent expected={hasCopyVariants(postFormats(c))} {...fill(c, `copy:${field}`)} addLabel={name} />
+                                    <MissingContent expected={hasCopyVariants(postFormats(c)) && within} {...fill(c, `copy:${field}`)} addLabel={name} />
                                   )}
                                 </td>
                               );

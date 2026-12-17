@@ -41,3 +41,26 @@ export function useSetCreativeLanguage(projectId: string) {
       ]),
   });
 }
+
+// A Meta ad's numbers of captions and headlines, from its Brief (phase224,
+// decided directly, 17 Dec 2026): 1 to 10 each, the Content tab and
+// everything after following them. Checks the write landed.
+export function useSetCreativeVariantCounts(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ creativeId, captions, headlines }: { creativeId: string; captions: number; headlines: number }) => {
+      const { data, error } = await createClient()
+        .from("creatives")
+        .update({ caption_count: captions, headline_count: headlines })
+        .eq("id", creativeId)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("You don't have permission to change this post.");
+    },
+    onSuccess: (_d, { creativeId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["creatives", projectId] }),
+        queryClient.invalidateQueries({ queryKey: ["creative", creativeId] }),
+      ]),
+  });
+}

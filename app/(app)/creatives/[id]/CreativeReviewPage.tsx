@@ -11,7 +11,7 @@ import { dayMonth, ARTWORK_KEEP_DAYS } from "@/lib/artwork-removal";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
-import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, opensFullInPhone, isStoryFormat, postFormats, postSize, artworkNoun } from "@/lib/formats";
+import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, opensFullInPhone, isStoryFormat, postFormats, postSize, artworkNoun, variantCountsOf } from "@/lib/formats";
 import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPreview";
 import { useCopyVersions } from "@/hooks/use-copy-versions";
 import { useArtworkUrl, usePreloadAssets } from "@/hooks/use-asset-signed-url";
@@ -1038,6 +1038,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
         <VariantSelects
           fields={activeCopyVersion?.fields}
           formats={[shownFormat].filter(Boolean) as string[]}
+          counts={variantCountsOf(creative)}
           caption={captionVariant}
           headline={headlineVariant}
           onCaption={setCaptionVariant}
@@ -1347,7 +1348,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
                 instagram={igProfile}
                 media={media}
                 // A Meta ad's variants, picked in Versions (VariantSelects).
-                fields={variantFields(activeCopyVersion?.fields, captionVariant, headlineVariant)}
+                fields={variantFields(activeCopyVersion?.fields, captionVariant, headlineVariant, variantCountsOf(creative))}
                 captionNode={
                   caption ? (
                     <CaptionHighlighter

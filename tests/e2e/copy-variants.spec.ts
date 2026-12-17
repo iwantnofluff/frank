@@ -62,12 +62,17 @@ test("a Meta ad's variants: in its window, in the phone with pickers, and on a r
   await expect(page.locator('.modal [data-copy-field="primary_b"] textarea')).toHaveValue("Caption B, a softer ask.");
   await expect(page.locator('.modal [data-copy-field="headline_c"] input')).toHaveValue("Headline C here");
 
-  // A review link, with no Versions: the pickers under the phone.
+  // A review link: Versions too (direct instruction, 17 Dec 2026), just
+  // Caption and Headline; nothing under the phone.
   const token = await frank.createSharedLink();
   await page.goto(`${APP_URL}/review/${token}`);
-  await expect(page.getByRole("group", { name: "Caption shown" })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Caption B" }).click();
+  await page.getByRole("button", { name: "Versions" }).click({ timeout: 20_000 });
+  const linkMenu = page.getByRole("dialog", { name: "Versions" });
+  await expect(linkMenu.locator(".vsel label")).toHaveText(["Caption", "Headline"]);
+  await expect(linkMenu.locator(".vmenu-sep")).toHaveCount(0);
+  await linkMenu.locator("#vCaption").selectOption({ label: "B" });
   await expect(page.locator(".phoneframe")).toContainText("Caption B, a softer ask.");
+  await expect(page.getByRole("group", { name: "Caption shown" })).toHaveCount(0);
 });
 
 test("any other post: no pickers, and the variants' place in its window greyed", async ({ page, frank }) => {
@@ -114,4 +119,106 @@ test("a Paid Campaign's table has a column per variant, an empty one opening the
   await expect(await col("headlineC")).toContainText("Headline C here");
   await (await col("captionC")).getByRole("button", { name: "Add Caption C" }).click();
   await expect(page.locator('.modal [data-copy-field="primary_c"] textarea')).toBeFocused({ timeout: 10_000 });
+});
+
+// On a review link, a client can see each caption and headline too, on a
+// phone as on a computer (reported directly, 17 Dec 2026: a phone only
+// ever showed A).
+test("a review link offers an ad's captions and headlines, on a computer and a phone", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await admin.from("creatives").update({ format: "meta_feed", formats: ["meta_feed"], stage: 4 }).eq("id", frank.creativeId);
+  await seedCopy(frank.creativeId, frank.staffEmail, FIELDS);
+  const token = await frank.createSharedLink();
+  for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    await page.goto(`${APP_URL}/review/${token}`);
+    await page.getByRole("button", { name: "Versions" }).click({ timeout: 20_000 });
+    const menu = page.getByRole("dialog", { name: "Versions" });
+    await menu.locator("#vCaption").selectOption({ label: "B" });
+    await expect(page.getByText(FIELDS.primary_b).first()).toBeVisible();
+    await menu.locator("#vHeadline").selectOption({ label: "C" });
+    await expect(page.getByText(FIELDS.headline_c).first()).toBeVisible();
+    // Reset puts A back.
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(page.getByText(FIELDS.primary).first()).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+});
+
+// How many captions and headlines, chosen per ad in its Brief (phase224,
+// decided directly, 17 Dec 2026): 3 and 5 to start, each 1 to 10. Its
+// Content tab asks for that many, the table adds columns past Caption C
+// and Headline E while an ad has more (a dash where one has fewer), and a
+// review link offers them.
+test("an ad's Brief sets how many captions and headlines; the Content tab, table and review link follow", async ({ page, frank }) => {
+  test.setTimeout(150_000);
+  await admin.from("creatives").update({ format: "meta_feed", formats: ["meta_feed"], stage: 4 }).eq("id", frank.creativeId);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await expect(async () => {
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByRole("tab", { name: "Brief" }).click({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+
+  // 3 and 5 to start; 5 and 2 chosen, saved at once.
+  await expect(page.locator("#nbCaptions")).toHaveValue("3");
+  await expect(page.locator("#nbHeadlines")).toHaveValue("5");
+  await expect(page.locator("#nbCaptions option")).toHaveCount(10);
+  await page.locator("#nbCaptions").selectOption("5");
+  await page.locator("#nbHeadlines").selectOption("2");
+  await expect
+    .poll(async () => (await admin.from("creatives").select("caption_count, headline_count").eq("id", frank.creativeId).single()).data)
+    .toEqual({ caption_count: 5, headline_count: 2 });
+
+  // Content: Caption A–E (each a box for paragraphs) and Headline A–B.
+  await page.getByRole("tab", { name: "Content" }).click();
+  await expect(page.locator(".modal [data-copy-field] > label")).toHaveText([
+    "Caption A", "Caption B", "Caption C", "Caption D", "Caption E", "Headline A", "Headline B", "Description", "Call to Action",
+  ]);
+  await expect(page.locator('.modal [data-copy-field="primary_e"] textarea')).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Written: a Paid Campaign's table adds Caption D and E after Caption C;
+  // Headline C–E read as a dash on this ad.
+  await seedCopy(frank.creativeId, frank.staffEmail, { primary: "Cap A", primary_d: "Cap D words", primary_e: "Cap E words", headline: "Head A", headline_b: "Head B", headline_c: "Old C" });
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  await page.waitForSelector(".clients, .empty");
+  await page.click('button:has-text("New Project")');
+  await page.click('.kopt:has-text("Content Planner")');
+  await page.fill("#newName", "Counted Variants");
+  await page.locator("#newType").selectOption({ label: "Paid Campaign" });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.waitForURL(/\/projects\/.+/);
+  const projectId = page.url().match(/projects\/([^/?]+)/)![1];
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const { data: ad } = await admin
+    .from("creatives")
+    .insert({ project_id: projectId, name: "Counted ad", format: "meta_feed", formats: ["meta_feed"], stage: 2, scheduled_at: new Date().toISOString(), created_by: staffId, caption_count: 5, headline_count: 2 })
+    .select("id")
+    .single();
+  await seedCopy(ad!.id, frank.staffEmail, { primary: "Cap A", primary_d: "Cap D words", primary_e: "Cap E words", headline: "Head A", headline_b: "Head B", headline_c: "Old C" });
+  await page.reload();
+  const heads = page.locator(".tbl thead th[data-col-key]");
+  await expect(heads.first()).toBeVisible({ timeout: 20_000 });
+  const keys = await heads.evaluateAll((ths) => ths.map((t) => t.getAttribute("data-col-key")));
+  const at = (k: string) => keys.indexOf(k);
+  expect(at("captionD")).toBe(at("captionC") + 1);
+  expect(at("captionE")).toBe(at("captionD") + 1);
+  expect(at("captionF")).toBe(-1);
+  expect(at("headlineF")).toBe(-1);
+  const cell = (k: string) => page.locator("tr[data-row]", { hasText: "Counted ad" }).locator("td").nth(at(k) + 1);
+  await expect(cell("captionE")).toContainText("Cap E words");
+  await expect(cell("headlineC")).not.toContainText("Old C");
+
+  // A review link: Caption A, D and E (the written ones), Headline A and B.
+  const token = await frank.createSharedLink();
+  await page.goto(`${APP_URL}/review/${token}`);
+  await page.getByRole("button", { name: "Versions" }).click({ timeout: 20_000 });
+  const menu = page.getByRole("dialog", { name: "Versions" });
+  await expect(menu.locator("#vCaption option")).toHaveText(["A", "D", "E"]);
+  await expect(menu.locator("#vHeadline option")).toHaveText(["A", "B"]);
+  await menu.locator("#vCaption").selectOption({ label: "E" });
+  await expect(page.locator(".phoneframe")).toContainText("Cap E words");
 });

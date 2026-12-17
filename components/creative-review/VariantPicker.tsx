@@ -1,16 +1,19 @@
 "use client";
 
-import { CAPTION_VARIANTS, HEADLINE_VARIANTS, hasCopyVariants } from "@/lib/formats";
+import { CAPTION_VARIANTS, DEFAULT_VARIANT_COUNTS, HEADLINE_VARIANTS, VARIANT_LETTERS, hasCopyVariants, type VariantCounts } from "@/lib/formats";
 
 // A Meta ad's caption and headline variants in the phone (decided directly,
-// 11 Dec 2026): A to start, and pickers under the phone to show another.
-// Only the variants written are offered, and only once there's more than
-// A to pick from.
+// 11 Dec 2026): A to start, another picked in Versions, on the post's page
+// and on a review link (direct instruction, 17 Dec 2026).
+// Only the variants written are offered, up to as many as the ad's Brief
+// asks for (phase224), and only once there's more than A to pick from.
 
-const LETTERS = ["A", "B", "C", "D", "E"];
+const LETTERS = VARIANT_LETTERS;
 
-// Its height, kept free under the phone (PhoneFrame's reserve).
-export const VARIANT_PICKER_H = 76;
+// The variant keys an ad has: as many as its counts.
+function keysFor(counts: VariantCounts) {
+  return { captions: CAPTION_VARIANTS.slice(0, counts.captions), headlines: HEADLINE_VARIANTS.slice(0, counts.headlines) };
+}
 
 // The fields to draw, the variants picked standing in for the Primary
 // Text and Headline (A). One picked since emptied falls back to A.
@@ -18,9 +21,12 @@ export function variantFields(
   fields: Record<string, string> | null | undefined,
   caption: string,
   headline: string,
+  counts: VariantCounts = DEFAULT_VARIANT_COUNTS,
 ): Record<string, string> | null | undefined {
   if (!fields) return fields;
-  const has = (k: string) => !!fields[k]?.trim();
+  const keys = keysFor(counts);
+  // One picked past the ad's counts (lowered since) is A.
+  const has = (k: string) => (keys.captions.includes(k) || keys.headlines.includes(k)) && !!fields[k]?.trim();
   return {
     ...fields,
     primary: has(caption) ? fields[caption] : (fields.primary ?? ""),
@@ -29,70 +35,50 @@ export function variantFields(
 }
 
 // Whether there's a choice to offer for this post.
-export function hasVariantChoice(fields: Record<string, string> | null | undefined, formats: string[]): boolean {
+export function hasVariantChoice(
+  fields: Record<string, string> | null | undefined,
+  formats: string[],
+  counts: VariantCounts = DEFAULT_VARIANT_COUNTS,
+): boolean {
   if (!fields || !hasCopyVariants(formats)) return false;
-  return [...CAPTION_VARIANTS.slice(1), ...HEADLINE_VARIANTS.slice(1)].some((k) => !!fields[k]?.trim());
-}
-
-export function VariantPicker({
-  fields,
-  formats,
-  caption,
-  headline,
-  onCaption,
-  onHeadline,
-}: {
-  fields: Record<string, string> | null | undefined;
-  formats: string[];
-  caption: string;
-  headline: string;
-  onCaption: (key: string) => void;
-  onHeadline: (key: string) => void;
-}) {
-  if (!hasVariantChoice(fields, formats)) return null;
-  const row = (name: string, keys: readonly string[], picked: string, onPick: (key: string) => void) => {
-    // A always, then each variant written.
-    const offered = keys.filter((k, i) => i === 0 || !!fields?.[k]?.trim());
-    if (offered.length < 2) return null;
-    const shown = offered.includes(picked) ? picked : keys[0];
-    return (
-      <div className="vpick-row" role="group" aria-label={`${name} shown`}>
-        <span className="vpick-l">{name}</span>
-        {offered.map((k) => (
-          <button key={k} type="button" className="chip" aria-pressed={k === shown} aria-label={`${name} ${LETTERS[keys.indexOf(k)]}`} onClick={() => onPick(k)}>
-            {LETTERS[keys.indexOf(k)]}
-          </button>
-        ))}
-      </div>
-    );
-  };
-  return (
-    <div className="vpick">
-      {row("Caption", CAPTION_VARIANTS, caption, onCaption)}
-      {row("Headline", HEADLINE_VARIANTS, headline, onHeadline)}
-    </div>
-  );
+  const { captions, headlines } = keysFor(counts);
+  return [...captions.slice(1), ...headlines.slice(1)].some((k) => !!fields[k]?.trim());
 }
 
 // The same choice as rows of the post page's Versions menu (direct
 // instruction, 11 Dec 2026), after its Copy: Caption and Headline, each a
 // dropdown of A and the variants written.
+// A video filling the phone goes back to its own size when another
+// caption or headline is picked, so the words picked show (direct
+// instruction, 17 Dec 2026). Heard by VideoPlayer.
+export const COLLAPSE_VIDEO_EVENT = "frank-collapse-video";
+function collapseVideos() {
+  window.dispatchEvent(new Event(COLLAPSE_VIDEO_EVENT));
+}
+
 export function VariantSelects({
   fields,
   formats,
+  counts = DEFAULT_VARIANT_COUNTS,
   caption,
   headline,
   onCaption,
   onHeadline,
+  separator = true,
 }: {
   fields: Record<string, string> | null | undefined;
   formats: string[];
+  counts?: VariantCounts;
   caption: string;
   headline: string;
   onCaption: (key: string) => void;
   onHeadline: (key: string) => void;
+  // The line above them, after the post page's own versions; none where
+  // they're all the menu has (a review link).
+  separator?: boolean;
 }) {
-  if (!hasVariantChoice(fields, formats)) return null;
+  if (!hasVariantChoice(fields, formats, counts)) return null;
+  const keys = keysFor(counts);
   const row = (id: string, name: string, keys: readonly string[], picked: string, onPick: (key: string) => void) => {
     const offered = keys.filter((k, i) => i === 0 || !!fields?.[k]?.trim());
     if (offered.length < 2) return null;
@@ -100,7 +86,14 @@ export function VariantSelects({
     return (
       <div className="vsel">
         <label htmlFor={id}>{name}</label>
-        <select id={id} value={shown} onChange={(e) => onPick(e.target.value)}>
+        <select
+          id={id}
+          value={shown}
+          onChange={(e) => {
+            onPick(e.target.value);
+            collapseVideos();
+          }}
+        >
           {offered.map((k) => (
             <option key={k} value={k}>
               {LETTERS[keys.indexOf(k)]}
@@ -110,14 +103,14 @@ export function VariantSelects({
       </div>
     );
   };
-  const caption_ = row("vCaption", "Caption", CAPTION_VARIANTS, caption, onCaption);
-  const headline_ = row("vHeadline", "Headline", HEADLINE_VARIANTS, headline, onHeadline);
+  const caption_ = row("vCaption", "Caption", keys.captions, caption, onCaption);
+  const headline_ = row("vHeadline", "Headline", keys.headlines, headline, onHeadline);
   if (!caption_ && !headline_) return null;
   return (
     <>
       {/* A thin line between the saved versions above and the variants
           (direct instruction, 11 Dec 2026). */}
-      <div className="vmenu-sep" role="separator" />
+      {separator && <div className="vmenu-sep" role="separator" />}
       {caption_}
       {headline_}
     </>

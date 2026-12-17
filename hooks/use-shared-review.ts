@@ -14,6 +14,9 @@ export interface SharedCreative {
   // A carousel's slides, signed, in order — empty for a single image.
   slides: { position: number; signed_url: string | null; mime_type: string; filename: string }[];
   slide_count: number | null; // carousels only
+  // A Meta ad's numbers of captions and headlines (phase224).
+  caption_count?: number;
+  headline_count?: number;
   // When its artwork was removed after going live (phase60).
   artwork_removed_at: string | null;
   stage: number;

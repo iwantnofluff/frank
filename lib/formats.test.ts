@@ -251,7 +251,15 @@ test("a Meta ad's caption and headline variants: A is its Primary Text and Headl
   assert.equal(hasCopyVariants(["meta_feed"]), true);
   assert.equal(hasCopyVariants(["meta_story", "ig_feed"]), true);
   assert.equal(hasCopyVariants(["li_sponsored"]), false);
-  assert.deepEqual(copyFieldsFor(["meta_story"]), [...CAPTION_VARIANTS, ...HEADLINE_VARIANTS, "cta"]);
+  // 3 captions and 5 headlines unless the ad asks for others (phase224).
+  assert.deepEqual(copyFieldsFor(["meta_story"]), [...CAPTION_VARIANTS.slice(0, 3), ...HEADLINE_VARIANTS.slice(0, 5), "cta"]);
+  assert.deepEqual(copyFieldsFor(["meta_story"], { captions: 1, headlines: 7 }), ["primary", ...HEADLINE_VARIANTS.slice(0, 7), "cta"]);
+  assert.deepEqual(copyFieldsFor(["meta_feed"], { captions: 10, headlines: 10 }).filter((k) => k.startsWith("primary")).at(-1), "primary_j");
+  assert.equal(copyFieldLabel("primary_j", ["meta_feed"]), "Caption J");
+  assert.equal(copyFieldLabel("headline_f", ["meta_feed"]), "Headline F");
+  // A summary shows every one written unless told the ad's counts.
+  assert.deepEqual(copySummaryParts({ primary: "A", primary_e: "E" }, ["meta_feed"]).others.map((o) => o.label), ["Primary Text", "Caption E"]);
+  assert.deepEqual(copySummaryParts({ primary: "A", primary_e: "E" }, ["meta_feed"], { captions: 2, headlines: 1 }).others.map((o) => o.label), ["Primary Text"]);
   assert.equal(copyFieldLabel("primary", ["meta_feed"]), "Caption A");
   assert.equal(copyFieldLabel("primary_c", ["meta_feed"]), "Caption C");
   assert.equal(copyFieldLabel("headline", ["meta_carousel"]), "Headline A");

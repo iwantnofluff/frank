@@ -22,7 +22,7 @@ import { PostChangedError, useUpdateBrief, type BriefFields } from "@/hooks/use-
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { useProjectTeam } from "@/hooks/use-project-team";
 import { useProjectRoleParts, useProjectRoles } from "@/hooks/use-project-roles";
-import { useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
+import { useSetCreativeLanguage, useSetCreativeVariantCounts } from "@/hooks/use-duplicate-creatives";
 import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
@@ -59,6 +59,12 @@ import {
   copyFieldLabel,
   copyVariantsNote,
   hasCopyVariants,
+  variantCountsOf,
+  CAPTION_VARIANTS,
+  DEFAULT_VARIANT_COUNTS,
+  MAX_VARIANTS,
+  VARIANT_LETTERS,
+  type VariantCounts,
   hasVideoFormat,
   storedSlideCount,
   wordsOnly,
@@ -179,7 +185,7 @@ const FOCUS: Record<Exclude<FocusTarget, `cx:${string}` | `copy:${string}`>, { t
 // split the prototype's own capField rendering makes (frank-prototype.html).
 const EMPTY_NOTES: DesignerNotes = { overall: "", slides: [] };
 
-const LONG_COPY_FIELDS = new Set(["caption", "description", "body", "notes", "primary", "primary_b", "primary_c", "bullets"]);
+const LONG_COPY_FIELDS = new Set(["caption", "description", "body", "notes", "bullets", ...CAPTION_VARIANTS]);
 
 // Saving used to insert a new copy_versions row unconditionally, even when
 // nothing about the fields had actually changed (e.g. opening the modal and
@@ -1286,6 +1292,7 @@ export function CreativeModal(props: CreativeModalProps) {
   const clientId = isCreate ? props.clientId : props.creative.projects?.client_id;
   const projectId = isCreate ? props.projectId : props.creative.project_id;
   const setLanguage = useSetCreativeLanguage(projectId);
+  const setVariantCounts = useSetCreativeVariantCounts(projectId);
 
   const { data: teamMembers } = useTeamMembers(agency?.agencyId);
   const { data: customColumns } = useCustomColumns(projectId);
@@ -1355,6 +1362,12 @@ export function CreativeModal(props: CreativeModalProps) {
   // Its language (phase187, decided directly: under Team). A post's saves
   // as it's picked, as the table's does; a new one's with the post.
   const [language, setLanguageState] = useState<string | null>(isCreate ? null : (props.creative.language ?? null));
+  // A Meta ad's numbers of captions and headlines (phase224, decided
+  // directly, 17 Dec 2026): chosen in its Brief, the Content tab asking for
+  // that many.
+  const [variantCounts, setVariantCountsState] = useState<VariantCounts>(
+    isCreate ? DEFAULT_VARIANT_COUNTS : variantCountsOf(props.creative),
+  );
   // Filled in by Frank from the copy (phase188) while the window's open:
   // shown here too, as the post's own changes. Set while rendering, React's
   // way to follow a prop.
@@ -1660,6 +1673,8 @@ export function CreativeModal(props: CreativeModalProps) {
         formats,
         teamUserIds,
         language,
+        captionCount: variantCounts.captions,
+        headlineCount: variantCounts.headlines,
         concept,
         referenceUrls: tidyReferences(referenceUrls),
         slideCount,
@@ -2336,8 +2351,8 @@ export function CreativeModal(props: CreativeModalProps) {
   // caption/alt, so a post that's both gets all six, each once. Several
   // formats (Instagram Story, Packaging, ...) need none at all.
   const copyFieldSpecs: CopyFieldSpec[] = useMemo(
-    () => copyFieldsFor(formats).map((key) => ({ key, label: copyFieldLabel(key, formats) })),
-    [formats],
+    () => copyFieldsFor(formats, variantCounts).map((key) => ({ key, label: copyFieldLabel(key, formats) })),
+    [formats, variantCounts],
   );
 
   // No mode selector — Creative and Copy are always both shown, each its
@@ -2967,6 +2982,46 @@ export function CreativeModal(props: CreativeModalProps) {
             </select>
             {setLanguage.error && <p className="autherr">{errorMessage(setLanguage.error, "Couldn't save the language")}</p>}
           </div>
+
+          {/* How many captions and headlines this ad needs (phase224,
+              decided directly, 17 Dec 2026): the Content tab asks for that
+              many, Caption A, B… and Headline A, B…. */}
+          {hasCopyVariants(formats) && (
+            <div className="frow">
+              {(
+                [
+                  ["nbCaptions", "Captions", "captions"],
+                  ["nbHeadlines", "Headlines", "headlines"],
+                ] as const
+              ).map(([id, label, which]) => (
+                <div className="field" key={id}>
+                  <label htmlFor={id}>{label}</label>
+                  <select
+                    id={id}
+                    className="bin one"
+                    value={variantCounts[which]}
+                    disabled={setVariantCounts.isPending}
+                    onChange={(e) => {
+                      const next = { ...variantCounts, [which]: Number(e.target.value) };
+                      setVariantCountsState(next);
+                      // A post already made: saved now. A new one: with it.
+                      if (creativeId) setVariantCounts.mutate({ creativeId, ...next });
+                    }}
+                  >
+                    {Array.from({ length: MAX_VARIANTS }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>
+                        {n} ({VARIANT_LETTERS[0]}
+                        {n > 1 ? ` to ${VARIANT_LETTERS[n - 1]}` : ""})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
+          {hasCopyVariants(formats) && setVariantCounts.error && (
+            <p className="autherr">{errorMessage(setVariantCounts.error, "Couldn't save how many captions and headlines")}</p>
+          )}
 
           <div className="msection-h">Concept</div>
           <p className="msection-d">What is being made and why, and what it&rsquo;s modelled on: the brief the Content tab drafts against.</p>

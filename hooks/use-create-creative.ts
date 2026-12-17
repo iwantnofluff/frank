@@ -29,6 +29,10 @@ export interface CreateCreativeInput {
   publishOn?: string | null;
   // Its language (phase187), none until picked.
   language?: string | null;
+  // A Meta ad's numbers of captions and headlines (phase224); the
+  // database's 3 and 5 unless given.
+  captionCount?: number;
+  headlineCount?: number;
   // Typed straight into a new row of the table (direct instruction): a
   // video's VO, Text on Image, and copy fields, saved as its first copy
   // version. The New Post window adds these on its Content tab instead.
@@ -87,6 +91,8 @@ export function useCreateCreative(projectId: string) {
           due_on: input.dueOn,
           publish_on: input.publishOn ?? null,
           language: input.language ?? null,
+          ...(input.captionCount ? { caption_count: input.captionCount } : {}),
+          ...(input.headlineCount ? { headline_count: input.headlineCount } : {}),
           position,
           cx: input.cx,
           ...(input.voiceover?.trim() ? { voiceover: input.voiceover.trim() } : {}),

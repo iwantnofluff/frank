@@ -10004,6 +10004,11 @@ a.inlink {
   min-height: 0;
   padding: 16px 20px 0;
 }
+/* Versions at the bar's right (direct instruction, 17 Dec 2026), as on
+   the post's page. */
+.dk-versions {
+  margin-left: auto;
+}
 .dk-bar {
   flex-shrink: 0;
   display: flex;
@@ -11764,32 +11769,6 @@ body.qcomment .m-bar .rv-account {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-/* A Meta ad's caption and headline variants, picked under the phone
-   (VariantPicker, decided directly 11 Dec 2026): a row each, centred, its
-   name then a chip per variant written. */
-.vpick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-}
-.vpick-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.vpick-l {
-  min-width: 62px;
-  font-size: 12.7px;
-  color: var(--muted);
-  text-align: right;
-  margin-right: 4px;
-}
-.vpick .chip {
-  min-width: 30px;
-  justify-content: center;
 }
 /* Play or Pause in the middle of the video (VideoPlayer, direct
    instruction, 10 Dec 2026): five times the bar's old 16px icon, on hover.
@@ -14533,6 +14512,17 @@ button.feedgrid-live {
 .m-top .m-cmts {
   display: block;
   margin-top: 6px;
+}
+/* With Versions (an ad's captions and headlines), beside the count. */
+.m-top .m-cmts:has(.vmenu) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* Its Versions open over the post (direct instruction, 17 Dec 2026): the
+   header lifted above the post's own sticky row while the menu's open. */
+.m-top:has(.vmenu-pop) {
+  z-index: 90;
 }
 .m-top .rv-help {
   width: 28px;

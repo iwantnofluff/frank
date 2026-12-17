@@ -9,9 +9,12 @@ import { useReviewViewer } from "@/hooks/use-review-viewer";
 import { LinkCommentHead } from "./LinkCommentHead";
 import { TeamComments, useTeamMarks, useTeamOnPost } from "./TeamComments";
 import { CommentCountJump, CommentJump, useSwipe } from "./mobile-gestures";
-import { copySummaryParts, postFormats } from "@/lib/formats";
+import { copySummaryParts, postFormats, variantCountsOf } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
+import { VariantSelects, hasVariantChoice, variantFields } from "@/components/creative-review/VariantPicker";
+import { VersionsMenu } from "@/components/creative-review/VersionsMenu";
+import { useState } from "react";
 import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { QuickCommentBar, QuickCommentContext } from "./QuickComment";
 import { ReviewBrief } from "./ReviewBrief";
@@ -37,6 +40,11 @@ export function MobileReview({
   shown: boolean; // the layout on screen (phone or desktop)
 }) {
   const { creatives, active, activeIndex, goTo } = controller;
+  // A Meta ad's caption and headline shown (Versions), as on a
+  // computer (reported directly, 17 Dec 2026: a phone only ever showed A).
+  const [captionVariant, setCaptionVariant] = useState("primary");
+  const [headlineVariant, setHeadlineVariant] = useState("headline");
+  const variantFormats = [controller.shownFormat].filter(Boolean) as string[];
   // Signed in, and on the workspace's team: the post's name links into Frank.
   const { data: viewer } = useReviewViewer();
   const team = useTeamOnPost(active?.id);
@@ -143,6 +151,29 @@ export function MobileReview({
                   {controller.view === "post" && (
                     <span className="m-cmts">
                       <CommentCountJump count={active.comments.length} scope="review" />
+                      {/* Versions, as on the post's page (direct instruction,
+                          17 Dec 2026): an ad's captions and headlines. */}
+                      {hasVariantChoice(active.copy?.fields, variantFormats, variantCountsOf(active)) && (
+                        <VersionsMenu
+                          old={captionVariant !== "primary" || headlineVariant !== "headline"}
+                          flashAt={null}
+                          onReset={() => {
+                            setCaptionVariant("primary");
+                            setHeadlineVariant("headline");
+                          }}
+                        >
+                          <VariantSelects
+                            separator={false}
+                            fields={active.copy?.fields}
+                            formats={variantFormats}
+                            counts={variantCountsOf(active)}
+                            caption={captionVariant}
+                            headline={headlineVariant}
+                            onCaption={setCaptionVariant}
+                            onHeadline={setHeadlineVariant}
+                          />
+                        </VersionsMenu>
+                      )}
                     </span>
                   )}
                 </>
@@ -232,7 +263,7 @@ export function MobileReview({
                   avatarUrl={clientLogoUrl}
                   instagram={igProfile}
                   media={<ReviewMedia active={active} controller={controller} shown={shown} canPlace marks={teamMarks} />}
-                  fields={active.copy?.fields}
+                  fields={variantFields(active.copy?.fields, captionVariant, headlineVariant, variantCountsOf(active))}
                   commentButton={<CommentJump variant="mobile" />}
                   fallback={
                     // No main text: the post's other copy (a listing's Title,

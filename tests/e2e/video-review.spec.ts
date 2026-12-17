@@ -655,3 +655,24 @@ test("a Reel's timeline takes a click or a drag anywhere, and the pointer's labe
   expect(await layer(".scrollhint-tip")).toBeGreaterThan(await layer(".pexpand.on"));
   if (process.env.TMP_SHOT) await page.screenshot({ path: process.env.TMP_SHOT });
 });
+
+// Another caption or headline picked in Versions takes a video filling the
+// phone back to its own size, so the words picked show (direct
+// instruction, 17 Dec 2026), on a review link as on the post's page.
+test("picking another caption in Versions takes a full-size video back to its own size", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await seedReel(page, frank);
+  await admin.from("creatives").update({ format: "meta_story", formats: ["meta_story"], stage: 4 }).eq("id", frank.creativeId);
+  const { data: staffUser } = await admin.from("users").select("id").eq("email", frank.staffEmail).single();
+  await admin
+    .from("copy_versions")
+    .insert({ creative_id: frank.creativeId, version_no: 1, source: "in_app_edit", created_by: staffUser!.id, fields: { primary: "Caption A words", primary_b: "Caption B words", headline: "Head A" } });
+  const token = await frank.createSharedLink();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/review/${token}`);
+  await expect(page.locator(".vplayer.full")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Versions" }).click();
+  await page.getByRole("dialog", { name: "Versions" }).locator("#vCaption").selectOption({ label: "B" });
+  await expect(page.locator(".vplayer.full")).toHaveCount(0);
+  await expect(page.locator(".phoneframe")).toContainText("Caption B words");
+});
