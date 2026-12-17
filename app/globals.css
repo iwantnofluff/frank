@@ -7116,6 +7116,18 @@ select.sort:hover {
 .reply + .reply {
   border-top: 1px solid var(--line);
 }
+/* More than one reply: "N more replies" above the latest, opening the
+   rest (direct instruction, 17 Dec 2026). */
+.more-replies {
+  display: block;
+  padding: 9px 0 1px;
+  font-size: 11.7px;
+  font-weight: 600;
+  color: var(--action);
+}
+.more-replies:hover {
+  text-decoration: underline;
+}
 .reply .who {
   flex: none;
 }

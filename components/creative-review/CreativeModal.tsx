@@ -61,7 +61,7 @@ import {
   hasCopyVariants,
   variantCountsOf,
   CAPTION_VARIANTS,
-  DEFAULT_VARIANT_COUNTS,
+  NEW_POST_VARIANT_COUNTS,
   MAX_VARIANTS,
   VARIANT_LETTERS,
   type VariantCounts,
@@ -1366,7 +1366,7 @@ export function CreativeModal(props: CreativeModalProps) {
   // directly, 17 Dec 2026): chosen in its Brief, the Content tab asking for
   // that many.
   const [variantCounts, setVariantCountsState] = useState<VariantCounts>(
-    isCreate ? DEFAULT_VARIANT_COUNTS : variantCountsOf(props.creative),
+    isCreate ? NEW_POST_VARIANT_COUNTS : variantCountsOf(props.creative),
   );
   // Filled in by Frank from the copy (phase188) while the window's open:
   // shown here too, as the post's own changes. Set while rendering, React's
@@ -1549,6 +1549,12 @@ export function CreativeModal(props: CreativeModalProps) {
   // Dec 2026), any not in it after, as made.
   const projectType = projectTypes?.find((t) => t.delivery === delivery && t.name === projectRow?.type);
   const tableOrder = projectRow?.default_column_order ?? [];
+  // How many captions and headlines (phase224): for a Meta ad, and from
+  // the start in a planner with Caption and Headline columns (a Paid
+  // Campaign's), before a format's picked (reported directly, 17 Dec 2026:
+  // a new ad had none).
+  const variantCountsShown =
+    hasCopyVariants(formats) || (formats.length === 0 && tableOrder.some((k) => k === "captionA" || k === "headlineA"));
   const at = (id: string) => {
     const i = tableOrder.indexOf(`cx:${id}`);
     return i < 0 ? Number.MAX_SAFE_INTEGER : i;
@@ -2986,7 +2992,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {/* How many captions and headlines this ad needs (phase224,
               decided directly, 17 Dec 2026): the Content tab asks for that
               many, Caption A, B… and Headline A, B…. */}
-          {hasCopyVariants(formats) && (
+          {variantCountsShown && (
             <div className="frow">
               {(
                 [
@@ -3019,7 +3025,7 @@ export function CreativeModal(props: CreativeModalProps) {
               ))}
             </div>
           )}
-          {hasCopyVariants(formats) && setVariantCounts.error && (
+          {variantCountsShown && setVariantCounts.error && (
             <p className="autherr">{errorMessage(setVariantCounts.error, "Couldn't save how many captions and headlines")}</p>
           )}
 

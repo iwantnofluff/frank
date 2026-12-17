@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.44",
+    date: "2026-12-17",
+    title: "Tidier threads, simpler new ads",
+    changes: [
+      "A new ad starts with one caption and one headline, chosen in its Brief from the start. Add more as you need them.",
+      "A duplicated post keeps its number of captions and headlines.",
+      "A comment with several replies shows the latest, with the rest behind \"more replies\".",
+    ],
+  },
+  {
     version: "1.168.43",
     date: "2026-12-17",
     title: "Comment on an ad's words",

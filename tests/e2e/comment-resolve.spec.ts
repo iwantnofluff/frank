@@ -115,3 +115,35 @@ test("a reply's box closes with Cancel or Escape, nothing sent", async ({ page, 
   await expect(card.locator(".replybox")).toHaveCount(0);
   await expect(card.locator(".reply")).toHaveCount(0);
 });
+
+// More than one reply: the latest shown, the rest behind "N more replies"
+// (direct instruction, 17 Dec 2026); one reply, as it was.
+test("a thread's earlier replies fold behind 'more replies'", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const { createClient } = await import("@supabase/supabase-js");
+  const staff = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await staff.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const me = (await staff.auth.getUser()).data.user!.id;
+  const thread = async (body: string, replies: string[]) => {
+    const { data: c } = await staff.from("comments").insert({ creative_id: frank.creativeId, author_id: me, body, visibility: "public" }).select("id").single();
+    for (const r of replies) await staff.from("comments").insert({ creative_id: frank.creativeId, author_id: me, parent_id: c!.id, body: r, visibility: "public" });
+  };
+  await thread("A busy thread", ["First reply", "Second reply", "Third reply"]);
+  await thread("A quiet thread", ["Only reply"]);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/creatives/${frank.creativeId}`);
+
+  const busy = page.locator(".cmt", { hasText: "A busy thread" });
+  await expect(busy.locator(".reply")).toHaveText([/Third reply/], { timeout: 20_000 });
+  const more = busy.getByRole("button", { name: "2 more replies" });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(busy.locator(".reply")).toHaveText([/First reply/, /Second reply/, /Third reply/]);
+  await busy.getByRole("button", { name: "Hide earlier replies" }).click();
+  await expect(busy.locator(".reply")).toHaveCount(1);
+
+  const quiet = page.locator(".cmt", { hasText: "A quiet thread" });
+  await expect(quiet.locator(".reply")).toHaveText([/Only reply/]);
+  await expect(quiet.locator(".more-replies")).toHaveCount(0);
+});

@@ -542,6 +542,10 @@ function CommentCard({
   onReact: (commentId: string, kind: ReactionKind) => void;
 }) {
   const [replying, setReplying] = useState(false);
+  // More than one reply: the latest shown, the rest behind "N more
+  // replies" (direct instruction, 17 Dec 2026).
+  const [allReplies, setAllReplies] = useState(false);
+  const hiddenReplies = allReplies ? 0 : Math.max(0, replies.length - 1);
   // Which of the thread's comments (it, or a reply) is being edited.
   const [editingId, setEditingId] = useState<string | null>(null);
   const who = shownAs(thread, fromName);
@@ -660,7 +664,20 @@ function CommentCard({
 
       {replies.length > 0 && (
         <div className="replies">
-          {replies.map((r) => {
+          {replies.length > 1 && (
+            <button
+              type="button"
+              className="more-replies"
+              aria-expanded={allReplies}
+              onClick={(e) => {
+                e.stopPropagation();
+                setAllReplies(!allReplies);
+              }}
+            >
+              {allReplies ? "Hide earlier replies" : `${hiddenReplies} more ${hiddenReplies === 1 ? "reply" : "replies"}`}
+            </button>
+          )}
+          {replies.slice(hiddenReplies).map((r) => {
             const replyWho = shownAs(r, fromName);
             const replyAuthor = replyWho.name;
             return (

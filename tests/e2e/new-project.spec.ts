@@ -278,7 +278,9 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   await expect(page.locator(".modal")).not.toContainText("Project Fields");
   await page.getByRole("tab", { name: "Content" }).click();
   await expect(page.locator(".modal .msection-h", { hasText: "Copy" })).toBeVisible();
-  await expect(page.locator('.modal [data-copy-field="primary_b"] > label')).toHaveText("Caption B");
+  // One caption and one headline to start (phase226).
+  await expect(page.locator('.modal [data-copy-field="primary"] > label')).toHaveText("Caption A");
+  await expect(page.locator('.modal [data-copy-field="primary_b"]')).toHaveCount(0);
   // Its posts are offered ad formats alone (decided directly, 11 Dec 2026).
   await page.getByRole("tab", { name: "Brief" }).click();
   await page.click("#nbFmt");

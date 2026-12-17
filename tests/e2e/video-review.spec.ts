@@ -662,7 +662,7 @@ test("a Reel's timeline takes a click or a drag anywhere, and the pointer's labe
 test("picking another caption in Versions takes a full-size video back to its own size", async ({ page, frank }) => {
   test.setTimeout(90_000);
   await seedReel(page, frank);
-  await admin.from("creatives").update({ format: "meta_feed", formats: ["meta_feed"], stage: 4 }).eq("id", frank.creativeId);
+  await admin.from("creatives").update({ format: "meta_feed", formats: ["meta_feed"], stage: 4, caption_count: 2, headline_count: 2 }).eq("id", frank.creativeId);
   const { data: staffUser } = await admin.from("users").select("id").eq("email", frank.staffEmail).single();
   await admin
     .from("copy_versions")

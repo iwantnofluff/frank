@@ -42,6 +42,9 @@ export interface VariantCounts {
   headlines: number;
 }
 export const DEFAULT_VARIANT_COUNTS: VariantCounts = { captions: 3, headlines: 5 };
+// A new ad's, from 17 Dec 2026 (phase226, decided directly): one of each,
+// more added in its Brief. Posts made before keep theirs.
+export const NEW_POST_VARIANT_COUNTS: VariantCounts = { captions: 1, headlines: 1 };
 export const MAX_VARIANTS = VARIANT_LETTERS.length;
 const ALL_VARIANTS: VariantCounts = { captions: MAX_VARIANTS, headlines: MAX_VARIANTS };
 // A post's own, from its row (caption_count, headline_count).

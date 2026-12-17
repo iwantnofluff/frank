@@ -8058,6 +8058,26 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Earlier replies fold behind "more replies" (1.168.44)
+
+Asked directly: a comment with more than one reply shows only its latest, with "2 more replies" (or "1 more reply") above it, in Frank's blue, opening the rest in order. Once open, "Hide earlier replies" folds them again. A comment with one reply is as it was. Each thread keeps its own choice while the page is open. The latest is the one shown, as that's where the thread is now, and a new reply becomes it.
+
+**Verified**: `comment-resolve`'s new test, with a three-reply thread and a one-reply thread:
+- The busy one shows only "Third reply", with "2 more replies" (not expanded).
+- Opening it shows all three in order, and Hide folds it back to one.
+- The quiet one has no button.
+- A screenshot of a folded Private thread looked right.
+- The comment, reply, delete, edit, mention, thumbs and for-client specs pass.
+
+## A new ad starts with one caption and one headline (1.168.44)
+
+Reported directly: creating a new ad, its Captions and Headlines weren't in the Brief. They showed only for a Meta ad format, and a new post has no format until one's picked, while its Content tab waits for the brief to be saved. Decided directly: a new ad starts with one caption and one headline, more added as needed.
+- **Shown from the start:** the Brief shows Captions and Headlines for a Meta ad, and from the start in a planner whose table has Caption and Headline columns (a Paid Campaign's), before a format is picked.
+- **One of each (`phase226_one_caption_headline`):** the columns' defaults are now 1 and 1, and the window starts a new post there (`NEW_POST_VARIANT_COUNTS`). Posts already made keep theirs, most at 3 and 5. In the table, a new ad reads a dash in Caption B–C and Headline B–E until it has more.
+- **Duplicates:** `duplicate_creatives` now copies a post's numbers with the rest of its brief, which it didn't since phase224.
+
+**Verified**: `copy-variants`'s new test opens New Post in a Paid Campaign planner and sees Captions and Headlines at 1 before any format. It picks 2 captions and creates the post, saved as 2 and 1, and a duplicate made through the staff member's own session keeps 2 and 1. A screenshot of the new ad's Brief shows both at "1 (A)". The tests that described ads with several variants now set their numbers. `new-brief` and `new-project` expect a new ad's Caption A and Headline A, with no B. The variants, video, window–table, new brief, new project, platform, design check, duplicate and live date specs pass. `phase226` is applied to staging and the local test database, then on live before the push: both defaults read 1, and duplicating copies the numbers.
+
 ## Comment on an ad's caption and headline words (1.168.43)
 
 Reported directly: on an ad, the caption and headline couldn't be picked to comment on their words, as a post's caption can. Only a format whose text is a post's caption (`caption`) had the words highlighter. A Meta ad's text is its Caption A, B… and its headline sits in the bar under its artwork. Now, on the post's page:

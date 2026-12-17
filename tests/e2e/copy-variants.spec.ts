@@ -12,7 +12,10 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 });
 
 // Every field, as the fixture's own keeps the caption alone.
-async function seedCopy(creativeId: string, staffEmail: string, fields: Record<string, string>) {
+// Its copy, on an ad with Caption A–C and Headline A–E (phase224's 3 and
+// 5; a new ad has 1 and 1 since phase226), unless the test sets its own.
+async function seedCopy(creativeId: string, staffEmail: string, fields: Record<string, string>, counts = { caption_count: 3, headline_count: 5 }) {
+  await admin.from("creatives").update(counts).eq("id", creativeId);
   const staffId = (await admin.from("users").select("id").eq("email", staffEmail).single()).data!.id;
   const { error } = await admin.from("copy_versions").insert({ creative_id: creativeId, version_no: 1, source: "in_app_edit", created_by: staffId, fields });
   if (error) throw error;
@@ -105,7 +108,7 @@ test("a Paid Campaign's table has a column per variant, an empty one opening the
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const { data: post } = await admin
     .from("creatives")
-    .insert({ project_id: projectId, name: "Ad one", format: "meta_feed", formats: ["meta_feed"], stage: 2, scheduled_at: new Date().toISOString(), created_by: staffId })
+    .insert({ project_id: projectId, name: "Ad one", format: "meta_feed", formats: ["meta_feed"], stage: 2, scheduled_at: new Date().toISOString(), created_by: staffId, caption_count: 3, headline_count: 5 })
     .select("id")
     .single();
   await seedCopy(post!.id, frank.staffEmail, FIELDS);
@@ -161,9 +164,9 @@ test("an ad's Brief sets how many captions and headlines; the Content tab, table
     await page.getByRole("tab", { name: "Brief" }).click({ timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
 
-  // 3 and 5 to start; 5 and 2 chosen, saved at once.
-  await expect(page.locator("#nbCaptions")).toHaveValue("3");
-  await expect(page.locator("#nbHeadlines")).toHaveValue("5");
+  // 1 and 1 to start (phase226); 5 and 2 chosen, saved at once.
+  await expect(page.locator("#nbCaptions")).toHaveValue("1");
+  await expect(page.locator("#nbHeadlines")).toHaveValue("1");
   await expect(page.locator("#nbCaptions option")).toHaveCount(10);
   await page.locator("#nbCaptions").selectOption("5");
   await page.locator("#nbHeadlines").selectOption("2");
@@ -181,7 +184,7 @@ test("an ad's Brief sets how many captions and headlines; the Content tab, table
 
   // Written: a Paid Campaign's table adds Caption D and E after Caption C;
   // Headline C–E read as a dash on this ad.
-  await seedCopy(frank.creativeId, frank.staffEmail, { primary: "Cap A", primary_d: "Cap D words", primary_e: "Cap E words", headline: "Head A", headline_b: "Head B", headline_c: "Old C" });
+  await seedCopy(frank.creativeId, frank.staffEmail, { primary: "Cap A", primary_d: "Cap D words", primary_e: "Cap E words", headline: "Head A", headline_b: "Head B", headline_c: "Old C" }, { caption_count: 5, headline_count: 2 });
   await page.goto(`${APP_URL}/clients/${frank.clientId}`);
   await page.waitForSelector(".clients, .empty");
   await page.click('button:has-text("New Project")');
@@ -198,7 +201,7 @@ test("an ad's Brief sets how many captions and headlines; the Content tab, table
     .insert({ project_id: projectId, name: "Counted ad", format: "meta_feed", formats: ["meta_feed"], stage: 2, scheduled_at: new Date().toISOString(), created_by: staffId, caption_count: 5, headline_count: 2 })
     .select("id")
     .single();
-  await seedCopy(ad!.id, frank.staffEmail, { primary: "Cap A", primary_d: "Cap D words", primary_e: "Cap E words", headline: "Head A", headline_b: "Head B", headline_c: "Old C" });
+  await seedCopy(ad!.id, frank.staffEmail, { primary: "Cap A", primary_d: "Cap D words", primary_e: "Cap E words", headline: "Head A", headline_b: "Head B", headline_c: "Old C" }, { caption_count: 5, headline_count: 2 });
   await page.reload();
   const heads = page.locator(".tbl thead th[data-col-key]");
   await expect(heads.first()).toBeVisible({ timeout: 20_000 });
@@ -279,4 +282,42 @@ test("an ad's caption and headline words can be commented on, as the variant sho
   await page.keyboard.type("Shorter headline");
   await composer.getByRole("button", { name: "Post" }).click();
   await expect.poll(() => anchorOf("Shorter headline"), { timeout: 10_000 }).toMatchObject({ type: "highlight", field: "headline", quote: "Headline A" });
+});
+
+// A new ad in a Paid Campaign planner has its numbers from the start, one
+// of each (reported directly, 17 Dec 2026: they weren't there before a
+// format was picked; phase226), saved with it; a duplicate keeps them.
+test("a new ad starts with one caption and one headline, chosen before its format", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  await page.waitForSelector(".clients, .empty");
+  await page.click('button:has-text("New Project")');
+  await page.click('.kopt:has-text("Content Planner")');
+  await page.fill("#newName", "New Ads");
+  await page.locator("#newType").selectOption({ label: "Paid Campaign" });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.waitForURL(/\/projects\/.+/);
+  const projectId = page.url().match(/projects\/([^/?]+)/)![1];
+  await page.getByRole("button", { name: "New Post", exact: true }).first().click();
+  await expect(page.locator("#nbCaptions")).toHaveValue("1", { timeout: 15_000 });
+  await expect(page.locator("#nbHeadlines")).toHaveValue("1");
+  await page.locator("#nbCaptions").selectOption("2");
+  await page.fill("#nbName", "Counted from the start");
+  await page.getByRole("button", { name: "Create Post" }).click();
+  await expect
+    .poll(async () => (await admin.from("creatives").select("caption_count, headline_count").eq("project_id", projectId).eq("name", "Counted from the start").maybeSingle()).data)
+    .toEqual({ caption_count: 2, headline_count: 1 });
+
+  const { data: made } = await admin.from("creatives").select("id").eq("project_id", projectId).eq("name", "Counted from the start").single();
+  const staff = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await staff.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: copies, error } = await staff.rpc("duplicate_creatives", { p_creative_ids: [made!.id] });
+  expect(error).toBeNull();
+  expect((await admin.from("creatives").select("caption_count, headline_count").eq("id", (copies as string[])[0]).single()).data).toEqual({
+    caption_count: 2,
+    headline_count: 1,
+  });
 });

@@ -140,13 +140,12 @@ test("a post can have several formats, with all their copy fields, and closes wi
   // Every chosen format's copy fields, each once.
   await page.getByRole("tab", { name: "Content" }).click();
   const labels = page.locator(".mtabbody .field > label");
-  // A Meta ad's as its variants (decided directly, 11 Dec 2026).
-  for (const l of [
-    "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E",
-    "Description", "Call to Action", "Caption", "Alt Text",
-  ]) {
+  // A Meta ad's as its variants (decided directly, 11 Dec 2026): a new
+  // ad's one of each (phase226), more added in its Brief.
+  for (const l of ["Caption A", "Headline A", "Description", "Call to Action", "Caption", "Alt Text"]) {
     await expect(labels.filter({ hasText: new RegExp(`^${l}$`) })).toHaveCount(1);
   }
+  await expect(labels.filter({ hasText: /^(Caption B|Headline B)$/ })).toHaveCount(0);
 
   // Copy only, no artwork: saving the version and then Save and Close closes.
   await page.locator(".mtabbody .field > textarea.bin").first().fill("Copy with no creative yet.");
