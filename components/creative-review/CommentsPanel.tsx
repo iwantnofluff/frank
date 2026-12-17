@@ -139,6 +139,7 @@ function Composer({
   placeholder,
   autoFocus,
   submitLabel = "Post",
+  onCancel,
   moment = null,
   beside,
   team = [],
@@ -196,6 +197,9 @@ function Composer({
   placeholder: string;
   autoFocus?: boolean;
   submitLabel?: string;
+  // A reply's box: closed without replying (direct instruction, 16 Dec
+  // 2026), by Cancel beside Reply or Escape.
+  onCancel?: () => void;
 }) {
   const { text: body, box, matches, onChange, pick, mentionsIn, reset, closePicker } = useMentions(team);
   const [internal, setInternal] = useState(true);
@@ -311,7 +315,13 @@ function Composer({
         value={body}
         onChange={(e) => onChange(e.target.value, e.target.selectionStart)}
         onKeyDown={(e) => {
-          if (e.key === "Escape") closePicker();
+          if (e.key !== "Escape") return;
+          // A mention list open: that first; then a reply's box closes.
+          if (matches.length) closePicker();
+          else if (onCancel) {
+            e.stopPropagation();
+            onCancel();
+          }
         }}
         autoFocus={autoFocus}
       />
@@ -388,6 +398,11 @@ function Composer({
           >
             {submitting ? "Posting…" : submitLabel}
           </button>
+          {onCancel && (
+            <button type="button" className="btn sm" disabled={submitting} onClick={onCancel}>
+              Cancel
+            </button>
+          )}
           {typeof beside === "function"
             ? beside(clientName && forClient ? { source: source || null } : null, () => {
                 setInternal(true);
@@ -721,6 +736,7 @@ function CommentCard({
             showInternalToggle={isStaff}
             lockedPrivate={thread.visibility === "private" || undefined}
             submitLabel="Reply"
+            onCancel={() => setReplying(false)}
             tidyFor={isStaff ? creativeId : undefined}
             autoFocus
             team={team}

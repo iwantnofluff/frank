@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.39",
+    date: "2026-12-17",
+    title: "Cancel a reply",
+    changes: ["Changed your mind about replying? The reply box has Cancel, and Escape closes it too."],
+  },
+  {
     version: "1.168.38",
     date: "2026-12-16",
     title: "Softer comment edges",

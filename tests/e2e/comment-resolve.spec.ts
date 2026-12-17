@@ -91,3 +91,27 @@ test("a reply's Edit and Delete sit at its right, and go while its thread is res
   await card.getByRole("button", { name: "Reopen" }).click();
   await expect(acts.getByRole("button")).toHaveText(["Edit", "Delete"]);
 });
+
+// A reply's box closes without replying (direct instruction, 16 Dec 2026):
+// Cancel beside Reply, or Escape in it.
+test("a reply's box closes with Cancel or Escape, nothing sent", async ({ page, frank }) => {
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/creatives/${frank.creativeId}`);
+  await page.fill(".composer textarea", "A thread to not reply to");
+  await page.locator("aside.cmts > .composer").getByRole("button", { name: "Post" }).click();
+  const card = page.locator(".cmt", { hasText: "A thread to not reply to" });
+  await expect(card).not.toHaveClass(/pending/);
+
+  await card.getByRole("button", { name: "Reply" }).click();
+  await card.locator(".replybox textarea").fill("Never mind");
+  const box = card.locator(".replybox");
+  await expect(box.getByRole("button")).toContainText(["Reply", "Cancel"]);
+  await box.getByRole("button", { name: "Cancel" }).click();
+  await expect(box).toHaveCount(0);
+
+  await card.getByRole("button", { name: "Reply" }).click();
+  await card.locator(".replybox textarea").press("Escape");
+  await expect(card.locator(".replybox")).toHaveCount(0);
+  await expect(card.locator(".reply")).toHaveCount(0);
+});

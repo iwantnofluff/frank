@@ -8058,6 +8058,12 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Close a reply without replying (1.168.39)
+
+Reported directly: once a comment's Reply was opened there was no clear way to close it, short of pressing the comment's Reply again. Its box now has Cancel beside its own Reply, and Escape in the box closes it too (once any @mention list is closed). Whatever was typed is let go, as nothing was sent.
+
+**Verified**: `comment-resolve`'s new test opens a reply, types, and closes it with Cancel; opens it again and closes it with Escape; no reply is made. A screenshot of the open box, settled, shows Reply, Cancel and Speak on one line inside the card. The mention, delete and thumbs specs pass.
+
 ## Comments fade at the edges (1.168.38)
 
 Asked directly: the comments list fades at its top and bottom edges instead of cutting off there. The fade only shows where there's more to scroll to: none at the top until the list is scrolled down, and none at the bottom once it's scrolled to the end. A short list that doesn't scroll has none at all. A new `useScrollFade` (components/ui/scroll-fade.ts) marks the list as it scrolls, resizes and changes, and its CSS mask fades 36px at each marked edge. This covers the post's page and the team's comments on a review link.
