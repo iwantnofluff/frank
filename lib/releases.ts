@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.41",
+    date: "2026-12-17",
+    title: "See the copy you pick",
+    changes: ["Picking a caption or headline in Versions scrolls the phone to it, so you see the words straight away."],
+  },
+  {
     version: "1.168.40",
     date: "2026-12-17",
     title: "As many captions and headlines as you need",

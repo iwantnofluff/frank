@@ -662,11 +662,11 @@ test("a Reel's timeline takes a click or a drag anywhere, and the pointer's labe
 test("picking another caption in Versions takes a full-size video back to its own size", async ({ page, frank }) => {
   test.setTimeout(90_000);
   await seedReel(page, frank);
-  await admin.from("creatives").update({ format: "meta_story", formats: ["meta_story"], stage: 4 }).eq("id", frank.creativeId);
+  await admin.from("creatives").update({ format: "meta_feed", formats: ["meta_feed"], stage: 4 }).eq("id", frank.creativeId);
   const { data: staffUser } = await admin.from("users").select("id").eq("email", frank.staffEmail).single();
   await admin
     .from("copy_versions")
-    .insert({ creative_id: frank.creativeId, version_no: 1, source: "in_app_edit", created_by: staffUser!.id, fields: { primary: "Caption A words", primary_b: "Caption B words", headline: "Head A" } });
+    .insert({ creative_id: frank.creativeId, version_no: 1, source: "in_app_edit", created_by: staffUser!.id, fields: { primary: "Caption A words", primary_b: "Caption B words", headline: "Head A", headline_b: "Head B" } });
   const token = await frank.createSharedLink();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/review/${token}`);
@@ -675,4 +675,31 @@ test("picking another caption in Versions takes a full-size video back to its ow
   await page.getByRole("dialog", { name: "Versions" }).locator("#vCaption").selectOption({ label: "B" });
   await expect(page.locator(".vplayer.full")).toHaveCount(0);
   await expect(page.locator(".phoneframe")).toContainText("Caption B words");
+  // And brought into view on the phone's screen (direct instruction, 17
+  // Dec 2026): the caption, then, picked next, the headline.
+  const onScreen = (sel: string) =>
+    page.evaluate((s) => {
+      const el = document.querySelector(`.phoneframe ${s}`)!.getBoundingClientRect();
+      const screen = document.querySelector(".phoneframe .pf-scroll")!.getBoundingClientRect();
+      return el.top >= screen.top - 1 && el.bottom <= screen.bottom + 1;
+    }, sel);
+  await expect.poll(() => onScreen(".ig-cap")).toBe(true);
+  await page.locator(".phoneframe .pf-scroll").evaluate((el) => (el.scrollTop = 0));
+  await page.getByRole("dialog", { name: "Versions" }).locator("#vHeadline").selectOption({ label: "B" });
+  await expect.poll(() => onScreen(".pp-ctabar")).toBe(true);
+
+  // On a phone, the page brings it into view.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${APP_URL}/review/${token}`);
+  await page.getByRole("button", { name: "Versions" }).click({ timeout: 20_000 });
+  await page.getByRole("dialog", { name: "Versions" }).locator("#vCaption").selectOption({ label: "B" });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const cap = [...document.querySelectorAll(".m-card .ig-cap")].find((e) => e.getClientRects().length)!.getBoundingClientRect();
+        return cap.top >= 0 && cap.bottom <= window.innerHeight + 1;
+      }),
+    )
+    .toBe(true);
+  await expect(page.locator(".m-card .vplayer.full")).toHaveCount(0);
 });

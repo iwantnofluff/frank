@@ -8058,6 +8058,13 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## A caption or headline picked is scrolled into view (1.168.41)
+
+Asked directly: after picking a caption or headline in Versions, the phone scrolls to it once the video has left full size. A caption goes to the caption under the post, a headline to the ad's bar under its artwork. It scrolls just enough, with 16px of room. On a review link, which keeps its computer and phone layouts both on the page, it goes to the one showing. On the post's page and on review links, computer and phone.
+- A Meta Stories ad shows no caption (as Stories don't), so there's nothing to scroll to there.
+
+**Verified**: `video-review`'s full-size test, on a Meta Feed Ad with a video, now checks the caption is on the phone's screen after Caption B is picked, then the headline's bar after Headline B is picked from the top. On a phone it checks the caption is on screen and the video isn't full size. It fails with the scroll switched off. A first try picked the hidden layout's caption and was caught by the test. A screenshot after the pick shows the video at its own size and Caption B in view. The video and copy variant specs pass.
+
 ## Versions on review links; a pick takes a video out of full size (1.168.40)
 
 Asked directly: the client review screen has the same Versions menu as the post's page in Frank, holding the Caption and Headline choices, in place of the buttons under the phone. On a computer it's at the right of the bar with the Brief, Content and Feed icons. On a phone it's beside the comment count under the post's name. It shows on the Content view, for an ad with more than one caption or headline written. It holds only Caption and Headline (no line above them), since a link always shows the latest artwork and copy. Reset puts both back to A. The buttons under the phone (`VariantPicker`) are gone, with their styles.

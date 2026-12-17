@@ -10004,6 +10004,14 @@ a.inlink {
   min-height: 0;
   padding: 16px 20px 0;
 }
+/* A caption or headline picked in Versions, scrolled to with a little
+   room around it (direct instruction, 17 Dec 2026). */
+.phoneframe .ig-cap,
+.phoneframe .pp-ctabar,
+.m-card .ig-cap,
+.m-card .pp-ctabar {
+  scroll-margin: 16px;
+}
 /* Versions at the bar's right (direct instruction, 17 Dec 2026), as on
    the post's page. */
 .dk-versions {

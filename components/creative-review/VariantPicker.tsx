@@ -52,8 +52,21 @@ export function hasVariantChoice(
 // caption or headline is picked, so the words picked show (direct
 // instruction, 17 Dec 2026). Heard by VideoPlayer.
 export const COLLAPSE_VIDEO_EVENT = "frank-collapse-video";
-function collapseVideos() {
+// Then the words picked brought into view in the phone (direct
+// instruction, 17 Dec 2026): the caption, or the headline in the ad's bar
+// under its artwork; once the video's left full size and the post's laid
+// out again.
+function showPicked(which: "caption" | "headline") {
   window.dispatchEvent(new Event(COLLAPSE_VIDEO_EVENT));
+  const sel = which === "caption" ? ".ig-cap" : ".pp-ctabar";
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      // The one showing: a review link keeps its computer and phone layouts
+      // both on the page, one hidden.
+      const shown = [...document.querySelectorAll<HTMLElement>(`.phoneframe ${sel}, .m-card ${sel}`)].find((el) => el.getClientRects().length > 0);
+      shown?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }),
+  );
 }
 
 export function VariantSelects({
@@ -91,7 +104,7 @@ export function VariantSelects({
           value={shown}
           onChange={(e) => {
             onPick(e.target.value);
-            collapseVideos();
+            showPicked(id === "vCaption" ? "caption" : "headline");
           }}
         >
           {offered.map((k) => (
