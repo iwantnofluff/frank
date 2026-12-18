@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.46",
+    date: "2026-12-18",
+    title: "Help, brought up to date",
+    changes: [
+      "Help now matches Frank as it is: an ad's captions and headlines, review links, Fullscreen, a post's Status, the bell, the phone, artwork after going live, Analytics and New Project.",
+      "New in Help: Project Health, project types and Column Management, Paid Campaign planners, the table's Filters, Sort and views, Speak, thumbs, approving for your client, folded replies, thumbnails from a frame, Final Thumbnail and more.",
+    ],
+  },
+  {
     version: "1.168.45",
     date: "2026-12-18",
     title: "Health on a client's page",

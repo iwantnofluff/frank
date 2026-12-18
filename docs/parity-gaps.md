@@ -8058,6 +8058,48 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Help brought up to date (1.168.46)
+
+Asked directly: fix Help. Every release (1.0.0 to 1.168.45) was read against Help, then each finding checked in the code before writing.
+
+**Eleven passages that had become wrong:**
+- **Ad captions and headlines:** each ad's own number, 1 to 10, starting at 1, with Versions on review links. This replaces "Caption A to C and Headline A to E" and "the buttons under the phone".
+- **Review link guests:** they can pin, mark an area, delete their own comment and give thumbs.
+- **Fullscreen:** it opens with the comments folded into their tab, and Pin and Area work there.
+- **The post's stage:** one Status pill and list, not six numbered pills, for clients too.
+- **The bell and What's New:** All and Mentions, a client filter, and Select to delete read ones. The version shows under Sign out, with no dot and no versions in the bell.
+- **Phone:** the Clients tab, client pills on Activity, Filters, and pins on a phone.
+- **Artwork after live:** a low-res copy kept, and what goes entirely.
+- **Analytics:** the Projects table, All rows, comparisons and single months.
+- **New Project:** its Type and Columns steps.
+- **Deleting your own comment.**
+- **A client's bell:** no release notes for anyone now.
+
+**Topics added:**
+- "Project Health", for the team.
+- In "Create a Client and Its First Project": Column Management and project types, a Paid Campaign planner, and a client's projects list (folders, sorting, its columns).
+- In "Plan Posts":
+  - the table's Filters, Show Hidden, Sort, ticking to archive, restore or duplicate, private and shared views, and format colours;
+  - a post's Language and Team search, carousels from a PDF, stories per post, thumbnails from a frame, Final Thumbnail, and the format switch.
+- In "Comments": Speak, thumbs, approving on the client's behalf, words in an ad's caption or headline, reply Cancel and folded replies, and hiding the comments.
+- Elsewhere:
+  - "How Frank Works": statuses that hide their posts, and tips.
+  - "Send for Review": the link's expiry, Link + Post List, and the link's header.
+  - "Workspace Settings": Board width, Statuses, Column Management and Strategy Fields.
+  - "Connect a Client's Instagram": the Feed's Scheduled and Not found on Instagram labels.
+
+**Not done:**
+- **No Show Me walkthroughs:** the two new topics, Project Health and Safe Zones, have none.
+- **Release notes left as they were:** the notes for 1.72 to 1.168 still describe things as they were then.
+- **Release notes conflicting with Help:** one note from 1.4.1 says Share is only offered in Client Review, which Help contradicts. That wasn't rechecked.
+
+**Verified**:
+- **Unit tests:** the help links test passes, every new link going somewhere real.
+- **Screenshots:** the Help panel's Projects and Posts category, Project Health, and the Safe Zones topic. A search for "thumbs" finds Comment, Pin and Resolve.
+- **Specs:** the header, Ask Frank, review link Help and phone bar specs pass.
+- **Wording:** button names were taken from the code: Captions and Headlines, "2 more replies" and Hide earlier replies, Save View and Make Private, Link Settings' 7, 14, 30 days or Never, Link + Post List, Create, and Hides its posts.
+- **Low-res copy:** what stays after removal came from phase219's notes: 400px images, with videos, GIFs and SVGs going entirely.
+
 ## Each project's health on the client's page (1.168.45)
 
 Asked directly: the health scores in the client's page, where its projects are listed. The projects list gains a last column, Health, for the team. Each project shows its health this month as on its own page: the same pill, coloured green, amber or red, holding just the number under the Health heading, with the same breakdown on hover. A project with nothing planned this month reads a dash. It's out of 100, not a percentage, as on the project's page, and always this month (the project's page follows the month shown). Clients get no column, as they get no pill on a project. The list lets the breakdown open over the rows below (`.clients.withhealth`, its rounded corners kept by its first and last rows). On a phone the list shows names only, as before.
