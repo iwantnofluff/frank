@@ -49,7 +49,7 @@ test("the team's phone bar: Clients, Notifications, Activity and Search", async 
     await expect(notif.locator(".notif-h")).toHaveCount(0);
     await expect(notif.getByRole("button", { name: "Filter by client" })).toHaveCount(0);
     // Mark All Read on the pills' row (direct instruction, 6 Dec 2026).
-    const pill = (await notif.locator(".notif-tabs .chip").first().boundingBox())!;
+    const pill = (await notif.locator(".notif-tabs .tray button").first().boundingBox())!;
     const mark = (await notif.getByRole("button", { name: "Mark All Read" }).boundingBox())!;
     expect(Math.abs(mark.y + mark.height / 2 - (pill.y + pill.height / 2))).toBeLessThan(3);
     expect(mark.x + mark.width).toBeLessThanOrEqual(390);

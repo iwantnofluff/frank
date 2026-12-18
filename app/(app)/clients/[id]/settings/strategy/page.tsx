@@ -56,12 +56,14 @@ export default function ClientStrategyPage({ params }: { params: Promise<{ id: s
           <div className="secthead" style={{ marginTop: 24 }}>
             <h2>Months</h2>
             <div className="filters">
-              <button className="chip" type="button" aria-pressed={tab === "active"} onClick={() => setTab("active")}>
-                Active ({active.length})
-              </button>
-              <button className="chip" type="button" aria-pressed={tab === "archived"} onClick={() => setTab("archived")}>
-                Archived ({archived.length})
-              </button>
+              <div className="tray" role="group" aria-label="Show">
+                <button type="button" aria-pressed={tab === "active"} onClick={() => setTab("active")}>
+                  Active ({active.length})
+                </button>
+                <button type="button" aria-pressed={tab === "archived"} onClick={() => setTab("archived")}>
+                  Archived ({archived.length})
+                </button>
+              </div>
               {canEdit && <span className="toolsep" />}
               {canEdit && (
                 <select

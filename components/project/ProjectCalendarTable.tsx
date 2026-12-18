@@ -1277,7 +1277,7 @@ export function ProjectCalendarTable({
           </button>
         </div>
         <div className="calmonth">{monthLabel}</div>
-        <div className="seg2">
+        <div className="tray" role="group" aria-label="View">
           <button type="button" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")}>
             Table
           </button>
@@ -1300,6 +1300,9 @@ export function ProjectCalendarTable({
         )}
         <div style={{ flex: 1 }} />
         {/* Its order, beside Filters (direct instruction, 15 Dec 2026). */}
+        {/* Sort, Filters and Columns in one tray (direct instruction, 18 Dec
+            2026). */}
+        <div className="tray actions">
         {viewMode === "table" && <SortMenu sort={sort} onChange={setSort} dateLabel="Planned Date" />}
         {/* Status, Language, Platform, Type and Active/Archived in one
             Filters button at every width (direct instruction, 3 Dec 2026:
@@ -1372,6 +1375,8 @@ export function ProjectCalendarTable({
             className="btn sm colsbtn"
             type="button"
             ref={columnsBtnRef}
+            aria-haspopup="dialog"
+            aria-expanded={!!columnsPopoverAnchor}
             title={`Columns ${visibleColumnCount}/${totalColumnCount}`}
             aria-label={`Columns ${visibleColumnCount}/${totalColumnCount}`}
             onClick={() => setColumnsPopoverAnchor(columnsBtnRef.current!.getBoundingClientRect())}
@@ -1386,6 +1391,7 @@ export function ProjectCalendarTable({
             </span>
           </button>
         )}
+        </div>
         {viewMode !== "calendar" && isStaff && isDirty && (
           <>
           {/* Back as the view was (direct instruction: a way out of

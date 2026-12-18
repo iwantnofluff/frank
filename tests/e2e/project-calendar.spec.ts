@@ -672,22 +672,22 @@ test("project calendar — Table, Board and Calendar, never moving; Today only a
   const bar = page.locator(".calbar");
   // Board, the team's (decided directly, 12 Dec 2026), before Calendar
   // (direct instruction, 13 Dec 2026).
-  await expect(bar.locator(".seg2 button")).toHaveText(["Table", "Board", "Calendar"]);
-  await expect(bar.locator(".seg2 button[aria-pressed=true]")).toHaveText("Table");
+  await expect(bar.locator(".tray[aria-label=View] button")).toHaveText(["Table", "Board", "Calendar"]);
+  await expect(bar.locator(".tray[aria-label=View] button[aria-pressed=true]")).toHaveText("Table");
   const today = bar.getByRole("button", { name: "Today", exact: true });
   const month = page.locator(".calmonth");
   const now = await month.textContent();
   // From the bar's own left edge: the whole page can shift by a fraction
   // of a pixel as the month changes (the same for every item in the bar).
   const at = () =>
-    bar.locator(".seg2").evaluate((e) => Math.round(e.getBoundingClientRect().left - e.parentElement!.getBoundingClientRect().left));
+    bar.locator(".tray[aria-label=View]").evaluate((e) => Math.round(e.getBoundingClientRect().left - e.parentElement!.getBoundingClientRect().left));
   const x = await at();
   await expect(today).toBeHidden();
   await page.click('.calnav button[title="Next"]');
   await expect(today).toBeVisible();
   expect(await at()).toBe(x);
   // After Calendar (direct instruction).
-  const switchRight = await bar.locator(".seg2").evaluate((e) => e.getBoundingClientRect().right);
+  const switchRight = await bar.locator(".tray[aria-label=View]").evaluate((e) => e.getBoundingClientRect().right);
   expect((await today.boundingBox())!.x).toBeGreaterThan(switchRight);
   for (const mode of ["Calendar", "Board", "Table"]) {
     await bar.getByRole("button", { name: mode, exact: true }).click();

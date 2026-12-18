@@ -291,11 +291,11 @@ export default function PlansPage() {
           </span>
         )}
         {!canChange && <span className="sub">Only Admins and Owners can change the plan.</span>}
-        <div className="filters" role="group" aria-label="Billing">
-          <button type="button" className="chip" aria-pressed={interval === "monthly"} onClick={() => setBilling("monthly")}>
+        <div className="tray" role="group" aria-label="Billing">
+          <button type="button" aria-pressed={interval === "monthly"} onClick={() => setBilling("monthly")}>
             Monthly
           </button>
-          <button type="button" className="chip" aria-pressed={interval === "annual"} onClick={() => setBilling("annual")}>
+          <button type="button" aria-pressed={interval === "annual"} onClick={() => setBilling("annual")}>
             Annual <span className="plansave">save 20%</span>
           </button>
         </div>

@@ -8058,6 +8058,54 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Button groups in one tray (1.168.47)
+
+Asked directly, from a screenshot the user liked: groups of buttons sit in one light tray with a fine border. The picked option is a white raised pill with green text (Frank's `--stage-approved-ink`). Decided directly: green rather than ink, and action groups go in the same tray, each button turning into the white pill as it's pointed at (or while its menu is open). It's one shared class, `.tray` (`.tray.actions` for actions). The old `.seg2` (a dark block for the picked one, with lines between) is gone.
+
+**Where:**
+- **Switches:**
+  - Table / Board / Calendar, in both kinds of table.
+  - Active / Archived, on Clients, a client's page and Strategy.
+  - All / Mentions in the bell.
+  - Monthly / Annual on Plans.
+  - A Month / One Date in New Ideas.
+  - All / Workspace / Client on Users.
+  - A post's Brief / Content / Feed (/ Checks) icons, on the post's page and on review links.
+- **Actions:**
+  - Add Folder / New Project.
+  - A table's Sort / Filters / Columns.
+  - A project's Discussion / Activity Log / Settings icons.
+
+**Deliberately left as they were:**
+- **Blue main actions:** Share, + New and Edit stay blue, on a post and a project alike. They were tried in a tray, which lost the blue and left the post's page unlike the project's.
+- **Copy buttons:** they keep the dark grey look asked for on 12 Dec.
+- **A post's format switch:** it sits in a line of text under the post's name, where a tray would be too tall.
+- **Other controls:** the Concept Generator's stages, with arrows between; the post window's tabs; the comments filter, a dropdown; on/off switches; and the platforms' own mock-ups (Instagram's and YouTube's tabs in the phone).
+- **Multi-pick chips:** platforms and concept tags.
+- **Activity's client pills:** a scrolling row.
+
+**Corners (direct instruction):** the tray and its pills use the app's own radius, `--r` (6px), as its buttons do, not the screenshot's rounder 10px and 7px.
+
+**A project's icons drawn as a post's (direct instruction):** in their tray, Discussion, Activity Log and Settings are drawn at 18.7px, as a post's section icons are, not 20px. The Activity Log, drawn on a tighter box, has its outline thinned to 26 to match, and Settings' line is 1.5. Measured in the app, both sets now share colour, size and stroke, and a close-up of each looks the same weight.
+
+**Staying lit while open (reported directly):** an action whose menu or window is open stays the white pill until it closes. Columns, Add Folder, New Project and a project's Settings now say they're open (`aria-expanded`), as Sort, Filters, Discussion and Activity Log already did. The tray's lit rule now covers a plain button too, not only a `.btn`, so Discussion and Activity Log show the white pill rather than their old grey.
+
+Help's two mentions of these groups were reworded: the project's three icons "together in one group", and "Table, Board and Calendar, together beside the month". The old line also named Active and Archived pills that a project page no longer has.
+
+**Verified**:
+- **Screenshots:**
+  - At 1440: the project header and toolbar, Discussion open, a post's toolbar, the bell, Users, Clients and a client's page with New Project hovered.
+  - At 1100: the toolbar keeps to one line with Sort and Filters as icons, as before.
+  - At 390: a client's page and the bell, with no button wrapping (checked by height).
+- **Baselines:** `client-workspace`, `dashboard`, `creative-review`, `upload-artwork-modal`, `project-calendar` and `shared-review-desktop` changed only by the trays. On the review link the phone sits a couple of pixels lower under its new bar. Each diff was checked and the baseline regenerated.
+- **Test selectors:** they moved from `.chip` and `.seg2` to the trays.
+- **Specs:** 21 spec files pass, covering:
+  - the calendar and the client and project pages;
+  - notifications, the phone bar, the team, review links, billing and Strategy;
+  - concepts, folders, sort, new project, the project panel, the tour, views and the header.
+- **Lit while open:** a throwaway check read Columns, Settings and New Project as white with green text while open, and New Project plain again once its window closed. A screenshot shows Columns lit with its menu open. `project-panel`'s lit test now expects the white pill. The project panel, columns, new project, folders and client workspace specs pass.
+- **Known flake:** `project-calendar`'s Idea test fails about 2 runs in 5 with or without this change. It was measured 5 times each way, and its Escape races the Filters menu still fading.
+
 ## Help brought up to date (1.168.46)
 
 Asked directly: fix Help. Every release (1.0.0 to 1.168.45) was read against Help, then each finding checked in the code before writing.

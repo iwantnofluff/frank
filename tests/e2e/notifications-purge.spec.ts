@@ -30,7 +30,7 @@ test("the bell splits Unread and Read, and read ones go after the workspace's ke
   await page.getByRole("button", { name: /Notifications/ }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
   await expect(panel.locator(".notif-sec")).toHaveText(["Unread", /^Read/]);
-  await expect(panel.locator(".notif-tabs .chip")).toHaveText(["All (1)", "Mentions (0)"]);
+  await expect(panel.locator(".notif-tabs .tray button")).toHaveText(["All (1)", "Mentions (0)"]);
   await expect(panel.locator(".nrow.unread")).toHaveCount(1);
   await expect(panel.locator(".nrow:not(.unread)")).toHaveCount(2);
 
@@ -89,7 +89,7 @@ test("the bell counts, and deletes selected read ones", async ({ page, frank }) 
   await page.goto(`${APP_URL}/dashboard`);
   await page.getByRole("button", { name: /Notifications/ }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
-  const chips = panel.locator(".notif-tabs .chip");
+  const chips = panel.locator(".notif-tabs .tray button");
   // All and Mentions (decided directly, 6 Dec 2026), each counting what's
   // unread; the list Unread then Read.
   await expect(chips).toHaveText(["All (2)", "Mentions (1)"]);

@@ -324,7 +324,7 @@ export function TeamSettings({ view }: { view: View }) {
           // All, the workspace's own team, or the clients' people (direct
           // instruction), with how many in each.
           canSeeAccess ? (
-            <div className="filters" style={{ marginLeft: 0 }}>
+            <div className="tray" role="group" aria-label="Show">
               {(
                 [
                   ["all", "All", teamCount + clientCount],
@@ -335,7 +335,6 @@ export function TeamSettings({ view }: { view: View }) {
                 <button
                   key={value}
                   type="button"
-                  className="chip"
                   aria-pressed={peopleFilter === value}
                   onClick={() => setPeopleFilter(value)}
                 >

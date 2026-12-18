@@ -225,7 +225,7 @@ a {
 .tool,
 .mtab,
 .badd,
-.seg2 button,
+.tray > button,
 .cchat-past,
 .reviewnav-toggle,
 .lpv-arrow,
@@ -2471,26 +2471,98 @@ body.lightrail .search input::placeholder {
   opacity: 0.55;
 }
 
-/* Week/Month/Calendar segmented control. */
-.seg2 {
-  display: flex;
-  border: 1px solid var(--line-2);
+/* A group of buttons in one tray (direct instruction, 18 Dec 2026, from a
+   screenshot the user liked): a light tray with a fine border, its buttons
+   plain text, the picked one (aria-pressed / aria-selected) a white raised
+   pill in Frank's green. In a .tray.actions nothing is picked: a button
+   turns into the white pill as it's pointed at. Table / Board / Calendar,
+   Active / Archived, All / Mentions, Add Folder / New Project and the
+   table's Sort, Filters and Columns use it. */
+.tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  /* The app's own corners, as its buttons' (direct instruction). */
   border-radius: var(--r);
-  overflow: hidden;
+  /* A shade lighter than the page, and darker than a white panel. */
+  background: color-mix(in srgb, var(--surface) 55%, var(--canvas));
+  white-space: nowrap;
+  flex: none;
 }
-.seg2 button {
-  padding: 4px 11px;
+.tray > button,
+.tray > * > button:first-child,
+.tray > .btn,
+.tray > * > .btn:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  box-shadow: none;
   font-size: 13.2px;
   font-weight: 500;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--ink) 80%, var(--muted));
+  white-space: nowrap;
+  cursor: pointer;
 }
-.seg2 button[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
+.tray > button:hover,
+.tray > * > button:first-child:hover,
+.tray > .btn:hover,
+.tray > * > .btn:first-child:hover {
+  color: var(--ink);
+  background: transparent;
 }
-/* A line between each (direct instruction, 12 Dec 2026). */
-.seg2 button + button {
-  border-left: 1px solid var(--line-2);
+.tray > button[aria-pressed="true"],
+.tray > button[aria-selected="true"],
+.tray > button[aria-current="true"],
+.tray > button[aria-pressed="true"]:hover,
+.tray > button[aria-selected="true"]:hover,
+.tray > button[aria-current="true"]:hover,
+.tray.actions > button:hover,
+.tray.actions > .btn:hover,
+.tray.actions > * > button:first-child:hover,
+.tray.actions > * > .btn:first-child:hover,
+.tray.actions > button[aria-expanded="true"],
+.tray.actions > .btn[aria-expanded="true"],
+.tray.actions > * > button:first-child[aria-expanded="true"],
+.tray.actions > * > .btn:first-child[aria-expanded="true"] {
+  background: var(--surface);
+  color: var(--stage-approved-ink);
+  box-shadow:
+    0 1px 2px rgba(20, 22, 26, 0.08),
+    0 0 0 1px rgba(20, 22, 26, 0.04);
+}
+.tray > button:disabled,
+.tray > .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  background: transparent;
+  box-shadow: none;
+}
+/* An icon on its own (a project's Discussion, Activity Log and Settings). */
+.tray > .pjlink {
+  width: auto;
+  margin: 0;
+  padding: 0 8px;
+}
+/* Drawn as a post's section icons are, beside them in their own tray
+   (direct instruction, 18 Dec 2026: the same size and weight). The
+   Activity Log is drawn on a tighter box, so its outline is thinned to
+   match; Settings, a line icon, takes the section icons' line weight. */
+.tray > .pjlink svg {
+  width: 18.7px;
+  height: 18.7px;
+}
+.tray > .pjlink svg.pj-zoomed {
+  stroke-width: 26;
+}
+.tray > .pjlink.line svg {
+  stroke-width: 1.5;
 }
 
 /* Columns show/hide dropdown. */
@@ -4712,6 +4784,17 @@ select.sort:hover {
 }
 .secrail-item[aria-current="true"] .secrail-ic {
   background: var(--action-soft);
+}
+/* In a tray (direct instruction, 18 Dec 2026): the picked section the
+   white pill, its icon green, as the tray's other options. */
+.secrail.tray > .secrail-item {
+  padding: 0 8px;
+}
+.secrail.tray .secrail-ic,
+.secrail.tray .secrail-item[aria-current="true"] .secrail-ic {
+  width: 22px;
+  height: 22px;
+  background: none;
 }
 /* The phone full size (direct instruction: a video small on a laptop):
    its button under Copy (.vexpand-btn); pressed, the phone is lifted over

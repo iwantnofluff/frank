@@ -15,7 +15,7 @@ export function SectionRail({
   sections?: typeof ALL_SECTIONS;
 }) {
   return (
-    <nav className="secrail" aria-label="Review sections">
+    <nav className="secrail tray" aria-label="Review sections">
       {sections.map((s) => (
         <button
           key={s.id}

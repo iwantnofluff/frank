@@ -307,6 +307,8 @@ export default function ProjectPage({
               instruction, 6 Dec 2026). */}
           {confirmedStaff && project && (
             <>
+              {/* In one tray (direct instruction, 18 Dec 2026). */}
+              <div className="tray actions">
               <button
                 type="button"
                 className="pjlink"
@@ -330,7 +332,7 @@ export default function ProjectPage({
                 aria-expanded={panel === "activity"}
                 onClick={() => setPanel((p) => (p === "activity" ? null : "activity"))}
               >
-                <svg viewBox="140 140 920 920" aria-hidden="true">
+                <svg viewBox="140 140 920 920" className="pj-zoomed" aria-hidden="true">
                   <path d="m222.14 788.93v-53.98h755.71v53.98h-755.71zm0-377.86h701.73v53.977h-701.73zm0-161.94h539.8v53.98h-539.8zm593.78 377.86h-593.78v-53.98h593.78v53.98zm-107.96 323.88h-485.82v-53.977h485.82v53.977z" />
                 </svg>
               </button>
@@ -339,6 +341,8 @@ export default function ProjectPage({
                 className="pjlink line"
                 aria-label="Settings"
                 title="Settings"
+                aria-haspopup="dialog"
+                aria-expanded={settingsOpen}
                 onClick={() => setSettingsOpen(true)}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -346,6 +350,7 @@ export default function ProjectPage({
                   <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-3-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H2.5a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V2.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 3 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
                 </svg>
               </button>
+              </div>
               {/* How the month shown is going (decided directly, 14 Dec
                   2026), after Settings (direct instruction). */}
               {shownMonth && <ProjectHealth projectId={id} projectName={project.name} month={shownMonth} />}

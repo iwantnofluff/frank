@@ -323,7 +323,7 @@ test("Discussion and Activity Log stay lit while open and close on a second pres
   await page.mouse.move(400, 700);
   await expect(page.getByRole("complementary", { name: "Activity log" })).toBeVisible();
   await expect(log).toHaveAttribute("aria-expanded", "true");
-  await expect.poll(() => log.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0.09)");
+  await expect.poll(() => log.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");
   await log.click();
   await expect(page.getByRole("complementary", { name: "Activity log" })).toHaveCount(0);
   await expect(log).toHaveAttribute("aria-expanded", "false");

@@ -291,22 +291,22 @@ export default function ClientWorkspacePage({
       <div className="secthead">
         <h2>All Projects</h2>
         <div className="filters">
-          <button
-            className="chip"
-            aria-pressed={archiveFilter === "active"}
-            onClick={() => setArchiveFilter("active")}
-            type="button"
-          >
-            Active ({activeProjects.length})
-          </button>
-          <button
-            className="chip"
-            aria-pressed={archiveFilter === "archived"}
-            onClick={() => setArchiveFilter("archived")}
-            type="button"
-          >
-            Archived ({archivedCount})
-          </button>
+          <div className="tray" role="group" aria-label="Show">
+            <button
+              aria-pressed={archiveFilter === "active"}
+              onClick={() => setArchiveFilter("active")}
+              type="button"
+            >
+              Active ({activeProjects.length})
+            </button>
+            <button
+              aria-pressed={archiveFilter === "archived"}
+              onClick={() => setArchiveFilter("archived")}
+              type="button"
+            >
+              Archived ({archivedCount})
+            </button>
+          </div>
           {/* In place of searching (direct instruction): the order. */}
           <select
             className="sortsel"
@@ -322,23 +322,14 @@ export default function ClientWorkspacePage({
           </select>
           {confirmedStaff && <span className="toolsep" />}
           {confirmedStaff && (
-            <button
-              className="btn sm"
-              type="button"
-              onClick={() => setFolderModal({ mode: "create" })}
-            >
-              Add Folder
-            </button>
-          )}
-          {confirmedStaff && (
-            <button
-              className="btn sm"
-              type="button"
-              data-tour="new-project"
-              onClick={() => setNewProjectOpen(true)}
-            >
-              New Project
-            </button>
+            <div className="tray actions">
+              <button type="button" aria-haspopup="dialog" aria-expanded={folderModal?.mode === "create"} onClick={() => setFolderModal({ mode: "create" })}>
+                Add Folder
+              </button>
+              <button type="button" data-tour="new-project" aria-haspopup="dialog" aria-expanded={newProjectOpen} onClick={() => setNewProjectOpen(true)}>
+                New Project
+              </button>
+            </div>
           )}
         </div>
       </div>

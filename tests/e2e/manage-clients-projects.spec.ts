@@ -31,9 +31,9 @@ test("rename and archive/unarchive a client from the dashboard", async ({ page, 
   await expect(details.getByRole("button", { name: "Unarchive" })).toBeVisible();
   await page.goto("/dashboard");
   // It was the only client, so Active is empty now.
-  await expect(page.locator("button.chip", { hasText: "Archived" })).toHaveText("Archived (1)");
+  await expect(page.locator(".tray button", { hasText: "Archived" })).toHaveText("Archived (1)");
   await expect(page.locator(".crow", { hasText: "E2E Renamed Client" })).toHaveCount(0);
-  await page.click('button.chip:has-text("Archived")');
+  await page.click('.tray button:has-text("Archived")');
   await expect(page.locator(".crow", { hasText: "E2E Renamed Client" })).toBeVisible();
 
   // The row's arrow went (direct instruction): the client's page, then
@@ -120,11 +120,11 @@ test("edit (name, type and details) and archive/unarchive a project from its pro
 
   // The project count lives in the chips.
   await page.goto(`/clients/${frank.clientId}`);
-  const activeChip = page.locator("button.chip", { hasText: "Active" });
-  const archivedChip = page.locator("button.chip", { hasText: "Archived" });
+  const activeChip = page.locator(".tray button", { hasText: "Active" });
+  const archivedChip = page.locator(".tray button", { hasText: "Archived" });
   await expect(activeChip).toHaveText("Active (0)");
   await expect(archivedChip).toHaveText("Archived (1)");
-  await page.click('button.chip:has-text("Archived")');
+  await page.click('.tray button:has-text("Archived")');
   await expect(page.locator(".crow", { hasText: "E2E Renamed Project" })).toBeVisible();
 
   await openSettings();

@@ -209,12 +209,12 @@ export function NotificationsPanel({
       )}
       {/* The pills and Mark All Read on one row (decided directly, 5 Dec
           2026), then on a computer the filter. */}
-      <div className="notif-tabs" role="group" aria-label="Show">
+      <div className="notif-tabs">
+        <div className="tray" role="group" aria-label="Show">
         {(["all", "mentions"] as const).map((t) => (
           <button
             key={t}
             type="button"
-            className="chip"
             aria-pressed={tab === t}
             aria-label={`${t === "all" ? "All" : "Mentions"}, ${counts[t]} unread`}
             onClick={() => {
@@ -225,6 +225,7 @@ export function NotificationsPanel({
             {t === "all" ? "All" : "Mentions"} ({counts[t]})
           </button>
         ))}
+        </div>
         <div className="grow" />
         <button
           type="button"

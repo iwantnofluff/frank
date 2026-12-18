@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.47",
+    date: "2026-12-18",
+    title: "Buttons grouped in trays",
+    changes: [
+      "Groups of buttons sit together in one tray, the picked one a white pill in green: Table, Board and Calendar; Active and Archived; All and Mentions in the bell; a post's Brief, Content and Feed; and more.",
+      "Actions that belong together share a tray too: Add Folder and New Project, a table's Sort, Filters and Columns, and a project's Discussion, Activity Log and Settings. Each stays lit while its menu or window is open.",
+      "A project's Discussion, Activity Log and Settings icons are drawn to match a post's section icons.",
+    ],
+  },
+  {
     version: "1.168.46",
     date: "2026-12-18",
     title: "Help, brought up to date",

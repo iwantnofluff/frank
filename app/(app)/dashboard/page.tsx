@@ -159,22 +159,14 @@ export default function DashboardPage() {
       <div className="secthead">
         <h2>All Clients</h2>
         <div className="filters">
-          <button
-            className="chip"
-            aria-pressed={filter === "active"}
-            onClick={() => setFilter("active")}
-            type="button"
-          >
-            Active ({activeCount})
-          </button>
-          <button
-            className="chip"
-            aria-pressed={filter === "archived"}
-            onClick={() => setFilter("archived")}
-            type="button"
-          >
-            Archived ({clients?.filter((c) => c.archived_at && !c.is_sample).length ?? 0})
-          </button>
+          <div className="tray" role="group" aria-label="Show">
+            <button aria-pressed={filter === "active"} onClick={() => setFilter("active")} type="button">
+              Active ({activeCount})
+            </button>
+            <button aria-pressed={filter === "archived"} onClick={() => setFilter("archived")} type="button">
+              Archived ({clients?.filter((c) => c.archived_at && !c.is_sample).length ?? 0})
+            </button>
+          </div>
           <select className="sortsel" aria-label="Sort clients" value={sort} onChange={(e) => setSort(e.target.value as ListSort)}>
             {LIST_SORTS.map((o) => (
               <option key={o.id} value={o.id}>

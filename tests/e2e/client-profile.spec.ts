@@ -53,8 +53,8 @@ test("a client gets a square profile image and a description", async ({ page, fr
   try {
     await frank.loginAsStaff(page);
     await page.goto(`${APP_URL}/dashboard`);
-    await expect(page.locator("button.chip", { hasText: "Active" })).toHaveText("Active (1)");
-    await expect(page.locator("button.chip", { hasText: "Archived" })).toHaveText("Archived (0)");
+    await expect(page.locator(".tray button", { hasText: "Active" })).toHaveText("Active (1)");
+    await expect(page.locator(".tray button", { hasText: "Archived" })).toHaveText("Archived (0)");
 
     let modal = await openEditClient(page);
     await modal.getByLabel(/Description/).fill("Organic skincare brand we've run social for since 2024.");

@@ -365,11 +365,11 @@ function NewIdeas({
         <div className="concept-row">
           <div className="field">
             <label>When</label>
-            <div className="chips">
-              <button type="button" className="chip" aria-pressed={timing === "month"} onClick={() => setTiming("month")}>
+            <div className="tray" role="group" aria-label="When">
+              <button type="button" aria-pressed={timing === "month"} onClick={() => setTiming("month")}>
                 A Month
               </button>
-              <button type="button" className="chip" aria-pressed={timing === "date"} onClick={() => setTiming("date")}>
+              <button type="button" aria-pressed={timing === "date"} onClick={() => setTiming("date")}>
                 One Date
               </button>
             </div>

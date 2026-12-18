@@ -431,7 +431,7 @@ test("Users lists each client's people, invited ones with Resend and Revoke", as
     // One list (direct instruction): its title the workspace's, pills for
     // All, the team and the clients' people.
     await expect(page.getByRole("heading", { name: "E2E Test Agency Team Members" })).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator(".secthead .chip")).toHaveText(["All (3)", "E2E Test Agency (1)", "Client (2)"]);
+    await expect(page.locator(".secthead .tray button")).toHaveText(["All (3)", "E2E Test Agency (1)", "Client (2)"]);
     // Oldest first to begin with (direct instruction).
     await expect(page.getByLabel("Sort people")).toHaveValue("date-asc");
     await page.getByRole("button", { name: "Client (2)" }).click();
