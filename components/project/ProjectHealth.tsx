@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useAnalytics } from "@/hooks/use-analytics";
 import { projectHealth, type HealthPart } from "@/lib/project-health";
 
@@ -13,8 +13,22 @@ const show = (p: HealthPart, n: number | null) =>
 // one score out of 100 beside the month, its colour green at or above the
 // workspace, amber a little under, red well under; pointing at it shows the
 // parts (lib/project-health.ts). The team's only. Nothing until the month
-// has posts planned in it.
-export function ProjectHealth({ projectId, projectName, month }: { projectId: string; projectName: string; month: Date }) {
+// has posts planned in it. In a list of projects (the client's page, direct
+// instruction, 18 Dec 2026), under a Health heading: the number alone, and
+// `empty` for a month with nothing planned.
+export function ProjectHealth({
+  projectId,
+  projectName,
+  month,
+  inList = false,
+  empty = null,
+}: {
+  projectId: string;
+  projectName: string;
+  month: Date;
+  inList?: boolean;
+  empty?: ReactNode;
+}) {
   const { data, dataUpdatedAt } = useAnalytics(true);
   const health = useMemo(() => {
     if (!data) return null;
@@ -33,7 +47,7 @@ export function ProjectHealth({ projectId, projectName, month }: { projectId: st
     );
   }, [data, dataUpdatedAt, projectId, month]);
 
-  if (!health || health.planned === 0) return null;
+  if (!health || health.planned === 0) return <>{empty}</>;
   const monthName = `${MONTHS[month.getMonth()]} ${month.getFullYear()}`;
   return (
     <div className="health" tabIndex={0} aria-label={`Health for ${monthName}: ${health.score ?? "not yet measured"}`}>
@@ -41,7 +55,7 @@ export function ProjectHealth({ projectId, projectName, month }: { projectId: st
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 12h4l3-7 4 14 3-7h4" />
         </svg>
-        Health {health.score ?? "—"}
+        {inList ? health.score ?? "—" : `Health ${health.score ?? "—"}`}
       </span>
       <div className="health-card" role="tooltip">
         <b>Health, {monthName}</b>

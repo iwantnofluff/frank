@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.45",
+    date: "2026-12-18",
+    title: "Health on a client's page",
+    changes: [
+      "A client's page lists each project's health this month, out of 100 against the workspace, in a Health column; point at it for the breakdown. The team's only.",
+      "A new Help topic for the team, Check a Post Full Size: Safe Zones and Feed Crop, says what each format's Safe Zones show, what a Reel's Feed Crop is, and how to use a paused frame as the thumbnail.",
+    ],
+  },
+  {
     version: "1.168.44",
     date: "2026-12-17",
     title: "Tidier threads, simpler new ads",

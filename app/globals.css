@@ -15915,6 +15915,35 @@ button.hbrand-add:hover {
 .health-none > span {
   color: var(--muted);
 }
+/* Each project's health on the client's page (direct instruction, 18 Dec
+   2026), its last column: its parts open over the rows below, so the list
+   lets them out, its rounded corners kept by its first and last rows. */
+.clients.withhealth {
+  overflow: visible;
+}
+.clients.withhealth > :first-child {
+  border-radius: var(--r) var(--r) 0 0;
+}
+.clients.withhealth > .crow:last-child,
+.clients.withhealth > div:last-child > .crow:last-child {
+  border-radius: 0 0 var(--r) var(--r);
+}
+.pjhealth {
+  display: flex;
+  justify-content: flex-end;
+}
+.pjhealth .health {
+  z-index: 2;
+}
+.pjhealth .health:hover,
+.pjhealth .health:focus-within {
+  z-index: 3;
+}
+.pjhealth .health-card {
+  text-align: left;
+  color: var(--ink);
+  cursor: default;
+}
 /* A picked client, project or person against everyone's, and a person's
    team's (direct instruction, 13 Dec 2026), in grey; the pick's own
    number green where it does better than everyone's, red worse (reported

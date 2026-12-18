@@ -8058,6 +8058,23 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Each project's health on the client's page (1.168.45)
+
+Asked directly: the health scores in the client's page, where its projects are listed. The projects list gains a last column, Health, for the team. Each project shows its health this month as on its own page: the same pill, coloured green, amber or red, holding just the number under the Health heading, with the same breakdown on hover. A project with nothing planned this month reads a dash. It's out of 100, not a percentage, as on the project's page, and always this month (the project's page follows the month shown). Clients get no column, as they get no pill on a project. The list lets the breakdown open over the rows below (`.clients.withhealth`, its rounded corners kept by its first and last rows). On a phone the list shows names only, as before.
+
+**Verified**: `project-health`'s new test, with one post planned this month. For the team: a Health heading, the pill on the project with "1 post planned" on hover, the breakdown full height, not cut off by the list, and a dash without a pill on a project with nothing this month. A client signed in sees no Health column. Screenshots at 1440 and 1024 wide: two projects at 84 (green) and 66 (amber), the breakdown opening over the page under the last row, and every heading fitting at 1024. `client-workspace.png` changed only by the new column, with the others moving left to make room; the diff was checked and the baseline regenerated. The health, client workspace, folders, client view, client tables and team specs pass.
+
+## Help: Safe Zones, Feed Crop and Use as Thumbnail (1.168.45)
+
+Reported directly: Help had no topic on a video's Safe Zones, only a passing mention in what clients see. A new topic for the team, "Check a Post Full Size: Safe Zones and Feed Crop" (`fullscreen-safe-zones`), under Projects and Posts, covers:
+- **Safe Zones:** what each format's shading means (Reel, the Stories, Meta Stories / Reels Ad, Short, Post, Carousel), and turning them on and off.
+- **Feed Crop:** a Reel's crop in the feed.
+- **Use as Thumbnail:** from a paused frame.
+
+The Fullscreen line in "Plan Posts" links to it. **Not done:** it has no Show Me walkthrough, which would need a Reel in the sample client. A read of every release against Help found more missing and out of date; that list is with the user to decide on.
+
+**Verified**: the help links test passes, the new link included, and the button names in the topic match the app's (`safe-zones` and `thumbnail-frame` specs: "Safe Zones Off", "Feed Crop Off", "Use as Thumbnail"; the save reads "Save as Thumbnail V…").
+
 ## Earlier replies fold behind "more replies" (1.168.44)
 
 Asked directly: a comment with more than one reply shows only its latest, with "2 more replies" (or "1 more reply") above it, in Frank's blue, opening the rest in order. Once open, "Hide earlier replies" folds them again. A comment with one reply is as it was. Each thread keeps its own choice while the page is open. The latest is the one shown, as that's where the thread is now, and a new reply becomes it.

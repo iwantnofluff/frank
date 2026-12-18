@@ -17,6 +17,7 @@ import { BrandReminder } from "@/components/clients/BrandReminder";
 import { useProjectSortStore, LIST_SORTS, type ListSort } from "@/store/project-sort-store";
 import { STAGE } from "@/lib/stage-labels";
 import { StarButton } from "@/components/project/StarButton";
+import { ProjectHealth } from "@/components/project/ProjectHealth";
 import { useStarredProjects } from "@/hooks/use-starred-projects";
 import { lazyWindow } from "@/components/ui/lazyWindow";
 import { useWarmUp } from "@/components/ui/useWarmUp";
@@ -41,6 +42,9 @@ type ArchiveFilter = "active" | "archived";
 // Status went, and Missed Deadlines came in its place (direct instruction,
 // 2 Dec 2026).
 const PROJECT_ROW_COLUMNS = "1fr 74px 96px 96px 90px 96px 92px";
+// With each project's health this month, for the team (direct instruction,
+// 18 Dec 2026), as on the project's page.
+const STAFF_ROW_COLUMNS = `${PROJECT_ROW_COLUMNS} 68px`;
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -144,6 +148,9 @@ export default function ClientWorkspacePage({
   const showTable =
     filtered.length > 0 || (archiveFilter === "active" && (folders?.length ?? 0) > 0);
 
+  const rowColumns = confirmedStaff ? STAFF_ROW_COLUMNS : PROJECT_ROW_COLUMNS;
+  // This month, for each project's health.
+  const [thisMonth] = useState(() => new Date());
   const canDrag = confirmedStaff && archiveFilter === "active" && (folders?.length ?? 0) > 0;
   // Where a dragged project can land: any folder but its own, or (key
   // "none") out of its folder.
@@ -178,7 +185,7 @@ export default function ClientWorkspacePage({
       <Link
         href={`/projects/${p.id}`}
         className={`crow${canDrag ? " pdrag" : ""}${dragging?.id === p.id ? " dragging" : ""}`}
-        style={{ gridTemplateColumns: PROJECT_ROW_COLUMNS }}
+        style={{ gridTemplateColumns: rowColumns }}
         key={p.id}
         draggable={canDrag}
         onDragStart={(e) => {
@@ -218,6 +225,11 @@ export default function ClientWorkspacePage({
           {statsPending ? "…" : (s?.missed ?? 0)}
         </div>
         <div className="ago">{formatDate(s?.latestApprovedAt ?? null)}</div>
+        {confirmedStaff && (
+          <div className="ago pjhealth">
+            <ProjectHealth projectId={p.id} projectName={p.name} month={thisMonth} inList empty="—" />
+          </div>
+        )}
       </Link>
     );
   }
@@ -378,8 +390,8 @@ export default function ClientWorkspacePage({
       {moveProject.isError && <p className="autherr">{errorMessage(moveProject.error, "Couldn't move that project")}</p>}
 
       {!projectsError && showTable && (
-        <div className="clients" onDragOver={() => dropOn && setDropOn(null)}>
-          <div className="crow head" style={{ gridTemplateColumns: PROJECT_ROW_COLUMNS }}>
+        <div className={`clients${confirmedStaff ? " withhealth" : ""}`} onDragOver={() => dropOn && setDropOn(null)}>
+          <div className="crow head" style={{ gridTemplateColumns: rowColumns }}>
             <div>Project</div>
             <div className="ago">Concept</div>
             <div className="ago">In Production</div>
@@ -389,6 +401,11 @@ export default function ClientWorkspacePage({
               Missed Deadlines
             </div>
             <div className="ago">Latest Approved</div>
+            {confirmedStaff && (
+              <div className="ago" title="This month, out of 100, against the workspace: 75 is level with it. Point at one for its parts.">
+                Health
+              </div>
+            )}
           </div>
           {dragging?.folder_id && (
             <div className={`crow folder-band nofolder${dropOn === "none" ? " drop" : ""}`} {...dropTarget("none", null)}>

@@ -76,3 +76,52 @@ test("a project's health for a month, against the workspace's", async ({ page, b
     await admin.from("projects").delete().eq("id", other!.id);
   }
 });
+
+// Each project's health this month on the client's page (direct
+// instruction, 18 Dec 2026): a Health column for the team, the number in
+// its pill with its parts on hover, a dash for a month with nothing
+// planned; no column for a client.
+test("each project's health on the client's page", async ({ page, browser, frank }) => {
+  test.setTimeout(150_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const now = new Date();
+  const mid = new Date(now.getFullYear(), now.getMonth(), 15, 12).toISOString();
+  const { data: other, error } = await admin.from("projects").insert({ client_id: frank.clientId, name: "Quiet Project", delivery: "scheduled" }).select("id").single();
+  expect(error).toBeNull();
+  try {
+    await admin.from("creatives").insert({ project_id: frank.projectId, name: "This month's", format: "ig_feed", stage: 1, created_by: staffId, scheduled_at: mid });
+
+    await frank.loginAsStaff(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+    const head = page.locator(".crow.head");
+    await expect(head).toContainText("Health", { timeout: 20_000 });
+    const ours = page.locator(".crow", { hasText: "E2E Test Project" });
+    const pill = ours.locator(".health-pill");
+    await expect(pill).toHaveText(/^(\d+|—)$/, { timeout: 20_000 });
+    await ours.locator(".health").hover();
+    const card = ours.locator(".health-card");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("1 post planned");
+    // Opening over the rows below, not cut off by the list.
+    const box = (await card.boundingBox())!;
+    expect(box.height).toBeGreaterThan(150);
+    // Nothing planned this month: a dash, no pill.
+    const quiet = page.locator(".crow", { hasText: "Quiet Project" });
+    await expect(quiet.locator(".pjhealth")).toHaveText("—");
+    await expect(quiet.locator(".health-pill")).toHaveCount(0);
+
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const c = await ctx.newPage();
+    await frank.loginAsClient(c);
+    await c.goto(`${APP_URL}/clients/${frank.clientId}`);
+    await expect(c.locator(".crow.head")).toBeVisible({ timeout: 20_000 });
+    await c.waitForTimeout(1500);
+    await expect(c.locator(".crow.head")).not.toContainText("Health");
+    await expect(c.locator(".pjhealth")).toHaveCount(0);
+    await ctx.close();
+  } finally {
+    await admin.from("creatives").delete().eq("project_id", frank.projectId).eq("name", "This month's");
+    await admin.from("projects").delete().eq("id", other!.id);
+  }
+});
