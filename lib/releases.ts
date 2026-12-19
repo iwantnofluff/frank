@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.54",
+    date: "2026-12-19",
+    title: "Fullscreen beside its comments",
+    changes: [
+      "With the comments open in Fullscreen, the page, phone or iPad shrinks to fit beside them with room all round, so all of it shows; it grows back when they close.",
+    ],
+  },
+  {
     version: "1.168.53",
     date: "2026-12-19",
     title: "Web, email and print, as themselves",

@@ -8077,6 +8077,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Fullscreen fits beside its comments (1.168.54)
+
+Reported directly: opening the comments in Fullscreen left a web page's desktop window under them; the content should all show, sized down, padded left and right. Fullscreen fitted the window, phone or iPad to the browser window, though its area narrows by the comments' width while they're open. `PhoneFrame` now fits a full-size frame to Fullscreen's own area (`fillRoom`, the `.pexpand` element), less its 48px margin all round. It fits again whenever that area or the window changes size (`watchFill`, a ResizeObserver), so it shrinks as the comments open and grows as they close.
+
+**Verified**: `platform-templates`'s window test opens Fullscreen on a landing page and shows the comments with C. It checks the window's left edge and its gap to the comments panel are both at least 40px, then closes it with Esc. The platform templates, Fullscreen comments (review-back-expand), safe zones and hide comments specs pass (15).
+
 ## Non-social content worded and shown as itself (1.168.53)
 
 Asked directly. The Copy fields are rarely used for a website ("I'm still wondering when copy will ever be used for Website?"), and the Share window showed a website's pages as an Instagram grid. Then: "check for things like this (UI and wording) for non Social Media content". A sweep found about 30 places; the clear ones are fixed.

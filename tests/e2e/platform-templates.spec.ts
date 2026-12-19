@@ -298,6 +298,22 @@ test("an email and a landing page show in a desktop window that scrolls", async 
   await expect.poll(() => scroller.evaluate((e) => e.scrollHeight > e.clientHeight * 3)).toBe(true);
   await scroller.evaluate((e) => (e.scrollTop = 1500));
   await expect.poll(() => scroller.evaluate((e) => e.scrollTop)).toBeGreaterThan(1000);
+  // Fullscreen with its comments open (direct instruction, 19 Dec 2026):
+  // the whole window in the room left, clear of the comments, padded.
+  await page.locator("#vExpand").click();
+  await expect(page.locator(".pexpand.on")).toBeVisible();
+  await page.keyboard.press("c");
+  const cmts = page.locator(".review.fscmts > .cmts");
+  await expect(cmts).toBeVisible();
+  await expect
+    .poll(async () => {
+      const f = (await frame.boundingBox())!;
+      const c = (await cmts.boundingBox())!;
+      return Math.round(Math.min(f.x, c.x - (f.x + f.width)));
+    })
+    .toBeGreaterThanOrEqual(40);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pexpand.on")).toHaveCount(0);
   // No Feed for a web page or an email (direct instruction, 19 Dec 2026):
   // a social post's grid, not theirs; on its review link either.
   await expect(page.locator(".secrail-item[aria-label=Feed]")).toHaveCount(0);

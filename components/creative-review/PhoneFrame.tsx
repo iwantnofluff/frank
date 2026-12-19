@@ -38,6 +38,30 @@ const DESKTOP_LEAST = 0.25;
 const DESKTOP_MIN_H = 500;
 const DESKTOP_BELOW = 40;
 
+// Full size, the room it has: Fullscreen's own area (narrowed while its
+// comments are open beside it, direct instruction 19 Dec 2026), else the
+// window.
+function fillRoom(frame: HTMLElement | null): { w: number; h: number } {
+  const area = frame?.closest(".pexpand");
+  return area instanceof HTMLElement && area.clientWidth > 0
+    ? { w: area.clientWidth, h: area.clientHeight }
+    : { w: window.innerWidth, h: window.innerHeight };
+}
+
+// Fits now, and again whenever the window or that area changes size (the
+// comments opened or closed).
+function watchFill(frame: HTMLElement | null, fit: () => void) {
+  fit();
+  window.addEventListener("resize", fit);
+  const area = frame?.closest(".pexpand");
+  const observer = area instanceof HTMLElement ? new ResizeObserver(fit) : null;
+  if (observer && area) observer.observe(area);
+  return () => {
+    window.removeEventListener("resize", fit);
+    observer?.disconnect();
+  };
+}
+
 // A phone around the Feed Preview and the Content post (direct
 // instruction): the outline, notch and side buttons drawn in CSS so they
 // stay crisp; the screen's contents fill it and scroll within it. It
@@ -115,12 +139,11 @@ export function PhoneFrame({
       };
       if (fill) {
         const fitWindow = () => {
-          const z = Math.max(least, Math.min(FILL_MOST, (window.innerWidth - FILL_MARGIN * 2) / frameW));
-          settle(z, window.innerHeight - FILL_MARGIN * 2);
+          const room = fillRoom(ref.current);
+          const z = Math.max(least, Math.min(FILL_MOST, (room.w - FILL_MARGIN * 2) / frameW));
+          settle(z, room.h - FILL_MARGIN * 2);
         };
-        fitWindow();
-        window.addEventListener("resize", fitWindow);
-        return () => window.removeEventListener("resize", fitWindow);
+        return watchFill(ref.current, fitWindow);
       }
       const canvas = ref.current?.closest(".canvas, .dk-main");
       if (!(canvas instanceof HTMLElement)) return;
@@ -137,20 +160,20 @@ export function PhoneFrame({
       return () => observer.disconnect();
     }
     if (fill) {
-      const fitWindow = () =>
+      const fitWindow = () => {
+        const room = fillRoom(ref.current);
         setZoom(
           Math.max(
             least,
             Math.min(
               FILL_MOST,
-              (window.innerHeight - FILL_MARGIN * 2) / height,
-              tablet ? (window.innerWidth - FILL_MARGIN * 2) / frameW : Infinity,
+              (room.h - FILL_MARGIN * 2) / height,
+              tablet ? (room.w - FILL_MARGIN * 2) / frameW : Infinity,
             ),
           ),
         );
-      fitWindow();
-      window.addEventListener("resize", fitWindow);
-      return () => window.removeEventListener("resize", fitWindow);
+      };
+      return watchFill(ref.current, fitWindow);
     }
     // The Review page's canvas, or the review link's desktop middle.
     const canvas = ref.current?.closest(".canvas, .dk-main");
