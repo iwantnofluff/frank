@@ -8077,6 +8077,18 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## No Feed for content that isn't social (1.168.52)
+
+Asked directly: Feed isn't needed for non-social content. A post shows Feed (its client's grid) only when one of its formats shows in a phone, a social post or ad. A web page, an email, an Amazon listing or print (a desktop window or an iPad) has none:
+- **The post's page:** Brief and Content alone; a Feed picked earlier falls back to Content.
+- **On a review link, on a computer and a phone:** the post shows its own sections. The link's controller gives `feedShown` and turns a Feed view into the post for these.
+
+Help's framing line says so.
+
+Raised with it: "I pushed it but cannot see any changes" for the Review workflow. Live answered 1.168.51, No Fluff's Web type read Review, and "BabyUp Website" (Web) had "Our Story" in Internal Review. The changes show in its Edit window (no Production tab, Concept and Design folded), and in a new item starting In Production. A tab open from before the release needs reloading.
+
+**Verified**: `platform-templates`'s window test checks a landing page's post page has Content and no Feed, and so does its review link. The platform templates, shared review brief and public, feed preview, creative review, review workflow, Instagram connections, stories off grid and tour specs pass (47).
+
 ## A Review workflow for Project types (1.168.51)
 
 Raised directly: a website or emailer is a feedback project, not creative development, and the Social Media Planner's flow (concept, production, creative checks) doesn't fit it. Decided directly:

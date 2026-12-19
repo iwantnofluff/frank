@@ -182,7 +182,7 @@ export function DesktopReview({
         <div className="dk-center">
         <div className="dk-bar">
           <SectionRail
-            sections={SECTIONS}
+            sections={controller.feedShown ? SECTIONS : SECTIONS.filter((s) => s.id !== "feed")}
             active={controller.view === "post" ? "content" : controller.view}
             onSelect={(section) => controller.setView(section === "feed" || section === "brief" ? section : "post")}
           />

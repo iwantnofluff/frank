@@ -115,6 +115,7 @@ export function MobileReview({
                     {ICONS.content}
                   </svg>
                 </button>
+                {controller.feedShown && (
                 <button
                   type="button"
                   className="m-view"
@@ -127,6 +128,7 @@ export function MobileReview({
                     {ICONS.feed}
                   </svg>
                 </button>
+                )}
               </div>
               </>
             }

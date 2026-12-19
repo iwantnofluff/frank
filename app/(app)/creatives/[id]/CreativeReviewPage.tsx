@@ -269,7 +269,12 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const [pickedSection, setActiveSection] = useState<ReviewSection | null>(null);
   const bareConcept =
     creative?.stage === STAGE.concept && creativeVersions?.length === 0 && copyVersions?.length === 0;
-  const activeSection: ReviewSection = pickedSection ?? (bareConcept ? "brief" : "content");
+  // A Feed only for social content (direct instruction, 19 Dec 2026): a
+  // post with a format shown in a phone, not a web page, an email, a
+  // listing or print.
+  const feedShown = !!creative && postFormats(creative).some((f) => postTemplate(f).device === "phone");
+  const picked = pickedSection === "feed" && !feedShown ? null : pickedSection;
+  const activeSection: ReviewSection = picked ?? (bareConcept ? "brief" : "content");
   // Feed Preview → Content linking: the same creative just switches section
   // (no navigation needed), a different one is a real route change — this
   // page is scoped to one creative's id, so there's no other way to show it.
@@ -1127,7 +1132,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
               {/* The sections as icons after the Status, a separator
                   between, each named on hover (direct instruction). */}
               <span className="toolsep" />
-              <SectionRail active={activeSection} onSelect={setActiveSection} sections={SECTIONS} />
+              <SectionRail active={activeSection} onSelect={setActiveSection} sections={feedShown ? SECTIONS : SECTIONS.filter((s) => s.id !== "feed")} />
             </div>
           )}
           <div className="tools">

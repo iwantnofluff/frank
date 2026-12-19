@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.52",
+    date: "2026-12-19",
+    title: "Feed for social posts only",
+    changes: [
+      "Only social posts have a Feed. A web page, an email, an Amazon listing or print shows Brief and Content alone, on its page and on review links.",
+    ],
+  },
+  {
     version: "1.168.51",
     date: "2026-12-19",
     title: "Review projects",

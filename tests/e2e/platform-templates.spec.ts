@@ -298,6 +298,17 @@ test("an email and a landing page show in a desktop window that scrolls", async 
   await expect.poll(() => scroller.evaluate((e) => e.scrollHeight > e.clientHeight * 3)).toBe(true);
   await scroller.evaluate((e) => (e.scrollTop = 1500));
   await expect.poll(() => scroller.evaluate((e) => e.scrollTop)).toBeGreaterThan(1000);
+  // No Feed for a web page or an email (direct instruction, 19 Dec 2026):
+  // a social post's grid, not theirs; on its review link either.
+  await expect(page.locator(".secrail-item[aria-label=Feed]")).toHaveCount(0);
+  await expect(page.locator(".secrail-item[aria-label=Content]")).toBeVisible();
+  const token = await frank.createSharedLink();
+  const link = await page.context().newPage();
+  await link.setViewportSize({ width: 1440, height: 900 });
+  await link.goto(`${APP_URL}/review/${token}`);
+  await expect(link.locator(".dk-bar .secrail-item[aria-label=Content]")).toBeVisible({ timeout: 20_000 });
+  await expect(link.locator(".dk-bar .secrail-item[aria-label=Feed]")).toHaveCount(0);
+  await link.close();
   // The browser's bar stays at the top.
   const bar = (await page.locator(".web-bar").boundingBox())!;
   const screen = (await page.locator(".pf-screen").boundingBox())!;

@@ -18,6 +18,7 @@ import {
 } from "./use-shared-actions";
 import { useGuestIdentityStore } from "@/store/guest-identity-store";
 import { postFormats } from "@/lib/formats";
+import { postTemplate } from "@/lib/post-templates";
 import type { PinAnchor, RegionAnchor } from "@/lib/annotations";
 import type { ReactionKind } from "@/lib/comment-reactions";
 import type { ToolMode } from "@/components/creative-review/AnnotationLayer";
@@ -224,6 +225,11 @@ export function useReviewController(token: string) {
     return result;
   }
 
+  // A Feed only for social content (direct instruction, 19 Dec 2026): a
+  // post with a format shown in a phone. A web page, an email, a listing or
+  // print has none, and shows its post instead.
+  const feedShown = !!active && postFormats(active).some((f) => postTemplate(f).device === "phone");
+
   return {
     // The link itself, for what the page loads later (a carousel's slides).
     token,
@@ -231,7 +237,8 @@ export function useReviewController(token: string) {
     liveMore,
     liveLoading,
     feed,
-    view,
+    view: view === "feed" && !feedShown ? ("post" as const) : view,
+    feedShown,
     setView,
     data,
     isLoading,
