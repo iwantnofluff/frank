@@ -74,7 +74,7 @@ async function seedReel(page: Page, frank: Frank) {
 }
 
 async function fullscreen(page: Page) {
-  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await page.getByRole("button", { name: "See it full size" }).click();
   await expect(page.getByRole("dialog", { name: "The post full size" })).toBeVisible();
 }
 

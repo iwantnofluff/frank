@@ -19,6 +19,7 @@ import {
 import { useGuestIdentityStore } from "@/store/guest-identity-store";
 import { postFormats } from "@/lib/formats";
 import { postTemplate } from "@/lib/post-templates";
+import { itemWord } from "@/lib/item-word";
 import type { PinAnchor, RegionAnchor } from "@/lib/annotations";
 import type { ReactionKind } from "@/lib/comment-reactions";
 import type { ToolMode } from "@/components/creative-review/AnnotationLayer";
@@ -239,6 +240,9 @@ export function useReviewController(token: string) {
     feed,
     view: view === "feed" && !feedShown ? ("post" as const) : view,
     feedShown,
+    // What the project's pieces are called: posts in a planner, assets in a
+    // Project (19 Dec 2026: a web page or an email isn't a post).
+    word: itemWord(data?.status === "ok" ? data.project.delivery : null),
     setView,
     data,
     isLoading,

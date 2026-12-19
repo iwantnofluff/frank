@@ -1,5 +1,6 @@
 "use client";
 
+import { itemWord } from "@/lib/item-word";
 import { SortMenu } from "@/components/project/SortMenu";
 import { DEFAULT_SORT, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
 import { useProjectTypes } from "@/hooks/use-project-types";
@@ -18,7 +19,7 @@ import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, matchesFilter, HAS_FILTERS, PLATFORM_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type PostFilter, type PostsShown, type StatusKey, type TypeFilter } from "@/lib/post-filters";
+import { ALL_STATUSES, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type PostFilter, type PostsShown, type StatusKey, type TypeFilter } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -120,7 +121,7 @@ const ADD_LABELS: Partial<Record<FocusTarget, string>> = {
   thumbnail: "Thumbnail",
   imageOnText: "Text on Image",
   thumbnailText: "Thumbnail Text",
-  copy: "Caption",
+  copy: "Copy",
   alt: "Alt Text",
   format: "Format",
   notes: "Notes",
@@ -182,12 +183,12 @@ export const TOGGLABLE_COLUMNS = [
   // Its language (phase187, decided directly: after Time), as wide as it
   // needs and no wider (direct instruction): its select at its widest
   // (78px, whichever language) and the cell's padding and rule.
-  { key: "language", label: "Language", sub: "Of the post", width: 102 },
+  { key: "language", label: "Language", sub: "Of the asset", width: 102 },
   { key: "creative", label: "Asset Name", sub: "Asset identifier", width: 196 },
   { key: "type", label: "Format", sub: "Platform and type", width: 141 },
   // The copy before the visual it goes with (direct instruction); hidden
   // by default here.
-  { key: "copy", label: "Caption/Copy", sub: "Asset copy checked by Frank", width: 330 },
+  { key: "copy", label: "Copy", sub: "Asset copy checked by Frank", width: 330 },
   { key: "imageOnText", label: "Text on Image", sub: "Image text checked by Frank", width: 220 },
   // A video's words on its cover (direct instruction, 9 Dec 2026: every
   // field in the post's window is in the table).
@@ -1193,21 +1194,8 @@ export function ContinuousCalendarTable({
               <span className="filters-k">Language</span>
               <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={thisProject?.client_id} />
             </div>
-            <div className="filters-row">
-              <span className="filters-k">Platform</span>
-              <select
-                className="sort"
-                value={platformFilter}
-                aria-label="Platform"
-                onChange={(e) => setPlatformFilter(e.target.value as PlatformFilter)}
-              >
-                {PLATFORM_FILTERS.map((f) => (
-                  <option key={f.value} value={f.value}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* No Platform here (19 Dec 2026): its choices are social
+                platforms, which a Project's pieces aren't. */}
                         <div className="filters-row">
               <span className="filters-k">Type</span>
               <select className="sort" value={typeFilter} aria-label="Type" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>
@@ -1395,13 +1383,14 @@ export function ContinuousCalendarTable({
         </div>
       )}
       {duplicateCreatives.error && (
-        <p className="autherr">{errorMessage(duplicateCreatives.error, "Couldn't duplicate these posts")}</p>
+        <p className="autherr">{errorMessage(duplicateCreatives.error, "Couldn't duplicate these assets")}</p>
       )}
       {archiveCreatives.error && (
         <p className="autherr">{errorMessage(archiveCreatives.error, "Couldn't update these assets")}</p>
       )}
       {confirmDeleteOpen && (
         <PermanentDeleteConfirm
+          word={itemWord("continuous")}
           count={selected.size}
           isPending={deleteCreatives.isPending}
           error={deleteCreatives.error}

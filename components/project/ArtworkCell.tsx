@@ -104,7 +104,7 @@ export function EmptyArtworkCell({
       {/* The "No artwork yet" picture, small, in it (13 Dec 2026). */}
       <span
         className={`artmini artmini-none${tablet ? " tablet" : ""}`}
-        title={removed ? "Artwork removed after the post went live" : undefined}
+        title={removed ? "Artwork removed after it went live" : undefined}
         style={{ aspectRatio: String(ratio) }}
       >
         {removed ? <RemovedArtIcon /> : <NoArtIcon />}

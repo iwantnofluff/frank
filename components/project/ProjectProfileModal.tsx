@@ -1,5 +1,6 @@
 "use client";
 
+import { itemWord } from "@/lib/item-word";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { ProjectSlack } from "@/components/project/ProjectSlack";
@@ -260,7 +261,7 @@ function ProjectPeople({
     <input
       type="checkbox"
       aria-label={`Post default for ${name}`}
-      title={`${name} on every new post's Team`}
+      title={`${name} on every new ${itemWord(project?.delivery).lower}'s Team`}
       checked={defaults.includes(userId)}
       disabled={!canManage || setDefault.isPending || !project}
       onChange={(e) => setDefault.mutate({ current: defaults, userId, on: e.target.checked })}
@@ -327,7 +328,7 @@ function ProjectPeople({
       <div className="msection-h">People</div>
       <p className="msection-d">
         {canManage
-          ? "Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick Post Default for whoever should be on every new post's Team. Changes apply straight away."
+          ? `Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick ${itemWord(project?.delivery).one} Default for whoever should be on every new ${itemWord(project?.delivery).lower}'s Team. Changes apply straight away.`
           : "Everyone on this project. Owners and Admins choose who's on it."}
       </p>
       {/* A table (direct instruction): its name, role (a dropdown for a User
@@ -337,7 +338,7 @@ function ProjectPeople({
           <span role="columnheader">Name</span>
           <span role="columnheader">Workspace Role</span>
           <span role="columnheader">Project Role</span>
-          <span role="columnheader">Post Default</span>
+          <span role="columnheader">{itemWord(project?.delivery).one} Default</span>
           <span role="columnheader" aria-label="Remove" />
         </div>
         {leaders.map((m) => (

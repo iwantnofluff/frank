@@ -49,7 +49,7 @@ export function PostThumb({
     <span
       className={`${className} artmini${shown ? "" : " artmini-none"}${tablet ? ` tablet${fill}` : ""}`}
       style={{ aspectRatio: String(ratio) }}
-      title={!shown && removed ? "Artwork removed after the post went live" : undefined}
+      title={!shown && removed ? "Artwork removed after it went live" : undefined}
     >
       {!shown && removed && <RemovedArtIcon />}
       {!shown && !removed && emptyIcon && <NoArtIcon />}

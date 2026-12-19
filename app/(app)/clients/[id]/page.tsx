@@ -227,7 +227,7 @@ export default function ClientWorkspacePage({
         <div className="ago">{formatDate(s?.latestApprovedAt ?? null)}</div>
         {confirmedStaff && (
           <div className="ago pjhealth">
-            <ProjectHealth projectId={p.id} projectName={p.name} month={thisMonth} inList empty="—" />
+            <ProjectHealth projectId={p.id} projectName={p.name} month={thisMonth} inList empty="—" delivery={p.delivery} />
           </div>
         )}
       </Link>

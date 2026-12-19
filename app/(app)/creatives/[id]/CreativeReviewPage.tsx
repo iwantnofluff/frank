@@ -677,14 +677,19 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // The format the post is shown as (FormatSwitch): its main one unless
   // another is picked.
   const shownFormat = viewFormat && postFormats(creative).includes(viewFormat) ? viewFormat : creative.format;
+  // A Project's piece with no format yet is drawn as Other Creative, in an
+  // iPad, not an Instagram post in a phone (19 Dec 2026).
+  const drawnFormat = shownFormat ?? (creative.projects?.delivery === "continuous" ? "general" : null);
+  // What a piece is called: a post in a planner, an asset in a Project.
+  const word = itemWord(creative.projects?.delivery);
   // Other Content's formats sit in an iPad (decided directly).
-  const device = postTemplate(shownFormat).device;
+  const device = postTemplate(drawnFormat).device;
   // An iPad or a desktop window (a web page or an email): wide, laid out as
   // an iPad.
   const tablet = device !== "phone";
   // Which way the iPad's held: an email upright, a board as its artwork
   // is (tabletOrientation), the iPad a fixed size (decided directly).
-  const orientation = (artRatio: number | null) => tabletOrientation(shownFormat, postSize(shownFormat, creative.sizes), artRatio);
+  const orientation = (artRatio: number | null) => tabletOrientation(drawnFormat, postSize(drawnFormat, creative.sizes), artRatio);
 
   const media = (
     <>
@@ -702,7 +707,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
           carousel slide with nothing on it yet. */
       !currentSlide ? (
         <NoArtwork
-          format={shownFormat}
+          format={drawnFormat}
           sizes={creative.sizes}
           // Its Text on Image from the top, selectable for a comment as a
           // caption is (direct instruction).
@@ -752,7 +757,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
               ? undefined
               : creative.artwork_removed_at
                 ? creative.scheduled_at
-                  ? `Removed on ${dayMonth(creative.artwork_removed_at)}, ${keepDays} days after the post went live. Its copy and comments are kept.`
+                  ? `Removed on ${dayMonth(creative.artwork_removed_at)}, ${keepDays} days after the ${word.lower} went live. Its copy and comments are kept.`
                   : `Removed on ${dayMonth(creative.artwork_removed_at)}. Its copy and comments are kept.`
                 : frames.length > 1
                 ? `Slide ${slidePosition} has no artwork yet.`
@@ -760,7 +765,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
                   ? activeCopyVersion
                     ? "The copy is in. Add the artwork once it has been made."
                     : "Add the artwork once it has been made."
-                  : "The agency hasn't uploaded the artwork for this post yet."
+                  : `The agency hasn't uploaded the artwork for this ${word.lower} yet.`
           }
         >
           {isStaff && !phone && !creative.artwork_removed_at && (
@@ -1181,8 +1186,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
                     id="vExpand"
                     type="button"
                     className="vexpand-btn"
-                    aria-label="See the phone full size"
-                    title="See the phone full size"
+                    aria-label="See it full size"
+                    title="See it full size"
                     onClick={() => setExpanded(true)}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1350,7 +1355,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
               {/* As the shown format's platform draws it (decided
                   directly); a Story as Instagram shows one. */}
               <PlatformPost
-                format={shownFormat}
+                format={drawnFormat}
                 frame="phone"
                 safeZones={isStaff && expanded && safeZonesOn}
                 feedCrop={isStaff && expanded && feedCropOn}
@@ -1404,10 +1409,12 @@ export function CreativeReviewPage({ id }: { id: string }) {
                   ) : (
                     <span className="ig-nocopy">
                       {copyVersions?.length
-                        ? "No caption on this copy version."
+                        ? tablet
+                          ? "No copy on this version."
+                          : "No caption on this copy version."
                         : isStaff
                           ? "No copy yet."
-                          : "The agency hasn't written the copy for this post yet."}
+                          : `The agency hasn't written the copy for this ${word.lower} yet.`}
                       {isStaff && !copyVersions?.length && (
                         <button type="button" className="badd" onClick={() => setCreativeModalTab("upload")}>
                           Write Copy

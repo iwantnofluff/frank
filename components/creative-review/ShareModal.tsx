@@ -19,7 +19,9 @@ import { useLatestVersionAt } from "@/hooks/use-latest-version-at";
 import { FeedTileArt, EmptyTileArt } from "@/components/creative-review/FeedTileArt";
 import { FeedCaptionPopover } from "@/components/creative-review/FeedCaptionPopover";
 import { MessagePreview } from "@/components/creative-review/MessagePreview";
-import { isIdea, STAGE } from "@/lib/stage-labels";
+import { isIdea, STAGE, stageLabel } from "@/lib/stage-labels";
+import { itemWord } from "@/lib/item-word";
+import { formatsLabel, postFormats } from "@/lib/formats";
 import { reviewMessage, type ReviewMessageKind } from "@/lib/review-message";
 import { goLiveDay } from "@/lib/post-live";
 
@@ -29,18 +31,14 @@ const GRID_SLOTS = 9;
 // still real, valid SharedLinkScope values (existing shared_links rows can
 // carry either, and create_shared_link still accepts them), just not
 // choices offered here any more.
-const SCOPE_OPTIONS: {
-  value: SharedLinkScope;
-  title: string;
-  hint: string;
-}[] = [
-  { value: "one", title: "Current Post", hint: "Only this creative" },
-  {
-    value: "pick",
-    title: "Multiple Posts",
-    hint: "Choose which posts to include",
-  },
-];
+// Named for the project's pieces (direct instruction, 19 Dec 2026: a web
+// page or an email isn't a post): posts in a planner, assets in a Project.
+function scopeOptions(word: ReturnType<typeof itemWord>): { value: SharedLinkScope; title: string; hint: string }[] {
+  return [
+    { value: "one", title: `Current ${word.one}`, hint: `Only this ${word.lower}` },
+    { value: "pick", title: `Multiple ${word.many}`, hint: `Choose which ${word.manyLower} to include` },
+  ];
+}
 
 // Same tile look as FeedPreviewGrid (creative-review), per direct
 // instruction — reuses the identical FeedTileArt card (real artwork, or a
@@ -136,6 +134,10 @@ export function ShareModal({
   // set once they've loaded; then the window's own choices are kept.
   const projectQuery = useProject(projectId);
   const project = projectQuery.data;
+  // A Project's pieces aren't social posts: named as its assets, and picked
+  // from a list, not an Instagram grid (direct instruction, 19 Dec 2026).
+  const word = itemWord(project?.delivery);
+  const social = project?.delivery !== "continuous";
   const { data: prefs } = useClientPreferences(project?.client_id);
   const [seeded, setSeeded] = useState(false);
   if (!seeded && prefs) {
@@ -253,7 +255,7 @@ export function ShareModal({
     // less those held back with feedback still to be worked on.
     const also =
       alsoInClientReview > 0
-        ? ` It also shows the project's ${alsoInClientReview === 1 ? "other post" : `${alsoInClientReview} other posts`} waiting for the client's review, as every link does.`
+        ? ` It also shows the project's ${alsoInClientReview === 1 ? `other ${word.lower}` : `${alsoInClientReview} other ${word.manyLower}`} waiting for the client's review, as every link does.`
         : "";
     // "pick" with nothing checked yet already has its own cue (the "0
     // selected" hint and the disabled Create link button).
@@ -266,16 +268,16 @@ export function ShareModal({
         tone: "info" as const,
         text: `${
           candidateCount === 1
-            ? "This post isn't in Client Review, so the client can read it but not comment until it is."
+            ? `This ${word.lower} isn't in Client Review, so the client can read it but not comment until it is.`
             : readOnlyCount === candidateCount
-              ? "None of these posts is in Client Review, so the client can read them but not comment until they are."
+              ? `None of these ${word.manyLower} is in Client Review, so the client can read them but not comment until they are.`
               : `${readOnlyCount} of ${candidateCount} aren't in Client Review, so the client can read them but not comment until they are.`
         }${also}`,
       };
     }
     if (also) return { tone: "info" as const, text: also.trim() };
     return null;
-  }, [eligibility, scope]);
+  }, [eligibility, scope, word]);
 
   async function handleCreate() {
     const token = await createLink.mutateAsync({
@@ -373,21 +375,21 @@ export function ShareModal({
                     onBlur={() => setPreviewing(null)}
                     onClick={() =>
                       navigator.clipboard
-                        .writeText(reviewMessage({ kind: opt.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove, clientName: brandName, postNames: link.postNames }))
+                        .writeText(reviewMessage({ kind: opt.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove, clientName: brandName, postNames: link.postNames, word: social ? "post" : "asset" }))
                         .then(
                           () => setCopied({ kind: opt.kind, ok: true }),
                           () => setCopied({ kind: opt.kind, ok: false }),
                         )
                     }
                   >
-                    {done ? "Copied" : opt.label}
+                    {done ? "Copied" : opt.label.replace("Post", word.one)}
                   </button>
                 );
               })}
             </div>
             {copied?.ok && (
               <span className="bsaved" role="status">
-                {COPIED_NOTE[copied.kind]} copied. Paste it wherever you&apos;re sending it.
+                {COPIED_NOTE[copied.kind].replace("post", word.lower)} copied. Paste it wherever you&apos;re sending it.
               </span>
             )}
             {copied && !copied.ok && (
@@ -405,10 +407,10 @@ export function ShareModal({
       ) : (
         <>
           <div className="msection-h">Share</div>
-          <p className="msection-d">Choose whether this link covers just the post you&rsquo;re viewing, or several.</p>
+          <p className="msection-d">Choose whether this link covers just the {word.lower} you&rsquo;re viewing, or several.</p>
           <div className="field">
             <div className="radios" role="radiogroup">
-              {SCOPE_OPTIONS.map((opt) => (
+              {scopeOptions(word).map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
@@ -427,12 +429,41 @@ export function ShareModal({
             </div>
           </div>
 
-          <div className="msection-h">Posts</div>
+          <div className="msection-h">{word.many}</div>
           <p className="msection-d">
             {scope === "one"
-              ? "Only the post you're viewing is included on this link."
-              : `${picked.size} selected — click a post to add or remove it.`}
+              ? `Only the ${word.lower} you're viewing is included on this link.`
+              : `${picked.size} selected — click ${social ? "a post" : "one"} to add or remove it.`}
           </p>
+          {!social ? (
+            <div className="pklist" role="group" aria-label={word.many}>
+              {creatives.map((c) => {
+                const on = selectedIds.has(c.id);
+                const day = goLiveDay(c);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    className={`pkrow${on ? " on" : ""}`}
+                    disabled={scope !== "pick"}
+                    onClick={() => togglePiece(c.id)}
+                  >
+                    <span className="pkrow-tick" aria-hidden="true" />
+                    <span className="pkrow-t">
+                      <b>{c.name}</b>
+                      <span>{formatsLabel(postFormats(c))}</span>
+                    </span>
+                    <span className="pkrow-m">
+                      {day && <span>{new Date(`${day}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>}
+                      <span>{stageLabel(c.stage, "continuous")}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
           <div className="pkcard">
             <div className="fp-h">
               <span className="fp-av">
@@ -493,6 +524,7 @@ export function ShareModal({
               ))}
             </div>
           </div>
+          )}
           {eligibilityNote && (
             <div className={`note${eligibilityNote.tone === "warn" ? " warn" : ""}`} style={{ marginTop: 14 }}>
               <svg viewBox="0 0 24 24">
@@ -587,7 +619,7 @@ export function ShareModal({
     </Modal>
     {previewing && link && (
       <MessagePreview
-        text={reviewMessage({ kind: previewing.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove, clientName: brandName, postNames: link.postNames })}
+        text={reviewMessage({ kind: previewing.kind, postName: link.postName, others: link.others, link: link.url, canApprove: link.canApprove, clientName: brandName, postNames: link.postNames, word: social ? "post" : "asset" })}
         anchorRect={previewing.rect}
       />
     )}

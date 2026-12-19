@@ -42,7 +42,7 @@ export function useStagePick(fixed: { id: string; stage: number } | null | undef
     waiting ? (
       <ConfirmDialog
         title="Approve the Concept first?"
-        message={`this post is still in Concept, and its Concept needs approving before it moves on. Approve Concept records it in your name, then moves it to ${waiting.text}.`}
+        message={`It's still in Concept, and its Concept needs approving before it moves on. Approve Concept records it in your name, then moves it to ${waiting.text}.`}
         confirmLabel="Approve Concept"
         pendingLabel="Approving…"
         tone="primary"

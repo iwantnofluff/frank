@@ -70,7 +70,7 @@ test("a Reel's thumbnail saves as versions with its words, shows in the table an
   await admin.from("creatives").update({ stage: 4 }).eq("id", frank.creativeId);
   await frank.loginAsClient(clientPage);
   await clientPage.goto(`/creatives/${frank.creativeId}`);
-  await expect(clientPage.getByRole("button", { name: "See the phone full size" })).toBeVisible({ timeout: 15_000 });
+  await expect(clientPage.getByRole("button", { name: "See it full size" })).toBeVisible({ timeout: 15_000 });
   await expect(clientPage.locator(".vselbar label")).toHaveText(["Fullscreen"]);
   await expect(clientPage.locator("#vThumb, #vCreative, #vCopy")).toHaveCount(0);
   await ctx.close();

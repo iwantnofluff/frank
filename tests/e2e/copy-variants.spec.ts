@@ -85,10 +85,21 @@ test("any other post: no pickers, and the variants' place in its window greyed",
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   await expect(page.locator(".phoneframe")).toContainText("Just a caption.", { timeout: 20_000 });
   await expect(page.getByRole("group", { name: "Caption shown" })).toHaveCount(0);
+  // Its table has no caption and headline columns: no greyed place for
+  // them (19 Dec 2026), only where the table shows them (9 Dec).
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByRole("tab", { name: "Content" }).click();
-  const greyed = page.locator(".modal .field.unused", { hasText: "Caption A–C, Headline A–E" });
-  await expect(greyed).toContainText("For Meta ads.");
+  await expect(page.locator(".modal .field.unused", { hasText: "Captions and Headlines" })).toHaveCount(0);
+  const { data: proj } = await admin.from("projects").select("default_column_order").eq("id", frank.projectId).single();
+  await admin
+    .from("projects")
+    .update({ default_column_order: [...(proj?.default_column_order ?? []), "captionA", "headlineA"] })
+    .eq("id", frank.projectId);
+  await page.reload();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("tab", { name: "Content" }).click();
+  const greyed = page.locator(".modal .field.unused", { hasText: "Captions and Headlines" });
+  await expect(greyed).toContainText("For Meta ads, 1 to 10 of each.");
 });
 
 test("a Paid Campaign's table has a column per variant, an empty one opening the window at its field", async ({ page, frank }) => {

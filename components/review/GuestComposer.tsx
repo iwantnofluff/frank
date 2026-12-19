@@ -153,7 +153,7 @@ export function GuestComposer({
   // email or a message (reported directly).
   const account = noOne ? (
     viewer?.signedIn ? (
-      <PlannerLine clientId={controller.data?.status === "ok" ? controller.data.client_id : null} clientName={clientName} />
+      <PlannerLine clientId={controller.data?.status === "ok" ? controller.data.client_id : null} clientName={clientName} projects={controller.word.lower !== "post"} />
     ) : (
       <div className="rv-account">
         <SignInLine />
@@ -170,10 +170,10 @@ export function GuestComposer({
       <div className={barClass}>
         <p className="m-noone">
           {active.stage < STAGE.review
-            ? "This post isn't ready for your review yet. You can read it, and comment once it is."
+            ? `This ${controller.word.lower} isn't ready for your review yet. You can read it, and comment once it is.`
             : alreadyApproved
-              ? "This post is approved."
-              : "This post has moved on from review."}
+              ? `This ${controller.word.lower} is approved.`
+              : `This ${controller.word.lower} has moved on from review.`}
         </p>
         {canApprove && alreadyApproved && (
           <div className="m-decide">
@@ -399,7 +399,7 @@ function describeStatus(status: string) {
     case "passcode_required":
       return "This link needs a passcode.";
     case "not_at_review":
-      return "This post isn't in review any more, so it can't take comments.";
+      return "This piece isn't in review any more, so it can't take comments.";
     case "not_on_client":
       return "Only the client's own people can comment here. Choose your name from the list.";
     case "bad_mark":
@@ -435,13 +435,15 @@ function AccountLine({
   // Signed in (back on the link after activating, or logged in from it):
   // the way to the planner in place of Create an account and Log In
   // (direct instruction).
-  if (viewer?.signedIn) return <PlannerLine clientId={clientId} clientName={clientName} />;
+  // A Project's work isn't posts in a planner (19 Dec 2026).
+  const projects = controller.word.lower !== "post";
+  if (viewer?.signedIn) return <PlannerLine clientId={clientId} clientName={clientName} projects={projects} />;
 
   return (
     <div className="rv-account">
       <div className="rv-account-h">Optional</div>
       <p>
-        Want all of {theirs} posts in one place?{" "}
+        Want all of {theirs} {projects ? "work" : "posts"} in one place?{" "}
         {/* Named as given, each bold on hover (direct instruction, 2 Dec 2026). */}
         <button type="button" className="rv-linkbtn" onClick={() => setOpen(true)}>
           Create Account
@@ -646,19 +648,23 @@ function SignInLine() {
 // Signed in on the link (direct instruction): who as, and the way to the
 // main planner, the client's own when they're on its team or one of its
 // Clients, otherwise Frank's front page.
-function PlannerLine({ clientId, clientName }: { clientId: string | null; clientName: string | null }) {
+function PlannerLine({ clientId, clientName, projects = false }: { clientId: string | null; clientName: string | null; projects?: boolean }) {
   const { data: viewer } = useReviewViewer();
   const ours = !!clientId && (viewer?.isTeam || viewer?.clientIds.includes(clientId));
   return (
     <div className="rv-account rv-planner">
       <p>
         Signed in as {viewer?.email}.{" "}
-        {ours
-          ? `All of ${clientName ? `${clientName}'s` : "your"} posts are in one place in your content planner.`
-          : "Your posts are in one place in your content planner."}
+        {projects
+          ? ours
+            ? `All of ${clientName ? `${clientName}'s` : "your"} work is in one place in your projects.`
+            : "Your work is in one place in your projects."
+          : ours
+            ? `All of ${clientName ? `${clientName}'s` : "your"} posts are in one place in your content planner.`
+            : "Your posts are in one place in your content planner."}
       </p>
       <a className="rv-planner-link" href={ours ? `/clients/${clientId}` : "/dashboard"}>
-        Open Your Content Planner
+        {projects ? "Open Your Projects" : "Open Your Content Planner"}
       </a>
     </div>
   );

@@ -42,7 +42,7 @@ export function tableMessage({
   if (kind === "review") {
     return [
       ...opening,
-      `Log in to comment in the table’s ${feedbackColumn} column, or open ${one ? "the post" : "any post"} to see it in full and comment there.`,
+      `Log in to comment in the table’s ${feedbackColumn} column, or open ${one ? `the ${planner ? "post" : "asset"}` : `any ${planner ? "post" : "asset"}`} to see it in full and comment there.`,
       ...ending,
     ].join("\n");
   }
@@ -51,7 +51,7 @@ export function tableMessage({
     "Log in with the email we invited you with.",
     // The two ways to comment, one each (direct instruction).
     `Comment directly in the table’s ${feedbackColumn} column, or`,
-    `Open ${one ? "the post" : "any post"} in the ${what} to see it in full and comment there. Pause a video to comment on a specific moment.`,
+    `Open ${one ? `the ${planner ? "post" : "asset"}` : `any ${planner ? "post" : "asset"}`} in the ${what} to see it in full and comment there. Pause a video to comment on a specific moment.`,
   ];
   return [
     ...opening,

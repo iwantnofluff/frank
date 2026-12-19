@@ -192,7 +192,7 @@ export function MobileReview({
                   <button
                     type="button"
                     className="m-arrow"
-                    aria-label="Previous post"
+                    aria-label={`Previous ${controller.word.lower}`}
                     disabled={activeIndex === 0}
                     onClick={() => goTo(activeIndex - 1)}
                   >
@@ -208,7 +208,7 @@ export function MobileReview({
                   <button
                     type="button"
                     className="m-arrow"
-                    aria-label="Next post"
+                    aria-label={`Next ${controller.word.lower}`}
                     disabled={activeIndex === creatives.length - 1}
                     onClick={() => goTo(activeIndex + 1)}
                   >

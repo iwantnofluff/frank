@@ -107,7 +107,7 @@ export function StatusFilterMenu({
                 className="cpr sf-hidden"
                 role="checkbox"
                 aria-checked={!!showHidden}
-                title="Posts on a status set to hide them, such as Cancel"
+                title="Anything on a status set to hide it, such as Cancel"
                 onClick={() => onShowHidden(!showHidden)}
               >
                 {tick(!!showHidden)}

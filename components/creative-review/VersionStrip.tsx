@@ -94,7 +94,7 @@ export function VersionStrip({
       onError(v.message);
       return;
     }
-    onError(files.length > 1 ? `This post has one image, so ${files.length - 1} file${files.length === 2 ? " wasn't" : "s weren't"} added. Choose a carousel format on the Brief tab for more.` : null);
+    onError(files.length > 1 ? `This takes one image, so ${files.length - 1} file${files.length === 2 ? " wasn't" : "s weren't"} added. Choose a format with several slides on the Brief tab for more.` : null);
     setFile({ file: f, url: URL.createObjectURL(f) });
   }
 

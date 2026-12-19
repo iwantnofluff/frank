@@ -8077,6 +8077,56 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Non-social content worded and shown as itself (1.168.53)
+
+Asked directly. The Copy fields are rarely used for a website ("I'm still wondering when copy will ever be used for Website?"), and the Share window showed a website's pages as an Instagram grid. Then: "check for things like this (UI and wording) for non Social Media content". A sweep found about 30 places; the clear ones are fixed.
+
+**The window:**
+- **Copy:** folds away as "Optional" on a Review type, as Concept and Design do.
+- **Leftover rows:** the greyed places of fields a format doesn't use (Alt Text, Captions and Headlines, Slides, Thumbnail Text, VO) show only when the project's table shows that column. The 9 Dec rule held where it applies; a landing page gets none. The Meta ad row now reads "Captions and Headlines… 1 to 10 of each", not "A–C, A–E".
+- **Projects:** no Check the Month. The words name a post or an asset ("editing this asset too", "Close Asset", words-only).
+- **Check Design:** compares with "Approved or Live pieces".
+- **Draft with Frank and Design with Frank:** say "its brief" and "Approved work".
+- **Uploads:** several files dropped on a one-image format say "This takes one image… a format with several slides".
+
+**Defaults (`phase229_review_types_without_copy`):** Web and Email start without Copy or WIIFM Direction, for new workspaces and for each workspace's type still as phase228 left it.
+
+**The post page:**
+- **A Project's piece with no format yet** is drawn as Other Creative in an iPad, not an Instagram post.
+- **Fullscreen's button** is "See it full size".
+- **Wording:** "No copy on this version"; artwork removal and the client's no-artwork note name the asset; Checks says "no copy fields".
+
+**The Share window, from a Project:**
+- Current or Multiple Assets, its assets ticked in a list (name, formats, date, stage) instead of the Instagram grid.
+- Notes, Link + Asset List, and the copied messages say asset, and "Want to see all your projects?". The table link's message says "open the asset".
+
+**The review link:**
+- **Wording:** the controller carries the project's word. "3 assets" in its header, "This asset isn't ready…", Previous and Next asset, and the artwork notes.
+- **Account line:** for a Project, "All of X's work… in your projects" and Open Your Projects.
+- **Its Help:** neutral ("Reviewing the Work", web pages and emails in a browser window, Feed for social posts).
+
+**The project's table and settings:**
+- **Copy column:** a Project's "Caption/Copy" is "Copy" (Add Copy), and its Language sub reads "Of the asset".
+- **Filters:** no Platform filter, whose choices were social platforms.
+- **Wording:** permanent delete and duplicate say assets; the status filter, artwork tooltips and the stage menu's concept prompt are neutral; Health says "N assets planned… the workspace's work"; a project's settings say "Asset Default".
+- **Emails:** the client activity email's button is "Open it in Frank".
+
+**Not done, worth a decision:**
+- **"Creative":** the Content tab's heading, the table's column and the Creatives filter (fair for design work).
+- **The mention pop-up's "Open Post":** a test and Help name it.
+- **Planned Date** for print.
+- **The activation email** and the dashboard's "Posts" stats, workspace-wide.
+- **Frank's AI prompts:** they still speak of social copy, but aren't seen directly.
+
+**Verified**:
+- **Staging:** `phase229` rehearsed with a rollback and applied (34 types); the local test database was rebuilt.
+- **`review-workflow`:** checks Copy folded and no greyed rows on a landing page.
+- **`copy-variants`:** checks the greyed Captions and Headlines row only once the table has those columns, with its new wording.
+- **`default-columns`:** checks Web's 10 columns without Copy or WIIFM.
+- **Tests updated for the deliberate wording changes:** the Fullscreen button's name (six specs), Check Design's "pieces", the Project table's "Copy" column, the link Help's titles, and the table message's "any asset".
+- **Specs:** 32 spec files touching the changed areas pass (151 tests once rerun), as do the unit and help links tests.
+- **Screenshot:** a Project's Share window with Multiple Assets ticked in the list.
+
 ## No Feed for content that isn't social (1.168.52)
 
 Asked directly: Feed isn't needed for non-social content. A post shows Feed (its client's grid) only when one of its formats shows in a phone, a social post or ad. A web page, an email, an Amazon listing or print (a desktop window or an iPad) has none:

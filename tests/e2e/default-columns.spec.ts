@@ -96,8 +96,8 @@ test("Other Content leads with Due Date and Planned Date, and the Planned Date c
 
 
 // Each Project type starts with the columns its work needs (phase227,
-// decided directly 19 Dec 2026): a Web project has Go-Live Date and Copy,
-// no Text on Image, Thumbnail Text or VO; Print and Events has Text on
+// decided directly 19 Dec 2026): a Web project has Go-Live Date, no Copy
+// (phase229), Text on Image, Thumbnail Text or VO; Print and Events has Text on
 // Image and no Copy.
 test("a Web or Print and Events project starts with its own columns", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
@@ -110,10 +110,11 @@ test("a Web or Print and Events project starts with its own columns", async ({ p
   const names = () => step.locator("input[type=text], input:not([type])").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
   await page.locator("#newType").selectOption({ label: "Web" });
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(step).toContainText("12 of 12 columns shown");
+  await expect(step).toContainText("10 of 10 columns shown");
   const web = await names();
-  for (const name of ["Go-Live Date", "Asset Name", "Copy", "Alt Text", "WIIFM Direction"]) expect(web).toContain(name);
-  for (const name of ["Caption/Copy", "Text on Image", "Thumbnail Text", "VO", "Slides"]) expect(web).not.toContain(name);
+  for (const name of ["Go-Live Date", "Asset Name", "Alt Text", "Concept"]) expect(web).toContain(name);
+  // No Copy or WIIFM either (phase229): a Review project's page comes with its words.
+  for (const name of ["Copy", "Caption/Copy", "WIIFM Direction", "Text on Image", "Thumbnail Text", "VO", "Slides"]) expect(web).not.toContain(name);
   await page.getByRole("button", { name: "Back" }).click();
   await page.locator("#newType").selectOption({ label: "Print and Events" });
   await page.getByRole("button", { name: "Next" }).click();

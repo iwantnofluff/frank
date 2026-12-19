@@ -38,7 +38,7 @@ export function ChecksPanel({
           {latestCopyVersion ? `Latest Copy Version ${latestCopyVersion.version_no}` : "Latest Copy Version"}
         </div>
         {!includesCopy ? (
-          <p className="fd-d">{postFormats(creative).length > 1 ? "These formats have" : `${formatsLabel(postFormats(creative))} has`} no caption fields.</p>
+          <p className="fd-d">{postFormats(creative).length > 1 ? "These formats have" : `${formatsLabel(postFormats(creative))} has`} no copy fields.</p>
         ) : !latestCopyVersion ? (
           <p className="fd-d">No copy saved yet.</p>
         ) : (

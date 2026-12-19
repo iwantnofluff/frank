@@ -556,7 +556,7 @@ test("on a phone, the team draws an area on a post with a finger; Pin works in F
   // A computer's Fullscreen: Pin and Area there too.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.reload();
-  await page.getByRole("button", { name: "See the phone full size" }).click({ timeout: 20_000 });
+  await page.getByRole("button", { name: "See it full size" }).click({ timeout: 20_000 });
   await page.keyboard.press("c");
   await expect(page.locator("aside.cmts")).toBeVisible();
   await expect(page.locator("aside.cmts").getByRole("button", { name: "Pin comment" })).toBeEnabled();
@@ -642,7 +642,7 @@ test("a Reel's timeline takes a click or a drag anywhere, and the pointer's labe
   // In Fullscreen too, in front of its dark, not behind it (reported
   // directly, 15 Dec 2026).
   await page.mouse.move(5, 5);
-  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await page.getByRole("button", { name: "See it full size" }).click();
   await expect(page.getByRole("dialog", { name: "The post full size" })).toBeVisible();
   const big = (await page.locator(".pexpand.on .phoneframe").boundingBox())!;
   await page.mouse.move(big.x + big.width / 2, big.y + big.height / 3);

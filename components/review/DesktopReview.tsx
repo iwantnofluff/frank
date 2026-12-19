@@ -121,7 +121,7 @@ export function DesktopReview({
               clientId={controller.data?.status === "ok" ? controller.data.client_id : null}
               projectName={projectName}
               projectId={controller.data?.status === "ok" ? controller.data.project.id : null}
-              count={`${creatives.length} ${creatives.length === 1 ? "post" : "posts"}`}
+              count={`${creatives.length} ${creatives.length === 1 ? controller.word.lower : controller.word.manyLower}`}
               clientLogoUrl={clientLogoUrl}
             />
           </div>

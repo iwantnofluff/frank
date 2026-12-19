@@ -91,7 +91,7 @@ test("a paused frame becomes the Reel's thumbnail, from Fullscreen and in the po
 
   // Fullscreen: Safe Zones, Feed Crop (a Reel's), Use as Thumbnail, close
   // (the comments' own Hide is in their header, as on the page).
-  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await page.getByRole("button", { name: "See it full size" }).click();
   const tools = page.locator(".pexpand-tools button");
   await expect(tools).toHaveText(["Safe Zones Off", "Feed Crop Off", "Use as Thumbnail", ""]);
   const pick = page.getByRole("button", { name: "Use as Thumbnail" });
@@ -165,6 +165,6 @@ test("a client never gets Use as Thumbnail", async ({ page, frank }) => {
   await player.getByRole("button", { name: "Play" }).click();
   await page.waitForTimeout(500);
   await player.getByRole("button", { name: "Pause" }).click();
-  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await page.getByRole("button", { name: "See it full size" }).click();
   await expect(page.getByRole("button", { name: /Use as Thumbnail/ })).toHaveCount(0);
 });

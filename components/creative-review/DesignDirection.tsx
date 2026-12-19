@@ -448,7 +448,7 @@ export function DesignDirection({
         ) : (
           <>
             <span className="grow">
-              {newPost ? "Kept with the post when you Create Post. " : ""}Each direction, and each message after it, uses one of{" "}
+              {newPost ? "Kept with it when you create it. " : ""}Each direction, and each message after it, uses one of{" "}
               {agency?.name ? `${agency.name}’s` : "the workspace’s"} monthly AI requests.
             </span>
             <button type="button" className="btn" onClick={onClose}>
@@ -483,7 +483,7 @@ export function DesignDirection({
           <div className="cchat-head">Frank reads</div>
           <div className="cchat-note">
             <ul className="cchat-reads">
-              <li>This post&rsquo;s Concept, format and WIIFM, as they are in the window; and its Text on Image, copy and a video&rsquo;s VO where they&rsquo;re written, usually by a later rework.</li>
+              <li>Its Concept, format and WIIFM, as they are in the window; and its Text on Image, copy and a video&rsquo;s VO where they&rsquo;re written, usually by a later rework.</li>
               <li>For a rework, your Notes for Designer as they are in the window: kept where they work, sharpened where they don&rsquo;t.</li>
               <li>
                 Each reference link&rsquo;s page and preview image, up to 8, and the images pasted into References. A public

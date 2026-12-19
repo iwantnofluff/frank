@@ -49,6 +49,15 @@ test("a Review type's item starts In Production with a lighter window; a Create 
   await expect(win.locator("#nbConcept")).toBeVisible();
   await expect(win.locator(".msection-fold", { hasText: "Design" })).toHaveAttribute("aria-expanded", "false");
   await page.click('button:has-text("Create Asset")');
+  // Copy folded too on the Content tab (direct instruction, 19 Dec 2026),
+  // and no greyed Alt Text or Meta ad rows for a landing page.
+  await page.locator(".modal .mtabs").getByRole("tab", { name: "Content" }).click();
+  const copy = page.locator(".modal .msection-fold", { hasText: "Copy" });
+  await expect(copy).toHaveAttribute("aria-expanded", "false");
+  await copy.click();
+  await expect(page.locator(".modal").getByText("Headline", { exact: true })).toBeVisible();
+  await expect(page.locator(".modal .field.unused")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect.poll(async () => (await admin.from("creatives").select("stage").eq("project_id", web).maybeSingle()).data?.stage ?? null, { timeout: 20_000 }).toBe(2);
   const { data: item } = await admin.from("creatives").select("id").eq("project_id", web).single();
 

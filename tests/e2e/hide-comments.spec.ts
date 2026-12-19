@@ -40,7 +40,7 @@ test("the comments fold into a tab with the open count, stay hidden, and come ba
   await page.getByRole("button", { name: "Hide comments" }).click();
   // Fullscreen opens with them hidden whatever the page's choice (direct
   // instruction, 5 Dec 2026); shown there, the page keeps its own.
-  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await page.getByRole("button", { name: "See it full size" }).click();
   await expect(page.getByRole("dialog", { name: "The post full size" })).toBeVisible();
   await expect(page.locator("aside.cmts")).toBeHidden();
   await page.getByRole("button", { name: "Show comments, 2 open" }).click();
@@ -51,7 +51,7 @@ test("the comments fold into a tab with the open count, stay hidden, and come ba
   await page.getByRole("button", { name: "Show comments, 2 open" }).click();
   await expect(page.getByPlaceholder("Add a comment…")).toHaveValue("Half written");
   // Shown on the page, Fullscreen still opens with them hidden.
-  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await page.getByRole("button", { name: "See it full size" }).click();
   await expect(page.locator("aside.cmts")).toBeHidden();
   // C shows them there too.
   await page.keyboard.press("c");

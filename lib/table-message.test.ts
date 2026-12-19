@@ -46,7 +46,7 @@ test("Link + Review, as written, and a project that isn't a planner", () => {
       "",
       link,
       "",
-      "Log in to comment in the table’s Client Feedback column, or open any post to see it in full and comment there.",
+      "Log in to comment in the table’s Client Feedback column, or open any asset to see it in full and comment there.",
       "",
       "Any questions? Just reply here.",
     ].join("\n"),

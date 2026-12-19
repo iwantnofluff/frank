@@ -16,24 +16,24 @@ export interface LinkHelpArticle {
 export const LINK_HELP: LinkHelpArticle[] = [
   {
     id: "reviewing",
-    title: "Reviewing a Post",
-    summary: "Choose your name, look through the post and leave your comments.",
+    title: "Reviewing the Work",
+    summary: "Choose your name, look through each piece and leave your comments.",
     blocks: [
       {
         kind: "steps",
         items: [
           "Choose your name under Who are you? Only the people your agency has added for you are listed; if you're not there, ask them to add you.",
-          "Pick a post from the list. The posts this link was sent for come first, then others waiting for your review, then ones recently approved.",
+          "Pick a piece from the list. The ones this link was sent for come first, then others waiting for your review, then ones recently approved.",
           "Write your comment and press Post. You can change your own comment afterwards with Edit.",
         ],
       },
       {
         kind: "list",
         items: [
-          "Content shows the post as it will look, in a phone. Scroll inside the phone to read the caption, and use the arrows for a carousel's slides.",
-          "Brief shows what the post is about.",
-          "Feed shows how the post will sit among the others in your grid.",
-          "A post made for several platforms shows each one's name above the phone; pick one to see the post as it will look there.",
+          "Content shows each piece as it will look: a social post in a phone (scroll inside it to read the caption, and use the arrows for a carousel's slides), a web page or an email in a browser window you can scroll, and print or other pieces in an iPad.",
+          "Brief shows what the piece is about.",
+          "Feed, for a social post, shows how it will sit among the others in your grid.",
+          "A piece made for several platforms shows each one's name above it; pick one to see it as it will look there.",
         ],
       },
     ],
@@ -43,7 +43,7 @@ export const LINK_HELP: LinkHelpArticle[] = [
     title: "Pointing at Part of the Artwork",
     summary: "Pin a spot or draw an area, so your comment is about exactly that.",
     blocks: [
-      { kind: "p", text: "On a computer, the comment box has two buttons above it, Pin and Area, for a post with a picture." },
+      { kind: "p", text: "On a computer, the comment box has two buttons above it, Pin and Area, for anything with a picture." },
       {
         kind: "steps",
         items: [
@@ -56,26 +56,26 @@ export const LINK_HELP: LinkHelpArticle[] = [
   },
   {
     id: "approving",
-    title: "Approving a Post",
+    title: "Approving",
     summary: "What Approve does, and why you might not see it.",
     blocks: [
-      { kind: "p", text: "When a post is waiting for your review, Approve sits beside Post. Approving it tells your agency it can go ahead, and leaves a comment saying you approved it." },
+      { kind: "p", text: "When a piece is waiting for your review, Approve sits beside Post. Approving it tells your agency it can go ahead, and leaves a comment saying you approved it." },
       {
         kind: "list",
         items: [
           "Approve only shows when your agency has let you approve on this link. If it isn't there, comment instead, and your agency will approve it with you.",
-          "A post that's already approved, or not waiting on you, says so where the comment box would be.",
+          "A piece that's already approved, or not waiting on you, says so where the comment box would be.",
         ],
       },
     ],
   },
   {
     id: "account",
-    title: "Seeing All Your Posts in One Place",
+    title: "Seeing All Your Work in One Place",
     summary: "An optional account, and how it differs from this link.",
     blocks: [
       { kind: "p", text: "You don't need an account to comment or approve: this link is enough, and your agency can send you more." },
-      { kind: "p", text: "With an account, you can see all of your posts in one place, whenever you like, without waiting for a link. Create Account, at the bottom of the comments, sets one up with your email; Log In is for when you already have one." },
+      { kind: "p", text: "With an account, you can see all of your work in one place, whenever you like, without waiting for a link. Create Account, at the bottom of the comments, sets one up with your email; Log In is for when you already have one." },
     ],
   },
 ];

@@ -3,7 +3,7 @@ import { test, expect, PHONE_VIEWPORT } from "./fixtures";
 // Help on a review link (decided directly, 1 Dec 2026): a "?" at the top
 // right opening four articles written for the link (lib/link-help.ts), on a
 // computer and a phone, for a visitor and the team alike.
-const TITLES = ["Reviewing a Post", "Pointing at Part of the Artwork", "Approving a Post", "Seeing All Your Posts in One Place"];
+const TITLES = ["Reviewing the Work", "Pointing at Part of the Artwork", "Approving", "Seeing All Your Work in One Place"];
 
 test("a review link's Help opens its four articles, on a computer and a phone", async ({ page, browser, frank }) => {
   test.setTimeout(90_000);
@@ -15,8 +15,8 @@ test("a review link's Help opens its four articles, on a computer and a phone", 
   await help.click();
   const panel = page.getByRole("complementary", { name: "Help" });
   await expect(panel.locator(".help-row b")).toHaveText(TITLES);
-  await panel.getByRole("button", { name: /^Approving a Post/ }).click();
-  await expect(panel.locator(".help-title")).toHaveText("Approving a Post");
+  await panel.getByRole("button", { name: /^Approving/ }).click();
+  await expect(panel.locator(".help-title")).toHaveText("Approving");
   await expect(panel).toContainText("Approve only shows when your agency has let you approve on this link.");
   await panel.getByRole("button", { name: "Back" }).click();
   await expect(panel.locator(".help-row")).toHaveCount(4);

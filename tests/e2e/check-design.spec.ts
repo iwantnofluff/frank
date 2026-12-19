@@ -79,7 +79,7 @@ test("the design findings are acknowledged, and Add To Comments fills a box with
   await page.getByRole("button", { name: "Check Design" }).click();
   const box = page.getByRole("region", { name: "Check Design findings" });
   await expect(box).toContainText("2 to look at; Logo Position, Visual Hierarchy look right");
-  await expect(page.getByText("Checked the latest artwork against this client's last 10 Approved or Live posts.")).toBeVisible();
+  await expect(page.getByText("Checked the latest artwork against this client's last 10 Approved or Live pieces.")).toBeVisible();
   await box.getByRole("button", { name: "Acknowledge: Fonts" }).click();
   await box.getByRole("button", { name: "Ignore: Logo Size" }).click();
   await page.getByRole("button", { name: "Add To Comments" }).click();

@@ -227,17 +227,17 @@ export function CopyChat({
           <div className="cchat-head">Frank reads</div>
           <div className="cchat-note">
             <ul className="cchat-reads">
-              <li>This post&rsquo;s brief: its name, format, Concept and WIIFM.</li>
+              <li>Its brief: its name, format, Concept and WIIFM.</li>
               <li>Its Notes for Designer, as they are in the window, so the copy fits the visual.</li>
               <li>Each format&rsquo;s direction, from Knowledge.</li>
-              <li>{capital(theirs)} strategy for the month the post goes live.</li>
+              <li>{capital(theirs)} strategy for the month it goes live.</li>
               <li>
                 {ours} and {theirs} Knowledge: notes in full, and up to 10 PDFs or images.
               </li>
               <li>
                 {!prefs || prefs.frank_posts === "off"
-                  ? `Not ${theirs} Approved posts: off in ${theirs} Preferences.`
-                  : `Up to 8 of ${theirs} Approved posts ${postsReach(prefs.frank_posts)}, for their voice: copy, VO and Text on Image.`}
+                  ? `Not ${theirs} Approved work: off in ${theirs} Preferences.`
+                  : `Up to 8 pieces of ${theirs} Approved work ${postsReach(prefs.frank_posts)}, for their voice: copy, VO and Text on Image.`}
               </li>
               <li>
                 {!prefs || prefs.frank_feedback === "off"

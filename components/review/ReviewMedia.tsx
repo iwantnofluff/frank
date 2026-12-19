@@ -118,13 +118,13 @@ export function ReviewMedia({
         format={format}
         sizes={active.sizes}
         title="Artwork removed"
-        note={`Removed on ${dayMonth(active.artwork_removed_at)}, after the post went live. Its copy and comments are kept.`}
+        note={`Removed on ${dayMonth(active.artwork_removed_at)}, after the ${controller.word.lower} went live. Its copy and comments are kept.`}
       />
     ) : (
       <NoArtwork
         format={format}
         sizes={active.sizes}
-        note="The agency hasn't uploaded the artwork for this post yet."
+        note={`The agency hasn't uploaded the artwork for this ${controller.word.lower} yet.`}
         top={slideTextTop(active.slide_text?.[0])}
       />
     );

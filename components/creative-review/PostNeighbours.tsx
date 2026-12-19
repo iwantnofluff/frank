@@ -1,5 +1,6 @@
 "use client";
 
+import { itemWord } from "@/lib/item-word";
 import { isIdea } from "@/lib/stage-labels";
 import Link from "next/link";
 import { useCreatives, type CreativeListRow } from "@/hooks/use-creatives";
@@ -98,7 +99,7 @@ export function PostNeighbours({
   const side = (c: CreativeListRow | null, dir: "prev" | "next") => {
     if (!c) return <span className={`pnav ${dir} none`} aria-hidden="true" />;
     const date = publishDate(delivery, c.scheduled_at, c.due_on) ?? "No date";
-    const label = dir === "prev" ? "Previous post" : "Next post";
+    const label = `${dir === "prev" ? "Previous" : "Next"} ${itemWord(delivery).lower}`;
     return (
       <div className={`pnav ${dir}`}>
         <Link

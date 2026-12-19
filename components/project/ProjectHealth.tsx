@@ -1,5 +1,6 @@
 "use client";
 
+import { itemWord } from "@/lib/item-word";
 import { useMemo, type ReactNode } from "react";
 import { useAnalytics } from "@/hooks/use-analytics";
 import { projectHealth, type HealthPart } from "@/lib/project-health";
@@ -22,13 +23,17 @@ export function ProjectHealth({
   month,
   inList = false,
   empty = null,
+  delivery = "scheduled",
 }: {
   projectId: string;
   projectName: string;
   month: Date;
   inList?: boolean;
   empty?: ReactNode;
+  // What its pieces are called: posts, or a Project's assets.
+  delivery?: "scheduled" | "continuous";
 }) {
+  const word = itemWord(delivery);
   const { data, dataUpdatedAt } = useAnalytics(true);
   const health = useMemo(() => {
     if (!data) return null;
@@ -60,8 +65,8 @@ export function ProjectHealth({
       <div className="health-card" role="tooltip">
         <b>Health, {monthName}</b>
         <p>
-          {health.planned} {health.planned === 1 ? "post" : "posts"} planned, {health.due} due so far, {health.onTime} approved on time. Each part
-          against the workspace&rsquo;s posts that month: 75 is level with it.
+          {health.planned} {health.planned === 1 ? word.lower : word.manyLower} planned, {health.due} due so far, {health.onTime} approved on time. Each part
+          against the workspace&rsquo;s work that month: 75 is level with it.
         </p>
         {/* A grid, not a table: the page's own table stays the first. */}
         <div className="health-grid">

@@ -64,7 +64,7 @@ test("continuous calendar — the template's columns, named as in the New Post w
   );
   expect(headings).toEqual([
     // Thumbnail Text after Text on Image (direct instruction, 9 Dec 2026).
-    "Due Date", "Planned Date", "Language", "Asset Name", "Format", "Caption/Copy", "Text on Image", "Thumbnail Text", "Creative", "Status", "Team",
+    "Due Date", "Planned Date", "Language", "Asset Name", "Format", "Copy", "Text on Image", "Thumbnail Text", "Creative", "Status", "Team",
     "Concept", "Slides", "VO", "Notes for Designer", "Alt Text", "WIIFM Direction", "Principles",
   ]);
 });
@@ -118,7 +118,7 @@ test("continuous calendar — Format, Text on Image and Copy come from the post 
   // on hover.
   const format = await cellUnder(page, "Copy Test Creative", "Format");
   const textOnImage = await cellUnder(page, "Copy Test Creative", "Text on Image");
-  const copy = await cellUnder(page, "Copy Test Creative", "Caption/Copy");
+  const copy = await cellUnder(page, "Copy Test Creative", "Copy");
   await expect(format).toHaveText("Instagram Post");
   // The text, then its Edit (direct instruction).
   await expect(textOnImage.locator(".cc-t")).toHaveText("On the artwork");

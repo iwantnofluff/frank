@@ -14,6 +14,7 @@ export function reviewMessage({
   canApprove,
   clientName,
   postNames,
+  word = "post",
 }: {
   kind: ReviewMessageKind;
   // A post the link is for, by name, even when it's for several (direct
@@ -27,7 +28,11 @@ export function reviewMessage({
   // post the link is for, in order.
   clientName?: string;
   postNames?: string[];
+  // What a piece is called (19 Dec 2026): "post" in a planner, "asset" in a
+  // Project, whose client has projects rather than a content planner.
+  word?: "post" | "asset";
 }): string {
+  const many = `${word}s`;
   if (kind === "link") return link;
   // Every post by name, for a link to several (direct instruction, 14 Dec
   // 2026: the user's wording, lightly edited).
@@ -35,7 +40,7 @@ export function reviewMessage({
     return [
       clientName ? `Hi ${clientName},` : "Hi,",
       "",
-      "Please review the following posts and share your feedback:",
+      `Please review the following ${many} and share your feedback:`,
       "",
       ...(postNames ?? [postName]).map((n, i) => `${i + 1}. ${n}`),
       "",
@@ -46,7 +51,7 @@ export function reviewMessage({
   }
   // The user's own structure for both (24 Nov 2026): which post, in quotes,
   // and the link on a line of its own.
-  const ready = others ? `The post "${postName}", and others are ready for review:` : `The post "${postName}" is ready for review:`;
+  const ready = others ? `The ${word} "${postName}", and others are ready for review:` : `The ${word} "${postName}" is ready for review:`;
   const opening = ["Hello,", "", ready, "", link, ""];
   if (kind === "request") {
     return [
@@ -70,7 +75,9 @@ export function reviewMessage({
     "",
     ...steps.map((s, i) => `${i + 1}. ${s}`),
     "",
-    "Want to see your full content planner? Create a login using the same link. Optional.",
+    word === "asset"
+      ? "Want to see all your projects? Create a login using the same link. Optional."
+      : "Want to see your full content planner? Create a login using the same link. Optional.",
     "",
     "Any questions? Just reply here.",
   ].join("\n");

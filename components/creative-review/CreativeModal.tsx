@@ -257,7 +257,7 @@ const CHECK_SECTION_DESCRIPTIONS: Record<CheckKind, string> = {
   creative:
     "Whether each slide of the latest artwork says what its Text on Image says: missing or changed words, misspellings, wrong numbers. On a video, Frank reads a frame every 2 seconds and the thumbnail, then gives its view of the hook, story, pacing, sound-off viewing, safe zones, brand and call to action.",
   design:
-    "The latest artwork's logo size and position and its fonts, against this client's last 10 Approved or Live posts and any fonts named in their Knowledge, and its visual hierarchy: alignment, size, proximity and spacing. On a video, its frames and thumbnail.",
+    "The latest artwork's logo size and position and its fonts, against this client's last 10 Approved or Live pieces and any fonts named in their Knowledge, and its visual hierarchy: alignment, size, proximity and spacing. On a video, its frames and thumbnail.",
 };
 
 // The two checks that read the artwork (direct instruction), each its own
@@ -274,8 +274,8 @@ const ARTWORK_CHECKS = {
     needsText: false,
     source: (compared: number | undefined) =>
       compared
-        ? `Checked the latest artwork against this client's last ${compared === 1 ? "Approved or Live post" : `${compared} Approved or Live posts`}.`
-        : "No earlier Approved or Live posts with artwork to compare with, so the artwork was judged on its own.",
+        ? `Checked the latest artwork against this client's last ${compared === 1 ? "Approved or Live piece" : `${compared} Approved or Live pieces`}.`
+        : "No earlier Approved or Live pieces with artwork to compare with, so the artwork was judged on its own.",
     what: "in the design",
   },
 } as const;
@@ -286,8 +286,8 @@ function videoSource(kind: "creative" | "design", video: { frames: number; thumb
   const read = `${video.frames} frame${video.frames === 1 ? "" : "s"} of the latest video${video.thumbnail ? " and its thumbnail" : ""}`;
   if (kind === "creative") return `Checked ${read}. Frank can't hear the sound, so it went by the VO script.`;
   return compared
-    ? `Checked ${read} against this client's last ${compared === 1 ? "Approved or Live post" : `${compared} Approved or Live posts`}.`
-    : `Checked ${read} on their own: no earlier Approved or Live posts with artwork to compare with.`;
+    ? `Checked ${read} against this client's last ${compared === 1 ? "Approved or Live piece" : `${compared} Approved or Live pieces`}.`
+    : `Checked ${read} on their own: no earlier Approved or Live pieces with artwork to compare with.`;
 }
 
 // While a check runs (direct instruction): as proofreading's wait, with
@@ -1562,6 +1562,11 @@ export function CreativeModal(props: CreativeModalProps) {
       return next;
     });
   const tableOrder = projectRow?.default_column_order ?? [];
+  // A column the project's table shows (in its order, not hidden): its
+  // greyed place in the window when the format has no such field (direct
+  // instruction, 9 Dec 2026), and only then (19 Dec 2026: none for a web
+  // page's window, whose table has no such column).
+  const tableShows = (key: string) => tableOrder.includes(key) && !(projectRow?.default_hidden_columns ?? []).includes(key);
   // How many captions and headlines (phase224): for a Meta ad, and from
   // the start in a planner with Caption and Headline columns (a Paid
   // Campaign's), before a format's picked (reported directly, 17 Dec 2026:
@@ -2383,8 +2388,8 @@ export function CreativeModal(props: CreativeModalProps) {
   const proofreadAfter = Math.max(0, copyFieldSpecs.findLastIndex((f) => f.key !== "alt"));
   const variantsUnused = (
     <div className="field unused">
-      <label>Caption A–C, Headline A–E</label>
-      <p className="unused-note">For Meta ads. Add one in Format to write them.</p>
+      <label>Captions and Headlines</label>
+      <p className="unused-note">For Meta ads, 1 to 10 of each. Add one in Format to write them.</p>
     </div>
   );
   const uploadSaving = uploadCarousel.isPending || saveCopy.isPending;
@@ -2754,7 +2759,7 @@ export function CreativeModal(props: CreativeModalProps) {
           said, not locked; a save that would undo theirs asks first. */}
       {!isCreate && (props.othersEditing?.length ?? 0) > 0 && (
         <p className="presence-banner" role="status">
-          {props.othersEditing!.join(" and ")} {props.othersEditing!.length === 1 ? "is" : "are"} editing this post too.
+          {props.othersEditing!.join(" and ")} {props.othersEditing!.length === 1 ? "is" : "are"} editing this {word.lower} too.
           Frank will check before your save replaces any of their changes.
         </p>
       )}
@@ -2866,7 +2871,7 @@ export function CreativeModal(props: CreativeModalProps) {
 
           {/* Every table column has its place here, greyed where the post's
               formats don't use it (direct instruction, 9 Dec 2026). */}
-          {!frames && formats.length > 0 && (
+          {!frames && formats.length > 0 && tableShows("slides") && (
             <div className="field unused">
               <label>Slides</label>
               <p className="unused-note">For carousels and Stories. Add one in Format to set it.</p>
@@ -3382,7 +3387,7 @@ export function CreativeModal(props: CreativeModalProps) {
               creative, in the order it's made. A video's Thumbnail Text on
               Image (phase118) and VO, then the Text on Image, then the
               Notes for Designer as last saved on the Brief, read only. */}
-          {!isVideo && (
+          {!isVideo && tableShows("thumbnailText") && (
             <>
               <div className="msection-h unused">Thumbnail Text on Image</div>
               <p className="unused-note">For video formats. Add one in Format to write it.</p>
@@ -3423,7 +3428,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {/* A video's VO script (phase88, direct instruction): its own
               section after the Creative, laid out as Text on Image below
               it, saved on the post with its own Save. */}
-          {!isVideo && (
+          {!isVideo && tableShows("voiceover") && (
             <>
               <div className="msection-h unused">VO</div>
               <p className="unused-note">For video formats. Add one in Format to write it.</p>
@@ -3465,7 +3470,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {textPost && (
             <>
               <div className="msection-h unused">Text on Image</div>
-              <p className="unused-note">Not for a words-only post: it has no artwork.</p>
+              <p className="unused-note">Not for a words-only {word.lower}: it has no artwork.</p>
             </>
           )}
           {/* Not for a words-only post (LinkedIn Text Post, SMS…). */}
@@ -3582,7 +3587,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {textPost && (
             <>
               <div className="msection-h unused">Creative</div>
-              <p className="unused-note">Not for a words-only post: it has no artwork.</p>
+              <p className="unused-note">Not for a words-only {word.lower}: it has no artwork.</p>
             </>
           )}
           {!textPost && (
@@ -3736,9 +3741,13 @@ export function CreativeModal(props: CreativeModalProps) {
           )}
           {includesCopy && (
           <>
-          <div className="msection-h">{copyHeading}</div>
+          {/* Folded away on a Review type (decided directly, 19 Dec 2026): the page
+              arrives with its words in it; written here only when copy comes first. */}
+          <FoldHead label={copyHeading} foldable={review} folded={folded("copy")} onToggle={() => toggleFold("copy")} />
+          {!folded("copy") && (
+          <>
           <p className="msection-d">
-            The caption and on-post text, saved as versions.
+            {delivery === "continuous" ? "The words that go with it, saved as versions." : "The caption and on-post text, saved as versions."}
           </p>
 
           {copyVersions.length > 0 && (
@@ -3821,7 +3830,7 @@ export function CreativeModal(props: CreativeModalProps) {
               ))}
               {/* The table's Alt Text column has its place here, greyed for
                   a format without one (direct instruction, 9 Dec 2026). */}
-              {!copyFieldSpecs.some((f) => f.key === "alt") && (
+              {!copyFieldSpecs.some((f) => f.key === "alt") && tableShows("altText") && (
                 <div className="field unused">
                   <label>Alt Text</label>
                   <p className="unused-note">This format has no alt text.</p>
@@ -3830,7 +3839,7 @@ export function CreativeModal(props: CreativeModalProps) {
               {/* A Meta ad's caption and headline variants, their table
                   columns' place here, greyed for any other format (the
                   window and the table always match). */}
-              {!hasCopyVariants(formats) && variantsUnused}
+              {!hasCopyVariants(formats) && tableShows("captionA") && variantsUnused}
 
               <div className="field btnrow">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -3880,6 +3889,8 @@ export function CreativeModal(props: CreativeModalProps) {
               </div>
 
             </>
+          )}
+          </>
           )}
           </>
           )}
@@ -4025,6 +4036,10 @@ export function CreativeModal(props: CreativeModalProps) {
             </Fragment>
           ))}
 
+          {/* A content calendar's month, not a Project's run of pages or
+              emails (19 Dec 2026). */}
+          {delivery !== "continuous" && (
+          <>
           <div className="msection-h">Check the Month</div>
           <p className="msection-d">
             Frank reviews the direction of {checkMonth ? monthLabel(checkMonth) : "this month"}&rsquo;s posts in this project as a
@@ -4037,6 +4052,8 @@ export function CreativeModal(props: CreativeModalProps) {
               Check the Month
             </button>
           </div>
+          </>
+          )}
         </div>
       )}
 
@@ -4153,7 +4170,7 @@ export function CreativeModal(props: CreativeModalProps) {
         }
         // Done while this was open: closing the post is one click away.
         cancelLabel="Stay"
-        confirmLabel="Close Post"
+        confirmLabel={`Close ${word.one}`}
         tone="primary"
         onConfirm={
           runProofread.isPending
@@ -4196,8 +4213,8 @@ export function CreativeModal(props: CreativeModalProps) {
         message={`Version ${prodDeleteTarget.versionNo} of the ${PROD_NAMES[prodDeleteTarget.field]} will be gone for good. The other versions keep their numbers.${
           prodDeleteTarget.id === latestProd(prodDeleteTarget.field)?.id
             ? (prodVersions?.[prodDeleteTarget.field].length ?? 0) > 1
-              ? " It's the latest, so the post goes back to the one before it."
-              : " It's the only one, so the post will have none."
+              ? ` It's the latest, so the ${word.lower} goes back to the one before it.`
+              : ` It's the only one, so the ${word.lower} will have none.`
             : ""
         } This can't be undone.`}
         confirmLabel="Delete Version"

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.53",
+    date: "2026-12-19",
+    title: "Web, email and print, as themselves",
+    changes: [
+      "In a Review project, Copy is folded away with Concept and Design, and Web and Email start without Copy or WIIFM columns. Fields a format doesn't use no longer show in its window, unless the project's table has them.",
+      "From a Project, Share picks assets from a list instead of a feed grid, and its messages, the review link and its Help talk about assets and your projects, not posts and a content planner.",
+      "Words across a Project's pages, table and settings name its assets, its Platform filter and Check the Month are gone, and an asset with no format yet no longer shows as an Instagram post.",
+    ],
+  },
+  {
     version: "1.168.52",
     date: "2026-12-19",
     title: "Feed for social posts only",

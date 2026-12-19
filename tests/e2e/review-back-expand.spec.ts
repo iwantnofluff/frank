@@ -88,7 +88,7 @@ test("the phone opens full size over the page, on the same slide, and closes wit
 
   // At the top right of the post (Versions is beside Share, direct
   // instruction, 10 Dec 2026): square, 28px.
-  const open = page.getByRole("button", { name: "See the phone full size" });
+  const open = page.getByRole("button", { name: "See it full size" });
   const b = (await open.boundingBox())!;
   expect(b.height).toBe(28);
   expect(b.width).toBe(b.height);
@@ -133,7 +133,7 @@ test("Fullscreen has the comments beside the phone, to write in, hidden and show
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   await expect(page.locator(".phoneframe .car-count")).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: "See the phone full size" }).click();
+  await page.getByRole("button", { name: "See it full size" }).click();
   const dialog = page.getByRole("dialog", { name: "The post full size" });
   await expect(dialog).toBeVisible();
 
