@@ -8058,6 +8058,23 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Each Project type starts with its own columns (1.168.48)
+
+Reported directly: a new Web project offered Caption/Copy, VO and Thumbnail Text. Every type but Paid Campaign had no columns of its own, so started with all 17 of Frank's. Decided directly, from a proposal:
+- **Web:** Go-Live Date (Planned Date renamed), Language, Asset Name, Format, Copy (Caption/Copy renamed: a landing page's headline, body and CTA), Creative, Status, Team, Concept, Notes for Designer, Alt Text and WIIFM Direction. Web and print formats.
+- **Email:** Send Date, Language, Email (Asset Name renamed), Format, Copy (subject, preview, body), Creative, Status, Team, Concept, Notes for Designer and WIIFM Direction. Email and messaging formats.
+- **Amazon:** Planned Date, Language, Asset Name, Format, Listing Copy (title, bullets, description), Text on Image, Slides, Creative, Status, Team, Concept and Notes for Designer. Amazon formats.
+- **Print and Events:** Print or Event Date, Language, Asset Name, Format, Text on Image, Slides, Creative, Status, Team, Concept and Notes for Designer, no Copy (the words are on the artwork). Web and print formats.
+- **Unchanged:** Other (both kinds), Social Media and Launch keep every column.
+- **Formats:** each restricted type keeps General (Other Creative) too.
+
+Language was kept wherever there's copy or Text on Image, though the proposal's table had left it off. `phase227_project_type_default_columns` adds `default_type_columns()`, uses it in `seed_agency_project_types` for new workspaces, and sets it on every workspace's type still on Frank's default (columns null). A type an agency set itself is left alone, and projects already made keep their columns. Help's "Create a Client and Its First Project" says what each type starts with.
+
+**Verified**:
+- **Staging:** `phase227` rehearsed with a rollback, then applied. All 17 workspaces' Web, Email, Amazon, and Print and Events got their columns (68 rows), Other still has none saved, and No Fluff's Paid Campaign is untouched (on live too, before the push: No Fluff's Web reads Go-Live Date, its Print and Events Print or Event Date).
+- **The window:** New Project on staging's demo workspace showed each type's columns: Web 12, starting Go-Live Date, with Copy; Email 11; Amazon 12; Print and Events 11, with Text on Image and no Copy.
+- **Tests:** `default-columns` has a new test reading the window's column names for Web, and Print and Events. Its Other Content test now picks Other, as the first type, Amazon, no longer has every column. The project types, field sections, new project and continuous calendar specs pass on the rebuilt local database, and the help links test passes.
+
 ## Button groups in one tray (1.168.47)
 
 Asked directly, from a screenshot the user liked: groups of buttons sit in one light tray with a fine border. The picked option is a white raised pill with green text (Frank's `--stage-approved-ink`). Decided directly: green rather than ink, and action groups go in the same tray, each button turning into the white pill as it's pointed at (or while its menu is open). It's one shared class, `.tray` (`.tray.actions` for actions). The old `.seg2` (a dark block for the picked one, with lines between) is gone.

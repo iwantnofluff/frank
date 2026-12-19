@@ -46,6 +46,8 @@ test("Other Content leads with Due Date and Planned Date, and the Planned Date c
   await page.waitForSelector(".clients, .empty");
   await page.click('button:has-text("New Project")');
   await page.fill("#newName", "Default Columns Other");
+  // Other keeps every column (phase227: the other types start with their own).
+  await page.locator("#newType").selectOption({ label: "Other" });
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Create" }).click();
   await page.waitForURL(/\/projects\/.+/);
@@ -92,3 +94,31 @@ test("Other Content leads with Due Date and Planned Date, and the Planned Date c
   await expect(page.locator("#nbPublish")).toHaveValue(today);
 });
 
+
+// Each Project type starts with the columns its work needs (phase227,
+// decided directly 19 Dec 2026): a Web project has Go-Live Date and Copy,
+// no Text on Image, Thumbnail Text or VO; Print and Events has Text on
+// Image and no Copy.
+test("a Web or Print and Events project starts with its own columns", async ({ page, frank }) => {
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  await page.waitForSelector(".clients, .empty");
+  await page.click('button:has-text("New Project")');
+  await page.fill("#newName", "Type Columns");
+  const step = page.locator(".modal").last();
+  // The names are fields, to rename them in place.
+  const names = () => step.locator("input[type=text], input:not([type])").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
+  await page.locator("#newType").selectOption({ label: "Web" });
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(step).toContainText("12 of 12 columns shown");
+  const web = await names();
+  for (const name of ["Go-Live Date", "Asset Name", "Copy", "Alt Text", "WIIFM Direction"]) expect(web).toContain(name);
+  for (const name of ["Caption/Copy", "Text on Image", "Thumbnail Text", "VO", "Slides"]) expect(web).not.toContain(name);
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.locator("#newType").selectOption({ label: "Print and Events" });
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(step).toContainText("11 of 11 columns shown");
+  const print = await names();
+  for (const name of ["Print or Event Date", "Text on Image", "Slides"]) expect(print).toContain(name);
+  for (const name of ["Copy", "Caption/Copy", "Thumbnail Text", "VO"]) expect(print).not.toContain(name);
+});

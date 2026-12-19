@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.48",
+    date: "2026-12-19",
+    title: "Projects start with the right columns",
+    changes: [
+      "A new Web, Email, Amazon or Print and Events project starts with the columns its work needs, named for it, and offers its own formats. Web has Go-Live Date and Copy; Email has Send Date; Amazon has Listing Copy, Text on Image and Slides; Print and Events has Text on Image and no Copy. None has VO or Thumbnail Text.",
+      "Other, Social Media and Launch still start with every column, and a type you've already set up in Column Management is left as it is.",
+    ],
+  },
+  {
     version: "1.168.47",
     date: "2026-12-18",
     title: "Buttons grouped in trays",
