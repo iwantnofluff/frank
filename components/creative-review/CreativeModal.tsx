@@ -1630,9 +1630,12 @@ export function CreativeModal(props: CreativeModalProps) {
   };
 
   const initialFocus = isCreate ? undefined : props.initialFocus;
-  const [activeTab, setActiveTab] = useState<Tab>(
+  const [pickedTab, setActiveTab] = useState<Tab>(
     isCreate ? "brief" : initialFocus ? tabOf(initialFocus) : (props.initialTab ?? "upload"),
   );
+  // A Review type has no Production tab (19 Dec 2026): never shown it,
+  // however the window was opened or moved there.
+  const activeTab: Tab = review && pickedTab === "production" ? "upload" : pickedTab;
   // Once, as it opens: the cursor in the field asked for, scrolled to.
   // A field shown once something's loaded (Live Date, by its project's
   // columns) is waited for, up to a second.
@@ -1740,8 +1743,9 @@ export function CreativeModal(props: CreativeModalProps) {
       setSavedFields({ principles: principles.trim() });
       props.onCreated?.(scheduledAt, delivery === "continuous" ? dueOn || null : null);
       // On to Production, for the Text on Image before the artwork
-      // (direct instruction; it went straight to Content before).
-      setActiveTab("production");
+      // (direct instruction; it went straight to Content before); a Review
+      // type, with no Production, on to Content for the page or email.
+      setActiveTab(review ? "upload" : "production");
       return true;
     }
 

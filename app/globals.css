@@ -6402,6 +6402,36 @@ select.sort:hover {
 .ig-noart:not(.has-top) .noart-up {
   margin-top: 10px;
 }
+/* A button on the post in its phone, iPad or desktop window (Upload
+   Artwork, Write Copy): the table's Add pill at the table's own size,
+   however small the frame is drawn (direct instruction, 19 Dec 2026). */
+.phoneframe .tpending-btn {
+  gap: calc(3px / var(--pf-zoom, 1));
+  padding: calc(2px / var(--pf-zoom, 1)) calc(6px / var(--pf-zoom, 1));
+  border: 0;
+  border-radius: calc(3.4px / var(--pf-zoom, 1));
+  font: inherit;
+  font-size: calc(10.4px / var(--pf-zoom, 1));
+  font-weight: 600;
+  line-height: 1.45;
+}
+.phoneframe .tpending-btn svg,
+.phoneframe .noart-up svg {
+  width: calc(9px / var(--pf-zoom, 1));
+  height: calc(9px / var(--pf-zoom, 1));
+  margin: 0;
+}
+.frame-btn {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.frame-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .noart-up svg {
   width: 10px;
   height: 10px;

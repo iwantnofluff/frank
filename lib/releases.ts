@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.55",
+    date: "2026-12-19",
+    title: "Review items open on Content; buttons the table's size",
+    changes: [
+      "A new item in a Review project, such as an email or a web page, moves on to its Content tab once it's made, never to a Production tab it doesn't have.",
+      "Upload Creative and Write Copy on a post are the table's Add buttons, at the table's size, in a phone, an iPad or a desktop window alike.",
+    ],
+  },
+  {
     version: "1.168.54",
     date: "2026-12-19",
     title: "Fullscreen beside its comments",

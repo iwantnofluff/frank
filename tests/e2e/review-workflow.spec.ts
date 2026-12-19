@@ -49,6 +49,10 @@ test("a Review type's item starts In Production with a lighter window; a Create 
   await expect(win.locator("#nbConcept")).toBeVisible();
   await expect(win.locator(".msection-fold", { hasText: "Design" })).toHaveAttribute("aria-expanded", "false");
   await page.click('button:has-text("Create Asset")');
+  // Made, it moves on to Content, never the Production it doesn't have
+  // (reported directly, 19 Dec 2026: it landed there, no tab picked).
+  await expect(page.locator(".modal .mtabs [role=tab][aria-selected=true]")).toHaveText("Content");
+  await expect(page.locator(".modal").getByText("Text on Image", { exact: true })).toHaveCount(0);
   // Copy folded too on the Content tab (direct instruction, 19 Dec 2026),
   // and no greyed Alt Text or Meta ad rows for a landing page.
   await page.locator(".modal .mtabs").getByRole("tab", { name: "Content" }).click();

@@ -8077,6 +8077,22 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The post's own buttons at the table's size (1.168.55)
+
+Reported directly: on an email's post page, Upload Creative was "way too small"; a post's buttons should always be the same size as the table's. The button sat inside the frame (phone, iPad or desktop window), drawn at its zoom, so it shrank with the frame, to about half in the desktop window. Upload (Creative, Creatives…) and Write Copy, the post's own two buttons in its frame, are now the table's blue Add pill (`.tpending-btn`, 10.4px text, its arrow), sized against the frame's zoom so they're drawn at the table's own size, however small the frame. Write Copy was a plain blue link; it's the pill now too.
+
+**Verified**: a throwaway check measured both buttons on an Instagram post (phone) and an Email Campaign (desktop window): text drawn at 10.4px and the buttons 19.1px tall in each, as the table's. A screenshot of the email post shows the pill. `creative-review.png` and `upload-artwork-modal.png` changed only by the two buttons: Write Copy, now a pill, moves "No copy yet." onto its own line under the account name, nothing wrapping. Each diff was checked and the baseline regenerated. The artwork names, Draft with Frank, copy-only post, platform templates, review workflow, creative review, public review link and carousel specs pass.
+
+The previous fix in this list (a new Review item moving on to Content) is in the same release.
+
+## A new Review item moves on to Content, not Production (1.168.55)
+
+Reported directly: creating an asset in "Albani Emailer" (Email, a Review type) moved the window to a tab showing Text on Image and Notes for Designer, with no tab picked. That was Production, which a Review type hides: the tab's button was gone, but the window still moved there once the item was made. Now:
+- **After Create:** a Review type's new item moves on to Content, for the page or email (a Create type still goes to Production, as before).
+- **Never Production:** the window's tab is worked out so a Review type is never shown Production, however it's opened (a table cell's field, say).
+
+**Verified**: `review-workflow` now checks that a new Landing Page in a Web project lands on Content, with no Text on Image shown. The review workflow, new brief, continuous calendar and production picker specs pass (20).
+
 ## Fullscreen fits beside its comments (1.168.54)
 
 Reported directly: opening the comments in Fullscreen left a web page's desktop window under them; the content should all show, sized down, padded left and right. Fullscreen fitted the window, phone or iPad to the browser window, though its area narrows by the comments' width while they're open. `PhoneFrame` now fits a full-size frame to Fullscreen's own area (`fillRoom`, the `.pexpand` element), less its 48px margin all round. It fits again whenever that area or the window changes size (`watchFill`, a ResizeObserver), so it shrinks as the comments open and grows as they close.

@@ -771,7 +771,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
           {isStaff && !phone && !creative.artwork_removed_at && (
             <button
               type="button"
-              className="btn primary sm noart-up"
+              className="tpending-btn noart-up"
               onClick={() => setCreativeModalTab("upload")}
             >
               Upload {artworkNoun(postFormats(creative), creative.slide_count)}
@@ -1416,8 +1416,11 @@ export function CreativeReviewPage({ id }: { id: string }) {
                           ? "No copy yet."
                           : `The agency hasn't written the copy for this ${word.lower} yet.`}
                       {isStaff && !copyVersions?.length && (
-                        <button type="button" className="badd" onClick={() => setCreativeModalTab("upload")}>
+                        <button type="button" className="tpending-btn frame-btn" onClick={() => setCreativeModalTab("upload")}>
                           Write Copy
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 17L17 7M9 7h8v8" />
+                          </svg>
                         </button>
                       )}
                     </span>
