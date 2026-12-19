@@ -37,7 +37,7 @@ export function ArtworkCell({
   // with no set size turns).
   const [natural, setNatural] = useState<number | null>(null);
   const t = postTemplate(format);
-  const tablet = t.device === "tablet";
+  const tablet = t.device !== "phone";
   const portrait = tablet && tabletOrientation(format, postSize(format, sizes), natural) === "portrait";
   const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
   const fill = t.platform === "board" ? " whole" : t.platform === "email" ? " top" : "";
@@ -96,7 +96,7 @@ export function EmptyArtworkCell({
   removed?: boolean;
   children?: React.ReactNode;
 }) {
-  const tablet = postTemplate(format).device === "tablet";
+  const tablet = postTemplate(format).device !== "phone";
   const portrait = tablet && tabletOrientation(format, postSize(format, sizes), null) === "portrait";
   const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
   return (

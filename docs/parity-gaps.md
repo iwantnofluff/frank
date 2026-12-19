@@ -8058,6 +8058,25 @@ Asked directly: a Copy button on the caption columns, and anything else Caption/
 
 **Verified**: on a Paid Campaign with Caption A and B saved in two versions, Copy on Caption B put "B second", a blank line, then "With a paragraph." on the clipboard, and its "+1 earlier" listed V2 · Latest, then V1's "B first". Caption C, empty, still shows Add Caption C. `copy-variants`, `table-columns`, `project-calendar`, `rail-stars`, `nav-rail` and `client-workspace` pass. The `project-calendar` baseline was regenerated after its diff showed only the rail's project now carrying its client's name (1.161.0).
 
+## Web pages and emails in a desktop window that scrolls (1.168.49)
+
+Asked directly: a website build or emailer should show at a fixed width and height, as its page, and scroll, as web pages run long. They sat in a small landscape iPad (an email upright), a long landing page shrunk to a sliver. Decided directly: a desktop window, for every web and email format: Landing Page, Website Banner / Hero, Blog Header, Email Campaign and Email Header Banner.
+- **The window:** `PhoneFrame device="desktop"`, a fixed 1440 × 900 screen inside a 1px edge, scaled to fit as the iPad is, as small as 0.25. It carries `.tablet`, so the wide layout applies, but has no camera or status bar.
+- **Scrolling:** the page scrolls within the window, the browser's bar sticky at its top.
+- **Emails:** at their real 600px, centred on a grey mail window under the subject and sender.
+- **Room beside it:** the post's page keeps 120px beside it for the arrows to the posts either side, not the iPad's 320, so on a 1440 laptop it's about 758 wide, not 558.
+- **Fullscreen:** fits it to the window.
+- **Table thumbnails:** the table's cell and hover preview draw it as they draw the iPad, an email now landscape, not upright.
+- **On a phone:** the page runs down the screen, as before.
+
+Help says how posts are framed: a phone, a desktop window, or an iPad.
+
+**Verified**:
+- **Screenshots:**
+  - On the post page, a 1440 × 6000 landing page in the window, scrolled 1200, and a 600 × 2400 email centred.
+  - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
+- **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
+
 ## Each Project type starts with its own columns (1.168.48)
 
 Reported directly: a new Web project offered Caption/Copy, VO and Thumbnail Text. Every type but Paid Campaign had no columns of its own, so started with all 17 of Frank's. Decided directly, from a proposal:

@@ -26,6 +26,13 @@ const TABLET_BEZEL = 18;
 const TABLET_LEAST = 0.3;
 
 const TABLET_STATUS = 22;
+// A web page or an email (decided directly, 19 Dec 2026): a desktop
+// window, a fixed 1440 × 900 as a laptop's browser is, inside a 1px edge,
+// scaled to fit; the page runs its full length and scrolls within it.
+const DESKTOP_SCREEN_W = 1440;
+const DESKTOP_SCREEN_H = 900;
+const DESKTOP_EDGE = 1;
+const DESKTOP_LEAST = 0.25;
 
 // A phone around the Feed Preview and the Content post (direct
 // instruction): the outline, notch and side buttons drawn in CSS so they
@@ -51,8 +58,8 @@ export function PhoneFrame({
   scale?: number;
   // Shown full size over the page: fitted to the window instead.
   fill?: boolean;
-  // A phone, or an iPad.
-  device?: "phone" | "tablet";
+  // A phone, an iPad, or a desktop window.
+  device?: "phone" | "tablet" | "desktop";
   // An iPad's: width kept free beside it (the arrows to the posts either
   // side).
   reserveX?: number;
@@ -60,7 +67,9 @@ export function PhoneFrame({
   // given the shape of the artwork on it once that's loaded.
   orientation?: (artRatio: number | null) => TabletOrientation;
 }) {
-  const tablet = device === "tablet";
+  const desktop = device === "desktop";
+  // Laid out as an iPad, the desktop window too: wide, fitted to the width.
+  const tablet = device === "tablet" || desktop;
   const ref = useRef<HTMLDivElement>(null);
   // The artwork's own shape, read from its image: which way the iPad turns
   // for it, and how large it can be drawn whole (--art-r).
@@ -78,12 +87,17 @@ export function PhoneFrame({
     frame.addEventListener("load", read, true);
     return () => frame.removeEventListener("load", read, true);
   });
-  const portrait = tablet && orientation?.(artRatio) === "portrait";
-  const screen = portrait ? { w: TABLET_SCREEN_H, h: TABLET_SCREEN_W } : { w: TABLET_SCREEN_W, h: TABLET_SCREEN_H };
-  const frameW = screen.w + TABLET_BEZEL * 2;
-  const frameH = screen.h + TABLET_BEZEL * 2;
+  const portrait = !desktop && tablet && orientation?.(artRatio) === "portrait";
+  const screen = desktop
+    ? { w: DESKTOP_SCREEN_W, h: DESKTOP_SCREEN_H }
+    : portrait
+      ? { w: TABLET_SCREEN_H, h: TABLET_SCREEN_W }
+      : { w: TABLET_SCREEN_W, h: TABLET_SCREEN_H };
+  const edge = desktop ? DESKTOP_EDGE : TABLET_BEZEL;
+  const frameW = screen.w + edge * 2;
+  const frameH = screen.h + edge * 2;
   const height = tablet ? frameH : HEIGHT;
-  const least = tablet ? TABLET_LEAST : LEAST;
+  const least = desktop ? DESKTOP_LEAST : tablet ? TABLET_LEAST : LEAST;
   const [zoom, setZoom] = useState(MOST * scale);
 
   useLayoutEffect(() => {
@@ -127,7 +141,7 @@ export function PhoneFrame({
   return (
     // --pf-zoom lets text inside be sized as seen, not as drawn.
     <div
-      className={`phoneframe${tablet ? " tablet" : ""}${portrait ? " portrait" : ""}`}
+      className={`phoneframe${tablet ? " tablet" : ""}${desktop ? " desktop" : ""}${portrait ? " portrait" : ""}`}
       ref={ref}
       style={{ zoom, "--pf-zoom": zoom, ...(tablet
           ? {
@@ -135,7 +149,7 @@ export function PhoneFrame({
               height: frameH,
               // The room under the status bar, and the artwork's shape.
               "--screen-w": `${screen.w}px`,
-              "--screen-h": `${screen.h - TABLET_STATUS}px`,
+              "--screen-h": `${screen.h - (desktop ? 0 : TABLET_STATUS)}px`,
               "--art-r": artRatio ?? 1,
             }
           : {}) } as CSSProperties}

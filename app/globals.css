@@ -13773,6 +13773,44 @@ a.profproject:hover .pp-t b {
 .phoneframe.tablet .pf-btn {
   display: none;
 }
+/* A web page or an email (PhoneFrame device="desktop", decided directly,
+   19 Dec 2026): a desktop window, a fixed 1440 × 900, its edge a fine
+   line, no camera or status bar; the page scrolls within it. Laid out as
+   an iPad otherwise (it carries .tablet). */
+.phoneframe.desktop {
+  border: 1px solid #c9ced6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(16, 24, 40, 0.14);
+}
+.phoneframe.desktop .pf-screen {
+  border-radius: 11px;
+  padding-top: 0;
+}
+.phoneframe.desktop .pf-notch {
+  display: none;
+}
+/* The browser's bar stays at the top as the page scrolls under it. */
+.phoneframe.desktop .web-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+/* An email at its real width, 600px, in the middle of the mail window,
+   under the subject and sender. */
+.phoneframe.desktop .tb.mail {
+  background: #f2f3f5;
+}
+.phoneframe.desktop .tb.mail .ig-media,
+.phoneframe.desktop .tb.mail .mail-body,
+.phoneframe.desktop .tb.mail .ig-noart {
+  width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.phoneframe.desktop .tb.mail .mail-body {
+  background: #fff;
+}
 /* An iPad between them: the posts either side are just their arrows. */
 .pnav-row.wide .pnav {
   width: 40px;

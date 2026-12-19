@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.49",
+    date: "2026-12-19",
+    title: "Web pages and emails in a desktop window",
+    changes: [
+      "A landing page, website banner, blog header or email shows in a desktop window, a fixed 1440 × 900 like a laptop's browser, as large as fits. A long page scrolls inside it, the browser's bar staying at the top.",
+      "An email sits at its real 600px width, centred under its subject and sender.",
+    ],
+  },
+  {
     version: "1.168.48",
     date: "2026-12-19",
     title: "Projects start with the right columns",

@@ -102,7 +102,7 @@ export function CreativePreviewPopover({
   const story = isStoryFormat(creative.format);
   // Other Content's formats in an iPad, the rest in the phone, each in its
   // platform's look, as the Review page draws them (reported directly).
-  const tablet = postTemplate(creative.format).device === "tablet";
+  const tablet = postTemplate(creative.format).device !== "phone";
   // Held as on the Review page (tabletOrientation): an email upright, a
   // board as its artwork is, by its chosen size else the image's own shape.
   const [natural, setNatural] = useState<number | null>(null);

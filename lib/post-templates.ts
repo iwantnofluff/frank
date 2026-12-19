@@ -31,8 +31,10 @@ export interface PostTemplate {
   textField: string;
   // Words only: no artwork to show.
   textOnly: boolean;
-  // A phone, or an iPad (Other Content's formats, decided directly).
-  device: "phone" | "tablet";
+  // A phone, an iPad (Other Content's formats, decided directly), or a
+  // desktop window for a web page or an email (decided directly, 19 Dec
+  // 2026: a fixed window the page scrolls in, as pages run long).
+  device: "phone" | "tablet" | "desktop";
 }
 
 type Def = Partial<Omit<PostTemplate, "platform">> & { platform: PostPlatform };
@@ -86,11 +88,11 @@ const TEMPLATES: Record<string, Def> = {
   amz_gallery: { platform: "amazon", textField: "title", device: "tablet" },
   amz_sb: { platform: "amazon", ad: true, textField: "headline", device: "tablet" },
   amz_store: { platform: "amazon", textField: "headline", device: "tablet" },
-  em_full: { platform: "email", textField: "subject", device: "tablet" },
-  em_banner: { platform: "email", textField: "subject", device: "tablet" },
-  lp: { platform: "browser", textField: "headline", device: "tablet" },
-  web_hero: { platform: "browser", textField: "headline", device: "tablet" },
-  blog: { platform: "browser", textField: "title", device: "tablet" },
+  em_full: { platform: "email", textField: "subject", device: "desktop" },
+  em_banner: { platform: "email", textField: "subject", device: "desktop" },
+  lp: { platform: "browser", textField: "headline", device: "desktop" },
+  web_hero: { platform: "browser", textField: "headline", device: "desktop" },
+  blog: { platform: "browser", textField: "title", device: "desktop" },
   deck: { platform: "board", textField: "headline", device: "tablet" },
   ooh: { platform: "board", textField: "headline", device: "tablet" },
   print: { platform: "board", textField: "headline", device: "tablet" },
@@ -112,11 +114,10 @@ export function isTextOnlyFormat(format: string | null | undefined): boolean {
 export const DEFAULT_CTA = "Learn more";
 
 // Which way the iPad is held (decided directly: the iPad a fixed size, as
-// a real one is). An email reads in portrait, as in the iPad's Mail. A
-// plain board (print, slides, Other Creative) turns to suit the artwork:
+// a real one is). A plain board (print, slides, Other Creative) turns to suit the artwork:
 // portrait when it's taller than wide, by its chosen size, else by the
-// artwork's own shape once loaded. Whole pages (Amazon, the web) stay
-// landscape.
+// artwork's own shape once loaded. Whole pages (Amazon) stay landscape,
+// as does a web page's or an email's desktop window.
 export type TabletOrientation = "landscape" | "portrait";
 
 export function tabletOrientation(
@@ -125,7 +126,6 @@ export function tabletOrientation(
   artRatio: number | null,
 ): TabletOrientation {
   const t = postTemplate(format);
-  if (t.platform === "email") return "portrait";
   if (t.platform === "board") {
     const r = size ? size.w / size.h : artRatio;
     return r !== null && r < 1 ? "portrait" : "landscape";

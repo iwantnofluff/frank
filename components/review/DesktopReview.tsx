@@ -68,7 +68,9 @@ export function DesktopReview({
   // The project's kind, for each post's date after its name.
   const projectDelivery = controller.data?.status === "ok" ? controller.data.project.delivery : null;
   // Other Content's formats sit in an iPad (decided directly).
-  const tablet = postTemplate(controller.shownFormat).device === "tablet";
+  const device = postTemplate(controller.shownFormat).device;
+  // An iPad or a desktop window: wide, laid out as an iPad.
+  const tablet = device !== "phone";
   // Which way the iPad's held: an email upright, a board as its artwork
   // is (tabletOrientation), the iPad a fixed size (decided directly).
   const orientation = (artRatio: number | null) => tabletOrientation(controller.shownFormat, active ? postSize(controller.shownFormat, active.sizes) : null, artRatio);
@@ -235,7 +237,7 @@ export function DesktopReview({
                   desktop only; the phone layout is the phone itself). It
                   fits the window, and the post scrolls inside it. */}
               <ScrollHint formats={active ? postFormats(active) : []}>
-              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserve={RESERVE}>
+              <PhoneFrame device={device} orientation={orientation} reserve={RESERVE}>
                 {/* The phone's "Posts" bar; not on an iPad. */}
                 {!tablet && (
                   <div className="lpv-bar">

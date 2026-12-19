@@ -673,7 +673,10 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // another is picked.
   const shownFormat = viewFormat && postFormats(creative).includes(viewFormat) ? viewFormat : creative.format;
   // Other Content's formats sit in an iPad (decided directly).
-  const tablet = postTemplate(shownFormat).device === "tablet";
+  const device = postTemplate(shownFormat).device;
+  // An iPad or a desktop window (a web page or an email): wide, laid out as
+  // an iPad.
+  const tablet = device !== "phone";
   // Which way the iPad's held: an email upright, a board as its artwork
   // is (tabletOrientation), the iPad a fixed size (decided directly).
   const orientation = (artRatio: number | null) => tabletOrientation(shownFormat, postSize(shownFormat, creative.sizes), artRatio);
@@ -1320,7 +1323,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
               {/* Scrolling the phone, said by a label that follows the
                   pointer over it (direct instruction), not a line under it. */}
               <ScrollHint formats={postFormats(creative)}>
-              <PhoneFrame device={tablet ? "tablet" : "phone"} orientation={orientation} reserveX={tablet ? 320 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0)} fill={expanded}>
+              <PhoneFrame device={device} orientation={orientation} reserveX={device === "desktop" ? 120 : tablet ? 320 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0)} fill={expanded}>
               {/* The phone's "Posts" bar, back to the feed; not on an iPad
                   (reported directly: it's Instagram's, not the iPad's). */}
               {!tablet && (

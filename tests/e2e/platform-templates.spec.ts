@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import zlib from "node:zlib";
+import crypto from "node:crypto";
 import { test, expect, APP_URL } from "./fixtures";
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -236,32 +237,58 @@ for (const [shape, w, h] of [["tall", 480, 600], ["wide", 900, 400]] as const) {
   });
 }
 
-// An email: just the message, the iPad upright as in its Mail (decided
-// directly), the email the screen's full width under its subject and sender.
-test("an email reads on an upright iPad, full width under its subject", async ({ page, frank }) => {
+// A web page or an email (decided directly, 19 Dec 2026): a desktop window
+// a fixed 1440 × 900, the page scrolling within it. An email is its real
+// 600px wide, centred under its subject and sender.
+test("an email and a landing page show in a desktop window that scrolls", async ({ page, frank }) => {
   test.setTimeout(120_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const addArt = async (w: number, h: number, versionNo: number) => {
+    const img = png(w, h);
+    const path = `${frank.agencyId}/${frank.creativeId}/${crypto.randomUUID()}-art.png`;
+    await admin.storage.from("assets").upload(path, img, { contentType: "image/png" });
+    const { data: asset } = await admin.from("assets").insert({ agency_id: frank.agencyId, storage_key: path, filename: "art.png", mime_type: "image/png", bytes: img.length, created_by: staffId }).select("id").single();
+    await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: versionNo, asset_id: asset!.id, created_by: staffId });
+  };
   await admin.from("creatives").update({ format: "em_full", formats: ["em_full"] }).eq("id", frank.creativeId);
-  const img = png(480, 600);
-  const path = `${frank.agencyId}/${frank.creativeId}/${crypto.randomUUID()}-art.png`;
-  await admin.storage.from("assets").upload(path, img, { contentType: "image/png" });
-  const { data: asset } = await admin.from("assets").insert({ agency_id: frank.agencyId, storage_key: path, filename: "art.png", mime_type: "image/png", bytes: img.length, created_by: staffId }).select("id").single();
-  await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: asset!.id, created_by: staffId });
+  await addArt(600, 2400, 1);
   await frank.loginAsStaff(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  const frame = page.locator(".phoneframe");
   const art = page.locator(".tb.mail .ig-media img");
   await expect(art).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".phoneframe")).toHaveClass(/portrait/);
+  await expect(frame).toHaveClass(/desktop/);
   await expect
     .poll(async () => {
       const a = (await art.boundingBox())!;
       const sc = (await page.locator(".pf-screen").boundingBox())!;
       const head = (await page.locator(".mail-head").boundingBox())!;
-      // Full width, straight under the head.
-      return Math.max(Math.abs(a.x - sc.x), Math.abs(a.width - sc.width), Math.abs(a.y - (head.y + head.height)));
+      // The window 1440 × 900 in shape; the email 600 of its 1440, centred,
+      // straight under the head.
+      return Math.max(
+        Math.abs(sc.width / sc.height - 1440 / 900) * 100,
+        Math.abs(a.width - (sc.width * 600) / 1440),
+        Math.abs(a.x + a.width / 2 - (sc.x + sc.width / 2)),
+        Math.abs(a.y - (head.y + head.height)),
+      );
     })
-    .toBeLessThan(1.5);
+    .toBeLessThan(2);
+
+  // A landing page its window's full width, longer than it, scrolling.
+  await admin.from("creatives").update({ format: "lp", formats: ["lp"] }).eq("id", frank.creativeId);
+  await addArt(1440, 6000, 2);
+  await page.reload();
+  const page1 = page.locator(".tb.web .ig-media img");
+  await expect(page1).toBeVisible({ timeout: 20_000 });
+  const scroller = page.locator(".phoneframe .pf-scroll");
+  await expect.poll(() => scroller.evaluate((e) => e.scrollHeight > e.clientHeight * 3)).toBe(true);
+  await scroller.evaluate((e) => (e.scrollTop = 1500));
+  await expect.poll(() => scroller.evaluate((e) => e.scrollTop)).toBeGreaterThan(1000);
+  // The browser's bar stays at the top.
+  const bar = (await page.locator(".web-bar").boundingBox())!;
+  const screen = (await page.locator(".pf-screen").boundingBox())!;
+  expect(Math.abs(bar.y - screen.y)).toBeLessThan(2);
 });
 
 // The table's Creative column (reported directly: it still showed the old
