@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.50",
+    date: "2026-12-19",
+    title: "A taller desktop window",
+    changes: [
+      "A web page's or an email's desktop window is as tall as your screen allows, with room under it, so more of a long page shows at once. It still scrolls within.",
+    ],
+  },
+  {
     version: "1.168.49",
     date: "2026-12-19",
     title: "Web pages and emails in a desktop window",

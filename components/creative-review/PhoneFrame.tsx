@@ -33,6 +33,10 @@ const DESKTOP_SCREEN_W = 1440;
 const DESKTOP_SCREEN_H = 900;
 const DESKTOP_EDGE = 1;
 const DESKTOP_LEAST = 0.25;
+// Its height follows the space it has (direct instruction, 19 Dec 2026):
+// as tall as fits, never shorter than this, with more room under it.
+const DESKTOP_MIN_H = 500;
+const DESKTOP_BELOW = 40;
 
 // A phone around the Feed Preview and the Content post (direct
 // instruction): the outline, notch and side buttons drawn in CSS so they
@@ -74,6 +78,8 @@ export function PhoneFrame({
   // The artwork's own shape, read from its image: which way the iPad turns
   // for it, and how large it can be drawn whole (--art-r).
   const [artRatio, setArtRatio] = useState<number | null>(null);
+  // The desktop window's screen height, as drawn: the room it has, at its zoom.
+  const [desktopH, setDesktopH] = useState(DESKTOP_SCREEN_H);
   useEffect(() => {
     const frame = ref.current;
     if (!tablet || !frame) return;
@@ -89,7 +95,7 @@ export function PhoneFrame({
   });
   const portrait = !desktop && tablet && orientation?.(artRatio) === "portrait";
   const screen = desktop
-    ? { w: DESKTOP_SCREEN_W, h: DESKTOP_SCREEN_H }
+    ? { w: DESKTOP_SCREEN_W, h: desktopH }
     : portrait
       ? { w: TABLET_SCREEN_H, h: TABLET_SCREEN_W }
       : { w: TABLET_SCREEN_W, h: TABLET_SCREEN_H };
@@ -101,6 +107,35 @@ export function PhoneFrame({
   const [zoom, setZoom] = useState(MOST * scale);
 
   useLayoutEffect(() => {
+    // The desktop window: its width fits, its height takes the rest.
+    if (desktop) {
+      const settle = (z: number, roomH: number) => {
+        setZoom(z);
+        setDesktopH(Math.max(DESKTOP_MIN_H, Math.round(roomH / z - DESKTOP_EDGE * 2)));
+      };
+      if (fill) {
+        const fitWindow = () => {
+          const z = Math.max(least, Math.min(FILL_MOST, (window.innerWidth - FILL_MARGIN * 2) / frameW));
+          settle(z, window.innerHeight - FILL_MARGIN * 2);
+        };
+        fitWindow();
+        window.addEventListener("resize", fitWindow);
+        return () => window.removeEventListener("resize", fitWindow);
+      }
+      const canvas = ref.current?.closest(".canvas, .dk-main");
+      if (!(canvas instanceof HTMLElement)) return;
+      const fitCanvas = () => {
+        const style = getComputedStyle(canvas);
+        const roomH =
+          canvas.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - ABOVE - DESKTOP_BELOW - reserve;
+        const across = canvas.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - reserveX;
+        settle(Math.max(least * scale, Math.min(MOST * scale, across / frameW)), roomH);
+      };
+      fitCanvas();
+      const observer = new ResizeObserver(fitCanvas);
+      observer.observe(canvas);
+      return () => observer.disconnect();
+    }
     if (fill) {
       const fitWindow = () =>
         setZoom(
@@ -136,7 +171,7 @@ export function PhoneFrame({
     const observer = new ResizeObserver(fit);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [reserve, reserveX, scale, height, frameW, least, tablet, fill]);
+  }, [reserve, reserveX, scale, height, frameW, least, tablet, desktop, fill]);
 
   return (
     // --pf-zoom lets text inside be sized as seen, not as drawn.

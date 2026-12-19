@@ -8077,6 +8077,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The desktop window as tall as the screen allows (1.168.50)
+
+Asked directly: the desktop window's height should follow the screen's, with comfortable room under it. `PhoneFrame`'s desktop window now fits its 1440 width to the space beside it and takes the rest of the height for its screen, at least 500, leaving 40px under it (the phone and iPad keep 16). In Fullscreen it's as wide as the window allows, less the 48px margin, and as tall. The page scrolls within it as before.
+
+**Verified**: `platform-templates`'s window test checks the window's foot sits 30–80px above the canvas's at 1440 × 900, alongside the email's width, centring and scrolling. A screenshot of an email post shows the window running down to about 40px from the page's foot. The help links test passes.
+
 ## Each Project type starts with its own columns (1.168.48)
 
 Reported directly: a new Web project offered Caption/Copy, VO and Thumbnail Text. Every type but Paid Campaign had no columns of its own, so started with all 17 of Frank's. Decided directly, from a proposal:

@@ -238,7 +238,7 @@ for (const [shape, w, h] of [["tall", 480, 600], ["wide", 900, 400]] as const) {
 }
 
 // A web page or an email (decided directly, 19 Dec 2026): a desktop window
-// a fixed 1440 × 900, the page scrolling within it. An email is its real
+// 1440 wide, as tall as the page allows, the page scrolling within it. An email is its real
 // 600px wide, centred under its subject and sender.
 test("an email and a landing page show in a desktop window that scrolls", async ({ page, frank }) => {
   test.setTimeout(120_000);
@@ -259,15 +259,28 @@ test("an email and a landing page show in a desktop window that scrolls", async 
   const art = page.locator(".tb.mail .ig-media img");
   await expect(art).toBeVisible({ timeout: 20_000 });
   await expect(frame).toHaveClass(/desktop/);
+  // As tall as the page allows (direct instruction, 19 Dec 2026), 40px
+  // clear of the canvas's foot.
+  await expect
+    .poll(async () => {
+      const f = (await frame.boundingBox())!;
+      const c = (await page.locator(".canvas").boundingBox())!;
+      return Math.round(c.y + c.height - (f.y + f.height));
+    })
+    .toBeGreaterThanOrEqual(30);
+  const gap = async () => {
+    const f = (await frame.boundingBox())!;
+    const c = (await page.locator(".canvas").boundingBox())!;
+    return Math.round(c.y + c.height - (f.y + f.height));
+  };
+  expect(await gap()).toBeLessThan(80);
   await expect
     .poll(async () => {
       const a = (await art.boundingBox())!;
       const sc = (await page.locator(".pf-screen").boundingBox())!;
       const head = (await page.locator(".mail-head").boundingBox())!;
-      // The window 1440 × 900 in shape; the email 600 of its 1440, centred,
-      // straight under the head.
+      // The email 600 of the window's 1440, centred, straight under the head.
       return Math.max(
-        Math.abs(sc.width / sc.height - 1440 / 900) * 100,
         Math.abs(a.width - (sc.width * 600) / 1440),
         Math.abs(a.x + a.width / 2 - (sc.x + sc.width / 2)),
         Math.abs(a.y - (head.y + head.height)),
