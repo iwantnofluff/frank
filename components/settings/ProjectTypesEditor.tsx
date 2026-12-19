@@ -264,6 +264,34 @@ function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () =>
         The columns a {type.name} project has: drag to reorder, rename any, remove any, or add your own. Which of them a
         project shows is chosen as it&rsquo;s made. Projects already made keep their own, except where a column of its own shows in a post: that reaches every project of the type, unless one has moved it.
       </p>
+      {/* How a Project type's work is done (decided directly, 19 Dec 2026):
+          made in Frank, or made elsewhere and reviewed here. */}
+      {type.delivery === "continuous" && (
+        <div className="field typeflow">
+          <label>Workflow</label>
+          <div className="tray" role="group" aria-label="Workflow">
+            <button
+              type="button"
+              aria-pressed={draft.workflow !== "review"}
+              onClick={() => {
+                const next = { ...draft };
+                delete next.workflow;
+                setDraft(next);
+              }}
+            >
+              Create
+            </button>
+            <button type="button" aria-pressed={draft.workflow === "review"} onClick={() => setDraft({ ...draft, workflow: "review" })}>
+              Review
+            </button>
+          </div>
+          <p className="sub">
+            {draft.workflow === "review"
+              ? "The work is made elsewhere (a website, an email) and reviewed here: a new item starts In Production, never asks for its Concept to be approved, and has no Production tab or creative checks. Its Concept and Design stay on the Brief, folded away."
+              : "The work is made in Frank: a new item starts at Concept, and has every tab and check."}
+          </p>
+        </div>
+      )}
       <TypeColumnsEditor delivery={type.delivery} draft={draft} onChange={setDraft} />
       {save.error && <p className="autherr">{errorMessage(save.error, "Couldn't save the columns")}</p>}
     </Modal>

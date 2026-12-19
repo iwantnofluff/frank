@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.51",
+    date: "2026-12-19",
+    title: "Review projects",
+    changes: [
+      "A Project type can be Create or Review, in Column Management. Review is for work made elsewhere and brought to Frank for feedback, such as a website or an email: Web, Email, and Print and Events start as Review.",
+      "A new item in a Review project starts In Production, so nothing asks for its Concept to be approved. Its window has no Production tab or creative checks, and its Concept and Design are folded away until you open them.",
+    ],
+  },
+  {
     version: "1.168.50",
     date: "2026-12-19",
     title: "A taller desktop window",

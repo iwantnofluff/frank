@@ -8077,6 +8077,31 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A Review workflow for Project types (1.168.51)
+
+Raised directly: a website or emailer is a feedback project, not creative development, and the Social Media Planner's flow (concept, production, creative checks) doesn't fit it. Decided directly:
+- **Per type:** a Project type's Workflow, Create (as before) or Review, chosen in Column Management above its columns and saved with them (`workflow` in `project_types.columns`, beside `formatCategories`). No new table or column.
+- **Defaults:** Web, Email, and Print and Events are Review; Amazon stays Create.
+- **New items:** a Review item starts In Production. The window leaves out the Production tab, Check Creative and Check Design; brand and WIIFM checks stay. Concept and Design stay on the Brief, folded away as "Optional".
+- **Not built:**
+  - Rounds (grouping feedback by version): the developer works from the comments, which already name their version and filter by Unresolved.
+  - URL capture.
+  - A separate list of changes.
+
+`phase228_review_workflow`:
+- **Defaults:** `default_type_columns()` now includes the workflow for Web, Email, and Print and Events.
+- **Existing types:** each workspace's type of those three still exactly as phase227 left it gets `"workflow":"review"`; any type an agency changed is left alone.
+- **The trigger:** `creatives_review_start` (before insert) starts a new item In Production when its project's type is Review. It catches every way an item is made: the window, a quick row, duplicating, the concept generator. It runs before `zy_creatives_keep_status`, so the item takes In Production's first status, and before the stage log.
+- **Items already made:** keep their stage.
+
+**Verified**:
+- **Staging and live:** `phase228` rehearsed with a rollback, then applied on each. Staging has 51 types Review (17 workspaces × 3), live 18 (6 × 3), Amazon and Other none, and the trigger is in place on both. The local test database was rebuilt (Docker Desktop had to be started).
+- **New test (`review-workflow`):** through a real signed-in session, a Web project's new Landing Page has Concept and Design folded (Concept opens on a click) and is saved at stage 2. Its window's tabs are Brief, Content and Checks, with no Check Creative or Check Design and no Approve Concept. An Amazon item is saved at stage 1 with every tab and Concept open.
+- **Unit test:** `typeWorkflow` reads Review only when saved as such, and `typeColumns` keeps it.
+- **Screenshots:** the folded window, and Web's columns with Workflow on Review and its explanation.
+- **Specs:** the project types, default columns, new project, continuous calendar, platform templates, new brief, field sections, check creative, check design and concept approval specs pass (56), as do the unit (420) and help links tests.
+- **Help:** "Create a Client and Its First Project" explains the Workflow.
+
 ## The desktop window as tall as the screen allows (1.168.50)
 
 Asked directly: the desktop window's height should follow the screen's, with comfortable room under it. `PhoneFrame`'s desktop window now fits its 1440 width to the space beside it and takes the rest of the height for its screen, at least 500, leaving 40px under it (the phone and iPad keep 16). In Fullscreen it's as wide as the window allows, less the 48px margin, and as tall. The page scrolls within it as before.

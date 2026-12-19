@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allColumns, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories } from "./project-type-columns.ts";
+import { allColumns, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories, typeWorkflow } from "./project-type-columns.ts";
 
 const BUILT_IN = ["time", "language", "creative", "type", "status", "postCopy", "lead"];
 
@@ -96,4 +96,14 @@ test("a type's format categories (Paid Campaign's ads alone): read, kept through
   assert.equal(typeFormatCategories(null), null);
   assert.equal(typeFormatCategories({ formatCategories: [] }), null);
   assert.equal("formatCategories" in typeColumns(BUILT_IN, null), false);
+});
+
+// A type's workflow (decided directly, 19 Dec 2026): Review only when saved
+// as such, kept through a read, and anything else reads as Create.
+test("typeWorkflow — review when saved so, create otherwise, kept by typeColumns", () => {
+  assert.equal(typeWorkflow(null), "create");
+  assert.equal(typeWorkflow({ workflow: "review" }), "review");
+  assert.equal(typeWorkflow({ workflow: "nonsense" }), "create");
+  assert.equal(typeColumns(BUILT_IN, { order: BUILT_IN, workflow: "review" }).workflow, "review");
+  assert.equal("workflow" in typeColumns(BUILT_IN, { order: BUILT_IN, workflow: "create" }), false);
 });

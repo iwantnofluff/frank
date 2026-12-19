@@ -10919,6 +10919,56 @@ a.inlink {
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
+/* On a Review type, Concept and Design fold away (decided directly, 19
+   Dec 2026): the heading a full-width button, its arrow turning as it
+   opens, "Optional" after it while folded. */
+.msection-fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: none;
+  font: inherit;
+  font-size: 15.2px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.msection-fold svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-std);
+}
+.msection-fold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.msection-fold-n {
+  font-size: 12.7px;
+  font-weight: 500;
+  color: var(--muted);
+}
+/* A type's Workflow, above its columns in Column Management. */
+.typeflow {
+  margin: 18px 0 16px;
+}
+.typeflow > label {
+  display: block;
+  margin-bottom: 6px;
+}
+.typeflow .sub {
+  margin-top: 6px;
+}
 /* A short, muted explainer directly under a .msection-h's title. Every
    .msection-h in this modal is paired with one of these right after it. */
 .msection-d {

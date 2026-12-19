@@ -26,7 +26,13 @@ export interface TypeColumns {
   // The format categories its posts are offered, if not every one
   // (decided directly, 11 Dec 2026: Paid Campaign's ad formats only).
   formatCategories?: string[];
+  // How its work is done (decided directly, 19 Dec 2026): made in Frank
+  // ("create", unset), or made elsewhere and reviewed here ("review": a
+  // website, an email). A Project type's alone.
+  workflow?: TypeWorkflow;
 }
+
+export type TypeWorkflow = "create" | "review";
 
 // A new project's Columns step: the type's columns, which are ticked.
 export interface ColumnsDraft {
@@ -88,7 +94,15 @@ export function typeColumns(builtInKeys: string[], stored: unknown): TypeColumns
     if (builtInKeys.includes(k) && typeof v === "string" && v.trim()) labels[k] = v.trim();
   }
   const formatCategories = typeFormatCategories(stored);
-  return { order, labels, added, removed, ...(formatCategories ? { formatCategories } : {}) };
+  const workflow = typeWorkflow(stored);
+  return { order, labels, added, removed, ...(formatCategories ? { formatCategories } : {}), ...(workflow === "review" ? { workflow } : {}) };
+}
+
+// A type's workflow: "review" for work made elsewhere and reviewed here,
+// else "create" (anything unset or unknown).
+export function typeWorkflow(stored: unknown): TypeWorkflow {
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return "create";
+  return (stored as { workflow?: unknown }).workflow === "review" ? "review" : "create";
 }
 
 // The format categories a type's posts are offered, or null for every one

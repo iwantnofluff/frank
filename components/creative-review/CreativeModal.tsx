@@ -28,7 +28,7 @@ import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
 import { usePostLiveDate, useSetPostLiveDate } from "@/hooks/use-post-live-date";
-import { typeFormatCategories } from "@/lib/project-type-columns";
+import { typeFormatCategories, typeWorkflow } from "@/lib/project-type-columns";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
 import {
@@ -1548,6 +1548,19 @@ export function CreativeModal(props: CreativeModalProps) {
   // Other Fields. Both in the project's table order (decided directly, 6
   // Dec 2026), any not in it after, as made.
   const projectType = projectTypes?.find((t) => t.delivery === delivery && t.name === projectRow?.type);
+  // A Review type's work is made elsewhere (decided directly, 19 Dec 2026):
+  // no Production tab or creative checks, a new item In Production, and the
+  // Brief's Concept and Design folded away until opened.
+  const review = delivery === "continuous" && typeWorkflow(projectType?.columns) === "review";
+  const [openFolds, setOpenFolds] = useState<Set<string>>(() => new Set());
+  const folded = (section: string) => review && !openFolds.has(section);
+  const toggleFold = (section: string) =>
+    setOpenFolds((prev) => {
+      const next = new Set(prev);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
   const tableOrder = projectRow?.default_column_order ?? [];
   // How many captions and headlines (phase224): for a Meta ad, and from
   // the start in a planner with Caption and Headline columns (a Paid
@@ -2755,17 +2768,20 @@ export function CreativeModal(props: CreativeModalProps) {
         >
           Brief
         </button>
-        <button
-          type="button"
-          className={`mtab${productionPopulated ? " populated" : ""}`}
-          role="tab"
-          aria-selected={activeTab === "production"}
-          disabled={!creativeId}
-          title={!creativeId ? "Save the brief first" : undefined}
-          onClick={() => creativeId && setActiveTab("production")}
-        >
-          Production
-        </button>
+        {/* No Production on a Review type: its words are the copy. */}
+        {!review && (
+          <button
+            type="button"
+            className={`mtab${productionPopulated ? " populated" : ""}`}
+            role="tab"
+            aria-selected={activeTab === "production"}
+            disabled={!creativeId}
+            title={!creativeId ? "Save the brief first" : undefined}
+            onClick={() => creativeId && setActiveTab("production")}
+          >
+            Production
+          </button>
+        )}
         <button
           type="button"
           className={`mtab${uploadPopulated ? " populated" : ""}`}
@@ -3029,7 +3045,9 @@ export function CreativeModal(props: CreativeModalProps) {
             <p className="autherr">{errorMessage(setVariantCounts.error, "Couldn't save how many captions and headlines")}</p>
           )}
 
-          <div className="msection-h">Concept</div>
+          <FoldHead label="Concept" foldable={review} folded={folded("concept")} onToggle={() => toggleFold("concept")} />
+          {!folded("concept") && (
+          <>
           <p className="msection-d">What is being made and why, and what it&rsquo;s modelled on: the brief the Content tab drafts against.</p>
 
           <div className="field">
@@ -3070,10 +3088,15 @@ export function CreativeModal(props: CreativeModalProps) {
             )}
           </div>
           {cxFields(fieldsIn("concept"))}
+          </>
+          )}
           {/* Design (direct instruction: its own section, not under Concept):
               Notes for Designer, overall then by slide, in versions as the
               Content tab's copy is (phase117), saved on their own. */}
-          <div className="msection-h">Design</div>
+          {/* Folded away on a Review type (decided directly, 19 Dec 2026). */}
+          <FoldHead label="Design" foldable={review} folded={folded("design")} onToggle={() => toggleFold("design")} />
+          {!folded("design") && (
+          <>
           <p className="msection-d">
             How it should look, for the designer. The notes and reference images are the team&rsquo;s only; clients see the reference links.
           </p>
@@ -3305,6 +3328,8 @@ export function CreativeModal(props: CreativeModalProps) {
           )}
 
           {cxFields(fieldsIn("design"))}
+          </>
+          )}
 
           {/* Everything else the brief records (direct instruction: not
               under Concept or between the notes): Other Content's
@@ -3938,7 +3963,8 @@ export function CreativeModal(props: CreativeModalProps) {
             <p className="msection-empty">No WIIFM direction yet — save some copy to generate one.</p>
           )}
 
-          {(Object.keys(CHECK_LABELS) as CheckKind[]).map((kind) => (
+          {/* A Review type's artwork is made elsewhere: no creative checks. */}
+          {(Object.keys(CHECK_LABELS) as CheckKind[]).filter((kind) => !review || (kind !== "creative" && kind !== "design")).map((kind) => (
             <Fragment key={kind}>
               <div className="msection-h" ref={kind === "brand" ? brandCheckRef : undefined} id={`check-${kind}`}>
                 {CHECK_LABELS[kind]}
@@ -4306,6 +4332,21 @@ const PROD_NAMES: Record<ProductionField, string> = {
 
 // A version tab with a small X at its top right on hover (or keyboard
 // focus) — the X has its own hover — that asks to delete the version.
+// A Brief section's heading: on a Review type, a button that folds the
+// section away (folded to begin with) or opens it.
+function FoldHead({ label, foldable, folded, onToggle }: { label: string; foldable: boolean; folded: boolean; onToggle: () => void }) {
+  if (!foldable) return <div className="msection-h">{label}</div>;
+  return (
+    <button type="button" className="msection-h msection-fold" aria-expanded={!folded} onClick={onToggle}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+      {label}
+      {folded && <span className="msection-fold-n">Optional</span>}
+    </button>
+  );
+}
+
 function VersionTab({
   versionNo,
   selected,
