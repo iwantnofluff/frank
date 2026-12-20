@@ -374,7 +374,14 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const currentSlide = frames[frameIndex] ?? null;
   const slidePosition = frameIndex + 1;
 
-  const { data: signedUrl, isLoading: signing } = useArtworkUrl(currentSlide?.asset.storage_key);
+  // Its original where the frame is larger than a phone (a web page, an
+  // email, an iPad's work), the lighter copy looking soft there (reported
+  // directly, 20 Dec 2026); a phone's lighter copy is sharp at its size.
+  const shownLarge =
+    !!creative &&
+    (postFormats(creative).some((f) => postTemplate(f).device !== "phone") ||
+      (postFormats(creative).length === 0 && creative.projects?.delivery === "continuous"));
+  const { data: signedUrl, isLoading: signing } = useArtworkUrl(currentSlide?.asset.storage_key, shownLarge);
   usePreloadAssets(slides.filter((s) => s.asset.mime_type.startsWith("image/")).map((s) => s.asset.storage_key));
 
   // A video (phase34): the paused moment new comments are attached to, and

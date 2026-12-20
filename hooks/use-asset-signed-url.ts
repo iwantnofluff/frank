@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useQueries, useQuery, type QueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { previewKey, thumbKey } from "@/lib/artwork-preview";
+import { previewKey, thumbKey, largeKey } from "@/lib/artwork-preview";
 
 // Storage buckets/upload aren't wired up yet (that's its own phase) — this
 // just resolves whatever is in creative_versions.asset.storage_key today.
@@ -26,17 +26,17 @@ const SIGNED_URL_FRESH_MS = 30 * 60_000;
 // Every link asked for in the same moment is signed in one request: a
 // table or grid of 80 posts asks once, not 80 times. Each key's copies and
 // original go together, and each caller gets its own answer.
-type Size = "preview" | "thumb";
+type Size = "preview" | "thumb" | "full";
 type Waiting = { key: string; size: Size; resolve: (url: string) => void; reject: (e: unknown) => void };
 let waiting: Waiting[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
-// Up to three paths per key; well inside what one createSignedUrls takes.
+// Up to four paths per key; well inside what one createSignedUrls takes.
 const BATCH_KEYS = 100;
 
 // Last, the 400px copy: all that's left once the original was removed
 // after the post went live (phase219).
 const choices = (key: string, size: Size) =>
-  size === "thumb" ? [thumbKey(key), previewKey(key), key] : [previewKey(key), key, thumbKey(key)];
+  size === "thumb" ? [thumbKey(key), previewKey(key), key] : size === "full" ? [largeKey(key), key, previewKey(key), thumbKey(key)] : [previewKey(key), key, thumbKey(key)];
 
 async function signBatch(batch: Waiting[]) {
   const paths = [...new Set(batch.flatMap((w) => choices(w.key, w.size)))];
@@ -70,10 +70,13 @@ function artworkUrlFor(storageKey: string, size: Size = "preview"): Promise<stri
 // The artwork's link for display (the lighter copy if there is one). Its
 // own cache key, so the original's link (downloads) is never mixed up
 // with it; the post page's server seeds this key.
-export function useArtworkUrl(storageKey: string | undefined) {
+// full: the large copy, else the original, for a frame larger than a phone (a web page's
+// or an email's desktop window, an iPad), where the 1080px copy looked
+// soft (reported directly, 20 Dec 2026).
+export function useArtworkUrl(storageKey: string | undefined, full = false) {
   return useQuery({
-    queryKey: ["artwork-url", storageKey],
-    queryFn: () => artworkUrlFor(storageKey!),
+    queryKey: full ? ["artwork-url-full", storageKey] : ["artwork-url", storageKey],
+    queryFn: () => artworkUrlFor(storageKey!, full ? "full" : "preview"),
     enabled: !!storageKey,
     retry: false,
     staleTime: SIGNED_URL_FRESH_MS,

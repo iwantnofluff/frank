@@ -90,7 +90,12 @@ export function AnnotationLayer({
   }
 
   function handleMouseUp() {
-    if (dragStart.current && dragRect && dragRect.w > 0.02 && dragRect.h > 0.02) {
+    // Big enough to mean it: 8px each way as seen (reported directly, 20 Dec
+    // 2026: 2% of the artwork was more than a usual box on a web page many
+    // screens long, so the area never came).
+    const rect = containerRef.current?.getBoundingClientRect();
+    const seen = dragRect && rect ? { w: dragRect.w * rect.width, h: dragRect.h * rect.height } : null;
+    if (dragStart.current && dragRect && seen && seen.w > 8 && seen.h > 8) {
       onPlace({ type: "region", ...dragRect, n: nextNumber });
     }
     dragStart.current = null;

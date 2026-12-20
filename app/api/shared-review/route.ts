@@ -4,7 +4,8 @@ import { createAnonServerClient } from "@/lib/supabase/anon-server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { viaText } from "@/lib/comment-for-client";
 import { brandingAllowed } from "@/lib/plans";
-import { previewKey, thumbKey } from "@/lib/artwork-preview";
+import { largeKey, previewKey, thumbKey } from "@/lib/artwork-preview";
+import { postTemplate } from "@/lib/post-templates";
 import { awaitingRework, latestByCreative, REWORK_VERSION_TABLES } from "@/lib/awaiting-rework";
 
 interface RpcCreative {
@@ -412,8 +413,8 @@ export async function POST(request: Request) {
   // grid's tiles.
   for (const c of creatives)
     if (c.asset?.storage_key && !emptied.has(c.id))
-      keys.add(c.asset.storage_key).add(previewKey(c.asset.storage_key)).add(thumbKey(c.asset.storage_key));
-  for (const r of slideRows) if (r.asset) keys.add(r.asset.storage_key).add(previewKey(r.asset.storage_key)).add(thumbKey(r.asset.storage_key));
+      keys.add(c.asset.storage_key).add(previewKey(c.asset.storage_key)).add(thumbKey(c.asset.storage_key)).add(largeKey(c.asset.storage_key));
+  for (const r of slideRows) if (r.asset) keys.add(r.asset.storage_key).add(previewKey(r.asset.storage_key)).add(thumbKey(r.asset.storage_key)).add(largeKey(r.asset.storage_key));
   for (const t of thumbById.values()) keys.add(t.storage_key).add(previewKey(t.storage_key)).add(thumbKey(t.storage_key));
   for (const a of coverById.values()) keys.add(a.storage_key).add(previewKey(a.storage_key)).add(thumbKey(a.storage_key));
   if (settings?.logo_asset) keys.add(settings.logo_asset.storage_key);
@@ -431,12 +432,21 @@ export async function POST(request: Request) {
   const smallUrl = (key: string) => signedUrl(thumbKey(key)) ?? artworkUrl(key);
 
   const creativeOf = new Map([...latest].map(([cid, vid]) => [vid, cid]));
+  // Shown larger than a phone (a web page or an email's desktop window, an
+  // iPad): the large copy, else the original, as the lighter 1080px copy
+  // looked soft there (reported directly, 20 Dec 2026).
+  const shownLarge = (cid: string) => {
+    const formats = formatsById.get(cid) ?? [creatives.find((c) => c.id === cid)?.format ?? null];
+    return formats.some((f) => !!f && postTemplate(f).device !== "phone");
+  };
+  const fullUrl = (key: string) => signedUrl(largeKey(key)) ?? signedUrl(key) ?? artworkUrl(key);
   const slidesById = new Map<string, { position: number; signed_url: string | null; mime_type: string; filename: string }[]>();
   for (const r of slideRows) {
     if (!r.asset) continue;
     const cid = creativeOf.get(r.creative_version_id)!;
     const list = slidesById.get(cid) ?? [];
-    list.push({ position: r.position, signed_url: artworkUrl(r.asset.storage_key), mime_type: r.asset.mime_type, filename: r.asset.filename });
+    const url = shownLarge(cid) ? fullUrl(r.asset.storage_key) : artworkUrl(r.asset.storage_key);
+    list.push({ position: r.position, signed_url: url, mime_type: r.asset.mime_type, filename: r.asset.filename });
     slidesById.set(cid, list);
   }
   for (const list of slidesById.values()) list.sort((a, b) => a.position - b.position);
@@ -493,7 +503,7 @@ export async function POST(request: Request) {
             version_no: asset.version_no,
             mime_type: asset.mime_type,
             filename: asset.filename,
-            signed_url: serviceRole ? artworkUrl(asset.storage_key) : null,
+            signed_url: serviceRole ? (shownLarge(raw.id) ? fullUrl(asset.storage_key) : artworkUrl(asset.storage_key)) : null,
             small_url: serviceRole ? smallUrl(asset.storage_key) : null,
           }
         : null,

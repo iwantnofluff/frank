@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.56",
+    date: "2026-12-20",
+    title: "Sharp web pages, and areas on them",
+    changes: [
+      "A web page, an email, or print and Amazon work shows sharp, from a larger copy made when it's uploaded: up to 2880 wide, a fraction of the original's size (a 20MB page is about 4MB). Social posts are as before.",
+      "Area works on a long web page: an area counts by how far it's dragged on screen, not by its share of the whole page.",
+    ],
+  },
+  {
     version: "1.168.55",
     date: "2026-12-19",
     title: "Review items open on Content; buttons the table's size",

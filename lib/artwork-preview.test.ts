@@ -9,8 +9,10 @@ test("a removal frees an original and every copy, but keeps a kept image's 400px
     "a/b/one.png",
     "a/b/one.png.preview",
     "a/b/one.png.thumb",
+    "a/b/one.png.large",
     "a/b/two.png",
     "a/b/two.png.preview",
+    "a/b/two.png.large",
   ]);
   assert.deepEqual(pathsToRemove([]), []);
 });

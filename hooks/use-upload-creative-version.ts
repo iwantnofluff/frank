@@ -6,7 +6,7 @@ import { signedInUser } from "@/lib/supabase/signed-in-user";
 import { validateUploadFile, MAX_STORED_VIDEO_BYTES } from "@/lib/upload-validation";
 import { compressVideo } from "@/lib/compress-video";
 import { uploadWithProgress } from "@/lib/upload-with-progress";
-import { makePreview, makeThumb, previewKey, thumbKey, withPreviews } from "@/lib/artwork-preview";
+import { makePreview, makeThumb, previewKey, thumbKey, withPreviews, largeKey, makeLarge } from "@/lib/artwork-preview";
 import { assertCanUpload } from "@/lib/upload-guard";
 import { MAX_UPLOAD_MB } from "@/lib/upload-limits";
 
@@ -110,6 +110,7 @@ export async function uploadAsset(
   await Promise.all([
     saveCopy("preview", previewKey(path), () => makePreview(file)),
     saveCopy("thumbnail", thumbKey(path), () => makeThumb(file)),
+    saveCopy("large copy", largeKey(path), () => makeLarge(file)),
   ]);
 
   const dimensions = await probeImageDimensions(file);

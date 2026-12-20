@@ -26,25 +26,42 @@ export function thumbKey(storageKey: string): string {
   return `${storageKey}${THUMB_SUFFIX}`;
 }
 
+// A larger copy, for a frame larger than a phone (a web page's or an
+// email's desktop window, an iPad's work), sharp on a high-density laptop
+// and in Fullscreen yet far lighter than a full-resolution original
+// (decided directly, 20 Dec 2026: the 1080px copy looked soft there, and a
+// 19MB original was too heavy). Saved at upload beside the others,
+// `${storage_key}.large`; shown in those frames wherever it exists, else
+// the original.
+export const LARGE_SUFFIX = ".large";
+export const LARGE_WIDTH = 2880;
+
+export function largeKey(storageKey: string): string {
+  return `${storageKey}${LARGE_SUFFIX}`;
+}
+
 // Every original and its copies, for removing files (removing a copy that
 // doesn't exist is harmless).
 export function withPreviews(paths: string[]): string[] {
-  return paths.flatMap((p) => [p, previewKey(p), thumbKey(p)]);
+  return paths.flatMap((p) => [p, previewKey(p), thumbKey(p), largeKey(p)]);
 }
 
 // The files a post's artwork removal frees (strip_creative_artwork): a key
 // on its own, the original and every copy; 'original:<key>', an image whose
-// 400px copy is kept (phase219), only the original and its 1080px copy.
+// 400px copy is kept (phase219), only the original and its 1080px and
+// large copies.
 export const KEEP_SMALL_PREFIX = "original:";
 export function pathsToRemove(keys: string[]): string[] {
   return keys.flatMap((k) =>
-    k.startsWith(KEEP_SMALL_PREFIX) ? [k.slice(KEEP_SMALL_PREFIX.length), previewKey(k.slice(KEEP_SMALL_PREFIX.length))] : withPreviews([k]),
+    k.startsWith(KEEP_SMALL_PREFIX)
+      ? [k.slice(KEEP_SMALL_PREFIX.length), previewKey(k.slice(KEEP_SMALL_PREFIX.length)), largeKey(k.slice(KEEP_SMALL_PREFIX.length))]
+      : withPreviews([k]),
   );
 }
 
 // A copy's name, not an original's: for counting the files a removal took.
 export function isCopy(name: string): boolean {
-  return name.endsWith(PREVIEW_SUFFIX) || name.endsWith(THUMB_SUFFIX);
+  return name.endsWith(PREVIEW_SUFFIX) || name.endsWith(THUMB_SUFFIX) || name.endsWith(LARGE_SUFFIX);
 }
 
 // Images that get a copy: not GIFs (it would stop moving) or SVGs.
@@ -59,6 +76,24 @@ export function makePreview(file: File): Promise<Blob | null> {
   return makeCopy(file, PREVIEW_WIDTH, 400_000);
 }
 
+// The large copy, at most LARGE_WIDTH wide and a touch higher in quality,
+// for text on a page to stay crisp. A browser that can't draw a page that
+// long at that width (Safari's limit is about 16.7 million pixels) gets it
+// as wide as it can draw, still sharper than the 1080px copy; null leaves
+// the original to show.
+export async function makeLarge(file: File): Promise<Blob | null> {
+  const full = await makeCopy(file, LARGE_WIDTH, 1_500_000, 0.88).catch(() => null);
+  if (full) return full;
+  if (!takesPreview(file.type)) return null;
+  const bitmap = await createImageBitmap(file);
+  const ratio = bitmap.width / bitmap.height;
+  const widest = bitmap.width;
+  bitmap.close();
+  const fits = Math.floor(Math.sqrt(16_000_000 * ratio));
+  if (fits <= PREVIEW_WIDTH || fits >= Math.min(LARGE_WIDTH, widest)) return null;
+  return makeCopy(file, fits, 0, 0.88).catch(() => null);
+}
+
 // The small copy, made the same way at most THUMB_WIDTH wide.
 export function makeThumb(file: File): Promise<Blob | null> {
   return makeCopy(file, THUMB_WIDTH, 60_000);
@@ -66,7 +101,7 @@ export function makeThumb(file: File): Promise<Blob | null> {
 
 // Null when the image is already that small (no wider, and under
 // smallBytes) or a copy wouldn't be any lighter.
-async function makeCopy(file: File, maxWidth: number, smallBytes: number): Promise<Blob | null> {
+async function makeCopy(file: File, maxWidth: number, smallBytes: number, quality = 0.82): Promise<Blob | null> {
   if (!takesPreview(file.type)) return null;
   const bitmap = await createImageBitmap(file);
   try {
@@ -78,7 +113,7 @@ async function makeCopy(file: File, maxWidth: number, smallBytes: number): Promi
     canvas.height = height;
     const g = canvas.getContext("2d");
     if (!g) return null;
-    const encode = (type: string) => new Promise<Blob | null>((done) => canvas.toBlob(done, type, 0.82));
+    const encode = (type: string) => new Promise<Blob | null>((done) => canvas.toBlob(done, type, quality));
     if (file.type !== "image/jpeg") {
       g.drawImage(bitmap, 0, 0, width, height);
       const webp = await encode("image/webp");

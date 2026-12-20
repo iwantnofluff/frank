@@ -8077,6 +8077,41 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Web pages and other large frames shown sharp, at a fraction of the weight (1.168.56)
+
+Reported directly: an uploaded web page looked blurry, though the original is high resolution. The post's page and the review link showed each image's lighter copy, 1080px wide, made for a phone. A web page's desktop window is drawn wider than that on a high-density laptop (about 1,500 pixels across, near 2,900 in Fullscreen), so the copy was stretched. Showing the original instead fixed the blur, but "would a 19mb stay 19mb? Is that not too large?" Decided directly: a larger copy.
+
+**The large copy (`lib/artwork-preview.ts`):**
+- **Made at upload:** in the browser beside the other two, `${key}.large`, at most 2880 wide, the page's full length.
+- **Format:** quality 0.88 for crisp text. A JPEG stays JPEG; anything else WebP, falling back to JPEG.
+- **Very tall pages on Safari:** Safari can't draw them at that width (about 16.7 million pixels), so it makes one as wide as it can draw, still sharper than 1080. Where none can be made, the original shows.
+
+**Where it shows:** a post whose formats are drawn larger than a phone (a web page or an email in the desktop window, print, Amazon or slides in an iPad, and a Project's piece with no format yet) shows its large copy, else its original.
+- **On the post's page:** `useArtworkUrl(key, full)`, its own cache key.
+- **On the review link:** its slides and its single image.
+
+**Unchanged:** a phone's post keeps the 1080 copy, and the table and feed tiles the small copy. Removal and clearing take the large copy with the others (`withPreviews`, `pathsToRemove`, `isCopy`).
+
+**Measured on the real page:** Our Story (live) is a 3,204 × 19,230 JPEG of 20.0MB. At 2,880 wide (17,284 tall, beyond WebP's 16,383, so JPEG) it's 4.2MB at quality 88 (3.4MB at 82, 0.75MB at the old 1080).
+
+**Already uploaded:** `scripts/backfill-large-copies.mjs` makes the copy with sharp for the images of every post shown larger than a phone that are wider than 1080 and have none. It's safe to run again, and `--dry` lists what it would make.
+- **Staging:** 10 made, 3.9MB of originals to 1.3MB of copies.
+- **Live:** made before the push: 2 (both versions of Our Story, a 30.9MB PNG and a 20.0MB JPEG), 51.0MB to 8.3MB.
+
+**Verified**:
+- **`web-page-areas` (display):** a 3000-wide original beside a 1080 copy shows the original until a large copy (2880) is added. Then it shows the large copy on the post's page and its review link, and the same post as an Instagram post gets the 1080 copy.
+- **Upload:** a throwaway upload of a 3200 × 9000 PNG through the window saved its original (630KB), `.large` (80KB WebP), `.preview` and `.thumb`.
+- **Unit test:** the removal test lists the large copies. Unit tests pass (420).
+- **Specs:** the web page areas, carousel, carousel PDF, stories, low-res artwork, artwork removal, public review link, platform templates and creative review specs pass (50).
+
+The Area fix just before this is in the same release.
+
+## An area on a long web page (1.168.56)
+
+Reported directly: selecting an Area to comment on a web page didn't work. An area only counted once it covered 2% of the artwork's width and height. A landing page many screens long is drawn far taller than the window, so a box of a usual size (160 × 60 on screen over a 1440 × 6000 page) was well under 2% of its height, and the drag was quietly dropped. It now counts by how far it's dragged as seen: more than 8px each way. The same on the post's page and the review link, as both use `AnnotationLayer`.
+
+**Verified**: the new `web-page-areas` test draws a 160 × 60 box on a 1440 × 6000 landing page in its desktop window. It failed before the fix (no Area 1), and now gets Area 1 in the comment box, posts it, and the comment is saved with a region anchor. The specs that draw pins and areas (carousel, comment for client, review link pins, video review) pass. Review link pins timed out once in the batch and passed alone (8).
+
 ## The post's own buttons at the table's size (1.168.55)
 
 Reported directly: on an email's post page, Upload Creative was "way too small"; a post's buttons should always be the same size as the table's. The button sat inside the frame (phone, iPad or desktop window), drawn at its zoom, so it shrank with the frame, to about half in the desktop window. Upload (Creative, Creatives…) and Write Copy, the post's own two buttons in its frame, are now the table's blue Add pill (`.tpending-btn`, 10.4px text, its arrow), sized against the frame's zoom so they're drawn at the table's own size, however small the frame. Write Copy was a plain blue link; it's the pill now too.
