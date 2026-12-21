@@ -89,3 +89,32 @@ test("a Review type's item starts In Production with a lighter window; a Create 
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await expect(page.locator(".modal .mtabs [role=tab]")).toHaveText(["Brief", "Production", "Content", "Checks"]);
 });
+
+// A Review type's page shows alone (decided directly, 21 Dec 2026): a
+// website comes with its words in it, so its post has no "No copy yet" or
+// Write Copy under the window, nor stand-in lines for the rest of the
+// page. A Create type's post still asks for copy.
+test("a Review type's page has no copy prompt or stand-in lines; a Create type's still asks", async ({ page, frank }) => {
+  const web = await frank.createContinuousProject();
+  await admin.from("projects").update({ type: "Web" }).eq("id", web);
+  const page1 = await frank.createContinuousCreative(web, { name: "Home Page", dueOn: "2027-06-10" });
+  await admin.from("creatives").update({ formats: ["lp"], format: "lp" }).eq("id", page1);
+  const { data: amz } = await admin
+    .from("projects")
+    .insert({ client_id: frank.clientId, name: `E2E Amazon ${Date.now()}`, delivery: "continuous", type: "Amazon" })
+    .select("id")
+    .single();
+  const listing = await frank.createContinuousCreative(amz!.id as string, { name: "Listing", dueOn: "2027-06-10" });
+  await admin.from("creatives").update({ formats: ["amz_gallery"], format: "amz_gallery" }).eq("id", listing);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.goto(`${APP_URL}/creatives/${page1}`);
+  await expect(page.locator(".tb.web").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("No copy yet.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Write Copy" })).toHaveCount(0);
+  await expect(page.locator(".web-more")).toHaveCount(0);
+
+  await page.goto(`${APP_URL}/creatives/${listing}`);
+  await expect(page.getByText("No copy yet.")).toBeVisible({ timeout: 20_000 });
+});

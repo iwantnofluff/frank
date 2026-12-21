@@ -55,6 +55,8 @@ export interface CreativeRow {
     id: string;
     name: string;
     delivery: "scheduled" | "continuous";
+    // Its Project type's name, for the type's workflow (phase228).
+    type: string | null;
     client_id: string;
     clients: { name: string } | null;
   } | null;

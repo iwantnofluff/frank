@@ -1,5 +1,7 @@
 "use client";
 
+import { useProjectTypes } from "@/hooks/use-project-types";
+import { typeWorkflow } from "@/lib/project-type-columns";
 import Link from "next/link";
 import { itemWord } from "@/lib/item-word";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -95,6 +97,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
     isLoading: creativeLoading,
     isError: creativeError,
   } = useCreative(id);
+  const { data: projectTypes } = useProjectTypes();
   const { data: creativeVersions } = useCreativeVersions(id);
   // The client's Instagram, once connected (phase54): the Content post
   // shows its real picture and username, as the Feed Preview does (the
@@ -661,6 +664,12 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const shownKeys = shownVariantKeys(activeCopyVersion?.fields, captionVariant, headlineVariant, variantCountsOf(creative));
   // Formats with no copy of their own (Print, a website banner): just the asset.
   const noCopyFormat = postFormats(creative).length > 0 && copyFieldsFor(postFormats(creative)).length === 0;
+  // A Review type's page or email (a website, say) comes with its words in
+  // it (decided directly, 21 Dec 2026): no "No copy yet" or Write Copy
+  // under it, nor stand-in lines; copy written anyway still shows.
+  const reviewType =
+    creative.projects?.delivery === "continuous" &&
+    typeWorkflow(projectTypes?.find((t) => t.delivery === "continuous" && t.name === creative.projects?.type)?.columns) === "review";
   const isVideo = currentSlide?.asset.mime_type.startsWith("video/");
   // Every comment on this version made at a moment, as timeline markers.
   const videoMarkers: TimelineMarker[] = (allComments ?? [])
@@ -951,7 +960,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
         copy={
           noCopyFormat ? null : copySummaryParts(activeCopyVersion?.fields ?? {}, postFormats(creative)).others.length ? (
             <CopyFieldsPreview fields={activeCopyVersion?.fields} formatIds={postFormats(creative)} />
-          ) : (
+          ) : reviewType ? null : (
             <span className="ig-nocopy">
               {isStaff ? "No copy yet." : "The agency hasn't written the copy for this post yet."}
             </span>
@@ -1364,6 +1373,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
               <PlatformPost
                 format={drawnFormat}
                 frame="phone"
+                bare={reviewType}
                 safeZones={isStaff && expanded && safeZonesOn}
                 feedCrop={isStaff && expanded && feedCropOn}
                 accountName={accountName}
@@ -1413,7 +1423,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
                   // about copy (direct instruction).
                   noCopyFormat ? undefined : copySummaryParts(activeCopyVersion?.fields ?? {}, postFormats(creative)).others.length ? (
                     <CopyFieldsPreview fields={activeCopyVersion?.fields} formatIds={postFormats(creative)} />
-                  ) : (
+                  ) : reviewType ? undefined : (
                     <span className="ig-nocopy">
                       {copyVersions?.length
                         ? tablet

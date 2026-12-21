@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.60",
+    date: "2026-12-21",
+    title: "A website's page on its own; Pinned by in line",
+    changes: [
+      "A Web, Email or Print and Events item shows its uploaded page alone, with no \"No copy yet\", Write Copy or stand-in lines under it. Copy written anyway still shows.",
+      "\"Pinned by\" in a project's Discussion sits on the same line as the name beside it.",
+    ],
+  },
+  {
     version: "1.168.59",
     date: "2026-12-21",
     title: "Drag a project's views into order",

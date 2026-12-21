@@ -31,6 +31,7 @@ export function PlatformPost({
   safeZones = false,
   feedCrop = false,
   slideCount,
+  bare = false,
 }: {
   format: string | null | undefined;
   // In the phone on a computer, or the phone's own card (where a Story is
@@ -55,6 +56,10 @@ export function PlatformPost({
   headlineNode?: ReactNode;
   // When there's no main text: the post's other copy, or what's missing.
   fallback?: ReactNode;
+  // A Review type's page or email (decided directly, 21 Dec 2026): the
+  // uploaded work alone, with no stand-in lines or title, as it's the
+  // whole page.
+  bare?: boolean;
   // The comment icon as a button (the review link's jump to comments).
   commentButton?: ReactNode;
   // Under the post: when it was uploaded.
@@ -558,8 +563,8 @@ export function PlatformPost({
           {format === "blog" ? (
             <div className="web-article">
               <div className="ig-media">{media}</div>
-              <h2>{text ?? <span className="tb-muted">The post&rsquo;s title</span>}</h2>
-              {skeleton(6)}
+              {(text || !bare) && <h2>{text ?? <span className="tb-muted">The post&rsquo;s title</span>}</h2>}
+              {!bare && skeleton(6)}
             </div>
           ) : (
             <>
@@ -572,7 +577,7 @@ export function PlatformPost({
                 </div>
               )}
               {!text && !body && fallback && <div className="tb-copy">{fallback}</div>}
-              <div className="web-more">{skeleton(4)}</div>
+              {!bare && <div className="web-more">{skeleton(4)}</div>}
             </>
           )}
         </div>

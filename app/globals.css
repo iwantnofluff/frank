@@ -18010,16 +18010,17 @@ a.pj-post:hover {
 .pj-thread.pinned {
   border-color: var(--action);
 }
+/* Plain inline, so its words sit on the heading's baseline (reported
+   directly: as a flex box its icon set the baseline, lifting the words). */
 .pj-pinned-by {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
   color: var(--action);
   white-space: nowrap;
 }
 .pj-pinned-by svg {
   width: 12px;
   height: 12px;
+  margin-right: 3px;
+  vertical-align: -1px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

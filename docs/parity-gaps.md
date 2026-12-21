@@ -8077,6 +8077,22 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A website's page without a copy prompt; Pinned by on the line (1.168.60)
+
+**Copy on a website.** Reported directly, with a BabyUp Website page: "For a website project, there's never a need for copy as seen here. I think that can be made optional and removed from the table." Under the desktop window, the post showed "No copy yet." with Write Copy, and grey stand-in lines for the rest of the page. Now a Review type's item (Web, Email, Print and Events, by its type's workflow, phase228) shows its uploaded page alone:
+- **Hidden:** no "No copy yet" or Write Copy, on a computer or a phone, and no stand-in lines or title placeholder in the web template (`PlatformPost`'s `bare`).
+- **Kept:** copy written anyway still shows. Copy stays on the window's Content tab, folded away as Optional (phase229).
+- **How:** the post's query now reads its project's type (`projects.type`), so the page knows the type's workflow.
+
+**The table.** New Web projects have started without Copy or WIIFM Direction since phase229, but projects made before kept theirs. On live, No Fluff's two Web projects (BabyUp Website and Launch Assets) had neither hidden, and none of their items has any copy. Both are now hidden in each project's Main table (`default_hidden_columns`), applied with this release; Columns turns them back on. Another workspace's Web project is left as it is.
+
+**Pinned by.** Reported directly: "Pinned by" sat higher than the name beside it. As a flex box, its pin icon set its baseline, lifting the words. It's plain inline text now, the icon nudged down to match.
+
+**Verified**:
+- **`review-workflow`:** a new test. A Web project's landing page has no "No copy yet", no Write Copy and no stand-in lines, and an Amazon (Create) listing still shows "No copy yet".
+- **Pinned by:** measured in a throwaway check against the old CSS. The words' baseline was 6px above the name's, and now it's the same as the name's and the time's (331.0px each). A screenshot confirmed it.
+- **Specs:** the creative review, platform templates, web page areas, project panel, mobile project, copy-only post and review workflow specs pass (26).
+
 ## A project's view tabs, dragged into order (1.168.59)
 
 Asked directly: "Can the views on the tables also be draggable". Decided directly: one order per project for the whole team, anyone on the team drags, and Main stays first.
