@@ -418,7 +418,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       { kind: "h", text: "Proofreading" },
       { kind: "p", text: "Each time copy, a VO, Text on Image or Thumbnail Text on Image is saved, Frank proofreads what was saved, by your workspace's [proofreading rules](/settings/knowledge/proofreading) and following the client's [Tone of Voice](client:/settings/knowledge). Its suggestions are listed under the field, each with Fix, which puts it into the editor for you to save, and Ignore, which hides it for good on that version; Fix All does them all. Nothing changes until you choose, as some things are meant to be the way they are." },
-      { kind: "p", text: "The rules are in [Workspace Settings → Knowledge → Proofreading](/settings/knowledge/proofreading), each with a switch: spelling, grammar, punctuation, British or American spelling, names as the brand writes them, capital letters, paragraph spacing, spaces, repeated words, hashtags, no em dashes, no colons and no AI-sounding phrases. Owners and Admins can add rules in their own words, and Preferred Words that are always written one way." },
+      { kind: "p", text: "The rules are in [Workspace Settings → Knowledge → Proofreading](/settings/knowledge/proofreading), each with a switch: spelling, grammar, punctuation, full stops at the end of sentences (the last in a paragraph too, but not after headings, list lines or hashtags), British or American spelling, names as the brand writes them, capital letters, paragraph spacing, spaces, repeated words, hashtags, no em dashes, no colons and no AI-sounding phrases. Owners and Admins can add rules in their own words, and Preferred Words that are always written one way." },
       { kind: "p", text: "Each proofread is one of your workspace's [monthly AI requests](/settings/ai/credit-usage), your own rules included. Capitals, spaces, repeated words, repeated hashtags, paragraph spacing and Preferred Words are checked without AI, and checked again as you fix things, so with every AI rule off a save uses none." },
       { kind: "p", text: "Saving shows each step: compressing a video, uploading, then saving the version. Keep the window open until it says the version is saved." },
       { kind: "p", text: "A file goes up in pieces, so if the connection drops, Frank carries on from where it was once it's back; if it still can't, the reason shows under Save." },
@@ -749,7 +749,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: "project-activity-discussion",
     title: "A project's Activity Log and Discussion",
     category: "team",
-    summary: "What's happened in a project, and a place for the team to talk about it.",
+    summary: "What's happened in a project, and a place for the team to talk about it, pin what matters and see what's new.",
     blocks: [
       {
         kind: "p",
@@ -766,6 +766,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { kind: "p", text: "Discussion is for the team to talk about the project. Start a thread, or reply under one." },
       { kind: "p", text: "Type @ to mention someone on the project's team: they get a notice in their bell that opens the Discussion." },
       { kind: "p", text: "You can edit or delete your own messages, and new ones appear for everyone as they're posted." },
+      { kind: "p", text: "Anyone on the team can Pin a thread. Pinned threads sit at the top under Pinned, for everyone, with who pinned them. Unpin puts a thread back in its place. Replies can't be pinned on their own: pin their thread." },
+      { kind: "p", text: "A number on the Discussion icon shows how many messages and replies others have posted since you last opened it. It's yours alone: each person on the team sees their own, and it clears when you open the Discussion." },
     ],
   },
   {

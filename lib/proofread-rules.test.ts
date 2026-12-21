@@ -66,8 +66,10 @@ test("aiRules leaves out what's switched off and carries the workspace's own", (
   assert.ok(ids.includes("grammar") && ids.includes("own_1"));
   assert.match(ai.find((r) => r.id === "convention")!.text, /British spelling/);
   assert.match(ai.find((r) => r.id === "names")!.text, /- Oat & Ember/);
+  // Full stops have their own switch, on to begin with.
+  assert.match(ai.find((r) => r.id === "full_stops")!.text, /last sentence of each paragraph/);
   // With every AI rule off there's nothing to ask.
-  const off = ["spelling", "grammar", "punctuation", "convention", "names", "hashtags", "no_em_dash", "no_colons", "ai_phrases"];
+  const off = ["spelling", "grammar", "punctuation", "full_stops", "convention", "names", "hashtags", "no_em_dash", "no_colons", "ai_phrases"];
   assert.equal(aiRules(resolveRules(off.map((k) => row({ rule_key: k, enabled: false }))), []).length, 0);
 });
 

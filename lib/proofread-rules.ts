@@ -21,6 +21,15 @@ export const BUILTIN_RULES: BuiltinRule[] = [
   { key: "spelling", title: "Spelling and typos", description: "Words spelled wrong, and slips of the keyboard.", group: "Language", ai: true },
   { key: "grammar", title: "Grammar", description: "Sentences that don't hold together: agreement, tense, missing words.", group: "Language", ai: true },
   { key: "punctuation", title: "Punctuation", description: "Wrong or missing commas, full stops, apostrophes and quotes.", group: "Language", ai: true },
+  // Its own switch (direct instruction, 21 Dec 2026): Punctuation alone let
+  // a paragraph's last sentence end without one. On, as every built-in.
+  {
+    key: "full_stops",
+    title: "Full stops at the end of sentences",
+    description: "A full stop after every sentence, the last in a paragraph too. Not after headings, list lines, hashtags or a question or exclamation.",
+    group: "Language",
+    ai: true,
+  },
   {
     key: "convention",
     title: "British or American spelling",
@@ -158,6 +167,12 @@ export function aiRules(rules: ResolvedRules, names: string[]): AiRule[] {
   add("grammar", "Grammar. Flag only clear mistakes.", "grammar", "Grammar");
   add("punctuation", "Wrong or missing punctuation. Flag only clear mistakes.", "punctuation", "Punctuation");
   add(
+    "full_stops",
+    "A full stop at the end of every complete sentence, including the last sentence of each paragraph and of the whole text. Flag each one missing. Leave alone headings and titles, single words or short phrases on a line of their own, list lines, a call to action on its own line, hashtags, links, and lines ending in ?, ! or an emoji.",
+    "punctuation",
+    "Full stop",
+  );
+  add(
     "convention",
     rules.convention === "british"
       ? "British spelling throughout (colour, organise, centre, travelled): flag each American spelling."
@@ -208,6 +223,7 @@ export function writingRules(rules: ResolvedRules): string[] {
     rules.on("convention") && rules.convention === "british" ? "British spelling throughout (colour, organise, centre, travelled)." : null,
     rules.on("convention") && rules.convention === "american" ? "American spelling throughout (color, organize, center, traveled)." : null,
     rules.on("names") ? "The brand's names exactly as its knowledge writes them, capitals included." : null,
+    rules.on("full_stops") ? "A full stop at the end of every complete sentence, the last in a paragraph too." : null,
     rules.on("paragraphs") ? "A blank line between paragraphs in the caption and the VO." : null,
     rules.on("hashtags") ? "Each hashtag one unbroken word, with no hyphen, and none repeated." : null,
     rules.on("no_em_dash") ? "No em dashes (—) and no spaced en dashes ( – ): use a comma, a full stop or brackets." : null,

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL } from "./fixtures";
+import { BUILTIN_RULES } from "../../lib/proofread-rules";
 
 // The workspace's proofreading rules (phase122, direct instruction):
 // Settings → Knowledge → Proofreading, above Format Directions. Owners and
@@ -10,7 +11,8 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const AI_RULES = ["spelling", "grammar", "punctuation", "convention", "names", "hashtags", "no_em_dash", "no_colons", "ai_phrases"];
+// Every AI rule, so a new one is switched off here too.
+const AI_RULES = BUILTIN_RULES.filter((r) => r.ai).map((r) => r.key);
 
 test("an Admin switches rules and adds their own; a User only reads them", async ({ page, frank }) => {
   test.setTimeout(120_000);
@@ -23,7 +25,7 @@ test("an Admin switches rules and adds their own; a User only reads them", async
   // In the menu, above Format Directions.
   const menu = page.locator("a", { hasText: /^(Proofreading|Format Directions)$/ });
   await expect(menu).toHaveText(["Proofreading", "Format Directions"]);
-  await expect(page.locator(".panel-h .sync").first()).toHaveText("13 of 13 on");
+  await expect(page.locator(".panel-h .sync").first()).toHaveText("14 of 14 on");
 
   // A built-in, off and saved.
   const colons = page.getByRole("switch", { name: "No colons" });
@@ -40,7 +42,7 @@ test("an Admin switches rules and adds their own; a User only reads them", async
   await page.reload();
   await expect(page.getByRole("switch", { name: "No colons" })).toHaveAttribute("aria-checked", "false");
   await expect(page.getByLabel("Spelling convention")).toHaveValue("british");
-  await expect(page.locator(".panel-h .sync").first()).toHaveText("12 of 13 on");
+  await expect(page.locator(".panel-h .sync").first()).toHaveText("13 of 14 on");
 
   // The workspace's own rule, and a preferred word.
   await page.getByRole("button", { name: "Add Rule" }).click();

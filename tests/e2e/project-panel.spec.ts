@@ -172,6 +172,85 @@ test("Discussion: a thread with a mention reaches the bell, replies arrive live,
   }
 });
 
+// Pins and the unread count (phase230, direct instruction 21 Dec 2026):
+// anyone on the team pins a thread for everyone; the count on the
+// Discussion icon is each person's own, from when they last opened it.
+test("Discussion: anyone pins a thread for everyone, and each person has their own unread count", async ({
+  page,
+  browser,
+  frank,
+}) => {
+  test.setTimeout(150_000);
+  const other = await teammate(browser, frank.agencyId);
+  try {
+    // Two threads by the first person, written the way the app does.
+    const staff = await signedIn(frank.staffEmail, frank.staffPassword);
+    const { data: me } = await staff.auth.getUser();
+    for (const body of ["Kick-off notes", "Shoot is on Friday"]) {
+      const r = await staff.from("project_discussion").insert({ project_id: frank.projectId, author_id: me.user!.id, body }).select("id");
+      expect(r.data).toHaveLength(1);
+    }
+
+    // The first person wrote them: nothing unread for them.
+    await frank.loginAsStaff(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+    const icon = page.getByRole("button", { name: "Discussion", exact: true });
+    await expect(icon).toBeVisible();
+    await expect(icon.locator(".pj-unread")).toHaveCount(0);
+
+    // Raj has two, on his own count.
+    const b = other.page;
+    await b.goto(`${APP_URL}/projects/${frank.projectId}`);
+    const bIcon = b.getByRole("button", { name: "Discussion", exact: true });
+    await expect(bIcon.locator(".pj-unread")).toHaveText("2");
+    // Opening it reads them, and the count goes.
+    await bIcon.click();
+    const bPanel = b.getByRole("complementary", { name: "Discussion" });
+    await expect(bPanel.locator(".pj-thread")).toHaveCount(2);
+    await expect(bIcon.locator(".pj-unread")).toHaveCount(0);
+
+    // Raj pins the older thread; it goes to the top, under Pinned.
+    const kickoff = bPanel.locator(".pj-thread", { hasText: "Kick-off notes" });
+    await kickoff.getByRole("button", { name: "Pin", exact: true }).click();
+    const bPinned = bPanel.getByRole("region", { name: "Pinned" });
+    await expect(bPinned.locator(".pj-thread")).toHaveCount(1);
+    await expect(bPinned).toContainText("Kick-off notes");
+    await expect(bPinned).toContainText("Pinned by Raj Second");
+    // Closed, and nothing new: still no count. (The panel covers the icons
+    // when the project has few buttons beside them; its × closes it.)
+    await bPanel.getByRole("button", { name: "Close" }).click();
+    await expect(bPanel).toHaveCount(0);
+
+    // The first person sees it pinned too, live.
+    await icon.click();
+    const panel = page.getByRole("complementary", { name: "Discussion" });
+    const pinned = panel.getByRole("region", { name: "Pinned" });
+    await expect(pinned).toContainText("Kick-off notes");
+    await expect(pinned).toContainText("Pinned by Raj Second");
+    await expect(panel.locator(".pj-thread").nth(1)).toContainText("Shoot is on Friday");
+
+    // A message from the first person counts for Raj, live, but not for them.
+    await panel.getByLabel("New message").fill("Moved to Saturday");
+    await panel.getByRole("button", { name: "Post" }).click();
+    await expect(bIcon.locator(".pj-unread")).toHaveText("1", { timeout: 15_000 });
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(icon.locator(".pj-unread")).toHaveCount(0);
+
+    // Either can unpin; a reply can't be pinned, and the database agrees.
+    await icon.click();
+    await expect(panel.locator(".pj-reply").getByRole("button", { name: "Pin", exact: true })).toHaveCount(0);
+    await pinned.getByRole("button", { name: "Unpin" }).click();
+    await expect(panel.getByRole("region", { name: "Pinned" })).toHaveCount(0);
+    const rajDb = await signedIn(other.email, other.password);
+    const anyId = (await admin.from("project_discussion").select("id").eq("project_id", frank.projectId).limit(1).single()).data!.id;
+    const sneaky = await rajDb.from("project_discussion").update({ pinned_at: new Date().toISOString() }).eq("id", anyId).select("id");
+    expect(sneaky.data ?? []).toHaveLength(0);
+  } finally {
+    await other.remove();
+  }
+});
+
 test("a client's people get no menu, and can't read the log or the discussion", async ({ page, frank }) => {
   test.setTimeout(60_000);
   const staff = await signedIn(frank.staffEmail, frank.staffPassword);

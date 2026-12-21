@@ -8077,6 +8077,38 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Pinned threads and an unread count in a project's Discussion (1.168.57)
+
+Asked directly: "for comments on a Project, can you have the ability to pin them - anyone can pin for everyone to see them pinned", and "a number next to the icon on the project page (to show how many unread messages). This will be different for each user." Decided directly: threads only, the count from this release on, on the project page's icon only.
+
+**Pins (phase230):**
+- **Who:** anyone on the project's team pins or unpins a thread, through `set_discussion_pin`. It checks the project is theirs and that the message is a thread, not a reply, and not deleted.
+- **Enforced:** `project_discussion_guard` refuses a pin set any other way, so a direct update can't pin, and an author's own edit can't either. A deleted thread loses its pin.
+- **Shown:** pinned threads sit first under Pinned, the latest pinned at the top, outlined in blue, with "Pinned by" and the person's name. The rest follow under Everything Else. Pin or Unpin shows on every thread, beside your own Edit and Delete.
+
+**Unread (phase230):**
+- **Kept per person:** `project_discussion_reads` has one row per person and project, written by `mark_discussion_read` whenever the Discussion is open and its messages change. Each person reads only their own row.
+- **Counted:** `discussion_unread_count` counts messages and replies by others, not deleted, since you last opened it. Before your first open, it counts from 21 Dec 2026, so older projects don't start with every message unread.
+- **Shown:** a red count on the Discussion icon (99+ past 99), live as others post, hidden while the Discussion is open. The icon's tooltip says how many.
+- **Not counted:** the bell's mention notices are unchanged. The phone's project screen has no Discussion icon, so it has no count.
+
+**Not in the teardown sweep:** `project_discussion_reads` goes with its person or project (cascades).
+
+**Verified**:
+- **`project-panel`:** a new two-person test. Raj sees 2 unread, which clear when he opens it, and the writer sees none. Raj pins the older thread, and it moves to Pinned with "Pinned by Raj Second" for both, live. A new message counts 1 for Raj, live, and nothing for its writer. A reply has no Pin, Unpin works, and a direct update setting `pinned_at` is refused.
+- **Screenshots:** a throwaway check showed the badge reading 3 on the icon, and the panel with Pinned, the outlined thread and Everything Else.
+- **Specs:** the project panel specs pass. One other test there, a post's Team, failed once in a batch and passed alone, as did the whole file before.
+- **Databases:** phase230 is on staging and the local test database.
+
+## Full stops at the end of sentences, a proofreading rule of its own (1.168.57)
+
+Asked directly whether proofreading spots a missing full stop at the end of a sentence. A real proofread caught "8 We" → "8. We", but not a paragraph's last sentence left without one ("…from our own bakery"). Decided directly: a rule of its own in [Workspace Settings → Knowledge → Proofreading](/settings/knowledge/proofreading), "Full stops at the end of sentences", under Language. It's AI-based, as Punctuation is, and on to begin with, as every built-in. It leaves headings, list lines, a call to action on its own line, hashtags, links, and lines ending in ?, ! or an emoji alone. Draft with Frank writes by it too.
+
+**Verified**:
+- **Real proofread:** a caption with a heading, two paragraphs ending without a full stop, a question and hashtags was checked in a throwaway test. It flagged "our own bakery" → "our own bakery." and "We open at 8" → "We open at 8.", and left the heading, the question and the hashtags alone.
+- **Unit test:** `aiRules` carries the rule, and all AI rules off still means no request. Unit tests pass (420).
+- **`proofread-rules`:** it now reads 14 of 14 on. The every-AI-rule-off test takes its list from the rules themselves, so a new AI rule can't slip past it. The proofreading, VO check and new brief specs pass.
+
 ## Web pages and other large frames shown sharp, at a fraction of the weight (1.168.56)
 
 Reported directly: an uploaded web page looked blurry, though the original is high resolution. The post's page and the review link showed each image's lighter copy, 1080px wide, made for a phone. A web page's desktop window is drawn wider than that on a high-density laptop (about 1,500 pixels across, near 2,900 in Fullscreen), so the copy was stretched. Showing the original instead fixed the blur, but "would a 19mb stay 19mb? Is that not too large?" Decided directly: a larger copy.

@@ -7,6 +7,7 @@ import { SampleBanner } from "@/components/clients/SampleBanner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useProject } from "@/hooks/use-project";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
+import { useDiscussionUnread } from "@/hooks/use-project-discussion";
 import { useProjectPresence } from "@/hooks/use-project-presence";
 import { PresenceAvatars, firstName } from "@/components/app-shell/PresenceAvatars";
 import { useCreatives } from "@/hooks/use-creatives";
@@ -162,6 +163,14 @@ export default function ProjectPage({
   const [shownMonth, setShownMonth] = useState<Date | null>(null);
   // Who else on the team has this project open (phase82): the team only.
   const present = useProjectPresence(id, { viewing: null, editing: false }, confirmedStaff);
+  // Each person's own count of Discussion messages they haven't seen
+  // (phase230), kept live as others write.
+  const unread = useDiscussionUnread(id, confirmedStaff).data ?? 0;
+  useLiveUpdates(
+    `discussion-unread:${id}`,
+    [{ table: "project_discussion", filter: `project_id=eq.${id}` }],
+    [["discussion-unread", id]],
+  );
   // Entry point lives here rather than the topbar, same as the prototype's
   // own #briefWrap (only shown on the calendar view, not as a global nav
   // item) — docs/parity-gaps.md.
@@ -313,7 +322,7 @@ export default function ProjectPage({
                 type="button"
                 className="pjlink"
                 aria-label="Discussion"
-                title="Discussion"
+                title={unread > 0 && panel !== "discussion" ? `Discussion, ${unread} unread` : "Discussion"}
                 aria-expanded={panel === "discussion"}
                 onClick={() => setPanel((p) => (p === "discussion" ? null : "discussion"))}
               >
@@ -323,6 +332,11 @@ export default function ProjectPage({
                   <path d="m960 470.2h-720c-14.695 0-24.488 9.7969-24.488 24.488 0 14.695 9.7969 24.488 24.488 24.488h720c14.695 0 24.488-9.7969 24.488-24.488s-9.793-24.488-24.488-24.488z" />
                   <path d="m960 617.14h-720c-14.695 0-24.488 9.7969-24.488 24.488 0 14.695 9.7969 24.488 24.488 24.488h720c14.695 0 24.488-9.7969 24.488-24.488 0-14.695-9.793-24.488-24.488-24.488z" />
                 </svg>
+                {unread > 0 && panel !== "discussion" && (
+                  <span className="pj-unread" aria-hidden="true">
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
               </button>
               <button
                 type="button"

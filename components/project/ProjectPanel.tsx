@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePresence } from "@/hooks/use-presence";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useProjectActivity, type ActivityRow } from "@/hooks/use-project-activity";
 import {
   useDiscussionActions,
+  useMarkDiscussionRead,
   useProjectDiscussion,
   useProjectTeam,
   type DiscussionMessage,
@@ -151,6 +152,33 @@ function Discussion({ projectId }: { projectId: string }) {
       .map((t) => ({ thread: t, replies: all.filter((m) => m.parent_id === t.id && !m.deleted_at) }))
       .filter(({ thread, replies }) => !thread.deleted_at || replies.length > 0);
   }, [q.data]);
+  // Pinned threads first, under their own heading, the latest pinned at the
+  // top (phase230, decided directly 21 Dec 2026); then the rest as before.
+  const pinned = threads
+    .filter(({ thread }) => thread.pinned_at)
+    .sort((a, b) => (b.thread.pinned_at ?? "").localeCompare(a.thread.pinned_at ?? ""));
+  const rest = threads.filter(({ thread }) => !thread.pinned_at);
+  // Read while it's open: the count on its icon clears, and stays clear as
+  // messages arrive (phase230).
+  const markRead = useMarkDiscussionRead(projectId);
+  const seen = q.data?.length ?? -1;
+  useEffect(() => {
+    if (seen >= 0) markRead.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change in what's there
+  }, [seen]);
+  const renderThread = ({ thread, replies }: (typeof threads)[number]) => (
+    <div className={`pj-thread${thread.pinned_at ? " pinned" : ""}`} key={thread.id}>
+      <Message projectId={projectId} message={thread} mine={thread.author_id === me?.id} team={team.data ?? []} />
+      {replies.map((r) => (
+        <div className="pj-reply" key={r.id}>
+          <Message projectId={projectId} message={r} mine={r.author_id === me?.id} team={team.data ?? []} />
+        </div>
+      ))}
+      <div className="pj-reply">
+        <Composer projectId={projectId} parentId={thread.id} team={team.data ?? []} placeholder="Write a reply and mention others with @" small />
+      </div>
+    </div>
+  );
 
   return (
     <div className="pj-disc">
@@ -162,19 +190,16 @@ function Discussion({ projectId }: { projectId: string }) {
       ) : threads.length === 0 ? (
         <p className="pj-empty">No discussion yet. Start one above; only your team sees it.</p>
       ) : (
-        threads.map(({ thread, replies }) => (
-          <div className="pj-thread" key={thread.id}>
-            <Message projectId={projectId} message={thread} mine={thread.author_id === me?.id} team={team.data ?? []} />
-            {replies.map((r) => (
-              <div className="pj-reply" key={r.id}>
-                <Message projectId={projectId} message={r} mine={r.author_id === me?.id} team={team.data ?? []} />
-              </div>
-            ))}
-            <div className="pj-reply">
-              <Composer projectId={projectId} parentId={thread.id} team={team.data ?? []} placeholder="Write a reply and mention others with @" small />
-            </div>
-          </div>
-        ))
+        <>
+          {pinned.length > 0 && (
+            <section className="pj-pinned" aria-label="Pinned">
+              <div className="pj-sec-h">Pinned</div>
+              {pinned.map(renderThread)}
+            </section>
+          )}
+          {pinned.length > 0 && rest.length > 0 && <div className="pj-sec-h">Everything else</div>}
+          {rest.map(renderThread)}
+        </>
       )}
     </div>
   );
@@ -191,7 +216,9 @@ function Message({
   mine: boolean;
   team: TeamMember[];
 }) {
-  const { remove } = useDiscussionActions(projectId);
+  const { remove, pin } = useDiscussionActions(projectId);
+  // A thread, not a reply, can be pinned, by anyone on the team.
+  const pinnable = !message.parent_id && !message.deleted_at;
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const initials = (message.author_name ?? "?")
@@ -212,6 +239,14 @@ function Message({
             {dayLabel(message.created_at)}, {timeOf(message.created_at)}
           </span>
           {message.edited_at && !message.deleted_at && <span>· Edited</span>}
+          {message.pinned_at && (
+            <span className="pj-pinned-by">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z" />
+              </svg>
+              Pinned{message.pinned_by_name ? ` by ${message.pinned_by_name}` : ""}
+            </span>
+          )}
         </div>
         {message.deleted_at ? (
           <p className="pj-deleted">This message was deleted.</p>
@@ -229,7 +264,7 @@ function Message({
             <MentionText text={message.body} mentions={message.mentions} team={team} />
           </p>
         )}
-        {mine && !message.deleted_at && !editing && (
+        {(mine || pinnable) && !message.deleted_at && !editing && (
           <div className="pj-acts">
             {confirming ? (
               <>
@@ -243,14 +278,29 @@ function Message({
               </>
             ) : (
               <>
-                <button type="button" className="linkbtn" onClick={() => setEditing(true)}>
-                  Edit
-                </button>
-                <button type="button" className="linkbtn" onClick={() => setConfirming(true)}>
-                  Delete
-                </button>
+                {pinnable && (
+                  <button
+                    type="button"
+                    className="linkbtn"
+                    disabled={pin.isPending}
+                    onClick={() => pin.mutate({ id: message.id, pinned: !message.pinned_at })}
+                  >
+                    {message.pinned_at ? "Unpin" : "Pin"}
+                  </button>
+                )}
+                {mine && (
+                  <>
+                    <button type="button" className="linkbtn" onClick={() => setEditing(true)}>
+                      Edit
+                    </button>
+                    <button type="button" className="linkbtn" onClick={() => setConfirming(true)}>
+                      Delete
+                    </button>
+                  </>
+                )}
               </>
             )}
+            {pin.isError && <span className="pj-err">{errorMessage(pin.error, "Couldn't pin it")}</span>}
             {remove.isError && <span className="pj-err">{errorMessage(remove.error, "Couldn't delete it")}</span>}
           </div>
         )}

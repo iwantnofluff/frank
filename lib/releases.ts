@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.57",
+    date: "2026-12-21",
+    title: "Pinned threads and unread counts in Discussion; full stops",
+    changes: [
+      "Anyone on a project's team can pin a Discussion thread. Pinned threads sit at the top for everyone, with who pinned them.",
+      "A number on a project's Discussion icon shows how many messages others have posted since you last opened it. It's each person's own, and clears when you open it.",
+      "A new proofreading rule, Full stops at the end of sentences, catches a sentence left without one, the last in a paragraph too. It's on to begin with.",
+    ],
+  },
+  {
     version: "1.168.56",
     date: "2026-12-20",
     title: "Sharp web pages, and areas on them",

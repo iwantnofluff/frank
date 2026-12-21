@@ -13,6 +13,10 @@ export interface DiscussionMessage {
   created_at: string;
   edited_at: string | null;
   deleted_at: string | null;
+  // Pinned by anyone on the team, for everyone (phase230); a thread's only.
+  pinned_at: string | null;
+  pinned_by: string | null;
+  pinned_by_name: string | null;
 }
 
 export interface TeamMember {
@@ -31,18 +35,26 @@ export function useProjectDiscussion(projectId: string, enabled: boolean) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("project_discussion")
-        .select("id, parent_id, author_id, body, mentions, created_at, edited_at, deleted_at")
+        .select("id, parent_id, author_id, body, mentions, created_at, edited_at, deleted_at, pinned_at, pinned_by")
         .eq("project_id", projectId)
         .order("created_at");
       if (error) throw error;
-      const ids = [...new Set(data.map((m) => m.author_id as string))];
+      // Authors, and whoever pinned a thread, by name.
+      const ids = [...new Set(data.flatMap((m) => [m.author_id as string, ...(m.pinned_by ? [m.pinned_by as string] : [])]))];
       const names = new Map<string, string>();
       if (ids.length) {
         const { data: users, error: usersError } = await supabase.from("users").select("id, name").in("id", ids);
         if (usersError) throw usersError;
         for (const u of users) names.set(u.id, u.name);
       }
-      return data.map((m) => ({ ...m, author_name: names.get(m.author_id) ?? null }) as DiscussionMessage);
+      return data.map(
+        (m) =>
+          ({
+            ...m,
+            author_name: names.get(m.author_id) ?? null,
+            pinned_by_name: m.pinned_by ? (names.get(m.pinned_by) ?? null) : null,
+          }) as DiscussionMessage,
+      );
     },
   });
 }
@@ -115,5 +127,46 @@ export function useDiscussionActions(projectId: string) {
     onSuccess: done,
   });
 
-  return { post, edit, remove };
+  // Pinning or unpinning a thread, by anyone on the team (phase230,
+  // set_discussion_pin).
+  const pin = useMutation({
+    mutationFn: async ({ id, pinned }: { id: string; pinned: boolean }) => {
+      const { error } = await createClient().rpc("set_discussion_pin", { p_message_id: id, p_pinned: pinned });
+      if (error) throw error;
+    },
+    onSuccess: done,
+  });
+
+  return { post, edit, remove, pin };
+}
+
+// How many messages and replies others have posted since you last opened
+// this project's Discussion (phase230), yours alone.
+export function useDiscussionUnread(projectId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["discussion-unread", projectId],
+    enabled: enabled && !!projectId,
+    queryFn: async (): Promise<number> => {
+      const { data, error } = await createClient().rpc("discussion_unread_count", { p_project_id: projectId });
+      if (error) throw error;
+      return (data as number | null) ?? 0;
+    },
+  });
+}
+
+// Opened: read up to now, so the count clears.
+export function useMarkDiscussionRead(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await createClient().rpc("mark_discussion_read", { p_project_id: projectId });
+      if (error) throw error;
+    },
+    // Cleared at once, then counted again: a count already on its way from
+    // before the read mustn't be left standing.
+    onSuccess: () => {
+      queryClient.setQueryData(["discussion-unread", projectId], 0);
+      void queryClient.invalidateQueries({ queryKey: ["discussion-unread", projectId] });
+    },
+  });
 }
