@@ -8077,6 +8077,25 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Feedback columns on every project, and a project's own columns that fit (1.168.58)
+
+Two things, asked directly.
+
+**Cut off in the last column.** On a BabyUp planner (live), "Text on Image (Italian)" and "Add Text on Image (Italian)" were cut off at the column's edge. Both are columns of the project's own (VO (Italian) and Text on Image (Italian)), and every one started 140px wide, whatever its name. A project's own column is now as wide as its heading and its widest button ("Update …"), measured in the app's font (`useLabelColumnWidths`), and never narrower than 140. The planner's table and the other projects' table both use it. A width set by dragging is kept.
+
+**Feedback on Web projects.** "on web projects, we need to have Internal and Client Feedback columns at the end (client login does not see the internal feedback as with others)." The two columns were the planner's table's only. The other projects' table (Web, Email, Amazon, Print and Events, Other) now has them too, as on the planner:
+- **Internal Feedback:** the team's latest open comment, with Add Feedback. The team only: a client has no such column.
+- **Client Feedback:** the client's latest, with the client's Write Feedback box and Add Feedback while the item is in Concept or Client Review.
+- **Where:** last, after the project's own columns, wherever a saved order doesn't place them. Existing projects get them with nothing to change, and they can be moved or hidden like any column.
+
+They're added to every type of these projects, not Web only, since Email and the rest are reviewed the same way. Hide them in Columns where they're not wanted.
+
+**Verified**:
+- **`continuous-calendar`:** the table now reads 20 of 20, ending Internal Feedback, Client Feedback. A client sees Client Feedback (with Add Feedback and their box) and no Internal Feedback. A new test checks a project's own "Text on Image (Italian)": nothing in its heading runs past the edge, and its Add button sits inside its cell.
+- **`default-columns`:** a new Web project starts with 12 columns, ending with the two, and Print and Events with 13.
+- **Screenshots:** a throwaway check showed a project's table as the team (both columns, with whose under each, after "Text on Image (Italian)", whose button showed in full) and as the client (Client Feedback only).
+- **Specs:** the continuous calendar, default columns, table columns, project types, new project, field sections, shared views, review workflow and project calendar specs pass (59). In a wider batch, admin-users (leftover test workspaces of the same name), mobile-project (passes alone) and settings-team (a known flake) failed, and dashboard.png differed only by Last Activity's date.
+
 ## Pinned threads and an unread count in a project's Discussion (1.168.57)
 
 Asked directly: "for comments on a Project, can you have the ability to pin them - anyone can pin for everyone to see them pinned", and "a number next to the icon on the project page (to show how many unread messages). This will be different for each user." Decided directly: threads only, the count from this release on, on the project page's icon only.

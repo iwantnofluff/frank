@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.58",
+    date: "2026-12-21",
+    title: "Feedback columns on every project; columns that fit",
+    changes: [
+      "Web, Email, Amazon, Print and Events and Other projects have Internal Feedback and Client Feedback, last in the table. Clients see Client Feedback only.",
+      "A project's own column is as wide as its name and its buttons, so \"Add Text on Image (Italian)\" and the like are no longer cut off.",
+    ],
+  },
+  {
     version: "1.168.57",
     date: "2026-12-21",
     title: "Pinned threads and unread counts in Discussion; full stops",

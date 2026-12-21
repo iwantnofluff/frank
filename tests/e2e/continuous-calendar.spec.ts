@@ -51,7 +51,7 @@ test("continuous calendar — the template's columns, named as in the New Post w
   // The default order (decided directly, phase140): Due Date, Publish
   // Date, then the rest; every column shows on a project that hides none.
   // Destination, Funnel, TG and Final Creative gone.
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 18/18");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 20/20");
   // Each heading's name, without its <small> subtitle.
   const headings = await page.locator("thead tr").first().locator("th").evaluateAll((ths) =>
     ths
@@ -65,7 +65,8 @@ test("continuous calendar — the template's columns, named as in the New Post w
   expect(headings).toEqual([
     // Thumbnail Text after Text on Image (direct instruction, 9 Dec 2026).
     "Due Date", "Planned Date", "Language", "Asset Name", "Format", "Copy", "Text on Image", "Thumbnail Text", "Creative", "Status", "Team",
-    "Concept", "Slides", "VO", "Notes for Designer", "Alt Text", "WIIFM Direction", "Principles",
+    // The feedback columns last (direct instruction, 21 Dec 2026).
+    "Concept", "Slides", "VO", "Notes for Designer", "Alt Text", "WIIFM Direction", "Principles", "Internal Feedback", "Client Feedback",
   ]);
 });
 
@@ -253,12 +254,47 @@ test("a real client-role session sees the continuous table read-only", async ({ 
   // Nothing to edit and no Add or Edit buttons (Notes for Designer and
   // Principles are the team's to fill, in the post's window).
   // (Language's own dropdown aside, phase187: picked in the table by direction.)
-  await expect(row.locator("textarea, input:not([type=checkbox]), select:not(.tlang)")).toHaveCount(0);
-  await expect(row.locator(".tpending-btn, .tedit-btn")).toHaveCount(0);
+  // Their Client Feedback's own box aside (as on the planner's table).
+  await expect(row.locator(":is(textarea, input:not([type=checkbox]), select:not(.tlang)):not(.fb-write *)")).toHaveCount(0);
+  await expect(row.locator(".fb-write textarea, .fb-write input")).toHaveCount(1);
+  // Bar Add Feedback in their own Client Feedback (direct instruction,
+  // 21 Dec 2026), while the post is in Concept or Client Review.
+  await expect(row.locator(".tpending-btn, .tedit-btn")).toHaveText(["Add Feedback"]);
   // Notes for Designer is the team's (phase112): no column for a client.
   await expect(page.locator("th", { hasText: /^Notes for Designer/ })).toHaveCount(0);
   // VO is the team's (phase88): no column for a client.
   await expect(page.locator("th", { hasText: /^VO/ })).toHaveCount(0);
+  // Client Feedback is theirs; Internal Feedback the team's (direct
+  // instruction, 21 Dec 2026).
+  await expect(page.locator('th[data-col-key="clientFeedback"]')).toHaveCount(1);
+  await expect(page.locator('th[data-col-key="internalFeedback"]')).toHaveCount(0);
+});
+
+// A project's own column is as wide as its heading and its button
+// (reported directly, 21 Dec 2026: "Add Text on Image (Italian)" was cut
+// off in a 140px column).
+test("a project's own column fits its heading and its button", async ({ page, frank }) => {
+  const projectId = await frank.createContinuousProject();
+  await frank.createContinuousCreative(projectId, { name: "Fit Creative", dueOn: "2027-03-15" });
+  const { error } = await admin
+    .from("custom_columns")
+    .insert({ project_id: projectId, key: "text_on_image_italian_x", label: "Text on Image (Italian)", type: "long_text", position: 0 });
+  if (error) throw error;
+  await frank.loginAsStaff(page);
+  await page.goto(`/projects/${projectId}`);
+  await page.waitForSelector(".tblwrap, .empty");
+  await goToMonth(page, "March 2027");
+  const th = page.locator(".tbl thead th", { hasText: "Text on Image (Italian)" });
+  await expect(th).toBeVisible();
+  // Nothing in the heading runs past its edge.
+  await expect.poll(() => th.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  // Nor the cell's button.
+  const index = await th.evaluate((e) => [...e.parentElement!.children].indexOf(e));
+  const cell = page.locator("tr[data-row]", { hasText: "Fit Creative" }).locator("td").nth(index);
+  const button = cell.locator("button").first();
+  await expect(button).toBeVisible();
+  const [b, c] = [(await button.boundingBox())!, (await cell.boundingBox())!];
+  expect(b.x + b.width).toBeLessThanOrEqual(c.x + c.width);
 });
 
 // The same for a content planner's table (direct instruction).

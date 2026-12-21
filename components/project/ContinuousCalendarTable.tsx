@@ -34,6 +34,9 @@ import type { CustomColumnRow } from "@/hooks/use-custom-columns";
 import { useArchiveCreatives } from "@/hooks/use-archive-creatives";
 import { useDeleteCreativesPermanently } from "@/hooks/use-delete-creatives-permanently";
 import { CxValueCell } from "@/components/project/CxValueCell";
+import { FeedbackCell } from "@/components/project/FeedbackCell";
+import { useLatestFeedbackByCreative } from "@/hooks/use-latest-feedback-by-creative";
+import { useLabelColumnWidths } from "@/components/project/use-label-column-widths";
 import { ApproveConceptButton } from "@/components/project/ApproveConceptButton";
 import { canApproveConcept } from "@/hooks/use-approve-concept";
 import { useProjectDesignerNotes } from "@/hooks/use-designer-notes";
@@ -214,6 +217,11 @@ export const TOGGLABLE_COLUMNS = [
   // As wide as Copy (direct instruction), now that it's a few short points.
   { key: "approach", label: "WIIFM Direction", sub: "WIIFM of latest copy", width: 330 },
   { key: "principles", label: "Principles", sub: "Psychological angle", width: 180 },
+  // The feedback columns, last (direct instruction, 21 Dec 2026), as on
+  // the planner's table: the team's latest open comment, then the
+  // client's. Internal Feedback is the team's only.
+  { key: "internalFeedback", label: "Internal Feedback", sub: "", width: 220 },
+  { key: "clientFeedback", label: "Client Feedback", sub: "", width: 220 },
 ] as const;
 
 // The columns whose heading sorts the table, and by what (direct
@@ -225,7 +233,10 @@ const SORTABLE: Record<string, SortKey | undefined> = { date: "date", creative: 
 export const DEFAULT_HIDDEN_COLUMNS: string[] = ["slides", "voiceover", "notes", "imageOnText", "copy", "altText", "approach", "principles"];
 
 const CUSTOM_COLUMN_WIDTH = 140;
-const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key);
+const LAST_COLUMNS = ["internalFeedback", "clientFeedback"];
+// The feedback columns aren't placed by it: they go after everything,
+// the project's own columns too (resolveOrder).
+const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key).filter((k) => !LAST_COLUMNS.includes(k));
 
 // Principles, shaped as a project field so it shows as one: read in the
 // cell, edited in the post's window (direct instruction).
@@ -245,13 +256,17 @@ function resolveOrder(order: string[], allKeys: string[]): string[] {
   // where it sits by default, after the column before it; custom columns
   // still go at the end.
   for (const k of DEFAULT_COLUMN_ORDER as readonly string[]) {
-    if (!known.has(k) || resolved.includes(k)) continue;
+    if (!known.has(k) || resolved.includes(k) || LAST_COLUMNS.includes(k)) continue;
     const at = (DEFAULT_COLUMN_ORDER as readonly string[]).indexOf(k);
     const before = (DEFAULT_COLUMN_ORDER as readonly string[]).slice(0, at).reverse().find((p) => resolved.includes(p));
     resolved.splice(before ? resolved.indexOf(before) + 1 : 0, 0, k);
   }
-  const missing = allKeys.filter((k) => !resolved.includes(k));
-  return [...resolved, ...missing];
+  const missing = allKeys.filter((k) => !resolved.includes(k) && !LAST_COLUMNS.includes(k));
+  // The feedback columns, where an order doesn't place them, at the very
+  // end, after the project's own columns too (direct instruction, 21 Dec
+  // 2026). Once moved, they stay where they're put.
+  const last = LAST_COLUMNS.filter((k) => known.has(k) && !resolved.includes(k));
+  return [...resolved, ...missing, ...last];
 }
 
 function hiddenListFromVisibility(visibility: Record<string, boolean>): string[] {
@@ -464,6 +479,14 @@ export function ContinuousCalendarTable({
   // vice versa. null activeViewId means "Main Table", the built-in
   // default that can be dirtied but never itself saved over.
   const { data: agency } = useMyAgency();
+  // The feedback columns' headers say whose, as on the planner's table.
+  const possessive = (n: string | null | undefined) => (n ? `${n}\u2019s` : null);
+  const feedbackSub = (key: string) =>
+    key === "internalFeedback"
+      ? possessive(agency?.name) && `${possessive(agency?.name)} team feedback`
+      : key === "clientFeedback"
+        ? possessive(thisProject?.clients?.name) && `${possessive(thisProject?.clients?.name)} feedback`
+        : null;
   const { data: me } = useCurrentUser();
   // Renaming, deleting or taking a view off a project: its maker or an
   // Owner (phase201, decided directly 7 Dec 2026).
@@ -775,6 +798,8 @@ export function ContinuousCalendarTable({
   const toggleRow = (id: string) => setExpandedRow((r) => (r === id ? null : id));
   const { data: copyVersionsByCreative } = useCopyVersionsByCreative(creativeIds);
   const { data: artworkByCreative } = useArtworkByCreative(creativeIds);
+  const { data: latestFeedback } = useLatestFeedbackByCreative(creativeIds);
+  const { data: internalFeedback } = useLatestFeedbackByCreative(creativeIds, "team", isStaff);
   // The filters with which posts have artwork and copy, once known.
   const withCreative = useMemo(
     () => (artworkByCreative ? new Set(Object.keys(artworkByCreative).filter((id) => artworkByCreative[id])) : undefined),
@@ -905,10 +930,18 @@ export function ContinuousCalendarTable({
 
   // VO is the team's (phase88, direct instruction: not shown to clients).
   // Renamed for the project (phase96), the rest as they come.
-  const shownColumns = TOGGLABLE_COLUMNS.filter((c) => isStaff || (c.key !== "voiceover" && c.key !== "notes")).map((c) => ({
+  const shownColumns = TOGGLABLE_COLUMNS.filter(
+    (c) => isStaff || (c.key !== "voiceover" && c.key !== "notes" && c.key !== "internalFeedback"),
+  ).map((c) => ({
     ...c,
     label: columnLabels[c.key] ?? c.label,
   }));
+  // A project's own columns fit their heading and buttons (direct
+  // instruction, 21 Dec 2026).
+  const customWidths = useLabelColumnWidths(
+    customColumns.map((c) => c.label),
+    CUSTOM_COLUMN_WIDTH,
+  );
   const toggleableColumns: ToggleableColumn[] = [
     ...shownColumns,
     ...customColumns.map((c) => ({ key: `cx:${c.id}`, label: c.label, sub: "" })),
@@ -919,7 +952,7 @@ export function ContinuousCalendarTable({
   const allColumnDefs: Record<string, { label: string; sub: string; width: number }> = {};
   for (const c of shownColumns) allColumnDefs[c.key] = { label: c.label, sub: c.sub, width: c.width };
   for (const c of customColumns) {
-    allColumnDefs[`cx:${c.id}`] = { label: c.label, sub: "", width: CUSTOM_COLUMN_WIDTH };
+    allColumnDefs[`cx:${c.id}`] = { label: c.label, sub: "", width: customWidths[c.label] ?? CUSTOM_COLUMN_WIDTH };
   }
   const allColumnKeys = Object.keys(allColumnDefs);
   const resolvedOrder = resolveOrder(columnOrder, allColumnKeys);
@@ -1467,7 +1500,7 @@ export function ContinuousCalendarTable({
                 )}
                 {columns.map((c) => {
                   const classes = [
-                    c.stickyClass,
+                    c.key === "clientFeedback" || c.key === "internalFeedback" ? "feedback" : c.stickyClass,
                     c.draggable ? "dragcol" : "",
                     dragVisual.drag === c.key ? "dragging" : "",
                     c.draggable && dragVisual.drop === c.key && dragVisual.drag !== c.key ? `drop-${dragVisual.side}` : "",
@@ -1506,7 +1539,7 @@ export function ContinuousCalendarTable({
                       ) : (
                         c.label
                       )}
-                      {c.sub && <small>{c.sub}</small>}
+                      {(feedbackSub(c.key) ?? c.sub) && <small>{feedbackSub(c.key) ?? c.sub}</small>}
                       {c.draggable && (
                         <span
                           className="grip"
@@ -2050,6 +2083,36 @@ export function ContinuousCalendarTable({
                                     expanded={expandedRow === c.id}
                                     onToggle={() => toggleRow(c.id)}
                                     onFill={fill(c, "principles").onFill}
+                                  />
+                                </td>
+                              );
+                            case "internalFeedback":
+                            case "clientFeedback":
+                              // As on the planner's table: who and when, Read
+                              // more and Show All; Add Feedback for the team
+                              // on Internal, and for the client on Client while
+                              // they can comment, written in the cell too.
+                              return (
+                                <td key={key} className="cellw">
+                                  <FeedbackCell
+                                    feedback={(key === "internalFeedback" ? internalFeedback : latestFeedback)?.[c.id]}
+                                    expanded={expandedRow === c.id}
+                                    onToggle={() => toggleRow(c.id)}
+                                    tone={key === "clientFeedback" ? "client" : undefined}
+                                    add={
+                                      (key === "clientFeedback" && !isStaff && !c.archived_at && (c.stage === 1 || c.stage === 4)) ||
+                                      (key === "internalFeedback" && isStaff && !c.archived_at)
+                                        ? { href: `/creatives/${c.id}?compose=1`, label: "Add Feedback" }
+                                        : undefined
+                                    }
+                                    writeFor={
+                                      key === "clientFeedback" && !isStaff && !c.archived_at && (c.stage === 1 || c.stage === 4) ? c.id : undefined
+                                    }
+                                    beside={
+                                      key === "clientFeedback" && !isStaff && canApproveConcept(c) ? (
+                                        <ApproveConceptButton creativeId={c.id} />
+                                      ) : undefined
+                                    }
                                   />
                                 </td>
                               );

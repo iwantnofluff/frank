@@ -59,7 +59,7 @@ test("Other Content leads with Due Date and Planned Date, and the Planned Date c
   await expect(page.locator(".tbl thead")).toBeVisible({ timeout: 20_000 });
   expect(await headerKeys(page)).toEqual([
     "date", "publishDate", "language", "creative", "type", "copy", "imageOnText", "thumbnailText", "artwork", "status", "lead",
-    "conceptRef", "slides", "voiceover", "notes", "altText", "approach", "principles",
+    "conceptRef", "slides", "voiceover", "notes", "altText", "approach", "principles", "internalFeedback", "clientFeedback",
   ]);
   await expect(page.locator('.tbl thead th[data-col-key="date"]')).toContainText("Due Date");
   await expect(page.locator('.tbl thead th[data-col-key="publishDate"]')).toContainText("Planned Date");
@@ -110,15 +110,17 @@ test("a Web or Print and Events project starts with its own columns", async ({ p
   const names = () => step.locator("input[type=text], input:not([type])").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
   await page.locator("#newType").selectOption({ label: "Web" });
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(step).toContainText("10 of 10 columns shown");
+  await expect(step).toContainText("12 of 12 columns shown");
   const web = await names();
-  for (const name of ["Go-Live Date", "Asset Name", "Alt Text", "Concept"]) expect(web).toContain(name);
+  // The feedback columns too, last (direct instruction, 21 Dec 2026).
+  for (const name of ["Go-Live Date", "Asset Name", "Alt Text", "Concept", "Internal Feedback", "Client Feedback"]) expect(web).toContain(name);
+  expect(web.slice(-2)).toEqual(["Internal Feedback", "Client Feedback"]);
   // No Copy or WIIFM either (phase229): a Review project's page comes with its words.
   for (const name of ["Copy", "Caption/Copy", "WIIFM Direction", "Text on Image", "Thumbnail Text", "VO", "Slides"]) expect(web).not.toContain(name);
   await page.getByRole("button", { name: "Back" }).click();
   await page.locator("#newType").selectOption({ label: "Print and Events" });
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(step).toContainText("11 of 11 columns shown");
+  await expect(step).toContainText("13 of 13 columns shown");
   const print = await names();
   for (const name of ["Print or Event Date", "Text on Image", "Slides"]) expect(print).toContain(name);
   for (const name of ["Copy", "Caption/Copy", "Thumbnail Text", "VO"]) expect(print).not.toContain(name);

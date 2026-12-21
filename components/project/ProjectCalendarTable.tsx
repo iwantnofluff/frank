@@ -35,6 +35,7 @@ import type { CustomColumnRow } from "@/hooks/use-custom-columns";
 import { useArchiveCreatives } from "@/hooks/use-archive-creatives";
 import { useDeleteCreativesPermanently } from "@/hooks/use-delete-creatives-permanently";
 import { CxValueCell } from "@/components/project/CxValueCell";
+import { useLabelColumnWidths } from "@/components/project/use-label-column-widths";
 import { ApproveConceptButton } from "@/components/project/ApproveConceptButton";
 import { canApproveConcept } from "@/hooks/use-approve-concept";
 import { useProjectDesignerNotes } from "@/hooks/use-designer-notes";
@@ -1013,6 +1014,12 @@ export function ProjectCalendarTable({
     ...c,
     label: columnLabels[c.key] ?? c.label,
   }));
+  // A project's own columns fit their heading and buttons (direct
+  // instruction, 21 Dec 2026).
+  const customWidths = useLabelColumnWidths(
+    customColumns.map((c) => c.label),
+    CUSTOM_COLUMN_WIDTH,
+  );
   const toggleableColumns: ToggleableColumn[] = [
     ...shownColumns,
     ...customColumns.map((c) => ({ key: `cx:${c.id}`, label: c.label, sub: "" })),
@@ -1023,7 +1030,7 @@ export function ProjectCalendarTable({
   const allColumnDefs: Record<string, { label: string; sub: string; width: number }> = {};
   for (const c of shownColumns) allColumnDefs[c.key] = { label: c.label, sub: c.sub, width: c.width };
   for (const c of customColumns) {
-    allColumnDefs[`cx:${c.id}`] = { label: c.label, sub: "", width: CUSTOM_COLUMN_WIDTH };
+    allColumnDefs[`cx:${c.id}`] = { label: c.label, sub: "", width: customWidths[c.label] ?? CUSTOM_COLUMN_WIDTH };
   }
   const allColumnKeys = Object.keys(allColumnDefs);
   const resolvedOrder = resolveOrder(columnOrder, allColumnKeys);
