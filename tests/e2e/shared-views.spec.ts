@@ -255,3 +255,50 @@ test("only its maker or an Owner renames, deletes or takes off someone else's vi
     await admin.from("memberships").update({ role: "admin" }).eq("agency_id", frank.agencyId).eq("user_id", staffId);
   }
 });
+
+// A project's view tabs dragged into an order (phase231, decided directly
+// 21 Dec 2026): anyone on the team, one order for everyone, Main first.
+test("anyone on the team drags a project's views into an order everyone sees", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id as string;
+  for (const name of ["Alpha", "Bravo", "Charlie"]) {
+    const { error } = await admin
+      .from("calendar_views")
+      .insert({ agency_id: frank.agencyId, table_type: "scheduled", project_id: frank.projectId, name, column_order: [], created_by: staffId });
+    if (error) throw error;
+  }
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const tabs = page.locator(".viewbar .vtab");
+  // By name until dragged.
+  await expect(tabs).toHaveText(["Main", "Alpha", "Bravo", "Charlie"]);
+  // Main doesn't move.
+  await expect(tabs.first()).not.toHaveAttribute("draggable", "true");
+
+  // Charlie onto Alpha's left half: before it.
+  await tabs.nth(3).dragTo(tabs.nth(1), { targetPosition: { x: 4, y: 10 } });
+  await expect(tabs).toHaveText(["Main", "Charlie", "Alpha", "Bravo"]);
+  // Saved for the project, so it holds on a reload, and for everyone.
+  await page.reload();
+  await expect(tabs).toHaveText(["Main", "Charlie", "Alpha", "Bravo"]);
+  const { data: placed } = await admin
+    .from("calendar_view_projects")
+    .select("position, calendar_views(name)")
+    .eq("project_id", frank.projectId)
+    .order("position");
+  expect(placed!.map((p) => (p.calendar_views as unknown as { name: string }).name)).toEqual(["Charlie", "Alpha", "Bravo"]);
+
+  // A view added later goes after the ones placed, though first by name.
+  const added = await admin
+    .from("calendar_views")
+    .insert({ agency_id: frank.agencyId, table_type: "scheduled", project_id: frank.projectId, name: "Aardvark", column_order: [], created_by: staffId });
+  if (added.error) throw added.error;
+  await page.reload();
+  await expect(tabs).toHaveText(["Main", "Charlie", "Alpha", "Bravo", "Aardvark"]);
+
+  // A client can't arrange them.
+  const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  await client.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
+  const ids = (await admin.from("calendar_view_projects").select("view_id").eq("project_id", frank.projectId)).data!.map((r) => r.view_id);
+  expect((await client.rpc("set_view_order", { p_project_id: frank.projectId, p_view_ids: ids })).error).not.toBeNull();
+});

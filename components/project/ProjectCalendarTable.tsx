@@ -35,6 +35,7 @@ import type { CustomColumnRow } from "@/hooks/use-custom-columns";
 import { useArchiveCreatives } from "@/hooks/use-archive-creatives";
 import { useDeleteCreativesPermanently } from "@/hooks/use-delete-creatives-permanently";
 import { CxValueCell } from "@/components/project/CxValueCell";
+import { useViewTabDrag } from "@/components/project/use-view-tab-drag";
 import { useLabelColumnWidths } from "@/components/project/use-label-column-widths";
 import { ApproveConceptButton } from "@/components/project/ApproveConceptButton";
 import { canApproveConcept } from "@/hooks/use-approve-concept";
@@ -111,6 +112,7 @@ import {
   useSetViewPrivate,
   useRemoveViewFromProject,
   type CalendarViewRow,
+  useReorderViews,
 } from "@/hooks/use-calendar-views";
 import { usePinnedView, useSetPinnedView } from "@/hooks/use-pinned-view";
 import { useProjectViewStore } from "@/store/project-view-store";
@@ -532,6 +534,13 @@ export function ProjectCalendarTable({
         ? possessive(thisProject?.clients?.name) && `${possessive(thisProject?.clients?.name)} feedback`
         : null;
   const { data: savedViews } = useCalendarViews("scheduled", projectId);
+  // Its tabs dragged into the team's order (phase231).
+  const reorderViews = useReorderViews("scheduled", projectId);
+  const viewDrag = useViewTabDrag(
+    (savedViews ?? []).map((v) => v.id),
+    (ids) => reorderViews.mutate(ids),
+    isStaff,
+  );
   const createView = useCreateCalendarView();
   const updateView = useUpdateCalendarView();
   const renameView = useRenameCalendarView();
@@ -1156,6 +1165,7 @@ export function ProjectCalendarTable({
             className="vtab"
             aria-selected={activeViewId === v.id}
             onClick={() => loadView(v)}
+            {...viewDrag.tabProps(v.id, v.id !== pinnedViewId)}
           >
             {v.id === pinnedViewId && (
               <svg className="vtab-pin" viewBox="0 0 24 24" aria-label="Pinned" role="img">

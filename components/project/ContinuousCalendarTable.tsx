@@ -36,6 +36,7 @@ import { useDeleteCreativesPermanently } from "@/hooks/use-delete-creatives-perm
 import { CxValueCell } from "@/components/project/CxValueCell";
 import { FeedbackCell } from "@/components/project/FeedbackCell";
 import { useLatestFeedbackByCreative } from "@/hooks/use-latest-feedback-by-creative";
+import { useViewTabDrag } from "@/components/project/use-view-tab-drag";
 import { useLabelColumnWidths } from "@/components/project/use-label-column-widths";
 import { ApproveConceptButton } from "@/components/project/ApproveConceptButton";
 import { canApproveConcept } from "@/hooks/use-approve-concept";
@@ -109,6 +110,7 @@ import {
   useSetViewPrivate,
   useRemoveViewFromProject,
   type CalendarViewRow,
+  useReorderViews,
 } from "@/hooks/use-calendar-views";
 import { usePinnedView, useSetPinnedView } from "@/hooks/use-pinned-view";
 import { useProjectViewStore } from "@/store/project-view-store";
@@ -495,6 +497,13 @@ export function ContinuousCalendarTable({
   // directly 7 Dec 2026); anyone else saves their changes as a new view.
   const ownView = (v: { created_by: string } | null | undefined): v is NonNullable<typeof v> => !!v && v.created_by === me?.id;
   const { data: savedViews } = useCalendarViews("continuous", projectId);
+  // Its tabs dragged into the team's order (phase231).
+  const reorderViews = useReorderViews("continuous", projectId);
+  const viewDrag = useViewTabDrag(
+    (savedViews ?? []).map((v) => v.id),
+    (ids) => reorderViews.mutate(ids),
+    isStaff,
+  );
   const createView = useCreateCalendarView();
   const updateView = useUpdateCalendarView();
   const renameView = useRenameCalendarView();
@@ -1058,6 +1067,7 @@ export function ContinuousCalendarTable({
             className="vtab"
             aria-selected={activeViewId === v.id}
             onClick={() => loadView(v)}
+            {...viewDrag.tabProps(v.id, v.id !== pinnedViewId)}
           >
             {v.id === pinnedViewId && (
               <svg className="vtab-pin" viewBox="0 0 24 24" aria-label="Pinned" role="img">

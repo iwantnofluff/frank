@@ -8077,6 +8077,20 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A project's view tabs, dragged into order (1.168.59)
+
+Asked directly: "Can the views on the tables also be draggable". Decided directly: one order per project for the whole team, anyone on the team drags, and Main stays first.
+
+**Stored (phase231):** a `position` on each view's place on a project (`calendar_view_projects`), so a view shared with several projects can sit differently on each. It's set only through `set_view_order`, which checks the project is the caller's on the team. Views sit by name until dragged, and one added later goes after the ones placed. Live has no views from before phase96 (on every project, with no place of their own), so none are left out.
+
+**Dragging:** on the planner's table and the other projects' alike (`useViewTabDrag`). Drop a tab on another tab's left half to put it before, or the right half for after. A blue line shows where it will land and the dragged tab fades. The new order shows at once, and goes back if the save is refused. Main doesn't move, nor does a person's pinned view, which sits first for them alone. Clients see no saved views, so they have nothing to drag.
+
+**Verified**:
+- **`shared-views`:** a new test. Three views read Alpha, Bravo, Charlie, and Main has no drag. Charlie dragged onto Alpha's left half gives Charlie, Alpha, Bravo, which holds on a reload and is stored as the project's positions. A view added later (Aardvark) goes last, and a client calling `set_view_order` is refused.
+- **Screenshot:** a throwaway check showed the blue line before the target tab and the dragged tab faded.
+- **Specs:** every spec touching views (shared views, pinned views, private views, continuous calendar, project calendar and others) passes (54).
+- **Databases:** phase231 is on staging, live (applied before the push) and the local test database.
+
 ## Feedback columns on every project, and a project's own columns that fit (1.168.58)
 
 Two things, asked directly.

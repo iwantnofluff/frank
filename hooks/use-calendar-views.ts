@@ -52,9 +52,12 @@ export function useCalendarViews(tableType: CalendarViewTableType, projectId: st
     queryKey: ["calendar-views", tableType, projectId],
     queryFn: async (): Promise<CalendarViewRow[]> => {
       const supabase = createClient();
-      const { data: links, error: linkError } = await supabase.from("calendar_view_projects").select("view_id").eq("project_id", projectId);
+      const { data: links, error: linkError } = await supabase.from("calendar_view_projects").select("view_id, position").eq("project_id", projectId);
       if (linkError) throw linkError;
       const ids = (links ?? []).map((l) => l.view_id as string);
+      // The team's order for this project (phase231); by name until dragged,
+      // and one added since after those placed.
+      const place = new Map((links ?? []).map((l) => [l.view_id as string, l.position as number | null]));
       const { data, error } = await supabase
         .from("calendar_views")
         .select(VIEW_SELECT)
@@ -62,8 +65,36 @@ export function useCalendarViews(tableType: CalendarViewTableType, projectId: st
         .or(ids.length ? `project_id.is.null,id.in.(${ids.join(",")})` : "project_id.is.null")
         .order("name");
       if (error) throw error;
-      return withProjectIds(data as unknown as ViewRowWithLinks[]);
+      const at = (id: string) => place.get(id) ?? Number.MAX_SAFE_INTEGER;
+      return withProjectIds(data as unknown as ViewRowWithLinks[]).sort((a, b) => at(a.id) - at(b.id));
     },
+  });
+}
+
+// Dragging a project's view tabs (phase231, decided directly 21 Dec 2026):
+// one order for the whole team, set by anyone on it. Shown at once, and
+// put back if it's refused.
+export function useReorderViews(tableType: CalendarViewTableType, projectId: string) {
+  const queryClient = useQueryClient();
+  const key = ["calendar-views", tableType, projectId];
+  return useMutation({
+    mutationFn: async (viewIds: string[]) => {
+      const { error } = await createClient().rpc("set_view_order", { p_project_id: projectId, p_view_ids: viewIds });
+      if (error) throw error;
+    },
+    onMutate: async (viewIds) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const before = queryClient.getQueryData<CalendarViewRow[]>(key);
+      if (before) {
+        const at = (id: string) => (viewIds.includes(id) ? viewIds.indexOf(id) : Number.MAX_SAFE_INTEGER);
+        queryClient.setQueryData(key, [...before].sort((a, b) => at(a.id) - at(b.id)));
+      }
+      return { before };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.before) queryClient.setQueryData(key, ctx.before);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
 }
 

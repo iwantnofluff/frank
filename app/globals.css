@@ -2279,6 +2279,30 @@ body.lightrail .search input::placeholder {
   cursor: pointer;
   user-select: none;
 }
+/* A view's tab dragged into place (phase231): faded while it moves, and a
+   blue line on the side of the tab it'll land beside. Main doesn't move. */
+.vtab[draggable="true"] {
+  position: relative;
+}
+.vtab[data-drag="dragging"] {
+  opacity: 0.4;
+}
+.vtab[data-drag="drop-before"]::before,
+.vtab[data-drag="drop-after"]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--action);
+}
+.vtab[data-drag="drop-before"]::before {
+  left: -1px;
+}
+.vtab[data-drag="drop-after"]::after {
+  right: -1px;
+}
 .vtab:hover {
   color: var(--ink);
   background: rgba(0, 0, 0, 0.03);

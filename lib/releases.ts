@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.59",
+    date: "2026-12-21",
+    title: "Drag a project's views into order",
+    changes: [
+      "Drag a view's tab to move it among a project's views. Anyone on the team can, and the order is the same for everyone. Main stays first, and your pinned view before it for you.",
+    ],
+  },
+  {
     version: "1.168.58",
     date: "2026-12-21",
     title: "Feedback columns on every project; columns that fit",
