@@ -13008,7 +13008,8 @@ body.qcomment .m-bar .rv-account {
 }
 .pt-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px 150px 90px 32px;
+  /* Name, Workspace Role, Project Role, Default, Approves (phase232), Remove. */
+  grid-template-columns: minmax(0, 1fr) 130px 150px 90px 76px 32px;
   align-items: center;
   gap: 10px;
   padding: 7px 0;
@@ -13070,7 +13071,8 @@ body.qcomment .m-bar .rv-account {
   font-size: 13.7px;
 }
 .pt-def input,
-.pt-head span:nth-child(4) {
+.pt-head span:nth-child(4),
+.pt-head span:nth-child(5) {
   text-align: center;
 }
 @media (max-width: 760px) {

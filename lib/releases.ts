@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.61",
+    date: "2026-12-22",
+    title: "Approval rights per person",
+    changes: [
+      "Project Settings → People has an Approves switch beside each person: who can approve concepts and posts on that project. Your team starts switched on. A client's people invited from now on start switched off until an Owner or Admin turns them on; those invited before keep approving.",
+      "Without it, someone can still comment, but the Approve buttons don't show for them, and a review link's Approve stays off with a line saying why.",
+    ],
+  },
+  {
     version: "1.168.60",
     date: "2026-12-21",
     title: "A website's page on its own; Pinned by in line",

@@ -74,7 +74,11 @@ export function GuestComposer({
   // Whose account Create Account is for: the remembered name, or the one picked.
   const chosenEmail = knowsWho ? identity.email! : pickerValue ? email : null;
   const alreadyApproved = !!active?.approved_at;
-  const approveDisabled = approving || alreadyApproved || noOne;
+  // Whoever's chosen, and whether they have approval rights here (phase232).
+  const whoEmail = (knowsWho ? identity.email : pickerValue ? email : null)?.toLowerCase();
+  const whoContact = whoEmail ? contacts.find((c) => c.email.toLowerCase() === whoEmail) : undefined;
+  const cannotApprove = !!whoContact && whoContact.can_approve === false;
+  const approveDisabled = approving || alreadyApproved || noOne || cannotApprove;
 
   function handlePickerChange(value: string) {
     setPickerValue(value);
@@ -326,13 +330,24 @@ export function GuestComposer({
             </button>
           )}
           {active && canApprove && (
-            <button type="button" className="btn sm approve-concept" disabled={approveDisabled} onClick={handleApprove}>
+            <button
+              type="button"
+              className="btn sm approve-concept"
+              disabled={approveDisabled}
+              title={cannotApprove && !alreadyApproved ? `${whoContact!.name} doesn't have approval rights on this project` : undefined}
+              onClick={handleApprove}
+            >
               {alreadyApproved ? "Approved" : "Approve"}
             </button>
           )}
           {!noOne && variant === "mobile" && dictate.mic("", "button")}
           {!noOne && dictate.status}
         </div>
+      )}
+      {active && canApprove && cannotApprove && !alreadyApproved && (
+        <p className="sub rv-noapprove">
+          {whoContact!.name} can comment, but doesn&apos;t have approval rights on this project. The agency can switch them on.
+        </p>
       )}
 
       {account}
@@ -400,6 +415,8 @@ function describeStatus(status: string) {
       return "This link needs a passcode.";
     case "not_at_review":
       return "This piece isn't in review any more, so it can't take comments.";
+    case "not_approver":
+      return "You don't have approval rights on this project. Ask the agency to switch them on.";
     case "not_on_client":
       return "Only the client's own people can comment here. Choose your name from the list.";
     case "bad_mark":

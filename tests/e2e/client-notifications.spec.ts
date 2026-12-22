@@ -11,7 +11,7 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 test("a client's comment and approval reach the team's bell, and are emailed", async ({ page, browser, frank }) => {
   test.setTimeout(150_000);
   await admin.from("client_preferences").upsert({ client_id: frank.clientId, notify_in_app: true, notify_email: true, notify_who: "everyone" }, { onConflict: "client_id" });
-  await frank.createClientContact("Priya Client", "priya@example.invalid");
+  await frank.createClientContact("Priya Client", frank.clientEmail);
   const token = await frank.createSharedLink({ canApprove: true });
   const guestCtx = await browser.newContext({ viewport: PHONE_VIEWPORT });
   const g = await guestCtx.newPage();
@@ -54,13 +54,13 @@ test("who hears follows the client's choice", async ({ frank }) => {
   try {
     const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id as string;
     await admin.from("creatives").update({ lead_user_id: staffId }).eq("id", frank.creativeId);
-    await frank.createClientContact("Priya Client", "priya@example.invalid");
+    await frank.createClientContact("Priya Client", frank.clientEmail);
     const token = await frank.createSharedLink();
     const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
     const heard = async (prefs: Record<string, unknown>, body: string) => {
       await admin.from("client_preferences").upsert({ client_id: frank.clientId, ...prefs }, { onConflict: "client_id" });
       const r = await anon.rpc("submit_shared_comment", {
-        p_token: token, p_passcode: null, p_creative_id: frank.creativeId, p_body: body, p_guest_name: "Priya Client", p_guest_email: "priya@example.invalid",
+        p_token: token, p_passcode: null, p_creative_id: frank.creativeId, p_body: body, p_guest_name: "Priya Client", p_guest_email: frank.clientEmail,
       });
       expect(r.data).toMatchObject({ status: "ok" });
       const { data } = await admin.from("notifications").select("user_id").eq("comment_id", r.data.comment_id);

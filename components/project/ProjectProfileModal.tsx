@@ -1,5 +1,6 @@
 "use client";
 
+import { useProjectApprovalRights, useSetProjectApprover } from "@/hooks/use-approval-rights";
 import { itemWord } from "@/lib/item-word";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
@@ -267,6 +268,28 @@ function ProjectPeople({
       onChange={(e) => setDefault.mutate({ current: defaults, userId, on: e.target.checked })}
     />
   );
+  // Who can approve here (phase232, decided directly 22 Dec 2026): a
+  // switch each, on for the team to begin with, off for a client's people
+  // invited since. Owners and Admins switch it.
+  const { data: rights } = useProjectApprovalRights(projectId, true);
+  const setApprover = useSetProjectApprover(projectId);
+  const approves = (userId: string, name: string) => {
+    const on = rights?.[userId] ?? false;
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={`${name} can approve`}
+        title={on ? `${name} can approve concepts and posts here` : `${name} can't approve here`}
+        className="pr-switch"
+        disabled={!canManage || !rights || setApprover.isPending}
+        onClick={() => setApprover.mutate({ userId, canApprove: !on })}
+      >
+        <span />
+      </button>
+    );
+  };
   const { data: photos } = useAvatarUrls([
     ...(people ?? []).map((p) => p.avatarAssetId),
     ...leaders.map((m) => m.user!.avatar_asset_id),
@@ -328,8 +351,8 @@ function ProjectPeople({
       <div className="msection-h">People</div>
       <p className="msection-d">
         {canManage
-          ? `Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick ${itemWord(project?.delivery).one} Default for whoever should be on every new ${itemWord(project?.delivery).lower}'s Team. Changes apply straight away.`
-          : "Everyone on this project. Owners and Admins choose who's on it."}
+          ? `Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick ${itemWord(project?.delivery).one} Default for whoever should be on every new ${itemWord(project?.delivery).lower}'s Team. Approves says who can approve concepts and ${itemWord(project?.delivery).lower}s here: on for your team to begin with, and off for a client's people invited from 22 Dec 2026 until switched on. Changes apply straight away.`
+          : "Everyone on this project, and who can approve here. Owners and Admins choose."}
       </p>
       {/* A table (direct instruction): its name, role (a dropdown for a User
           or Client, as everywhere people are listed), and Post Default. */}
@@ -339,6 +362,7 @@ function ProjectPeople({
           <span role="columnheader">Workspace Role</span>
           <span role="columnheader">Project Role</span>
           <span role="columnheader">{itemWord(project?.delivery).one} Default</span>
+          <span role="columnheader">Approves</span>
           <span role="columnheader" aria-label="Remove" />
         </div>
         {leaders.map((m) => (
@@ -350,6 +374,9 @@ function ProjectPeople({
             <div role="cell">{projectRole(m.user_id, m.user!.name)}</div>
             <div className="pt-def" role="cell">
               {postDefault(m.user_id, m.user!.name)}
+            </div>
+            <div className="pt-def" role="cell">
+              {approves(m.user_id, m.user!.name)}
             </div>
             <div role="cell" />
           </div>
@@ -369,6 +396,9 @@ function ProjectPeople({
               <div role="cell">{p.kind === "user" && projectRole(p.userId, p.name)}</div>
               <div className="pt-def" role="cell">
                 {p.kind === "user" && postDefault(p.userId, p.name)}
+              </div>
+              <div className="pt-def" role="cell">
+                {p.userId && approves(p.userId, p.name)}
               </div>
               <div role="cell">
                 <button
@@ -442,6 +472,7 @@ function ProjectPeople({
               </p>
             )}
             {setRole.error && <p className="autherr">{errorMessage(setRole.error, "Couldn't save the role")}</p>}
+            {setApprover.error && <p className="autherr">{errorMessage(setApprover.error, "Couldn't change who can approve")}</p>}
             {setAccess.error && (
               <p className="autherr">{errorMessage(setAccess.error, "Couldn't change who's on this project")}</p>
             )}

@@ -209,9 +209,9 @@ test("the client's activity and the team's comments post to the project's channe
   expect(onChannel(channel)).toHaveLength(2);
 
   // The client, on a review link: a comment, a change request, an approval.
-  await frank.createClientContact("Priya Client", "priya@example.invalid");
+  await frank.createClientContact("Priya Client", frank.clientEmail);
   const token = await frank.createSharedLink({ canApprove: true });
-  const who = { p_token: token, p_passcode: null, p_creative_id: frank.creativeId, p_guest_name: "Priya Client", p_guest_email: "priya@example.invalid" };
+  const who = { p_token: token, p_passcode: null, p_creative_id: frank.creativeId, p_guest_name: "Priya Client", p_guest_email: frank.clientEmail };
   const db = anon();
   expect((await db.rpc("submit_shared_comment", { ...who, p_body: "Love the headline" })).data).toMatchObject({ status: "ok" });
   await sendNow(frank.creativeId);

@@ -138,6 +138,7 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // but swept by name so a failure here says so.
     ["starred_projects", () => admin.from("starred_projects").delete().eq("agency_id", agencyId)],
     // A view pinned on a project (phase216); projects and views cascade to it.
+    ["project_approvers", () => admin.from("project_approvers").delete().eq("agency_id", agencyId)],
     ["pinned_views", () => admin.from("pinned_views").delete().eq("agency_id", agencyId)],
     ["project_access", () => admin.from("project_access").delete().eq("agency_id", agencyId)],
     ["projects", () => admin.from("projects").delete().eq("agency_id", agencyId)],

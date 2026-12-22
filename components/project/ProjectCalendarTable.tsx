@@ -35,6 +35,7 @@ import type { CustomColumnRow } from "@/hooks/use-custom-columns";
 import { useArchiveCreatives } from "@/hooks/use-archive-creatives";
 import { useDeleteCreativesPermanently } from "@/hooks/use-delete-creatives-permanently";
 import { CxValueCell } from "@/components/project/CxValueCell";
+import { useICanApprove } from "@/hooks/use-approval-rights";
 import { useViewTabDrag } from "@/components/project/use-view-tab-drag";
 import { useLabelColumnWidths } from "@/components/project/use-label-column-widths";
 import { ApproveConceptButton } from "@/components/project/ApproveConceptButton";
@@ -534,6 +535,8 @@ export function ProjectCalendarTable({
         ? possessive(thisProject?.clients?.name) && `${possessive(thisProject?.clients?.name)} feedback`
         : null;
   const { data: savedViews } = useCalendarViews("scheduled", projectId);
+  // Approve Concept only for someone with approval rights here (phase232).
+  const { data: iApprove } = useICanApprove(projectId);
   // Its tabs dragged into the team's order (phase231).
   const reorderViews = useReorderViews("scheduled", projectId);
   const viewDrag = useViewTabDrag(
@@ -1980,12 +1983,12 @@ export function ProjectCalendarTable({
                                       {!isStaff && <ReferenceLinks urls={c.reference_urls ?? []} preview />}
                                       {/* After the references, so a long concept's
                                           Read more stays with it. */}
-                                      {(isStaff || canApproveConcept(c)) && (
+                                      {(isStaff || (iApprove && canApproveConcept(c))) && (
                                         <span className="cc-after">
                                           {isStaff && <EditContent onFill={fill(c, "concept").onFill} label="Concept" />}
                                           {/* Approve Concept (phase115): anyone, the
                                               client too, while it's in Concept. */}
-                                          {canApproveConcept(c) && <ApproveConceptButton creativeId={c.id} />}
+                                          {iApprove && canApproveConcept(c) && <ApproveConceptButton creativeId={c.id} />}
                                         </span>
                                       )}
                                     </span>
@@ -2354,7 +2357,7 @@ export function ProjectCalendarTable({
                                     // With the green Approve Concept beside it while a
                                     // concept waits (direct instruction).
                                     beside={
-                                      key === "clientFeedback" && !isStaff && canApproveConcept(c) ? (
+                                      key === "clientFeedback" && !isStaff && iApprove && canApproveConcept(c) ? (
                                         <ApproveConceptButton creativeId={c.id} />
                                       ) : undefined
                                     }

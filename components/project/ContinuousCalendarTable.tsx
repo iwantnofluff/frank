@@ -36,6 +36,7 @@ import { useDeleteCreativesPermanently } from "@/hooks/use-delete-creatives-perm
 import { CxValueCell } from "@/components/project/CxValueCell";
 import { FeedbackCell } from "@/components/project/FeedbackCell";
 import { useLatestFeedbackByCreative } from "@/hooks/use-latest-feedback-by-creative";
+import { useICanApprove } from "@/hooks/use-approval-rights";
 import { useViewTabDrag } from "@/components/project/use-view-tab-drag";
 import { useLabelColumnWidths } from "@/components/project/use-label-column-widths";
 import { ApproveConceptButton } from "@/components/project/ApproveConceptButton";
@@ -497,6 +498,8 @@ export function ContinuousCalendarTable({
   // directly 7 Dec 2026); anyone else saves their changes as a new view.
   const ownView = (v: { created_by: string } | null | undefined): v is NonNullable<typeof v> => !!v && v.created_by === me?.id;
   const { data: savedViews } = useCalendarViews("continuous", projectId);
+  // Approve Concept only for someone with approval rights here (phase232).
+  const { data: iApprove } = useICanApprove(projectId);
   // Its tabs dragged into the team's order (phase231).
   const reorderViews = useReorderViews("continuous", projectId);
   const viewDrag = useViewTabDrag(
@@ -1826,12 +1829,12 @@ export function ContinuousCalendarTable({
                                       {!isStaff && <ReferenceLinks urls={c.reference_urls ?? []} preview />}
                                       {/* After the references, so a long concept's
                                           Read more stays with it. */}
-                                      {(isStaff || canApproveConcept(c)) && (
+                                      {(isStaff || (iApprove && canApproveConcept(c))) && (
                                         <span className="cc-after">
                                           {isStaff && <EditContent onFill={fill(c, "concept").onFill} label="Concept" />}
                                           {/* Approve Concept (phase115): anyone, the
                                               client too, while it's in Concept. */}
-                                          {canApproveConcept(c) && <ApproveConceptButton creativeId={c.id} />}
+                                          {iApprove && canApproveConcept(c) && <ApproveConceptButton creativeId={c.id} />}
                                         </span>
                                       )}
                                     </span>
@@ -2119,7 +2122,7 @@ export function ContinuousCalendarTable({
                                       key === "clientFeedback" && !isStaff && !c.archived_at && (c.stage === 1 || c.stage === 4) ? c.id : undefined
                                     }
                                     beside={
-                                      key === "clientFeedback" && !isStaff && canApproveConcept(c) ? (
+                                      key === "clientFeedback" && !isStaff && iApprove && canApproveConcept(c) ? (
                                         <ApproveConceptButton creativeId={c.id} />
                                       ) : undefined
                                     }

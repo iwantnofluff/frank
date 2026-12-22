@@ -1,5 +1,6 @@
 "use client";
 
+import { useICanApprove } from "@/hooks/use-approval-rights";
 import { closeQuickComment } from "@/components/review/QuickComment";
 import { PHONE_QUERY, usePhoneScreen } from "@/hooks/use-phone-screen";
 import { commentPosted } from "@/components/review/QuickComment";
@@ -956,6 +957,8 @@ export function CommentsPanel({
   // Who can be @mentioned (phase138): the project's team, offered to the
   // team only, not including yourself (the database drops that anyway).
   const { data: teamData } = useProjectTeam(creative?.project_id ?? "", isStaff);
+  // Their approval right on the project (phase232): no Approve without it.
+  const { data: iApprove } = useICanApprove(creative?.project_id);
   const team = useMemo(
     () => (isStaff ? (teamData ?? []).filter((t) => t.user_id !== currentUser?.id) : []),
     [isStaff, teamData, currentUser?.id],
@@ -1154,7 +1157,7 @@ export function CommentsPanel({
         beside={
           // Approve Concept (phase115, direct instruction): while the post
           // is in Concept with one written, for the client or the team.
-          creative && canApproveConcept(creative) ? (
+          creative && iApprove && canApproveConcept(creative) ? (
             <button
               type="button"
               className="btn sm approve-concept"
@@ -1168,7 +1171,7 @@ export function CommentsPanel({
           // With On behalf of the client ticked, approved for them
           // (phase222, direct instruction, 16 Dec 2026): its comment the
           // client's, "via" whoever pressed it.
-          creative && membership && canApprovePost(creative, { isStaff, clientCanApprove: clientPrefs?.client_can_approve }) ? (
+          creative && membership && iApprove && canApprovePost(creative, { isStaff, clientCanApprove: clientPrefs?.client_can_approve }) ? (
             (client: { source: string | null } | null, done: () => void) => (
               <button
                 type="button"

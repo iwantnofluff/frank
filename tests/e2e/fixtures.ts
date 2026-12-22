@@ -275,8 +275,10 @@ export const test = base.extend<{ frank: Frank }>({
     if (clientError) throw clientError;
 
     await admin.from("memberships").insert([
-      { agency_id: agency.id, user_id: staffAuth.user.id, role: "admin" },
-      { agency_id: agency.id, user_id: clientAuth.user.id, client_id: client.id, role: "user" },
+      { agency_id: agency.id, user_id: staffAuth.user.id, role: "admin", approves_by_default: false },
+      // A client person from before approval rights (phase232): they keep
+      // approving, as the client people already invited did.
+      { agency_id: agency.id, user_id: clientAuth.user.id, client_id: client.id, role: "user", approves_by_default: true },
     ]);
     // A Client membership puts its person on the client's review-link list
     // (phase45). Specs start with that list empty, as they always have, and

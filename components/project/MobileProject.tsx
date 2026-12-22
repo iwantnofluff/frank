@@ -1,5 +1,6 @@
 "use client";
 
+import { useICanApprove } from "@/hooks/use-approval-rights";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CreativeListRow } from "@/hooks/use-creatives";
@@ -146,6 +147,8 @@ export function MobileProject({
   const { data: copies } = useCopyVersionsByCreative(ids);
   const { data: assetLinks } = useAssetLinksByCreative(ids, isStaff);
   const { data: statuses } = useProjectStatuses(projectId, isStaff);
+  // Approve Concept only for someone with approval rights here (phase232).
+  const { data: iApprove } = useICanApprove(projectId);
 
   const step = (by: number) => setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + by, 1));
 
@@ -255,6 +258,7 @@ export function MobileProject({
           key={c.id}
           post={c}
           delivery={delivery}
+          iApprove={!!iApprove}
           statuses={isStaff ? statuses : null}
           caption={copies?.[c.id]?.[0]?.caption?.trim() ? copies[c.id][0].caption! : null}
           stageText={
@@ -279,8 +283,11 @@ function PostCard({
   caption,
   stageText,
   assetLink,
+  iApprove,
 }: {
   post: CreativeListRow;
+  // Approval rights on the project (phase232).
+  iApprove: boolean;
   delivery: "scheduled" | "continuous";
   // The project's statuses, for the team's pill; null for a client's.
   statuses: StageStatus[] | undefined | null;
@@ -342,7 +349,7 @@ function PostCard({
             Add Feedback
           </Link>
         )}
-        {canApproveConcept(c) && <ApproveConceptButton creativeId={c.id} />}
+        {iApprove && canApproveConcept(c) && <ApproveConceptButton creativeId={c.id} />}
       </div>
     </article>
   );

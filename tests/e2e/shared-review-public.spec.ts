@@ -58,7 +58,7 @@ test("shared review — guest picks identity from the Client Team list", async (
 });
 
 test("shared review — a plain login link is present but never required", async ({ page, frank }) => {
-  await frank.createClientContact("Guest Reviewer", "guest@example.com");
+  await frank.createClientContact("Guest Reviewer", frank.clientEmail);
   const token = await frank.createSharedLink();
   await page.goto(`/review/${token}`);
   await page.waitForSelector(".m-top");
@@ -81,7 +81,7 @@ test("shared review — posting a comment fires classification without waiting o
   // response isn't deterministic enough for a permanent, always-run test;
   // that's verified manually against the real dev server instead (see
   // docs/parity-gaps.md).
-  await frank.createClientContact("Guest Reviewer", "guest@example.com");
+  await frank.createClientContact("Guest Reviewer", frank.clientEmail);
   const token = await frank.createSharedLink();
   await page.goto(`/review/${token}`);
   await page.waitForSelector(".m-top");
@@ -111,7 +111,7 @@ test("shared review — no Make Changes button and no Close; Approve works stand
   page,
   frank,
 }) => {
-  await frank.createClientContact("Guest Reviewer", "guest@example.com");
+  await frank.createClientContact("Guest Reviewer", frank.clientEmail);
   // A can_approve: false link — Approve shouldn't render at all. No Close
   // either (reported directly: a page can't close a tab it didn't open).
   const plainToken = await frank.createSharedLink();
@@ -163,7 +163,7 @@ test("shared review — on a computer, the desktop layout fills the window", asy
 // shared review link." comments. Now it shows Approved at once, and the
 // database counts it once however it's called (phase53).
 test("shared review — Approve shows at once and counts once, even clicked twice", async ({ page, frank }) => {
-  await frank.createClientContact("Double Clicker", "double@example.com");
+  await frank.createClientContact("Double Clicker", frank.clientEmail);
   const token = await frank.createSharedLink({ canApprove: true });
   await page.goto(`/review/${token}`);
   await page.waitForSelector(".m-top");
@@ -183,7 +183,7 @@ test("shared review — Approve shows at once and counts once, even clicked twic
     p_passcode: null,
     p_creative_id: frank.creativeId,
     p_guest_name: "Double Clicker",
-    p_guest_email: "double@example.com",
+    p_guest_email: frank.clientEmail,
   });
   expect(again.data).toEqual({ status: "ok", already_approved: true });
 

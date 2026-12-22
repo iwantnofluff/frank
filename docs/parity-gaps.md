@@ -8077,6 +8077,59 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Approval rights per person, per project (1.168.61)
+
+Asked directly: "for any projects, I want to be able to assign approval rights to people. This can be a switch next to their names in project settings. By default all agency internal staff are given rights (switched on). Clients that get invited have to have theirs turned on." Decided directly:
+- **Covers:** Approve Concept and the final Approve, approving on the client's behalf too.
+- **Existing clients:** client people already invited keep approving.
+- **Review links:** a link's Approve follows the right of the email's person.
+- **Other routes:** someone without the right can't move a post to Approved by the Status pill or the Board either.
+
+**Stored (phase232):**
+- **`project_approvers`:** a project's say for a person, written only once switched (`set_project_approver`, Owners and Admins only).
+- **`memberships.approves_by_default`:** a client person's right where no project says otherwise. It's on for everyone invited before this release, so they approve on their client's projects now and to come, and off for anyone invited since. The team's right is always on unless a project says otherwise.
+- **`can_approve_project`:** works out a person's right. `i_can_approve` is your own, and `project_approval_rights` everyone's for the People list (the team only).
+
+**Enforced in one place:** every route that approves moves a post's stage, so a trigger on creatives (`creatives_approval_guard`) refuses a signed-in person without the right moving a post out of Concept, or to Approved or Live from before it. Its message names the fix: "You don't have approval rights on this project. An Owner or Admin can switch them on in Project Settings." That covers:
+- Approve Concept, including the "Approve the Concept first?" window;
+- Approve, and approving on the client's behalf;
+- the Status pill and the Board;
+- a direct update.
+
+The review link isn't signed in, so `submit_shared_approval` checks the email's person itself, after the stage check (`not_approver`). The client-wide "Clients can approve" in the client's Preferences still applies over everyone.
+
+**Shown:**
+- **Project Settings → People:** an Approves switch per person, after Post Default, for Owners and Admins to flip, and read-only for anyone else.
+- **Approve buttons:** they don't show for someone without the right, on the table, a phone or the post's comments.
+- **Review links:** each person on the list now carries their right (`get_shared_review`'s contacts). For someone without it, Approve is off with a line: "can comment, but doesn't have approval rights on this project."
+
+**Not done:** someone without the right still sees Approved and Live in the Status pill's list. Picking one is refused with the message above, rather than the choice being hidden.
+
+**Tests:**
+- **Fixture client:** the fixture's client person is set as invited before (`approves_by_default`), as the people on live are.
+- **Teardown:** `project_approvers` is in the teardown sweep.
+- **Contacts:** every client contact on live has an account (24 of 24), since contacts come only from inviting a client person. The tests that approved on a link as a made-up contact with no account now approve as the fixture's client person: client notifications, Slack, share eligibility, and two public review link tests.
+
+**Verified**:
+- **New `approval-rights` spec:**
+  - The Admin's switch and the existing client's are on, and a newly invited client person's is off.
+  - That person sees no Approve Concept, and the database refuses them; switched on, the button shows and approves.
+  - With the Admin switched off, approve_post, set_creative_stage to Approved and a direct update to Live are refused, and moving to Internal Review still works.
+  - A client can't flip a switch.
+  - On a review link, a person switched off gets `not_approver` and a disabled Approve with its line; switched on, the link approves.
+- **Screenshots:** the People list at 1440 and 1024 wide (nothing wrapping), and the review link signed out.
+- **Specs:** every spec touching approvals, stages, people or review links (34 files) was run. The five whose link approvals used made-up contacts were updated, and with project calendar and review workflow (both passing alone), all 56 in the rerun pass.
+- **Full suite (local):** 564 of 583 passed. Rerun on their own, all but nine passed: project access, which named the People list's old line, now passes too. The other eight fail just the same on the code before this change, so they aren't from it. They're recorded under the next heading.
+- **Databases:** phase232 is on staging, live (applied before the push; all 24 client people there kept approving) and the local test database.
+
+## Four specs failing before approval rights (open, found 22 Dec 2026)
+
+The full local suite run for approval rights showed eight tests in four specs failing, and they fail the same on the code committed before it. They're left open, as fixing them is its own work:
+- **`window-table-sync` (5 tests):** the post's window now shows a field its formats don't use only where it's a column in the project's table (1.168.53), and caption and headline fields sit under one heading, Captions and Headlines (phase226). The test still expects every table column in every post's window. The new heading is mapped in the test; the rule about unused fields still needs the test rewritten around it.
+- **`mobile-shell`:** on a phone, New Project is still visible where the test expects it hidden (line 42).
+- **`profile`:** a client's Change Photo button isn't found on their profile (line 179).
+- **`voiceover`:** the post's window has no greyed "VO" section for a post with no video format (line 76), likely the same 1.168.53 rule.
+
 ## A website's page without a copy prompt; Pinned by on the line (1.168.60)
 
 **Copy on a website.** Reported directly, with a BabyUp Website page: "For a website project, there's never a need for copy as seen here. I think that can be made optional and removed from the table." Under the desktop window, the post showed "No copy yet." with Write Copy, and grey stand-in lines for the rest of the page. Now a Review type's item (Web, Email, Print and Events, by its type's workflow, phase228) shows its uploaded page alone:

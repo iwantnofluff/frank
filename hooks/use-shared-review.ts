@@ -88,6 +88,9 @@ export interface SharedReviewContact {
   id: string;
   name: string;
   email: string;
+  // Approval rights on the project (phase232); missing on an older answer
+  // counts as yes, and the database decides either way.
+  can_approve?: boolean;
 }
 
 export type SharedReviewResult =

@@ -41,9 +41,9 @@ test("Share for review shows at any status, and every post can be picked", async
 test("a client comments on a review link only in Client Review", async ({ browser, frank }) => {
   test.setTimeout(90_000);
   await admin.from("creatives").update({ stage: 1 }).eq("id", frank.creativeId);
-  await frank.createClientContact("Priya Client", "priya@example.invalid");
+  await frank.createClientContact("Priya Client", frank.clientEmail);
   const token = await frank.createSharedLink({ canApprove: true });
-  const who = { p_token: token, p_passcode: null, p_creative_id: frank.creativeId, p_guest_name: "Priya Client", p_guest_email: "priya@example.invalid" };
+  const who = { p_token: token, p_passcode: null, p_creative_id: frank.creativeId, p_guest_name: "Priya Client", p_guest_email: frank.clientEmail };
 
   const g = await (await browser.newContext({ viewport: PHONE_VIEWPORT })).newPage();
   await g.goto(`${APP_URL}/review/${token}`);
@@ -80,7 +80,7 @@ test("the team signed in on a review link comments as themselves", async ({ page
   test.setTimeout(90_000);
   await admin.from("creatives").update({ stage: 1 }).eq("id", frank.creativeId);
   await frank.insertCommentAsStaff("Team-only thought", "private");
-  await frank.createClientContact("Priya Client", "priya@example.invalid");
+  await frank.createClientContact("Priya Client", frank.clientEmail);
   const token = await frank.createSharedLink({ canApprove: true });
   await frank.loginAsStaff(page);
   await page.setViewportSize({ width: 1440, height: 900 });
