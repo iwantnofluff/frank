@@ -145,3 +145,81 @@ test("a review link approves only for someone with approval rights", async ({ pa
   expect((await tryApprove()).data?.status).toBe("ok");
   expect((await admin.from("creatives").select("stage").eq("id", frank.creativeId).single()).data!.stage).toBe(5);
 });
+
+// Both levels (phase234, decided directly 22 Dec 2026): a client person's
+// right is set once in Client Settings → People, for all the client's
+// projects; a project can set its own, which stays when the client-wide
+// one changes, and Reset goes back to it.
+test("approval rights: client-wide in Client Settings, a project's own choice kept, Reset goes back", async ({ page, frank }) => {
+  test.setTimeout(150_000);
+  // Invited, no account yet (they approve by picking their name on a link).
+  const email = `e2e-clientwide-${Date.now()}@example.invalid`;
+  const { data: u } = await admin.auth.admin.createUser({ email, password: "E2e-Clientwide-1234!", email_confirm: true });
+  const newId = u.user!.id;
+  await admin.from("users").insert({ id: newId, email, name: "Wide Client Person", tour_seen_at: TOUR_SEEN });
+  const { data: mem, error: memError } = await admin
+    .from("memberships")
+    .insert({ agency_id: frank.agencyId, user_id: newId, client_id: frank.clientId, role: "user" })
+    .select("id")
+    .single();
+  if (memError) throw memError;
+  try {
+    await admin.from("project_access").upsert({ membership_id: mem!.id, project_id: frank.projectId }, { onConflict: "membership_id,project_id", ignoreDuplicates: true });
+    const staff = await signedIn(frank.staffEmail, frank.staffPassword);
+    const right = async () => {
+      const { data } = await staff.rpc("project_approval_rights", { p_project_id: frank.projectId });
+      return (data as { user_id: string; can_approve: boolean; source: string }[]).find((r) => r.user_id === newId);
+    };
+    expect(await right()).toEqual({ user_id: newId, can_approve: false, source: "client" });
+
+    // Client Settings → People: switched on for all the client's projects.
+    await frank.loginAsStaff(page);
+    await page.goto(`/clients/${frank.clientId}/settings/people`);
+    const wide = page.getByRole("switch", { name: /^Wide Client Person can approve on all/ });
+    await expect(wide).toHaveAttribute("aria-checked", "false");
+    await wide.click();
+    await expect(wide).toHaveAttribute("aria-checked", "true");
+    await expect.poll(async () => (await right())?.can_approve).toBe(true);
+    expect((await right())?.source).toBe("client");
+
+    // Project Settings → People: on, from the client.
+    await page.goto(`/projects/${frank.projectId}`);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "E2E Test Project" });
+    const here = dialog.getByRole("switch", { name: "Wide Client Person can approve" });
+    await expect(here).toHaveAttribute("aria-checked", "true");
+    const cell = dialog.locator(".pt-appr").filter({ has: page.getByRole("switch", { name: "Wide Client Person can approve" }) });
+    await expect(cell.getByText("From client")).toBeVisible();
+
+    // Switched off on this project: its own now, with Reset.
+    await here.click();
+    await expect(here).toHaveAttribute("aria-checked", "false");
+    await expect(dialog.getByRole("button", { name: "Reset Wide Client Person's approval here" })).toBeVisible();
+    await expect.poll(async () => (await right())?.source).toBe("project");
+
+    // The client-wide one changed again: this project keeps its own.
+    expect((await staff.rpc("set_client_approver", { p_membership_id: mem!.id, p_can_approve: false })).error).toBeNull();
+    expect((await staff.rpc("set_client_approver", { p_membership_id: mem!.id, p_can_approve: true })).error).toBeNull();
+    expect(await right()).toEqual({ user_id: newId, can_approve: false, source: "project" });
+
+    // Reset: back to the client's, on.
+    await dialog.getByRole("button", { name: "Reset Wide Client Person's approval here" }).click();
+    await expect(here).toHaveAttribute("aria-checked", "true");
+    await expect(cell.getByText("From client")).toBeVisible();
+    expect(await right()).toEqual({ user_id: newId, can_approve: true, source: "client" });
+
+    // Only Owners and Admins; and never the team's (that's per project).
+    const asClient = await signedIn(frank.clientEmail, frank.clientPassword);
+    expect((await asClient.rpc("set_client_approver", { p_membership_id: mem!.id, p_can_approve: false })).error).not.toBeNull();
+    expect((await asClient.rpc("clear_project_approver", { p_project_id: frank.projectId, p_user_id: newId })).error).not.toBeNull();
+    const staffMem = (await admin.from("memberships").select("id").eq("agency_id", frank.agencyId).is("client_id", null).limit(1).single()).data!.id;
+    expect((await staff.rpc("set_client_approver", { p_membership_id: staffMem, p_can_approve: false })).error?.message).toContain("set on each project");
+  } finally {
+    await admin.from("project_approvers").delete().eq("user_id", newId);
+    await admin.from("project_access").delete().eq("membership_id", mem!.id);
+    await admin.from("client_contacts").delete().eq("email", email);
+    await admin.from("memberships").delete().eq("id", mem!.id);
+    await admin.from("users").delete().eq("id", newId);
+    await admin.auth.admin.deleteUser(newId);
+  }
+});

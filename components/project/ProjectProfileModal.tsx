@@ -269,25 +269,49 @@ function ProjectPeople({
     />
   );
   // Who can approve here (phase232, decided directly 22 Dec 2026): a
-  // switch each, on for the team to begin with, off for a client's people
-  // invited since. Owners and Admins switch it.
+  // switch each, on for the team to begin with. A client's people follow
+  // their client-wide right (Client Settings → People, phase234) until it's
+  // switched here; then this project keeps its own, with Reset to go back.
   const { data: rights } = useProjectApprovalRights(projectId, true);
   const setApprover = useSetProjectApprover(projectId);
   const approves = (userId: string, name: string) => {
-    const on = rights?.[userId] ?? false;
+    const right = rights?.[userId];
+    const on = right?.on ?? false;
     return (
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label={`${name} can approve`}
-        title={on ? `${name} can approve concepts and posts here` : `${name} can't approve here`}
-        className="pr-switch"
-        disabled={!canManage || !rights || setApprover.isPending}
-        onClick={() => setApprover.mutate({ userId, canApprove: !on })}
-      >
-        <span />
-      </button>
+      <div className="pt-appr">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={`${name} can approve`}
+          title={on ? `${name} can approve concepts and posts here` : `${name} can't approve here`}
+          className="pr-switch"
+          disabled={!canManage || !rights || setApprover.isPending}
+          onClick={() => setApprover.mutate({ userId, canApprove: !on })}
+        >
+          <span />
+        </button>
+        {right?.source === "client" && (
+          <span className="pt-appr-from" title={`From ${clientName}'s Client Settings, for all its projects`}>
+            From client
+          </span>
+        )}
+        {right?.source === "project" &&
+          (canManage ? (
+            <button
+              type="button"
+              className="linkbtn pt-appr-from"
+              aria-label={`Reset ${name}'s approval here`}
+              title="Set on this project. Reset to follow the client setting, or the team's on."
+              disabled={setApprover.isPending}
+              onClick={() => setApprover.mutate({ userId, canApprove: null })}
+            >
+              Reset
+            </button>
+          ) : (
+            <span className="pt-appr-from">Set here</span>
+          ))}
+      </div>
     );
   };
   const { data: photos } = useAvatarUrls([
@@ -351,7 +375,7 @@ function ProjectPeople({
       <div className="msection-h">People</div>
       <p className="msection-d">
         {canManage
-          ? `Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick ${itemWord(project?.delivery).one} Default for whoever should be on every new ${itemWord(project?.delivery).lower}'s Team. Approves says who can approve concepts and ${itemWord(project?.delivery).lower}s here: on for your team to begin with, and off for a client's people invited from 22 Dec 2026 until switched on. Changes apply straight away.`
+          ? `Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick ${itemWord(project?.delivery).one} Default for whoever should be on every new ${itemWord(project?.delivery).lower}'s Team. Approves says who can approve concepts and ${itemWord(project?.delivery).lower}s here: on for your team to begin with, and for a client's people as set in Client Settings → People (From client) until switched here. Reset goes back. Changes apply straight away.`
           : "Everyone on this project, and who can approve here. Owners and Admins choose."}
       </p>
       {/* A table (direct instruction): its name, role (a dropdown for a User

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.62",
+    date: "2026-12-23",
+    title: "Approval rights across a client's projects",
+    changes: [
+      "Client Settings → People has an Approves switch beside each Client. It covers all that client's projects, new ones too.",
+      "A project can still set its own in Project Settings → People. It keeps that choice when the client's changes, until Reset. From client shows when it's following the client's.",
+      "Fixed: a client's people with no account yet couldn't approve on review links. They can again.",
+    ],
+  },
+  {
     version: "1.168.61",
     date: "2026-12-22",
     title: "Approval rights per person",

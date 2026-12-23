@@ -246,7 +246,7 @@ test("a Client with no account yet is on the link's list, and People says so", a
   const row = staff.locator(".profperson", { hasText: "Nora Noaccount" });
   await expect(row.locator(".tag")).toHaveText("No account yet");
   await expect(staff.locator(".msection-d").first()).toContainText(
-    "Every Client here can pick their name on review links to comment or approve, account or not.",
+    "Every Client here can pick their name on review links to comment, account or not. Approves lets a Client approve",
   );
   await staff.close();
 });

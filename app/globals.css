@@ -13009,7 +13009,7 @@ body.qcomment .m-bar .rv-account {
 .pt-row {
   display: grid;
   /* Name, Workspace Role, Project Role, Default, Approves (phase232), Remove. */
-  grid-template-columns: minmax(0, 1fr) 130px 150px 90px 76px 32px;
+  grid-template-columns: minmax(0, 1fr) 130px 150px 90px 84px 32px;
   align-items: center;
   gap: 10px;
   padding: 7px 0;
@@ -13069,6 +13069,22 @@ body.qcomment .m-bar .rv-account {
 }
 .pt-prole {
   font-size: 13.7px;
+}
+/* The switch, and under it where the right comes from (phase234): the
+   client's setting, or Reset when this project set its own. */
+.pt-appr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.pt-appr-from {
+  font-size: 11.7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+button.pt-appr-from {
+  color: var(--action);
 }
 .pt-def input,
 .pt-head span:nth-child(4),
@@ -15706,6 +15722,17 @@ button.feedgrid-live {
    under their name, with Edit Projects, and their type as a dropdown. */
 .profperson.stack .pp-top {
   align-items: flex-start;
+}
+/* A Client's approval on all the client's projects (phase234). */
+.pp-appr {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  font-size: 12.7px;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-top: 4px;
 }
 .profperson .pp-t .pp-projs {
   white-space: normal;

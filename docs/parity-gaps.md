@@ -8077,6 +8077,18 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Approval rights for a client's people, client-wide as well as per project (1.168.62)
+
+Asked directly: "I am debating whether this approval right should be moved to client level (across all projects) and not project level, or both." Recommended both, and decided directly ("do it"):
+- **Client Settings → People:** an Approves switch beside each Client. It applies to all that client's projects, new ones too. Users (the team) don't get one; theirs stays per project, on unless switched off there.
+- **Project Settings → People:** the switch as before. A Client's shows From client under it while it follows the client-wide setting. Once switched on a project, that project keeps its own choice, even when the client-wide one changes later, and Reset (for Owners and Admins; others see Set here) takes it back to the client setting, or the team's on.
+
+**Stored (phase234):** nothing new. The client-wide right is `memberships.approves_by_default` from phase232. `set_client_approver` changes it (Owners and Admins, Clients only, refused for the team with "set on each project"). `clear_project_approver` removes a project's own choice. `project_approval_rights` now also returns where each right comes from: `project`, `client` or `team`.
+
+**A live regression fixed directly (phase233):** phase232 counted a client person's right only once they'd accepted their invite, but review links let people with no account yet approve by picking their name. On live that stopped 16 of 24 client people approving on links after 1.168.61. With the user's go-ahead ("Fix live now"), `can_approve_project` no longer asks for an accepted invite. Applied on live, staging and the local test database on 22 Dec 2026; afterwards all 24 live client people (and 2 of 2 on staging) could approve.
+
+**Verified**: phase234 rehearsed with a rollback and applied on staging and the local test database, then on live on 23 Dec 2026, right before this release. `approval-rights` has a third test: switched on in Client Settings, the project shows it on with From client; switched off on the project, it shows Reset and keeps that through two client-wide changes; Reset goes back to From client, on. A Client can't call either new function, and the team's membership is refused client-wide. All 3 approval-rights tests pass, along with `project-access`, `people-below`, `add-to-client` and `shared-review-account` (its People wording updated). Looked at Client Settings → People and the project's People table at 1440 and 1024: nothing wraps. On a phone, Client Settings is computer-only, as before.
+
 ## Approval rights per person, per project (1.168.61)
 
 Asked directly: "for any projects, I want to be able to assign approval rights to people. This can be a switch next to their names in project settings. By default all agency internal staff are given rights (switched on). Clients that get invited have to have theirs turned on." Decided directly:

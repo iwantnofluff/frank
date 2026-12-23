@@ -14,6 +14,9 @@ export interface ClientPerson {
   avatarAssetId: string | null;
   kind: "user" | "client";
   accepted: boolean;
+  // A Client's right to approve on all this client's projects (phase234),
+  // unless a project sets its own. Not used for Users.
+  approvesByDefault: boolean;
   // The client's projects they're on.
   projectIds: string[];
 }
@@ -36,7 +39,7 @@ export function useClientPeople(clientId: string, enabled: boolean) {
       const granted = (grants ?? []).map((g) => g.membership_id as string);
       let people = supabase
         .from("memberships")
-        .select("id, user_id, role, client_id, accepted_at, user:users!memberships_user_id_fkey(name, email, avatar_asset_id)")
+        .select("id, user_id, role, client_id, accepted_at, approves_by_default, user:users!memberships_user_id_fkey(name, email, avatar_asset_id)")
         .is("removed_at", null);
       people = granted.length
         ? people.or(`client_id.eq.${clientId},and(client_id.is.null,role.eq.user,id.in.(${granted.join(",")}))`)
@@ -61,6 +64,7 @@ export function useClientPeople(clientId: string, enabled: boolean) {
         user_id: string;
         client_id: string | null;
         accepted_at: string | null;
+        approves_by_default: boolean;
         user: { name: string; email: string; avatar_asset_id: string | null } | null;
       };
       return (members as unknown as Member[])
@@ -72,6 +76,7 @@ export function useClientPeople(clientId: string, enabled: boolean) {
           avatarAssetId: m.user?.avatar_asset_id ?? null,
           kind: (m.client_id ? "client" : "user") as ClientPerson["kind"],
           accepted: !!m.accepted_at,
+          approvesByDefault: !!m.approves_by_default,
           projectIds: (access ?? []).filter((a) => a.membership_id === m.id).map((a) => a.project_id as string),
         }))
         .sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "user" ? -1 : 1));

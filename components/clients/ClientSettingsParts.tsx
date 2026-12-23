@@ -7,6 +7,7 @@ import { usePersonActions } from "@/components/team/PersonActions";
 import { PersonTypeMenu } from "@/components/clients/PersonTypeMenu";
 import { PersonProjectsModal } from "@/components/clients/PersonProjectsModal";
 import { useClientPeople, useSetPersonProjects, type ClientPerson } from "@/hooks/use-project-access";
+import { useSetClientApprover } from "@/hooks/use-approval-rights";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { useUpdateClient } from "@/hooks/use-update-client";
 import { useSaveClientLogo } from "@/hooks/use-client-logo";
@@ -39,6 +40,10 @@ export function ClientPeople({
 }) {
   const { data: people, isPending, error } = useClientPeople(clientId, canManage);
   const setProjects = useSetPersonProjects();
+  // A Client's right to approve on all this client's projects, new ones
+  // too (phase234, decided directly 22 Dec 2026). A project that set its
+  // own keeps it.
+  const setApprover = useSetClientApprover(clientId);
   const { data: photos } = useAvatarUrls((people ?? []).map((p) => p.avatarAssetId));
   const liveIds = groups[0].projects.map((p) => p.id);
   const actions = usePersonActions(agencyId, clientId);
@@ -75,7 +80,7 @@ export function ClientPeople({
       <div className="msection-h">People</div>
       <p className="msection-d">
         {canManage
-          ? `Users and Clients on ${clientName}, and their projects. Owners and Admins see everything. Changes apply straight away. Every Client here can pick their name on review links to comment or approve, account or not.`
+          ? `Users and Clients on ${clientName}, and their projects. Owners and Admins see everything. Changes apply straight away. Every Client here can pick their name on review links to comment, account or not. Approves lets a Client approve on all ${clientName}'s projects, new ones too; a project can still set its own in Project Settings → People.`
           : "Owners and Admins choose who's on each project."}
       </p>
       {canManage &&
@@ -119,6 +124,27 @@ export function ClientPeople({
                           Saved
                         </span>
                       )}
+                      {p.kind === "client" && (
+                        <span className="pp-appr">
+                          Approves
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={p.approvesByDefault}
+                            aria-label={`${p.name} can approve on all ${clientName}'s projects`}
+                            title={
+                              p.approvesByDefault
+                                ? `${p.name} can approve on ${clientName}'s projects`
+                                : `${p.name} can comment but not approve`
+                            }
+                            className="pr-switch"
+                            disabled={setApprover.isPending}
+                            onClick={() => setApprover.mutate({ membershipId: p.membershipId, canApprove: !p.approvesByDefault })}
+                          >
+                            <span />
+                          </button>
+                        </span>
+                      )}
                       <PersonTypeMenu
                         person={p}
                         disabled={actions.switching}
@@ -136,6 +162,7 @@ export function ClientPeople({
               })}
             </div>
             {actions.outcome}
+            {setApprover.error && <p className="autherr">{errorMessage(setApprover.error, "Couldn't change who can approve")}</p>}
             {editing && (
               <PersonProjectsModal
                 name={editing.name}
