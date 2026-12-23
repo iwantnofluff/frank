@@ -2878,7 +2878,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {!frames && formats.length > 0 && tableShows("slides") && (
             <div className="field unused">
               <label>Slides</label>
-              <p className="unused-note">For carousels and Stories. Add one in Format to set it.</p>
+              <p className="unused-note">For carousels and Story series. Add one in Format to set it.</p>
             </div>
           )}
           {frames && (

@@ -52,7 +52,7 @@ export function buildVoicePostPrompt(input: VoicePostInput): string {
     cur
       ? '- "name": only if they rename it, 2 to 6 words.'
       : '- "name": a short post name, 2 to 6 words. If they didn\'t name it, make one from what it\'s about.',
-    '- "formats": format ids from the list below, the main one first. "Instagram post" means ig_feed, "reel" ig_reel, "carousel" ig_carousel, "story" ig_story, unless they name another platform.',
+    '- "formats": format ids from the list below, the main one first. "Instagram post" means ig_feed, "reel" ig_reel, "carousel" ig_carousel, "story" ig_story_static, "video story" ig_story_video, several stories ig_series_static (ig_series_mixed if any is a video), unless they name another platform.',
     '- "slideCount": how many slides or stories, a number, only for carousels and stories.',
     scheduled
       ? '- "date": the Planned Date, YYYY-MM-DD. "time": its time, 24-hour HH:MM.'

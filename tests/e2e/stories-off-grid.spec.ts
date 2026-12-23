@@ -19,8 +19,8 @@ test("a Story isn't in the grid; a post for the feed and a Story is", async ({ p
     if (error) throw error;
     return id;
   };
-  const story = await make("Story Only", ["ig_story"]);
-  await make("Feed And Story", ["ig_feed", "ig_story"]);
+  const story = await make("Story Only", ["ig_story_static"]);
+  await make("Feed And Story", ["ig_feed", "ig_series_mixed"]);
   await make("WhatsApp Only", ["wa_status"]);
 
   // The post page's grid, opened from the Story itself: not even it.

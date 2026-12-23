@@ -1,11 +1,11 @@
-import { carouselMaxSlides, formatById, frameLimits, TEXT_ONLY_FORMAT_IDS } from "./formats.ts";
+import { EITHER_STORY_IDS, carouselMaxSlides, formatById, frameLimits, TEXT_ONLY_FORMAT_IDS } from "./formats.ts";
 
 // Whether a format is made from images or video. The prototype's catalog
 // doesn't say, so this is a reading of its formats: "either" (stories,
 // Performance Max, Other Creative) never conflicts, and "text" is the
 // formats with no artwork at all. docs/parity-gaps.md.
-const VIDEO = new Set(["ig_reel", "fb_reel", "fb_video_carousel", "li_video", "yt_video", "yt_short", "g_video_landscape", "g_video_square", "g_video_vertical"]);
-const EITHER = new Set(["ig_story", "fb_story", "wa_status", "meta_story", "general"]);
+const VIDEO = new Set(["ig_reel", "fb_reel", "fb_video_carousel", "li_video", "yt_video", "yt_short", "g_video_landscape", "g_video_square", "g_video_vertical", "ig_story_video", "fb_story_video", "pin_model_video", "pin_product_video", "pin_mix_video"]);
+const EITHER = new Set([...EITHER_STORY_IDS, "general"]);
 const TEXT = TEXT_ONLY_FORMAT_IDS;
 
 export type MediaKind = "image" | "video" | "either" | "text";
@@ -28,6 +28,11 @@ function label(id: string) {
   return formatById(id)?.label ?? id;
 }
 
+// What a post that isn't a carousel is made of: a series is several.
+function pieces(ids: string[]): string {
+  return (frameLimits(ids)?.min ?? 1) > 1 ? "a set of stories" : "a single piece";
+}
+
 // Why a post's uploaded artwork no longer fits after a format change —
 // empty when it still fits. Decided directly, each of these warns before
 // the artwork is removed: carousel to single or back, image to video or
@@ -48,8 +53,8 @@ export function artworkChangeReasons(
   if (wasCarousel !== isCarousel) {
     reasons.push(
       wasCarousel
-        ? `${label(a)} is a carousel and ${label(b)} is a single piece.`
-        : `${label(a)} is a single piece and ${label(b)} is a carousel.`,
+        ? `${label(a)} is a carousel and ${label(b)} is ${pieces(after.formats)}.`
+        : `${label(a)} is ${pieces(before.formats)} and ${label(b)} is a carousel.`,
     );
   } else if (isCarousel && after.slideCount !== null && uploadedSlides > after.slideCount) {
     reasons.push(`The carousel goes down to ${after.slideCount} slides, and ${uploadedSlides} are uploaded.`);

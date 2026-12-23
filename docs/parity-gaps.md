@@ -8077,6 +8077,30 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Connect Instagram on its button; App Review's recording redone (1.168.63)
+
+Meta rejected the App Review for its screencast only: the use case is allowed, but the login, the grant and the feature weren't shown end to end. The shot list, captions and resubmission note in `docs/meta-app-review.md` are rewritten for a new recording. Asked directly: Connect, in Client Settings → Instagram and Workspace Settings → Connections → Instagram, says Connect Instagram, so the login button is plain to a reviewer. Its row of buttons no longer wraps.
+
+**Verified**: `instagram-connections` passes, now checking the button's name. Both pages looked at 1024 wide: each button and the row on one line.
+
+## Stories and Pins by what they're made of (1.168.63)
+
+Asked directly, with the lists from the user's own planner: Pinterest's formats added, and Stories updated. Decided directly:
+- **Stories, under each platform:** Static Story, Video Story, Series - Static and Series - Video/Static, for Instagram and for Facebook (8 formats). A post for both ticks both.
+- **Pinterest:** Abstract Product Static, Model Static, Product Static, Model Video, Product Video, Mix Media Video and Mix Media Static, in place of Pinterest Pin.
+- **Existing posts:** Stories move where their artwork makes it clear. The rest, and the 7 posts on Pinterest Pin, keep the old format until someone picks another.
+- **Not a format:** the lists' "-" is no format picked, which a post can already have.
+
+**How they work** (`lib/formats.ts`): a single Story has no count; a series is 2 to 20. Video Story, Series - Video/Static and the video Pins have a VO and count as video; Series - Video/Static is orange, as either. Pins keep the Pin's look, sizes, Title and Description. Instagram Story, Facebook Story and Pinterest Pin are `retired`: known, never offered, shown under No longer offered here on a post that has one. WhatsApp Status and Meta's Stories ad are unchanged.
+
+**Database:** phase235 keeps the new Stories off a review link's grid and starts their Format Directions from the old format's. phase236 moves existing Stories by their latest artwork, leaving Last Activity and Activity alone. **phase236 runs on live only after this code is out:** the code before it would read the new formats as unknown, with no count.
+
+**A gap:** the New Post warning about a client's repeated issues counts by format, so history on posts still on the old Story doesn't count towards the new ones.
+
+**Verified**: both migrations rehearsed on live with a rollback, then applied to staging and the local test database; phase235 went on live just before this release, phase236 follows once it is out. In the live rehearsal 35 of 103 Story posts moved (32 to Static Story, 3 to Series - Static) and 68 stayed, having no artwork; no Last Activity changed. Unit tests cover the counts, kinds and what's offered. `stories` has a new test: a series starts at 2 and saves its count on both platforms, and the old formats can't be picked but show on a post that has one. Every spec that touches formats was run: the failures were those already listed as open (`voiceover`, `window-table-sync`), the `settings-team` flake, and the Format Directions baseline, refreshed after its diff showed only the new names and counts. Looked at the table, picker, size list and a video Pin at 1440px; the Format column now allows for letter spacing, and the size labels are wider, so the longer names fit.
+
+**Open, not from this work (found 23 Dec 2026):** a project's title can give a hydration mismatch in development ("Project" from the server, the cached name in the browser). React redraws it, so the name shown is right.
+
 ## Approval rights for a client's people, client-wide as well as per project (1.168.62)
 
 Asked directly: "I am debating whether this approval right should be moved to client level (across all projects) and not project level, or both." Recommended both, and decided directly ("do it"):

@@ -5,11 +5,11 @@
 // superlative or result only from the client's Proof Bank.
 
 export const CONCEPT_PLATFORMS = [
-  { key: "instagram", label: "Instagram", formats: ["ig_feed", "ig_carousel", "ig_reel", "ig_story"] },
-  { key: "facebook", label: "Facebook", formats: ["fb_feed", "fb_carousel", "fb_video_carousel", "fb_reel", "fb_story"] },
+  { key: "instagram", label: "Instagram", formats: ["ig_feed", "ig_carousel", "ig_reel", "ig_story_static", "ig_story_video", "ig_series_static", "ig_series_mixed"] },
+  { key: "facebook", label: "Facebook", formats: ["fb_feed", "fb_carousel", "fb_video_carousel", "fb_reel", "fb_story_static", "fb_story_video", "fb_series_static", "fb_series_mixed"] },
   { key: "linkedin", label: "LinkedIn", formats: ["li_image", "li_doc", "li_video", "li_text"] },
   { key: "youtube", label: "YouTube", formats: ["yt_short", "yt_video"] },
-  { key: "pinterest", label: "Pinterest", formats: ["pin"] },
+  { key: "pinterest", label: "Pinterest", formats: ["pin_abstract_static", "pin_model_static", "pin_product_static", "pin_model_video", "pin_product_video", "pin_mix_video", "pin_mix_static"] },
 ] as const;
 export type ConceptPlatform = (typeof CONCEPT_PLATFORMS)[number]["key"];
 

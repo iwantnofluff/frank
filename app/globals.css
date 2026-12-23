@@ -11421,7 +11421,8 @@ button.avatar {
   gap: 10px;
 }
 .sizerow .sizefmt {
-  flex: 0 0 34%;
+  /* Fits the longest name (Pinterest Abstract Product Static). */
+  flex: 0 0 43%;
   min-width: 0;
   font-size: 13.2px;
   color: var(--ink);
@@ -13767,7 +13768,7 @@ a.profproject:hover .pp-t b {
 .igacts {
   display: flex;
   gap: 6px;
-  flex-wrap: wrap;
+  white-space: nowrap;
 }
 .iglink {
   display: flex !important;

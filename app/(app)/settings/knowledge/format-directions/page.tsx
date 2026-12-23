@@ -6,7 +6,7 @@ import { seesAllClients } from "@/lib/roles";
 import { useFormatDirections } from "@/hooks/use-format-directions";
 import { FormatCategorySection } from "@/components/settings/FormatCategorySection";
 import { SettingsHead } from "@/components/settings/SettingsHead";
-import { FORMATS, FORMAT_CATEGORIES, formatsByCategory } from "@/lib/formats";
+import { OFFERED_FORMATS, FORMAT_CATEGORIES, formatsByCategory } from "@/lib/formats";
 
 // Settings → Knowledge → Format Directions (Reference Material and the
 // drafting model have their own pages now).
@@ -37,7 +37,7 @@ export default function FormatDirectionsPage() {
       <div className="panel">
         <div className="panel-h">
           <b>Format Directions</b>
-          <span className="sync">{FORMATS.length} formats</span>
+          <span className="sync">{OFFERED_FORMATS.length} formats</span>
         </div>
         <div className="fd-note">
           What each format needs from the copy. The drafter reads these when a

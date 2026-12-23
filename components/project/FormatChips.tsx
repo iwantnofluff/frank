@@ -11,8 +11,8 @@ const CHIP_FONT_PX = 10.4;
 const CHIP_PAD_X = 6;
 
 // A post's formats, each coloured by what it is (direct instruction, 3 Dec
-// 2026): Frank's green for video, rust for static, orange for a Story,
-// which can be either. In the tables' Format column and on the calendar.
+// 2026): Frank's green for video, rust for static, orange for a Story
+// that can be either. In the tables' Format column and on the calendar.
 export function FormatChips({
   ids,
   small = false,
@@ -75,7 +75,14 @@ export function useFormatColumnWidth(ids: string[]): number {
       const body = getComputedStyle(document.body);
       measurer.font = `500 ${CHIP_FONT_PX}px ${body.fontFamily}`;
       const cellX = parseFloat(body.getPropertyValue("--d-cell-x")) || 9;
-      const widest = Math.max(...key.split(",").map((id) => measurer!.measureText(formatById(id)?.label ?? id).width));
+      // The page's letter spacing, which the canvas doesn't add.
+      const spacing = parseFloat(body.letterSpacing) || 0;
+      const widest = Math.max(
+        ...key.split(",").map((id) => {
+          const label = formatById(id)?.label ?? id;
+          return measurer!.measureText(label).width + label.length * spacing;
+        }),
+      );
       // A few pixels over, for the border and rounding.
       setMeasured({ key, width: Math.ceil(widest + CHIP_PAD_X * 2 + cellX * 2 + 4) });
     });

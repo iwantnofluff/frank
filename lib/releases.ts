@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.63",
+    date: "2026-12-23",
+    title: "Pinterest and Story formats",
+    changes: [
+      "Pinterest has seven formats in place of Pinterest Pin: Abstract Product Static, Model Static, Product Static, Model Video, Product Video, Mix Media Video and Mix Media Static.",
+      "Stories are now Static Story, Video Story, Series - Static or Series - Video/Static, for Instagram and for Facebook. A series has 2 to 20 stories.",
+      "Story posts whose artwork makes it clear move to the new formats. The rest keep the old one until someone picks another.",
+      "The button to connect a client's Instagram now says Connect Instagram.",
+    ],
+  },
+  {
     version: "1.168.62",
     date: "2026-12-23",
     title: "Approval rights across a client's projects",

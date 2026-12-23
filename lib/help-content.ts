@@ -337,7 +337,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
-          "Connect: signs in with the Instagram account this browser is signed into at instagram.com. Sign into the client's account there first.",
+          "Connect Instagram: signs in with the Instagram account this browser is signed into at instagram.com. Sign into the client's account there first.",
           "Send Link: makes a link the client opens to connect it themselves. It works once, for seven days.",
         ],
       },
@@ -345,7 +345,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "steps",
         items: [
           "Open the client's [Client Settings](client:/settings/details) and choose [Instagram](client:/settings/instagram).",
-          "Choose Connect or Send Link.",
+          "Choose Connect Instagram or Send Link.",
           "Once connected, check the username shown is the right account.",
         ],
       },
@@ -387,7 +387,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "list",
         items: [
           "Thumbnail Text on Image, for a video post: the words on its cover.",
-          "VO, for a video post (a Reel, Story, YouTube or other video format): the voiceover script. Only your team sees it.",
+          "VO, for a video post (a Reel, Video Story, YouTube or other video format): the voiceover script. Only your team sees it.",
           "Text on Image: the words on each slide. In [the table](project:), a carousel's shows each slide's words under its own Slide heading.",
           "Each is saved as versions of its own, like the copy: Save VO V1 (or Save Text on Image V1) the first time, then Save to V1 to change it or Save as V2 to start a new one. Earlier versions stay in their tabs, read only, and [the table](project:) shows the latest VO and Text on Image with their V and the earlier ones on hover. Point at a version's tab and click its × to delete it, as with the copy: deleting the latest puts the one before it back.",
           "Notes for Designer, as last saved on the Brief, read only: they're written and changed on the Brief.",
@@ -399,11 +399,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "list",
         items: [
           "Creative: one slot per slide, or one for a single image or video, up to 300MB a file. A file dropped in isn't added until you press Save Creative V1 (then V2 and so on); closing first asks if you're sure.",
-          "A carousel's slides can come from a PDF: drop it on the slides and each page becomes a slide, in order, the slide count changing to match when you save (up to 20 pages, or 10 for a Meta Carousel Ad). A Story (Instagram, Facebook or WhatsApp Status) has a number of stories, 1 to 20, chosen as a carousel's slides are, each with its own upload and Text on Image box.",
+          "A carousel's slides can come from a PDF: drop it on the slides and each page becomes a slide, in order, the slide count changing to match when you save (up to 20 pages, or 10 for a Meta Carousel Ad). A Series (Instagram or Facebook) has a number of stories, 2 to 20, chosen as a carousel's slides are, each with its own upload and Text on Image box; a WhatsApp Status has 1 to 20. A Static Story or Video Story is a single piece.",
           "Final Asset, straight after the Creative: a link to where the finished creative is, such as its Google Drive folder. Save Link keeps it, and the saved link under the field opens it. With the field emptied, Remove Link takes it away. Once it's in, [the table's](project:) Creative column and the post (under its versions) show a green Final Asset button that opens it. Your team only; clients never see it.",
           "Thumbnail, for a video post: the cover the platform shows before the video plays, after the Final Asset. Drop or choose a JPG, PNG or WebP, or pick a frame from the video, which opens it right there (Use This Frame puts the frame in the slot), and press Save Thumbnail V1, then V2 and so on; earlier ones stay in their tabs. A frame is as sharp as the uploaded video, up to 720p, so upload an image for a full-resolution cover. On the post's page, Use as Thumbnail in [Fullscreen](help:fullscreen-safe-zones) saves a paused frame the same way. Saving one doesn't move the post's stage. Its words are on the Production tab. On the post's page the thumbnail is the video's cover in the phone until it plays, its version picked between Creative and Copy; your client sees it there too, and as the same cover on review links.",
           "Final Thumbnail, for a video post, after Final Asset: a link to the finished thumbnail, saved as Final Asset's is. [The table](project:) and the post show a Final Thumbnail button with Final Asset; with no link saved, it downloads the post's latest thumbnail from Frank. Your team only.",
           "A Meta ad (Feed, Stories / Reels or Carousel Ad) can have several captions and headlines, to test against each other. A new ad starts with one of each, Caption A and Headline A; Captions and Headlines on its Brief choose how many, up to 10 of each (in a Paid Campaign planner they're there from the start, before a format is picked). Draft with Frank writes them all, each with its own angle on the same offer, and Frank's checks look at each one, saying which a point is about.\n\nThe phone shows A. To show another, pick it in Versions, under Caption and Headline: the copy comes into view, and a video that fills the phone steps back to show it. Reset puts back A. Review links have the same Versions menu. A Paid Campaign's table has a column for each, with a dash past a post's number, and a duplicated post keeps its numbers.",
+          "Stories are Static Story, Video Story, Series - Static or Series - Video/Static, for Instagram and for Facebook; tick both when a post goes to both. Pinterest's formats say what the Pin shows: Abstract Product Static, Model Static, Product Static, Model Video, Product Video, Mix Media Video or Mix Media Static.",
+          "A post made before 23 Dec 2026 may still say Instagram Story, Facebook Story or Pinterest Pin. It works as before. To change it, open its Format, tick one of the new ones and untick the old, under No longer offered here.",
           "Ad formats are listed under their platform: Meta, Google and LinkedIn. Google's are its common creative specs (Static and Video, each Square, Landscape, Portrait or Vertical), its display banners (Medium Rectangle to Mobile Banner), each with its size beside it, and the Responsive Search Ad, words only. A banner is shown on a web page at no more than its own width.",
           "Copy: the caption and anything else the formats need. Save Copy V1 for the first version. After that, Save to the current version (Save to V1, say) puts your changes into it, offered only while nobody has commented on it, and Save as the next (Save as V2) makes a new one. Each is greyed until there's a change to save.\n\nCopy Caption, under the caption, copies it with its line breaks and paragraphs, ready to paste into Instagram or another platform.",
           "WIIFM Direction: each time copy is saved, Frank lists what's working in it, in 3 to 5 short points, each naming the psychology principle or bias the copy uses (curiosity gap, loss aversion and so on) and the words that use it. It never lists what isn't working.\n\nOn [the table](project:), Copy Caption and Copy WIIFM copy either one, ready to paste. They're for your team: a client's table has no Copy, Add or Update buttons.",
@@ -432,10 +434,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "list",
         items: [
           "Columns, above [the table](project:), chooses its columns: tick one to show or hide it, and drag it to move it. Owners and Admins can also rename a column (for the whole project) and add the project's own with + Add Column: Single Line Text, Large Text, Number, Date, Dropdown, Multiple Choice (any number of its options ticked) or Checkbox. A column of the project's own is as wide as its name and its buttons, so nothing in it is cut off; drag its edge to change that. A post's own columns are filled in on its Brief, under Other Fields. Which columns show, and their order, belong to the view you're on: the tabs above the table, with + to add another. Pin View, in a view's ⋯ menu, pins it for you alone: it moves first, before Main, with a pin, and the project opens on it. One view a project; Unpin View puts it back. Drag a view's tab to move it among the others: anyone on the team can, and the order is the same for everyone on the project. Main stays first, and your pinned view before it for you. Until they're dragged, views sit in order of name, and one added later goes after them.\n\nSave View keeps the columns, filters and sort on a view. A view can be Private, yours alone, with a lock on its tab: tick Private as you save it, or use Make Private in its ⋯ menu. [My Profile → My Views](/profile) puts a view you've made on your other projects too (or + beside the tabs adds one); it stays one view, so a change saved on any shows on all. Only a view's maker or an Owner can rename it, delete it or take it off a project; anyone on the team can save columns and filters over a shared one.",
-          "Filters, above [the table](project:), narrows it: Status (with Show Hidden, for posts on a status that hides them), Language, Platform, Type (Video or Static; a Story shows under both), Creatives and Copy (posts with or without them), and Posts: Active to begin with, Archived, or All, with archived ones faded. Changing them asks to save the view; Cancel beside Save puts it back.",
+          "Filters, above [the table](project:), narrows it: Status (with Show Hidden, for posts on a status that hides them), Language, Platform, Type (Video or Static; a Story that can be either, such as Series - Video/Static, shows under both), Creatives and Copy (posts with or without them), and Posts: Active to begin with, Archived, or All, with archived ones faded. Changing them asks to save the view; Cancel beside Save puts it back.",
           "Sort, beside Filters, orders the table by Planned Date (to begin with), Post Name or Status, either way; clicking one of those headings does the same. Sorting by name or status shows the month as one list.",
           "Tick posts to act on them together: Archive or Restore them, or Duplicate them, each copy named “(Copy)” and keeping its status, dates, team, brief and language, without its artwork, caption, Text on Image or VO.",
-          "A post's formats are coloured: green for video, rust for static, orange for a Story, which can be either.",
+          "A post's formats are coloured: green for video, rust for static, orange for a Story that can be either, such as Series - Video/Static.",
           "Table, Board and Calendar, together beside the month, show the same posts three ways. Board, for your team, puts them in a column for each stage, Concept to Live, under their statuses' headings; tick 0. Idea in Filters, Status to add Ideas. Drag a card to another column, or onto a status, to move it, just as its status pill would; out of Concept, Frank asks to approve the Concept first. An Idea stays in Idea until it has a date. Click a card to open it.",
           "Nothing is typed straight into a cell. Each cell has its own Edit button, or Add when it's empty (Add Date, Add Team, Add Notes…), with an arrow, which opens the post's window at that field.",
           "The Creative column shows the latest artwork in a small phone with its file name under it (a video's thumbnail if it has one); hover it to see it larger, a video's thumbnail in place of the video.",
@@ -468,7 +470,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "list",
         items: [
           "Instagram Reel: the top (back and create), the buttons down the lower right, and the name and caption over the foot. The clear area is an L around the buttons.",
-          "Instagram Story, Facebook Story and WhatsApp Status: the account and progress bar at the top, and the reply bar at the foot. Just inside each, a good zone, shaded lighter: fine for text, though the middle is best.",
+          "Instagram and Facebook Stories and WhatsApp Status: the account and progress bar at the top, and the reply bar at the foot. Just inside each, a good zone, shaded lighter: fine for text, though the middle is best.",
           "Meta Stories / Reels Ad: no-go zones across the top and the foot.",
           "YouTube Short: search and menu at the top, the buttons down the right, and the channel, title and audio over the foot.",
           "Instagram Post: a margin around the edges.",

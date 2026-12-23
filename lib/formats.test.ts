@@ -2,10 +2,10 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone } from "./formats.ts";
+import { FORMATS, OFFERED_FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone } from "./formats.ts";
 
-test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel, with Google's 13 specs in place of its 3", () => {
-  assert.equal(FORMATS.length, 56);
+test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel, with Google's 13 specs in place of its 3, 8 Stories and 7 Pins", () => {
+  assert.equal(FORMATS.length, 71);
 });
 
 test("Performance marketing's formats each have a platform: Meta, Google or LinkedIn", () => {
@@ -60,7 +60,7 @@ test("every category has at least one format, and formatsByCategory covers all o
     assert.ok(inCategory.length > 0, `${category} has no formats`);
     total += inCategory.length;
   }
-  assert.equal(total, FORMATS.length);
+  assert.equal(total, OFFERED_FORMATS.length);
 });
 
 test("formatById finds a known format and returns undefined for an unknown one", () => {
@@ -150,9 +150,9 @@ test("a Content Planner offers social and performance formats, Other Content the
   const other = formatsFor("continuous").map((f) => f.category);
   assert.deepEqual([...new Set(planner)], ["Social — organic", "Performance marketing", "General"]);
   assert.deepEqual([...new Set(other)], ["Amazon", "Email and messaging", "Web and print", "General"]);
-  // Every format is offered somewhere.
+  // Every format is offered somewhere, but the retired.
   const offered = new Set([...formatsFor("scheduled"), ...formatsFor("continuous")].map((f) => f.id));
-  assert.equal(offered.size, FORMATS.length);
+  assert.equal(offered.size, OFFERED_FORMATS.length);
   // A project of unknown kind is treated as a Content Planner, as elsewhere.
   assert.deepEqual(categoriesFor(null), categoriesFor("scheduled"));
 });
@@ -279,4 +279,49 @@ test("Frank's note on a Meta ad's variants: only once there's more than A", () =
 test("a video opens filling the phone for a Reel and a Meta ad, not a feed post", () => {
   for (const id of ["ig_reel", "fb_reel", "yt_short", "meta_story", "meta_feed", "meta_carousel"]) assert.equal(opensFullInPhone(id), true, id);
   for (const id of ["ig_feed", "fb_feed", "li_video", "yt_video", null]) assert.equal(opensFullInPhone(id), false, String(id));
+});
+
+// Decided directly, 23 Dec 2026: Stories and Pins by what they're made of,
+// in place of the plain Story and Pin.
+test("Stories: single stills and videos, and series of 2 to 20, under each platform", () => {
+  for (const p of ["ig", "fb"]) {
+    for (const id of [`${p}_story_static`, `${p}_story_video`]) assert.equal(frameLimits([id]), null, id);
+    for (const id of [`${p}_series_static`, `${p}_series_mixed`]) assert.deepEqual(frameLimits([id]), { min: 2, max: 20, noun: "Story" }, id);
+    assert.deepEqual([`${p}_story_static`, `${p}_story_video`, `${p}_series_static`, `${p}_series_mixed`].map(formatKind), ["static", "video", "static", "both"]);
+    assert.equal(hasVideoFormat([`${p}_story_static`]), false);
+    assert.equal(hasVideoFormat([`${p}_series_static`]), false);
+    assert.equal(hasVideoFormat([`${p}_series_mixed`]), true);
+    assert.equal(onGrid([`${p}_story_static`, `${p}_series_mixed`]), false);
+  }
+  assert.equal(artworkNoun(["ig_story_static"]), "Creative");
+  assert.equal(artworkNoun(["ig_story_video"]), "Video");
+  assert.equal(artworkNoun(["ig_series_static"]), "Creatives");
+  // The same post on both platforms.
+  assert.deepEqual(frameLimits(["ig_series_static", "fb_series_static"]), { min: 2, max: 20, noun: "Story" });
+});
+
+test("Pins: seven kinds, each a Pin's shape and words, the video ones video", () => {
+  const pins = formatsFor("scheduled").filter((f) => f.id.startsWith("pin"));
+  assert.deepEqual(pins.map((f) => f.label), [
+    "Pinterest Abstract Product Static",
+    "Pinterest Model Static",
+    "Pinterest Product Static",
+    "Pinterest Model Video",
+    "Pinterest Product Video",
+    "Pinterest Mix Media Video",
+    "Pinterest Mix Media Static",
+  ]);
+  for (const f of pins) {
+    assert.deepEqual(f.copyFields, ["title", "description"]);
+    assert.deepEqual(defaultSize(f.id), { w: 1000, h: 1500 });
+    assert.equal(formatKind(f.id), f.label.endsWith("Video") ? "video" : "static");
+  }
+});
+
+test("the retired Story and Pin are kept on a post, and never offered", () => {
+  for (const id of ["ig_story", "fb_story", "pin"]) {
+    assert.ok(formatById(id));
+    assert.ok(!formatsFor("scheduled").some((f) => f.id === id));
+    assert.deepEqual(formatsOffLimits([id], "scheduled"), [id]);
+  }
 });

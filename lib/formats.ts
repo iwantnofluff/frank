@@ -28,6 +28,9 @@ export interface FormatDefinition {
   short?: string;
   // Google's campaign types it serves, as given.
   campaigns?: string;
+  // Replaced by others (decided directly, 23 Dec 2026): never offered, and
+  // kept only on the posts already in it until someone picks another.
+  retired?: boolean;
 }
 
 // A Meta ad's caption and headline variants, as copy fields: A is the
@@ -117,14 +120,25 @@ export const FORMATS: FormatDefinition[] = [
   // No On-screen Hook (direct instruction, 9 Dec 2026): a Reel's words on
   // screen are its Text on Image.
   { id: "ig_reel", category: "Social — organic", label: "Instagram Reel", aspectRatio: "9:16", copyFields: ["caption"] },
-  { id: "ig_story", category: "Social — organic", label: "Instagram Story", aspectRatio: "9:16", copyFields: [] },
+  // Stories by what they're made of (decided directly, 23 Dec 2026): a
+  // single still or video, or a series of 2 to 20. The plain Story before
+  // them is retired.
+  { id: "ig_story_static", category: "Social — organic", label: "Instagram Static Story", aspectRatio: "9:16", copyFields: [] },
+  { id: "ig_story_video", category: "Social — organic", label: "Instagram Video Story", aspectRatio: "9:16", copyFields: [] },
+  { id: "ig_series_static", category: "Social — organic", label: "Instagram Series - Static", aspectRatio: "9:16", copyFields: [] },
+  { id: "ig_series_mixed", category: "Social — organic", label: "Instagram Series - Video/Static", aspectRatio: "9:16", copyFields: [] },
+  { id: "ig_story", category: "Social — organic", label: "Instagram Story", aspectRatio: "9:16", copyFields: [], retired: true },
   { id: "fb_feed", category: "Social — organic", label: "Facebook Post", aspectRatio: "1.91:1", copyFields: ["caption"] },
   // Facebook's carousels and Reel (direct instruction, 27 Nov 2026). Not in
   // the prototype. A Video Carousel is a carousel whose slides are videos.
   { id: "fb_carousel", category: "Social — organic", label: "Facebook Carousel", aspectRatio: "1:1", copyFields: ["caption"] },
   { id: "fb_video_carousel", category: "Social — organic", label: "Facebook Video Carousel", aspectRatio: "1:1", copyFields: ["caption"] },
   { id: "fb_reel", category: "Social — organic", label: "Facebook Reel", aspectRatio: "9:16", copyFields: ["caption"] },
-  { id: "fb_story", category: "Social — organic", label: "Facebook Story", aspectRatio: "9:16", copyFields: [] },
+  { id: "fb_story_static", category: "Social — organic", label: "Facebook Static Story", aspectRatio: "9:16", copyFields: [] },
+  { id: "fb_story_video", category: "Social — organic", label: "Facebook Video Story", aspectRatio: "9:16", copyFields: [] },
+  { id: "fb_series_static", category: "Social — organic", label: "Facebook Series - Static", aspectRatio: "9:16", copyFields: [] },
+  { id: "fb_series_mixed", category: "Social — organic", label: "Facebook Series - Video/Static", aspectRatio: "9:16", copyFields: [] },
+  { id: "fb_story", category: "Social — organic", label: "Facebook Story", aspectRatio: "9:16", copyFields: [], retired: true },
   { id: "li_image", category: "Social — organic", label: "LinkedIn Single Image", aspectRatio: "1.91:1", copyFields: ["caption"] },
   { id: "li_doc", category: "Social — organic", label: "LinkedIn Carousel (Document)", aspectRatio: "1:1", copyFields: ["caption"] },
   { id: "li_video", category: "Social — organic", label: "LinkedIn Video", aspectRatio: "16:9", copyFields: ["caption"] },
@@ -134,7 +148,16 @@ export const FORMATS: FormatDefinition[] = [
   { id: "yt_short", category: "Social — organic", label: "YouTube Short", aspectRatio: "9:16", copyFields: ["title"] },
   { id: "yt_thumb", category: "Social — organic", label: "YouTube Thumbnail", aspectRatio: "16:9", copyFields: ["title"] },
   { id: "wa_status", category: "Social — organic", label: "WhatsApp Status", aspectRatio: "9:16", copyFields: [] },
-  { id: "pin", category: "Social — organic", label: "Pinterest Pin", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  // Pins by what they show (direct instruction, 23 Dec 2026), as named in
+  // the user's own planner. The plain Pin before them is retired.
+  { id: "pin_abstract_static", category: "Social — organic", label: "Pinterest Abstract Product Static", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  { id: "pin_model_static", category: "Social — organic", label: "Pinterest Model Static", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  { id: "pin_product_static", category: "Social — organic", label: "Pinterest Product Static", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  { id: "pin_model_video", category: "Social — organic", label: "Pinterest Model Video", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  { id: "pin_product_video", category: "Social — organic", label: "Pinterest Product Video", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  { id: "pin_mix_video", category: "Social — organic", label: "Pinterest Mix Media Video", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  { id: "pin_mix_static", category: "Social — organic", label: "Pinterest Mix Media Static", aspectRatio: "2:3", copyFields: ["title", "description"] },
+  { id: "pin", category: "Social — organic", label: "Pinterest Pin", aspectRatio: "2:3", copyFields: ["title", "description"], retired: true },
 
   // Performance marketing
   // Meta's ads take several captions and headlines (decided directly, 11
@@ -203,6 +226,13 @@ export const VIDEO_FORMAT_IDS = new Set([
   "ig_reel",
   "ig_story",
   "fb_story",
+  "ig_story_video",
+  "fb_story_video",
+  "ig_series_mixed",
+  "fb_series_mixed",
+  "pin_model_video",
+  "pin_product_video",
+  "pin_mix_video",
   "fb_reel",
   "fb_video_carousel",
   "li_video",
@@ -219,7 +249,24 @@ export const VIDEO_FORMAT_IDS = new Set([
 // Story's artwork was cut off in the review's phone): drawn as Instagram
 // draws a story, the artwork filling the screen with the account over it,
 // rather than as a feed post with a header, likes and caption.
-export const STORY_FORMAT_IDS = new Set(["ig_story", "fb_story", "wa_status", "meta_story"]);
+export const STORY_FORMAT_IDS = new Set([
+  "ig_story",
+  "ig_story_static",
+  "ig_story_video",
+  "ig_series_static",
+  "ig_series_mixed",
+  "fb_story",
+  "fb_story_static",
+  "fb_story_video",
+  "fb_series_static",
+  "fb_series_mixed",
+  "wa_status",
+  "meta_story",
+]);
+
+// Stories that can be a still or a video: those that don't say which, and
+// a series of both.
+export const EITHER_STORY_IDS = new Set(["ig_story", "fb_story", "wa_status", "meta_story", "ig_series_mixed", "fb_series_mixed"]);
 
 export function isStoryFormat(id: string | null | undefined): boolean {
   return !!id && STORY_FORMAT_IDS.has(id);
@@ -228,7 +275,7 @@ export function isStoryFormat(id: string | null | undefined): boolean {
 // On the grid (direct instruction: Stories are never on the feed, so never
 // in its grid): any post with a format that isn't a Story, or none yet. A
 // post made for a feed and a Story is on the grid. Matches
-// get_shared_review_feed (phase164).
+// get_shared_review_feed (phase164, phase235).
 export function onGrid(ids: string[]): boolean {
   return ids.length === 0 || ids.some((id) => !STORY_FORMAT_IDS.has(id));
 }
@@ -248,12 +295,12 @@ export function opensFullInPhone(id: string | null | undefined): boolean {
 }
 
 // What a format is for the tables' colours and the Video or Static filter
-// (direct instruction, 3 Dec 2026): a Story, which can be a still or a
-// video, is both (Frank's orange); a format that goes out as video is
+// (direct instruction, 3 Dec 2026): a Story that can be a still or a
+// video is both (Frank's orange); a format that goes out as video is
 // video (green); everything else is static (rust).
 export type FormatKind = "video" | "static" | "both";
 export function formatKind(id: string): FormatKind {
-  if (STORY_FORMAT_IDS.has(id)) return "both";
+  if (EITHER_STORY_IDS.has(id)) return "both";
   return VIDEO_FORMAT_IDS.has(id) ? "video" : "static";
 }
 
@@ -265,8 +312,11 @@ export function formatById(id: string): FormatDefinition | undefined {
   return FORMATS.find((f) => f.id === id);
 }
 
+// The formats that can be picked: all but the retired.
+export const OFFERED_FORMATS = FORMATS.filter((f) => !f.retired);
+
 export function formatsByCategory(category: string): FormatDefinition[] {
-  return FORMATS.filter((f) => f.category === category);
+  return OFFERED_FORMATS.filter((f) => f.category === category);
 }
 
 // The groups each kind of project offers (direct instruction): a Content
@@ -284,7 +334,7 @@ export function categoriesFor(delivery: "scheduled" | "continuous" | null | unde
 
 export function formatsFor(delivery: "scheduled" | "continuous" | null | undefined): FormatDefinition[] {
   const cats = categoriesFor(delivery);
-  return FORMATS.filter((f) => cats.includes(f.category));
+  return OFFERED_FORMATS.filter((f) => cats.includes(f.category));
 }
 
 // Of a post's formats, those its project no longer offers: shown so they
@@ -350,15 +400,21 @@ export function carouselMaxSlides(ids: string[]): number | null {
 // Image, as a carousel's slides are.
 const STORY_MAX_FRAMES: Record<string, number> = { ig_story: 20, fb_story: 20, wa_status: 20 };
 export const STORY_MIN_FRAMES = 1;
+// A series (23 Dec 2026) is several by name: 2 to 20. A Static Story or
+// Video Story is a single piece, with no count.
+const SERIES_MAX_FRAMES: Record<string, number> = { ig_series_static: 20, ig_series_mixed: 20, fb_series_static: 20, fb_series_mixed: 20 };
+export const SERIES_MIN_FRAMES = 2;
 
 // How many pieces a post in these formats is made of, and what each is
-// called: a carousel's slides (2 up) or a story's stories (1 up); null
+// called: a carousel's slides (2 up), a series' stories (2 up) or a
+// WhatsApp Status's (1 up); null
 // for a single piece. A carousel among them wins; the tightest limit wins.
 export function frameLimits(ids: string[]): { min: number; max: number; noun: "Slide" | "Story" } | null {
   const carousel = carouselMaxSlides(ids);
   if (carousel) return { min: CAROUSEL_MIN_SLIDES, max: carousel, noun: "Slide" };
-  const limits = ids.map((id) => STORY_MAX_FRAMES[id]).filter((n): n is number => !!n);
-  return limits.length ? { min: STORY_MIN_FRAMES, max: Math.min(...limits), noun: "Story" } : null;
+  const series = ids.some((id) => SERIES_MAX_FRAMES[id]);
+  const limits = ids.map((id) => STORY_MAX_FRAMES[id] ?? SERIES_MAX_FRAMES[id]).filter((n): n is number => !!n);
+  return limits.length ? { min: series ? SERIES_MIN_FRAMES : STORY_MIN_FRAMES, max: Math.min(...limits), noun: "Story" } : null;
 }
 
 // The count as saved: a post of one piece (a single story) keeps none, as
@@ -373,7 +429,7 @@ export function storedSlideCount(n: number | null | undefined): number | null {
 // or several stories; a Video for a video format (a single story too); a
 // Creative otherwise.
 export function artworkNoun(ids: string[], slideCount?: number | null): "Video" | "Creative" | "Creatives" {
-  if (carouselMaxSlides(ids) || (slideCount ?? 0) > 1) return "Creatives";
+  if ((frameLimits(ids)?.min ?? 1) > 1 || (slideCount ?? 0) > 1) return "Creatives";
   if (hasVideoFormat(ids)) return "Video";
   return "Creative";
 }
@@ -400,6 +456,7 @@ export type FormatSizes = Record<string, FormatSize>;
 // (Email Campaign, Landing Page, Packaging, Other Creative) is drawn at its
 // artwork's own shape unless a custom size is chosen; the text-only ones
 // have no size at all.
+const PIN_SIZES: [number, number][] = [[1000, 1500], [1000, 1000], [1000, 2100]];
 const SIZE_PRESETS: Record<string, [number, number][]> = {
   // Instagram Post and Carousel: 3:4 first (direct instruction, 24 Nov
   // 2026, from the user's guide: it takes more of the feed); existing posts
@@ -408,11 +465,19 @@ const SIZE_PRESETS: Record<string, [number, number][]> = {
   ig_carousel: [[1080, 1440], [1080, 1350], [1080, 1080], [1080, 566]],
   ig_reel: [[1080, 1920]],
   ig_story: [[1080, 1920]],
+  ig_story_static: [[1080, 1920]],
+  ig_story_video: [[1080, 1920]],
+  ig_series_static: [[1080, 1920]],
+  ig_series_mixed: [[1080, 1920]],
   fb_feed: [[1200, 630], [1080, 1080], [1080, 1350]],
   fb_carousel: [[1080, 1080], [1080, 1350]],
   fb_video_carousel: [[1080, 1080], [1080, 1350]],
   fb_reel: [[1080, 1920]],
   fb_story: [[1080, 1920]],
+  fb_story_static: [[1080, 1920]],
+  fb_story_video: [[1080, 1920]],
+  fb_series_static: [[1080, 1920]],
+  fb_series_mixed: [[1080, 1920]],
   li_image: [[1200, 627], [1200, 1200], [1080, 1350]],
   li_doc: [[1080, 1080], [1080, 1350]],
   li_video: [[1920, 1080], [1080, 1080], [1080, 1920]],
@@ -420,7 +485,14 @@ const SIZE_PRESETS: Record<string, [number, number][]> = {
   yt_short: [[1080, 1920]],
   yt_thumb: [[1280, 720]],
   wa_status: [[1080, 1920]],
-  pin: [[1000, 1500], [1000, 1000], [1000, 2100]],
+  pin: PIN_SIZES,
+  pin_abstract_static: PIN_SIZES,
+  pin_model_static: PIN_SIZES,
+  pin_product_static: PIN_SIZES,
+  pin_model_video: PIN_SIZES,
+  pin_product_video: PIN_SIZES,
+  pin_mix_video: PIN_SIZES,
+  pin_mix_static: PIN_SIZES,
   // Meta ads: 4:5 first (the same guide: 3:4 can't be promoted).
   meta_feed: [[1080, 1350], [1080, 1080], [1200, 628]],
   meta_story: [[1080, 1920]],

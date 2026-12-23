@@ -91,18 +91,16 @@ test("a post of one story is created, and a set brought down to one is saved", a
   await page.fill("#nbName", "One Story E2E");
   await page.fill("#nbDate", "2027-03-12");
   await page.click("#nbFmt");
-  await page.getByRole("dialog", { name: "Formats" }).getByRole("checkbox", { name: "Instagram Story" }).click();
+  await page.getByRole("dialog", { name: "Formats" }).getByRole("checkbox", { name: "Instagram Static Story" }).click();
   await page.keyboard.press("Escape");
-  await expect(page.getByLabel(/^Stories/)).toHaveValue("1");
+  // A single piece: no count to choose.
+  await expect(page.getByLabel(/^Stories/)).toHaveCount(0);
   await page.click('button:has-text("Create Post")');
   await expect(page.getByRole("tab", { name: "Content" })).toBeEnabled();
   await expect(page.getByText(/violates check constraint/)).toHaveCount(0);
   const made = (await admin.from("creatives").select("id, slide_count, formats").eq("project_id", frank.projectId).eq("name", "One Story E2E").single()).data!;
   expect(made.slide_count).toBeNull();
-  expect(made.formats).toEqual(["ig_story"]);
-  // Read back as one story.
-  await page.getByRole("tab", { name: "Brief" }).click();
-  await expect(page.getByLabel(/^Stories/)).toHaveValue("1");
+  expect(made.formats).toEqual(["ig_story_static"]);
   await page.keyboard.press("Escape");
 
   // Three, then back to one.
@@ -115,4 +113,41 @@ test("a post of one story is created, and a set brought down to one is saved", a
   await page.getByRole("button", { name: "Update" }).click();
   await expect.poll(async () => (await admin.from("creatives").select("slide_count").eq("id", frank.creativeId).single()).data?.slide_count).toBeNull();
   await expect(page.getByText(/violates check constraint/)).toHaveCount(0);
+});
+
+// Decided directly, 23 Dec 2026: Stories by what they're made of, and Pins
+// by what they show, in place of the plain Story and Pin, which stay on the
+// posts already in them until someone picks another.
+test("a series is 2 to 20 on both platforms; the old Story and Pin can't be picked again", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await page.waitForSelector(".tblwrap, .empty");
+  await page.getByRole("button", { name: "New Post", exact: true }).click();
+  await page.fill("#nbName", "Series E2E");
+  await page.fill("#nbDate", "2027-03-12");
+  await page.click("#nbFmt");
+  const formats = page.getByRole("dialog", { name: "Formats" });
+  for (const name of ["Instagram Story", "Facebook Story", "Pinterest Pin"]) await expect(formats.getByRole("checkbox", { name, exact: true })).toHaveCount(0);
+  await expect(formats.getByRole("checkbox", { name: /^Pinterest / })).toHaveCount(7);
+  await formats.getByRole("checkbox", { name: "Instagram Series - Static" }).click();
+  await formats.getByRole("checkbox", { name: "Facebook Series - Static" }).click();
+  await page.keyboard.press("Escape");
+  const count = page.getByLabel(/^Stories/);
+  await expect(count).toHaveValue("2");
+  await expect(count.locator("option")).toHaveText(Array.from({ length: 19 }, (_, i) => String(i + 2)));
+  await count.selectOption("4");
+  await page.click('button:has-text("Create Post")');
+  await expect(page.getByRole("tab", { name: "Content" })).toBeEnabled();
+  const made = (await admin.from("creatives").select("slide_count, formats").eq("project_id", frank.projectId).eq("name", "Series E2E").single()).data!;
+  expect(made).toEqual({ slide_count: 4, formats: ["ig_series_static", "fb_series_static"] });
+
+  // A post still on the old Story: ticked, under No longer offered here.
+  await admin.from("creatives").update({ format: "ig_story", formats: ["ig_story"], slide_count: null }).eq("id", frank.creativeId);
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await page.locator(".btn.primary", { hasText: /^Edit$/ }).click();
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await page.click("#nbFmt");
+  const old = page.getByRole("dialog", { name: "Formats" }).getByRole("group", { name: "No longer offered here" });
+  await expect(old.getByRole("checkbox", { name: "Instagram Story", exact: true })).toHaveAttribute("aria-checked", "true");
 });

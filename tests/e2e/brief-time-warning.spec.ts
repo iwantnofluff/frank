@@ -39,7 +39,7 @@ test("New Brief shows a repeat-issue warning scoped to the format being chosen",
     .insert({
       project_id: frank.projectId,
       name: "Second Story Creative",
-      format: "ig_story",
+      format: "ig_story_static",
       stage: 4,
       scheduled_at: "2027-03-16T14:00:00.000Z",
       created_by: staffUser!.id,
@@ -47,7 +47,7 @@ test("New Brief shows a repeat-issue warning scoped to the format being chosen",
     .select("id")
     .single();
 
-  await admin.from("creatives").update({ format: "ig_story" }).eq("id", frank.creativeId);
+  await admin.from("creatives").update({ format: "ig_story_static" }).eq("id", frank.creativeId);
 
   await admin.from("comments").insert([
     {
@@ -74,14 +74,14 @@ test("New Brief shows a repeat-issue warning scoped to the format being chosen",
   await page.getByRole("button", { name: "New Post", exact: true }).click();
   await page.waitForSelector("#nbFmt");
 
-  await swapFormat(page, "Instagram Post", "Instagram Story");
+  await swapFormat(page, "Instagram Post", "Instagram Static Story");
   const warning = page.locator(".note", { hasText: "Craft and Layout" });
   await expect(warning).toBeVisible();
   await expect(warning).toContainText("2");
-  await expect(warning).toContainText("Instagram Story");
+  await expect(warning).toContainText("Instagram Static Story");
 
   // A format with no matching history shows nothing.
-  await swapFormat(page, "Instagram Story", "Instagram Post");
+  await swapFormat(page, "Instagram Static Story", "Instagram Post");
   await expect(page.locator(".note", { hasText: "Craft and Layout" })).toHaveCount(0);
 });
 
@@ -89,7 +89,7 @@ test("New Brief shows no warning for a client with fewer than two matching issue
   page,
   frank,
 }) => {
-  await admin.from("creatives").update({ format: "ig_story" }).eq("id", frank.creativeId);
+  await admin.from("creatives").update({ format: "ig_story_static" }).eq("id", frank.creativeId);
   await admin.from("comments").insert({
     creative_id: frank.creativeId,
     guest_name: "Guest",
@@ -104,7 +104,7 @@ test("New Brief shows no warning for a client with fewer than two matching issue
   await page.getByRole("button", { name: "New Post", exact: true }).waitFor();
   await page.getByRole("button", { name: "New Post", exact: true }).click();
   await page.waitForSelector("#nbFmt");
-  await swapFormat(page, "Instagram Post", "Instagram Story");
+  await swapFormat(page, "Instagram Post", "Instagram Static Story");
   await page.waitForTimeout(800);
   await expect(page.locator(".note", { hasText: "Craft and Layout" })).toHaveCount(0);
 });

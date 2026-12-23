@@ -76,7 +76,7 @@ test("a post is drawn as its platform shows it, and several formats can each be 
 test("YouTube, Pinterest, messages and Google ads each have their own look", async ({ page, frank }) => {
   test.setTimeout(150_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
-  const formats = ["yt_video", "g_video_landscape", "pin", "wa_broadcast", "sms", "push", "g_rsa", "g_static_landscape", "g_leaderboard", "g_wide_skyscraper"];
+  const formats = ["yt_video", "g_video_landscape", "pin_product_static", "wa_broadcast", "sms", "push", "g_rsa", "g_static_landscape", "g_leaderboard", "g_wide_skyscraper"];
   await admin.from("creatives").update({ format: formats[0], formats }).eq("id", frank.creativeId);
   await admin.from("copy_versions").insert({
     creative_id: frank.creativeId,
@@ -102,7 +102,7 @@ test("YouTube, Pinterest, messages and Google ads each have their own look", asy
 
   const looks: [string, string, string, string][] = [
     ["g_video_landscape", "youtube", ".pp-ctabar", "Trials this Saturday"],
-    ["pin", "pinterest", ".pin-text", "What to expect at trials"],
+    ["pin_product_static", "pinterest", ".pin-text", "What to expect at trials"],
     ["wa_broadcast", "whatsapp", ".wa-text", "Reply YES to hold a slot."],
     ["sms", "sms", ".sms-bubble", "Reply YES to hold a slot."],
     ["push", "push", ".push-card", "What to expect at trials"],
