@@ -30,21 +30,43 @@ Standard Access, which Frank has now, covers only accounts added as testers in M
 
 > 1. Go to https://frankreview.beingfrank.app and sign in with the credentials above.
 > 2. Open Settings → Connections → Instagram. "Demo Client" is listed as not connected.
-> 3. Click Connect and sign in with an Instagram professional (Business or Creator) test account. Frank asks only for basic profile and media access.
+> 3. Click Connect Instagram and sign in with an Instagram professional (Business or Creator) test account. Frank asks only for basic profile and media access.
 > 4. Back in Frank, Demo Client shows the account's username and followers.
 > 5. Open Clients → Demo Client → Autumn Launch → Autumn Collection, then the Feed view. The planned post, marked Planned, sits above the account's real posts, read with `instagram_business_basic`.
 > 6. To remove it, click Disconnect on the Connections page; the account and its token are deleted.
 
-## The screencast (one take, about two minutes)
+## Rejected, December 2026: the screencast
 
-Record it on `frankreview.beingfrank.app` with a real Instagram professional account you can sign in to on camera, in English.
+Meta allowed the use case and rejected only the recording: "the submitted screencast fails to demonstrate the end-to-end experience of the use case". It asked for the complete login flow, someone granting the permission, the feature end to end, English, and captions. The recording below replaces the first one.
 
-1. Signed out: show the sign-in page, then sign in as the reviewer.
-2. Settings → Connections → Instagram: Demo Client, not connected. Click **Connect**.
-3. Instagram's own sign-in and permission screen, showing the basic access it asks for. Accept.
-4. Back on Frank: the account's username, followers and "connected by". Point at them.
-5. The post (Autumn Collection) → **Feed**: the real profile header and posts, the planned post on top. Open one real post to show it opens on Instagram.
-6. Back on Connections: **Disconnect**, and the account goes.
+## The screencast (one take, three to four minutes)
+
+**Set up:**
+- An Instagram Business or Creator account with several posts, that can be signed in to on camera: a tester account, as Frank has Standard Access until this is approved. Have its password and any login code ready, and no client's private account.
+- On that account, remove Frank first if it has been connected before (Instagram's settings, under apps and websites), or Instagram can skip the permission screen. Then check Demo Client says Not connected in Frank.
+- A new private browser window, so both Frank and Instagram start signed out. Browser and Instagram in English.
+- Window full screen, 1440 wide or less, recorded at 1080p or better. Large mouse pointer, and the mouse rather than the keyboard. No sound: reviewers don't listen.
+- **Do a full trial run first.** Signing in to Instagram partway through once made it refuse the connection (docs/parity-gaps.md). If it does, sign in at instagram.com on camera first, then Connect Instagram.
+
+**Record, with a caption on each step** (pause two seconds on each):
+1. Frank's sign-in page, signed out. "Frank: content planning and approval for social media agencies." Sign in.
+2. Settings → Connections → Instagram: Demo Client, Not connected. "The agency connects its client's Instagram account."
+3. Click **Connect Instagram**. "This opens Instagram's own login."
+4. Instagram's login page: type the username and password. "The account owner signs in with Instagram. Frank never sees the password."
+5. Instagram's permission screen: hold for five seconds, then Allow. "The user grants instagram_business_basic: profile and posts, read only."
+6. Back in Frank, connected: "Read with instagram_business_basic: username and follower count."
+7. Clients → Demo Client → Autumn Launch → Autumn Collection. "A planned post, not yet on Instagram."
+8. **Feed**: "The profile picture, name, counts and recent posts are read with instagram_business_basic. The post marked Planned is Frank's own." Scroll the grid, and open a real post.
+9. "The client sees how the planned post will look on their profile, then approves it." Show Approve.
+10. Connections → **Disconnect**: "Disconnecting deletes the account and its token from Frank."
+
+Don't cut between Connect Instagram and the return to Frank: that is the part Meta said was missing. Blur the password only if Instagram shows it.
+
+## Notes for the resubmission
+
+> We have recorded a new screencast, in response to the feedback on the previous one. It shows, in one uncut take with captions: signing in to Frank from logged out (0:00), clicking Connect Instagram and the complete Instagram login (0:00), the user granting instagram_business_basic (0:00), and the feature that uses it: the account's profile and recent posts shown in Frank's feed preview beside a planned post (0:00), then disconnecting (0:00). Frank uses Instagram API with Instagram Login. It is not a server-to-server app and does not use a system user token; the login shown is the one every user sees. Frank only reads; it never publishes, comments or messages.
+
+Put the real times in place of 0:00.
 
 ## After Meta approves
 

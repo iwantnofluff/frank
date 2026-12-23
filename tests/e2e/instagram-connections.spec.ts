@@ -73,6 +73,8 @@ test("the Connections page lists each client's account; an Owner disconnects one
   await page.screenshot({ path: `${process.env.SHOT_DIR ?? "test-results"}/ig-connections.png`, animations: "disabled" });
 
   await row.getByRole("button", { name: "Disconnect" }).click();
+  // Then it names what it opens (Meta's App Review, 23 Dec 2026).
+  if (configured) await expect(row.getByRole("link", { name: "Connect Instagram", exact: true })).toBeVisible();
   await expect(row).toContainText("Not connected");
   expect((await admin.from("instagram_connections").select("id").eq("client_id", frank.clientId)).data).toEqual([]);
   // The token went with it.

@@ -79,7 +79,7 @@ export default function ClientInstagramPage({
       )}
       {configured && isAdmin && !conn && (
         <p className="sub igtip">
-          Connect uses the Instagram account this browser is signed into at instagram.com. Sign into the client&rsquo;s
+          Connect Instagram uses the account this browser is signed into at instagram.com. Sign into the client&rsquo;s
           account there first, or use Send Link so they connect it themselves.
         </p>
       )}
@@ -129,7 +129,7 @@ export default function ClientInstagramPage({
               <span className="igacts">
                 {configured && (
                   <a className="btn sm primary" href={connectUrl(id, returnPath)}>
-                    {conn ? "Reconnect" : "Connect"}
+                    {conn ? "Reconnect" : "Connect Instagram"}
                   </a>
                 )}
                 {configured && !conn && (
