@@ -38,6 +38,22 @@ test("a project's health for a month, against the workspace's", async ({ page, b
     // On time 33% against 67% scores 50; the rest level at 75; nothing was
     // sent to the client, so Sent ahead isn't counted: (50×40 + 75×35) / 75.
     await expect(pill).toHaveText("Health 62", { timeout: 20_000 });
+    // Under the Notifications panel, not showing through it (reported
+    // directly, 24 Dec 2026): whatever is on top at the pill is the panel's.
+    await page.getByRole("button", { name: "Notifications" }).click();
+    const bell = page.getByRole("dialog", { name: "Notifications" });
+    await expect(bell).toBeVisible();
+    const over = await pill.evaluate((el) => {
+      const panel = document.querySelector<HTMLElement>(".notif")!;
+      const p = panel.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      const x = Math.max(b.left, p.left) + 4;
+      const y = b.top + b.height / 2;
+      return { overlaps: x < b.right && x < p.right && y > p.top && y < p.bottom, top: panel.contains(document.elementFromPoint(x, y)) };
+    });
+    expect(over).toEqual({ overlaps: true, top: true });
+    await page.keyboard.press("Escape");
+    await expect(bell).toBeHidden();
     await expect(pill).toHaveClass(/fair/);
     await page.locator(".health").hover();
     const card = page.locator(".health-card");

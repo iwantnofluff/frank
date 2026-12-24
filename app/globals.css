@@ -16125,9 +16125,19 @@ button.hbrand-add:hover {
    a pill beside the month, green, amber or red, its parts on hover. */
 .health {
   position: relative;
-  /* Over the table under it, its sticky header included. */
-  z-index: 70;
   outline: none;
+  /* Kept above until the card has faded out (from a number: auto can't be
+     timed). */
+  z-index: 0;
+  transition: z-index 0s var(--dur-fast);
+}
+/* Over the table under it, its sticky header included, only while its card
+   shows: at rest it came through the Notifications panel (reported directly,
+   24 Dec 2026). */
+.health:hover,
+.health:focus-within {
+  z-index: 70;
+  transition-delay: 0s;
 }
 .health-pill {
   display: inline-flex;
