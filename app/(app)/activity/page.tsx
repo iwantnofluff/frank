@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { useMyActivity, useMyActivityClients, type MyActivityRow } from "@/hooks/use-my-activity";
+import { useActivitySide } from "@/hooks/use-activity-side";
+import { WhoFrom } from "@/components/ui/WhoFrom";
 import { activityLine, namesPost } from "@/lib/project-activity";
 import { errorMessage } from "@/lib/errors";
 
@@ -109,11 +111,12 @@ export default function ActivityPage() {
 // and project, tapping through to the post or the project.
 function ActivityItem({ row, showClient }: { row: MyActivityRow; showClient: boolean }) {
   const line = activityLine(row);
+  const from = useActivitySide()(row, row.client_name);
   const post = namesPost(row.kind, row.creative_name) ? row.creative_name : null;
   return (
     <div className="pj-act">
       <p>
-        {line.who && <b>{line.who} </b>}
+        {line.who && <><WhoFrom name={line.who} from={from} />{" "}</>}
         {line.before}
         {post &&
           (row.creative_id ? (

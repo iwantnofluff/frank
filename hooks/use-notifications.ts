@@ -21,12 +21,12 @@ export interface NotificationRow {
     // An Owner's announcement to the workspace (phase218).
     | "announcement";
   // For an announcement: its title, message, who sent it and to whom.
-  announcement: { id: string; title: string; body: string; who: string; audience: "team" | "everyone"; created_at: string } | null;
+  announcement: { id: string; title: string; body: string; who: string; from: string | null; audience: "team" | "everyone"; created_at: string } | null;
   // For a comment, or a mention in one: who, their photo if they have one
   // (none when logged for the client), and what they said.
-  comment: { id: string; body: string; who: string; via: string | null; photo: string | null } | null;
+  comment: { id: string; body: string; who: string | null; from: string | null; via: string | null; photo: string | null } | null;
   // For a mention: who, what they wrote, and the project.
-  mention: { who: string; body: string; project: { id: string; name: string; client: string | null; clientId: string | null; clientLogo: string | null } } | null;
+  mention: { who: string; from: string | null; body: string; project: { id: string; name: string; client: string | null; clientId: string | null; clientLogo: string | null } } | null;
   created_at: string;
   read_at: string | null;
   creative: {
@@ -63,6 +63,21 @@ export function useNotifications(enabled = true) {
         // workspace's schedule (phase90).
         .limit(200);
       if (error) throw error;
+      // The agency's team, people since taken off included, by the agency's
+      // name: whoever isn't on it is the client's (RLS keeps this to the
+      // workspace open). Started now, waited for where it's needed.
+      const team = new Map<string, string>();
+      const readTeam = async () => {
+        if (!data.some((n) => n.comment_id || n.discussion_id || n.announcement_id)) return;
+        const { data: members, error: teamError } = await supabase.from("memberships").select("user_id, agencies(name)").is("client_id", null);
+        // Not known who's the team's: better no list than the wrong side.
+        if (teamError) throw teamError;
+        for (const m of members ?? []) {
+          const agency = (m.agencies as unknown as { name: string } | null)?.name;
+          if (agency) team.set(m.user_id as string, agency);
+        }
+      };
+      const teamRead = readTeam();
       // The comments, and their authors' names, read plainly rather than
       // embedded (a guest's comment has no author; see use-comments.ts).
       const commentIds = data.map((n) => n.comment_id as string | null).filter((id): id is string => !!id);
@@ -80,6 +95,7 @@ export function useNotifications(enabled = true) {
             photos.set(u.id as string, u.avatar_asset_id as string | null);
           }
         }
+        await teamRead;
         for (const r of rows ?? []) {
           comments.set(r.id as string, {
             id: r.id as string,
@@ -87,9 +103,9 @@ export function useNotifications(enabled = true) {
             photo: r.for_client ? null : (photos.get(r.author_id as string) ?? null),
             // Logged for the client (phase149): the client's, via its author.
             via: r.for_client ? viaText(names.get(r.author_id as string) ?? "the team", r.client_source as string | null) : null,
-            who: r.for_client
-              ? `The client, ${viaText(names.get(r.author_id as string) ?? "the team", r.client_source as string | null)}`
-              : ((r.guest_name as string | null) ?? names.get(r.author_id as string) ?? "The client"),
+            who: (r.guest_name as string | null) ?? names.get(r.author_id as string) ?? null,
+            // The agency for its own team, else the client (filled in below).
+            from: r.for_client ? null : (team.get(r.author_id as string) ?? null),
           });
         }
       };
@@ -118,11 +134,13 @@ export function useNotifications(enabled = true) {
           const { data: users } = await supabase.from("users").select("id, name").in("id", authorIds);
           for (const u of users ?? []) names.set(u.id as string, u.name as string);
         }
+        await teamRead;
         for (const m of msgs ?? []) {
           const project = m.project as unknown as { id: string; name: string; client: { id: string; name: string; logo_asset_id: string | null } | null } | null;
           if (!project) continue;
           mentions.set(m.id as string, {
             who: names.get(m.author_id as string) ?? "Someone",
+            from: team.get(m.author_id as string) ?? project.client?.name ?? null,
             body: m.body as string,
             project: { id: project.id, name: project.name, client: project.client?.name ?? null, clientId: project.client?.id ?? null, clientLogo: project.client?.logo_asset_id ?? null },
           });
@@ -140,23 +158,27 @@ export function useNotifications(enabled = true) {
           const { data: users } = await supabase.from("users").select("id, name").in("id", senderIds);
           for (const u of users ?? []) names.set(u.id as string, u.name as string);
         }
+        await teamRead;
         for (const r of rows ?? []) {
           announcements.set(r.id as string, {
             id: r.id as string,
             title: r.title as string,
             body: r.body as string,
             who: names.get(r.created_by as string) ?? "An Owner",
+            from: team.get(r.created_by as string) ?? null,
             audience: r.audience as "team" | "everyone",
             created_at: r.created_at as string,
           });
         }
       };
+      const withClient = (c: NotificationRow["comment"], creative: NotificationRow["creative"]) =>
+        c && { ...c, from: c.from ?? creative?.project?.client?.name ?? null };
       // Independent: read together, not one after the other.
-      await Promise.all([readComments(), readApprovers(), readMentions(), readAnnouncements()]);
+      await Promise.all([teamRead, readComments(), readApprovers(), readMentions(), readAnnouncements()]);
       return data.map((n) => ({
         ...n,
         approver_photo: approverPhotos.get(approverOf(n) ?? "") ?? null,
-        comment: n.comment_id ? (comments.get(n.comment_id as string) ?? null) : null,
+        comment: n.comment_id ? withClient(comments.get(n.comment_id as string) ?? null, n.creative as unknown as NotificationRow["creative"]) : null,
         mention: n.discussion_id ? (mentions.get(n.discussion_id as string) ?? null) : null,
         announcement: n.announcement_id ? (announcements.get(n.announcement_id as string) ?? null) : null,
       })) as unknown as NotificationRow[];

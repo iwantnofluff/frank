@@ -85,6 +85,7 @@ test("the team's phone bar: Clients, Notifications, Activity and Search", async 
     await expect(bar.getByRole("link", { name: "Activity" })).toHaveAttribute("aria-current", "page");
     await expect(pills.getByRole("button")).toHaveText(["All", "E2E Test Client", "Other Client"]);
     const comment = page.locator(".pj-act", { hasText: "Can we make the logo bigger?" });
+    await expect(comment).toContainText(/ from E2E Test (Client|Agency) commented on /);
     await expect(comment.locator(".activity-project")).toHaveText("E2E Test Client · E2E Test Project");
     await expect(page.locator(".pj-act", { hasText: "Other Client Post" })).toBeVisible();
     await pills.getByRole("button", { name: "E2E Test Client" }).click();

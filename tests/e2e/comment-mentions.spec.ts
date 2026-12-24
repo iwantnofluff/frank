@@ -84,7 +84,7 @@ test("a mention in a post's comment reaches the bell and opens the post at that 
     const b = raj.page;
     await b.getByRole("button", { name: /Notifications/ }).click();
     const row = b.locator(".nrow", { hasText: "mentioned you on" });
-    await expect(row).toContainText("E2E Staff mentioned you on E2E Test Creative");
+    await expect(row).toContainText("E2E Staff from E2E Test Agency mentioned you on E2E Test Creative");
     await row.click();
     await b.waitForURL(`**/creatives/${frank.creativeId}`);
     await expect(b.locator(".cmt.act", { hasText: "Logo needs a final check" })).toBeVisible({ timeout: 20_000 });
@@ -151,7 +151,7 @@ test("a mention pops up for whoever's mentioned, live and on their next visit", 
     const sent = Date.now();
     await mention("First look at the logo");
     const pop = r.locator(".mentionpop");
-    await expect(pop).toContainText("E2E Staff mentioned you on E2E Test Creative", { timeout: 10_000 });
+    await expect(pop).toContainText("E2E Staff from E2E Test Agency mentioned you on E2E Test Creative", { timeout: 10_000 });
     console.log(`mention popped up after ${Date.now() - sent}ms`);
     await expect(pop.locator(".mp-quote")).toContainText("First look at the logo");
     await pop.getByRole("button", { name: "Dismiss" }).click();
@@ -166,7 +166,7 @@ test("a mention pops up for whoever's mentioned, live and on their next visit", 
     await expect(r.getByRole("heading", { name: "Preferences" })).toBeVisible({ timeout: 20_000 });
     await mention("Second thought on the copy");
     await r.reload();
-    await expect(pop).toContainText("E2E Staff mentioned you on E2E Test Creative", { timeout: 20_000 });
+    await expect(pop).toContainText("E2E Staff from E2E Test Agency mentioned you on E2E Test Creative", { timeout: 20_000 });
     await expect(pop.locator(".mp-quote")).toContainText("Second thought on the copy");
     await pop.getByRole("button", { name: "Open Post" }).click();
     await r.waitForURL(`**/creatives/${frank.creativeId}?comment=*`);

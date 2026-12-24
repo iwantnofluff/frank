@@ -500,7 +500,7 @@ export default function ProjectPage({
         />
       )}
 
-      <ProjectPanel projectId={id} projectName={project?.name ?? "Project"} view={panel} onClose={() => setPanel(null)} />
+      <ProjectPanel projectId={id} projectName={project?.name ?? "Project"} clientName={project?.clients?.name ?? null} view={panel} onClose={() => setPanel(null)} />
 
       {shareOpen && project && (
         <ShareTableModal

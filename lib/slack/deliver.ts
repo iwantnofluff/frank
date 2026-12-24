@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { viaText } from "@/lib/comment-for-client";
+import { whoText } from "@/lib/who-from";
 import { lookupUserByEmail, postMessage, SlackError } from "@/lib/slack/api";
 import { slackMessage, type SlackKind } from "@/lib/slack/message";
 import { decryptSlackToken } from "@/lib/slack/secrets";
@@ -115,14 +116,15 @@ export async function deliverSlack(
     const authorName = comment?.author_id ? (nameOf.get(comment.author_id as string) ?? "Someone") : null;
     const who =
       row.kind === "client_approval"
-        ? `${(post.approved_by_name as string | null) ?? "The client"}${clientName ? ` (${clientName})` : ""}`
+        ? whoText({ name: post.approved_by_name as string | null, from: clientName })
         : comment?.for_client
-          ? `The client, ${viaText(authorName ?? "the team", comment.client_source as string | null)}`
+          ? whoText({ name: null, from: clientName, via: viaText(authorName ?? "the team", comment.client_source as string | null) })
           : comment && !comment.author_id
-            ? `${(comment.guest_name as string | null) ?? "The client"}${clientName ? ` (${clientName})` : ""}`
-            : comment && isClientSide.has(comment.author_id as string)
-              ? `${authorName}${clientName ? ` (${clientName})` : ""}`
-              : `${authorName}${agency?.name ? ` (${agency.name})` : ""}`;
+            ? whoText({ name: comment.guest_name as string | null, from: clientName })
+            : whoText({
+                name: authorName ?? "Someone",
+                from: (comment && isClientSide.has(comment.author_id as string) ? clientName : (agency?.name as string | null)) ?? null,
+              });
     // Always a whole address: Slack refuses a button without one.
     const base = opts.originFor((agency?.subdomain as string | null) ?? null);
     // Whoever's mentioned, tagged in the post (phase155), in the order the

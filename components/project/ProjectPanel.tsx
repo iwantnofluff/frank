@@ -14,6 +14,8 @@ import {
   type TeamMember,
 } from "@/hooks/use-project-discussion";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { useActivitySide } from "@/hooks/use-activity-side";
+import { WhoFrom } from "@/components/ui/WhoFrom";
 import { activityLine, namesPost } from "@/lib/project-activity";
 import { errorMessage } from "@/lib/errors";
 import { BRAND } from "@/lib/brand";
@@ -27,11 +29,14 @@ export type ProjectPanelView = "activity" | "discussion";
 export function ProjectPanel({
   projectId,
   projectName,
+  clientName,
   view,
   onClose,
 }: {
   projectId: string;
   projectName: string;
+  // For the Activity Log's lines from the client's side.
+  clientName: string | null;
   view: ProjectPanelView | null;
   onClose: () => void;
 }) {
@@ -56,7 +61,7 @@ export function ProjectPanel({
         </button>
       </div>
       <div className="help-b">
-        {shown === "activity" ? <Activity projectId={projectId} /> : <Discussion projectId={projectId} />}
+        {shown === "activity" ? <Activity projectId={projectId} clientName={clientName} /> : <Discussion projectId={projectId} />}
       </div>
     </aside>
   );
@@ -74,7 +79,7 @@ function dayLabel(iso: string): string {
 }
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-function Activity({ projectId }: { projectId: string }) {
+function Activity({ projectId, clientName }: { projectId: string; clientName: string | null }) {
   const q = useProjectActivity(projectId, true);
   const rows = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
   if (q.isPending) return <p className="pj-empty">Frank is working…</p>;
@@ -97,7 +102,7 @@ function Activity({ projectId }: { projectId: string }) {
             <span className="sync">{d.rows.length}</span>
           </div>
           {d.rows.map((r, i) => (
-            <ActivityItem row={r} key={`${r.at}-${r.kind}-${i}`} />
+            <ActivityItem row={r} clientName={clientName} key={`${r.at}-${r.kind}-${i}`} />
           ))}
         </section>
       ))}
@@ -110,13 +115,14 @@ function Activity({ projectId }: { projectId: string }) {
   );
 }
 
-function ActivityItem({ row }: { row: ActivityRow }) {
+function ActivityItem({ row, clientName }: { row: ActivityRow; clientName: string | null }) {
   const line = activityLine(row);
+  const from = useActivitySide()(row, clientName);
   const post = namesPost(row.kind, row.creative_name) ? row.creative_name : null;
   return (
     <div className="pj-act">
       <p>
-        {line.who && <b>{line.who} </b>}
+        {line.who && <><WhoFrom name={line.who} from={from} />{" "}</>}
         {line.before}
         {post &&
           (row.creative_id ? (

@@ -8077,6 +8077,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Your own team said the same way: who, from which agency (1.168.67)
+
+Asked directly: "even non clients should follow the same structure. Aditya Agarwal from No Fluff commented on…". One wording (`lib/who-from.ts`) now covers both sides wherever Frank says who did something: mentions and announcements in Notifications, the mention pop-up, Slack messages (were "Aditya Agarwal (No Fluff)") and the client activity emails (the client's name no longer repeated after the post and under the heading). In Activity, a project's log and the phone's, comments, approvals and change requests say it. A guess: the team's own work there (moved, edited, uploaded) doesn't, since only the team does it and every line would repeat the agency's name.
+
+**Not done**: Activity doesn't know a comment was logged for the client, so it reads as from whoever logged it, at the agency. It did before too, without the agency's name; `project_activity_feed` and `my_activity_feed` would need to return it. A shared check's Slack message still says only the name.
+
+**Verified**: unit tests cover the wording and which Activity lines carry it. `comment-mentions`, `project-panel`, `phone-bar` and `slack` check it on screen and in what's sent. Looked at the bell with a mention from each side, the pop-up, a project's log at 1440px, Activity at 390px and the email. Every spec touching these passes: 46 in the first run, and six that failed there under heavy load on the computer (`header`, `notifications-purge`, `project-health`, `project-panel`) on a rerun with two workers.
+
 ## Notifications say who from which client (1.168.66)
 
 Asked directly: "Arjun Shah from Jabu Kothari commented on…". A client's comment or approval in Notifications names the person, then the client, before what they did; the client's name no longer repeats after the post. A comment the team logged for the client reads "Jabu Kothari, via Raj Rana (WhatsApp), commented on…", and one with no name kept starts with the client's. Mentions and other notices are as they were. The emails and Slack messages weren't changed: they already name the client, in their own layout.

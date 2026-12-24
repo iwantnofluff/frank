@@ -5,6 +5,7 @@ import { usePresence } from "@/hooks/use-presence";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { useDeleteNotifications, useMarkNotificationsRead, type NotificationRow } from "@/hooks/use-notifications";
 import { errorMessage } from "@/lib/errors";
+import { WhoFrom } from "@/components/ui/WhoFrom";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { avatarColour } from "@/lib/avatar-colour";
@@ -34,15 +35,6 @@ function pictureOf(n: NotificationRow): { id: string | null; logo: boolean } {
   if (photo) return { id: photo, logo: false };
   const logo = n.creative?.project?.client?.logo_asset_id ?? n.mention?.project.clientLogo ?? null;
   return { id: logo, logo: !!logo };
-}
-
-// Who on the client's side did it (direct instruction, 24 Dec 2026):
-// "Arjun Shah from Jabu Kothari". With no name, or logged by the team, the
-// client itself: "Jabu Kothari, via Raj Rana (WhatsApp),".
-function ClientWho({ name, client, via = null }: { name: string | null | undefined; client: string; via?: string | null }) {
-  if (via) return <><b>{client || "The client"}</b>, {via},</>;
-  if (!name || name === "The client") return <b>{client || "The client"}</b>;
-  return <><b>{name}</b>{client ? ` from ${client}` : ""}</>;
 }
 
 type Tab = "all" | "mentions";
@@ -168,29 +160,29 @@ export function NotificationsPanel({
           <span className="nt">
             {n.kind === "announcement" ? (
               <>
-                <b>{n.announcement?.who ?? "An Owner"}</b> announced <b>{n.announcement?.title ?? "something"}</b>
+                <WhoFrom name={n.announcement?.who ?? "An Owner"} from={n.announcement?.from ?? null} /> announced <b>{n.announcement?.title ?? "something"}</b>
                 {n.announcement?.body && <span className="nq">{n.announcement.body}</span>}
               </>
             ) : n.kind === "discussion_mention" ? (
               <>
-                <b>{n.mention?.who ?? "Someone"}</b> mentioned you in <b>{n.mention?.project.name ?? "a project"}</b>
-                {client ? ` · ${client}` : ""}
+                <WhoFrom name={n.mention?.who ?? "Someone"} from={n.mention?.from ?? null} /> mentioned you in <b>{n.mention?.project.name ?? "a project"}</b>
+                {client && n.mention?.from !== client ? ` · ${client}` : ""}
                 {n.mention?.body && <span className="nq">“{n.mention.body}”</span>}
               </>
             ) : n.kind === "comment_mention" ? (
               <>
-                <b>{n.comment?.who ?? "Someone"}</b> mentioned you on <b>{post?.name ?? "a post"}</b>
-                {client ? ` · ${client}` : ""}
+                <WhoFrom name={n.comment?.who ?? "Someone"} from={n.comment?.from ?? null} via={n.comment?.via} /> mentioned you on <b>{post?.name ?? "a post"}</b>
+                {client && n.comment?.from !== client ? ` · ${client}` : ""}
                 {n.comment?.body && <span className="nq">“{n.comment.body}”</span>}
               </>
             ) : n.kind === "client_comment" ? (
               <>
-                <ClientWho name={n.comment?.who} client={client} via={n.comment?.via} /> commented on <b>{post?.name ?? "a post"}</b>
+                <WhoFrom name={n.comment?.who ?? null} from={client || null} via={n.comment?.via} /> commented on <b>{post?.name ?? "a post"}</b>
                 {n.comment?.body && <span className="nq">“{n.comment.body}”</span>}
               </>
             ) : n.kind === "client_approval" ? (
               <>
-                <ClientWho name={post?.approved_by_name} client={client} /> approved <b>{post?.name ?? "a post"}</b>
+                <WhoFrom name={post?.approved_by_name ?? null} from={client || null} /> approved <b>{post?.name ?? "a post"}</b>
               </>
             ) : n.kind === "live_unapproved" ? (
               <>

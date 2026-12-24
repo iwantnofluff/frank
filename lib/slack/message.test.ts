@@ -6,7 +6,7 @@ import { escapeSlack, slackCheckMessage, slackMessage, type SlackEvent } from ".
 
 const event = (over: Partial<SlackEvent> = {}): SlackEvent => ({
   kind: "client_comment",
-  who: "Priya Shah (Casa Carigar)",
+  who: "Priya Shah from Casa Carigar",
   postName: "Diwali Teaser",
   projectName: "Q4 Social",
   clientName: "Casa Carigar",
@@ -20,11 +20,11 @@ const texts = (blocks: unknown[]) => JSON.stringify(blocks);
 
 test("says who did what on which post, with the words quoted and a button", () => {
   const m = slackMessage(event());
-  assert.equal((m.blocks[0] as { text: { text: string } }).text.text, "*Priya Shah (Casa Carigar)* commented on *Diwali Teaser*");
+  assert.equal((m.blocks[0] as { text: { text: string } }).text.text, "*Priya Shah from Casa Carigar* commented on *Diwali Teaser*");
   assert.equal((m.blocks[1] as { text: { text: string } }).text.text, ">Logo bigger, please");
   assert.match(texts(m.blocks), /Q4 Social · Casa Carigar/);
   assert.match(texts(m.blocks), /"url":"https:\/\/nofluff.beingfrank.app\/creatives\/p1\?comment=c1"/);
-  assert.equal(m.text, "Priya Shah (Casa Carigar) commented on Diwali Teaser: Logo bigger, please");
+  assert.equal(m.text, "Priya Shah from Casa Carigar commented on Diwali Teaser: Logo bigger, please");
 });
 
 test("each kind has its own words; an approval with nothing said has no quote", () => {
@@ -32,7 +32,7 @@ test("each kind has its own words; an approval with nothing said has no quote", 
   const approved = slackMessage(event({ kind: "client_approval", body: null }));
   assert.match(texts(approved.blocks), /approved \*Diwali Teaser\*/);
   assert.equal(approved.blocks.length, 3);
-  assert.equal(approved.text, "Priya Shah (Casa Carigar) approved Diwali Teaser");
+  assert.equal(approved.text, "Priya Shah from Casa Carigar approved Diwali Teaser");
 });
 
 test("a Private comment says so", () => {

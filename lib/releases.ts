@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.67",
+    date: "2026-12-24",
+    title: "Your team named the same way as clients",
+    changes: [
+      "Mentions and announcements say who and where they're from, your own team included, such as Raj Rana from your agency's name.",
+      "Slack messages and client activity emails use the same wording.",
+      "In Activity, comments, approvals and change requests say whether they're from your agency or the client.",
+    ],
+  },
+  {
     version: "1.168.66",
     date: "2026-12-24",
     title: "Notifications say who from which client",

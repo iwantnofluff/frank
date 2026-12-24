@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { WhoFrom } from "@/components/ui/WhoFrom";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useMarkNotificationsRead, useNotifications, type NotificationRow } from "@/hooks/use-notifications";
@@ -102,7 +103,7 @@ function MentionStack({ focusIds }: { focusIds: string[] | null }) {
   if (!n) return null;
   const many = waiting.length > 1;
   const href = hrefOf(n)!;
-  const who = n.kind === "comment_mention" ? n.comment!.who : n.mention!.who;
+  const who = n.kind === "comment_mention" ? { name: n.comment!.who, from: n.comment!.from, via: n.comment!.via } : { name: n.mention!.who, from: n.mention!.from };
   const where = n.kind === "comment_mention" ? n.creative!.name : `${n.mention!.project.name}'s Discussion`;
   const body = n.kind === "comment_mention" ? n.comment!.body : n.mention!.body;
 
@@ -136,7 +137,7 @@ function MentionStack({ focusIds }: { focusIds: string[] | null }) {
         </div>
       )}
       <div className="mp-text">
-        <b>{who}</b> mentioned you on <b>{where}</b>
+        <WhoFrom {...who} /> mentioned you on <b>{where}</b>
         <span className="mp-quote">{body}</span>
       </div>
       <div className="mp-acts">

@@ -190,7 +190,7 @@ test("the client's activity and the team's comments post to the project's channe
   await post("Colours look off on mobile", false);
   await expect.poll(() => onChannel(channel).length, { timeout: 15_000 }).toBe(1);
   const first = onChannel(channel)[0];
-  expect(headline(first)).toBe("*E2E Staff (E2E Test Agency)* commented on *E2E Test Creative*");
+  expect(headline(first)).toBe("*E2E Staff from E2E Test Agency* commented on *E2E Test Creative*");
   expect(first.blocks[1].text!.text).toBe(">Colours look off on mobile");
   expect(first.auth).toBe("Bearer xoxb-e2e-2");
   // Each update its own message in the channel, not a thread's reply.
@@ -216,20 +216,20 @@ test("the client's activity and the team's comments post to the project's channe
   expect((await db.rpc("submit_shared_comment", { ...who, p_body: "Love the headline" })).data).toMatchObject({ status: "ok" });
   await sendNow(frank.creativeId);
   await expect.poll(() => onChannel(channel).length, { timeout: 15_000 }).toBe(3);
-  expect(headline(onChannel(channel)[2])).toBe("*Priya Client (E2E Test Client)* commented on *E2E Test Creative*");
+  expect(headline(onChannel(channel)[2])).toBe("*Priya Client from E2E Test Client* commented on *E2E Test Creative*");
   expect(JSON.stringify(onChannel(channel)[2].blocks)).toContain("E2E Test Project · E2E Test Client");
 
   expect((await db.rpc("submit_shared_request_changes", { ...who, p_body: "Swap the photo" })).data).toMatchObject({ status: "ok" });
   await sendNow(frank.creativeId);
   await expect.poll(() => onChannel(channel).length, { timeout: 15_000 }).toBe(4);
-  expect(headline(onChannel(channel)[3])).toBe("*Priya Client (E2E Test Client)* asked for changes on *E2E Test Creative*");
+  expect(headline(onChannel(channel)[3])).toBe("*Priya Client from E2E Test Client* asked for changes on *E2E Test Creative*");
   expect(onChannel(channel)[3].blocks[1].text!.text).toBe(">Swap the photo");
 
   await admin.from("creatives").update({ exception: null }).eq("id", frank.creativeId);
   expect((await db.rpc("submit_shared_approval", who)).data).toMatchObject({ status: "ok" });
   await sendNow(frank.creativeId);
   await expect.poll(() => onChannel(channel).length, { timeout: 15_000 }).toBe(5);
-  expect(headline(onChannel(channel)[4])).toBe("*Priya Client (E2E Test Client)* approved *E2E Test Creative*");
+  expect(headline(onChannel(channel)[4])).toBe("*Priya Client from E2E Test Client* approved *E2E Test Creative*");
 
   // Sent once: asking again sends nothing more.
   await sendNow(frank.creativeId);

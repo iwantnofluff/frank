@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { activityLine, namesPost } from "./project-activity.ts";
+import { activityLine, namesPost, saysSide } from "./project-activity.ts";
 
 const row = (kind: string, detail: Record<string, unknown> = {}, by_name: string | null = "Raj", creative_name: string | null = "Diwali Reel") => ({
   kind,
@@ -38,4 +38,13 @@ test("project changes don't name a post, and an unknown kind still reads", () =>
 test("a change nobody signed in made still reads as a sentence", () => {
   assert.deepEqual(activityLine(row("person_added", { person: "Asha" }, null, null)), { who: "Someone", before: "gave Asha access" });
   assert.equal(activityLine(row("stage", { from: 3, to: 4 }, null)).who, "Someone");
+});
+
+test("comments and decisions say whose side they're from; the team's own work doesn't", () => {
+  assert.equal(saysSide(row("comment", { text: "Hi" })), true);
+  assert.equal(saysSide(row("stage", { from: 4, to: 5 })), true);
+  assert.equal(saysSide(row("stage", { from: 4, to: 4, exception: "changes_requested" })), true);
+  assert.equal(saysSide(row("stage", { from: 3, to: 4 })), false);
+  assert.equal(saysSide(row("post_edited")), false);
+  assert.equal(saysSide(row("comment", { text: "Hi" }, null)), false);
 });

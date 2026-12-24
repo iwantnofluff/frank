@@ -80,7 +80,7 @@ test("the Activity Log shows what happened, by whom, from the record and the new
   await expect(panel.locator(".pj-act", { hasText: "edited" })).toContainText("E2E Staff edited E2E Test Creative: Concept");
   await expect(panel.locator(".pj-act", { hasText: "renamed" })).toContainText("E2E Staff renamed the project from “E2E Test Project” to “Renamed Project”");
   // And what was already recorded.
-  await expect(panel.locator(".pj-act", { hasText: "internal comment" })).toContainText("E2E Staff left an internal comment on E2E Test Creative: “Can we try a warmer photo?”");
+  await expect(panel.locator(".pj-act", { hasText: "internal comment" })).toContainText("E2E Staff from E2E Test Agency left an internal comment on E2E Test Creative: “Can we try a warmer photo?”");
   await expect(panel.locator(".pj-act", { hasText: "added" }).first()).toContainText("E2E Test Creative");
   await expect(panel.locator(".pj-daycard .panel-h b").first()).toHaveText("Today");
   await expect(panel.locator(".pj-title")).toHaveText("Renamed Project Activity Log");

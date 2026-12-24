@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { viaText } from "@/lib/comment-for-client";
+import { whoText } from "@/lib/who-from";
 import { agencyOrigin } from "@/lib/admin/agency-origin";
 import { sendEmail } from "@/lib/email/send-email";
 import { clientActivityEmail } from "@/lib/email/client-activity-email";
@@ -67,11 +68,11 @@ export async function POST(request: Request) {
     const to = emailOf.get(n.user_id as string);
     if (!to) continue;
     const c = n.comment_id ? commentOf.get(n.comment_id as string) : null;
-    const who = c
-      ? c.for_client
-        ? `The client, ${viaText(nameOf.get(c.author_id as string) ?? "the team", c.client_source as string | null)}`
-        : ((c.guest_name as string | null) ?? nameOf.get(c.author_id as string) ?? "The client")
-      : ((post?.approved_by_name as string | null) ?? "The client");
+    const who = whoText({
+      name: c ? ((c.guest_name as string | null) ?? nameOf.get(c.author_id as string) ?? null) : (post?.approved_by_name as string | null),
+      from: project?.client?.name ?? null,
+      via: c?.for_client ? viaText(nameOf.get(c.author_id as string) ?? "the team", c.client_source as string | null) : null,
+    });
     try {
       await sendEmail({
         to,

@@ -79,6 +79,17 @@ export function activityLine(row: ActivityInput): ActivityLine {
   }
 }
 
+// Whether a line says which side whoever did it is from (direct
+// instruction, 24 Dec 2026): what's said on a post, and what's decided about
+// it, where both sides do it. The rest is only ever the team's.
+export function saysSide(row: ActivityInput): boolean {
+  if (!row.by_name) return false;
+  if (row.kind === "comment") return true;
+  if (row.kind !== "stage") return false;
+  const d = row.detail ?? {};
+  return d.exception === "changes_requested" || d.exception === "rejected" || Number(d.to) === STAGE.approved;
+}
+
 // Whether a line is about a post (and so names it).
 export function namesPost(kind: string, creativeName: string | null): boolean {
   if (!creativeName) return false;

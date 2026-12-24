@@ -6,7 +6,7 @@ export type SlackKind = "client_comment" | "changes_requested" | "client_approva
 
 export interface SlackEvent {
   kind: SlackKind;
-  // "Priya Shah (Casa Carigar)", "The client, via Raj Rana (WhatsApp)".
+  // "Priya Shah from Casa Carigar", "Casa Carigar, via Raj Rana (WhatsApp)," (lib/who-from.ts).
   who: string;
   postName: string;
   projectName: string;
