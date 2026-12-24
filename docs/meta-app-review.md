@@ -29,10 +29,10 @@ Standard Access, which Frank has now, covers only accounts added as testers in M
 ## Instructions for the reviewer
 
 > 1. Go to https://frankreview.beingfrank.app and sign in with the credentials above.
-> 2. Open Settings → Connections → Instagram. "Demo Client" is listed as not connected.
+> 2. Click the account initials at the top right → Workspace Settings → Connections → Instagram. "Demo Client" is listed as not connected.
 > 3. Click Connect Instagram and sign in with an Instagram professional (Business or Creator) test account. Frank asks only for basic profile and media access.
 > 4. Back in Frank, Demo Client shows the account's username and followers.
-> 5. Open Clients → Demo Client → Autumn Launch → Autumn Collection, then the Feed view. The planned post, marked Planned, sits above the account's real posts, read with `instagram_business_basic`.
+> 5. Open Clients → Demo Client → Autumn Launch → Autumn Collection, then the Feed view. The planned post, marked with its status, sits above the account's real posts, read with `instagram_business_basic`.
 > 6. To remove it, click Disconnect on the Connections page; the account and its token are deleted.
 
 ## Rejected, December 2026: the screencast
@@ -43,7 +43,8 @@ Meta allowed the use case and rejected only the recording: "the submitted screen
 
 **Set up:**
 - An Instagram Business or Creator account with several posts, that can be signed in to on camera: a tester account, as Frank has Standard Access until this is approved. Have its password and any login code ready, and no client's private account.
-- On that account, remove Frank first if it has been connected before (Instagram's settings, under apps and websites), or Instagram can skip the permission screen. Then check Demo Client says Not connected in Frank.
+- If the account has been connected to Frank before, see in the trial run whether Instagram still shows its permission screen. Only if it doesn't, remove Frank in Instagram's settings, under apps and websites. **That disconnects the account in every Frank workspace** and deletes the live dates Frank found from it, so never do it on a client's account.
+- Demo Client says Not connected. Autumn Collection is at Client Review, with a Planned Date ahead.
 - A new private browser window, so both Frank and Instagram start signed out. Browser and Instagram in English.
 - Window full screen, 1440 wide or less, recorded at 1080p or better. Large mouse pointer, and the mouse rather than the keyboard. No sound: reviewers don't listen.
 - **Do a full trial run first.** Signing in to Instagram partway through once made it refuse the connection (docs/parity-gaps.md). If it does, sign in at instagram.com on camera first, then Connect Instagram.
@@ -56,7 +57,7 @@ Meta allowed the use case and rejected only the recording: "the submitted screen
 5. Instagram's permission screen: hold for five seconds, then Allow. "The user grants instagram_business_basic: profile and posts, read only."
 6. Back in Frank, connected: "Read with instagram_business_basic: username and follower count."
 7. Clients → Demo Client → Autumn Launch → Autumn Collection. "A planned post, not yet on Instagram."
-8. **Feed**: "The profile picture, name, counts and recent posts are read with instagram_business_basic. The post marked Planned is Frank's own." Scroll the grid, and open a real post.
+8. **Feed**: "The profile picture, name, counts and recent posts are read with instagram_business_basic. The first tile, marked Client Review, is the agency's planned post, held in Frank." Open one of the real posts.
 9. "The client sees how the planned post will look on their profile, then approves it." Show Approve.
 10. Connections → **Disconnect**: "Disconnecting deletes the account and its token from Frank."
 
