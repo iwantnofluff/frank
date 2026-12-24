@@ -11131,7 +11131,6 @@ button.avatar {
    whole, on white whatever the logo's own background. */
 .pavatar.clogo {
   background: #fff !important;
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 .pavatar.clogo img {
   object-fit: contain;
@@ -11214,11 +11213,14 @@ button.avatar {
 /* Every client logo with a 1px line at 25% black (direct instruction, first 30%), so
    a white logo still has an edge. Drawn over the picture's edge, so no
    logo changes size; inside the white gap where a platform's ring has one
-   (.ig-av, .fp-av, .pp-av). */
-.logo:has(> img) {
+   (.ig-av, .fp-av, .pp-av). On comments and notifications too (direct
+   instruction, 24 Dec 2026). */
+.logo:has(> img),
+.pavatar.clogo {
   position: relative;
 }
-.logo:has(> img)::after {
+.logo:has(> img)::after,
+.pavatar.clogo::after {
   content: "";
   position: absolute;
   inset: 0;

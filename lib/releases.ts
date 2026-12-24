@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.65",
+    date: "2026-12-24",
+    title: "A border around client logos on comments",
+    changes: ["Client logos on comments and notifications have the same thin border as everywhere else, so a white logo still has an edge."],
+  },
+  {
     version: "1.168.64",
     date: "2026-12-24",
     title: "Client logos on client comments",

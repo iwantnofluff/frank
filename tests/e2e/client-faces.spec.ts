@@ -94,6 +94,8 @@ test("a client's comments and approval carry their logo, or the person's own pho
   await expect(comment.locator(".pavatar.clogo img")).toHaveCount(2, { timeout: 15_000 });
   await width(comment.locator(".pavatar.clogo img").first()).toBe(300);
   await expect(comment.locator(".pavatar.clogo img").first()).toHaveCSS("object-fit", "contain");
+  // Edged as every client logo is: a line over the picture.
+  expect(await comment.locator(".pavatar.clogo").first().evaluate((el) => getComputedStyle(el, "::after").boxShadow)).toBe("rgba(0, 0, 0, 0.25) 0px 0px 0px 1px inset");
   await expect(team.locator(".pavatar img")).toHaveCount(0);
   await page.getByRole("button", { name: "Notifications" }).click();
   await expect(panel.locator(".nrow", { hasText: "commented on" }).first()).toBeVisible({ timeout: 20_000 });
