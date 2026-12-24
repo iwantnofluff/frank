@@ -11127,6 +11127,15 @@ button.avatar {
   object-fit: cover;
   display: block;
 }
+/* A client's logo in place of a photo (direct instruction, 24 Dec 2026):
+   whole, on white whatever the logo's own background. */
+.pavatar.clogo {
+  background: #fff !important;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pavatar.clogo img {
+  object-fit: contain;
+}
 /* The accept page's bio — same look as its inputs. */
 .authfield textarea {
   border: 1px solid var(--line-2);

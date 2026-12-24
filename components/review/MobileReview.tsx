@@ -290,7 +290,7 @@ export function MobileReview({
                 style={pickComment(c, controller) ? { cursor: "pointer" } : undefined}
               >
                 <div className="ch">
-                  <LinkCommentHead comment={c} avatarClass="av" clientName={clientName} agencyName={agencyName} />
+                  <LinkCommentHead comment={c} avatarClass="av" clientName={clientName} agencyName={agencyName} clientLogoUrl={clientLogoUrl} />
                 </div>
                 <MomentBadge comment={c} controller={controller} />
                 <SharedCommentText comment={c} controller={controller} />

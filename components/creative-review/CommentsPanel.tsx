@@ -24,6 +24,7 @@ import { formatWhen, initialsOf } from "@/lib/comment-display";
 import { useProjectTeam, type TeamMember } from "@/hooks/use-project-discussion";
 import { MentionPicker, useMentions } from "@/components/ui/mentions";
 import { avatarColour } from "@/lib/avatar-colour";
+import { useClientDetail } from "@/hooks/use-client";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { useCreative } from "@/hooks/use-creative";
@@ -474,8 +475,17 @@ function FromName({ name }: { name: string | null }) {
 function shownAs(c: CommentRow, fromName: (c: CommentRow) => string | null) {
   const author = c.author?.name ?? c.guest_name ?? "Someone";
   return c.for_client
-    ? { name: fromName(c) ?? "The client", after: <span className="cmt-from"> {viaText(author, c.client_source)}</span>, photo: false }
-    : { name: author, after: <FromName name={fromName(c)} />, photo: !!c.author?.avatar_asset_id };
+    ? { name: fromName(c) ?? "The client", after: <span className="cmt-from"> {viaText(author, c.client_source)}</span> }
+    : { name: author, after: <FromName name={fromName(c)} /> };
+}
+
+// A comment's picture: its author's own photo; the client's logo for one
+// from the client's side without a photo (direct instruction, 24 Dec 2026);
+// else none, and initials.
+function faceOf(c: CommentRow, clientLogoId: string | null): { id: string | null; logo: boolean } {
+  const own = c.for_client ? null : (c.author?.avatar_asset_id ?? null);
+  if (own) return { id: own, logo: false };
+  return c.from === "client" && clientLogoId ? { id: clientLogoId, logo: true } : { id: null, logo: false };
 }
 
 function CommentCard({
@@ -494,6 +504,7 @@ function CommentCard({
   onDelete,
   canDelete,
   photos,
+  clientLogoId,
   fromName,
   versionTag = null,
   clientName,
@@ -532,6 +543,7 @@ function CommentCard({
   onDelete: (comment: CommentRow, replyCount: number) => void;
   canDelete: (comment: CommentRow) => boolean;
   photos: Record<string, string> | undefined;
+  clientLogoId: string | null;
   // The agency's or the client's name, for after a comment's author.
   fromName: (c: CommentRow) => string | null;
   // Made on an earlier version: which (direct instruction), after the pill.
@@ -551,6 +563,7 @@ function CommentCard({
   const [editingId, setEditingId] = useState<string | null>(null);
   const who = shownAs(thread, fromName);
   const authorName = who.name;
+  const face = faceOf(thread, clientLogoId);
   // comments_update_own (supabase/seed.sql) allows author_id = auth.uid()
   // or is_agency_staff — authorship, not role. A client resolving/
   // reopening a thread they started themselves succeeds at the database
@@ -583,8 +596,9 @@ function CommentCard({
             className="who"
             style={{ background: avatarColour(authorName) }}
             initials={initialsOf(authorName)}
-            photoUrl={who.photo && thread.author?.avatar_asset_id ? photos?.[thread.author.avatar_asset_id] : null}
-            hasPhoto={who.photo}
+            photoUrl={face.id ? photos?.[face.id] : null}
+            hasPhoto={!!face.id}
+            logo={face.logo}
           />
           <b>
             {authorName}
@@ -681,6 +695,7 @@ function CommentCard({
           {replies.slice(hiddenReplies).map((r) => {
             const replyWho = shownAs(r, fromName);
             const replyAuthor = replyWho.name;
+            const replyFace = faceOf(r, clientLogoId);
             return (
               <div className="reply" key={r.id}>
                 {/* Laid out as a comment (direct instruction, 16 Dec 2026):
@@ -691,8 +706,9 @@ function CommentCard({
                     className="who"
                     style={{ background: avatarColour(replyAuthor) }}
                     initials={initialsOf(replyAuthor)}
-                    photoUrl={replyWho.photo && r.author?.avatar_asset_id ? photos?.[r.author.avatar_asset_id] : null}
-                    hasPhoto={replyWho.photo}
+                    photoUrl={replyFace.id ? photos?.[replyFace.id] : null}
+                    hasPhoto={!!replyFace.id}
+                    logo={replyFace.logo}
                   />
                   <b>
                     {replyAuthor}
@@ -900,7 +916,9 @@ export function CommentsPanel({
   const react = useToggleCommentReaction(creativeId, currentUser?.id, myProfile?.name ?? "You");
   const { data: membership } = useMyMembership(creative?.agency_id);
   const { data: comments, isLoading, isError } = useComments(creativeId);
-  const { data: photos } = useAvatarUrls((comments ?? []).map((c) => c.author?.avatar_asset_id));
+  const { data: clientRow } = useClientDetail(creative?.projects?.client_id ?? "");
+  const clientLogoId = clientRow?.logo_asset_id ?? null;
+  const { data: photos } = useAvatarUrls([...(comments ?? []).map((c) => c.author?.avatar_asset_id), clientLogoId]);
   const createComment = useCreateComment(creativeId);
   const toggleResolved = useToggleCommentResolved(creativeId);
   const editComment = useEditComment(creativeId);
@@ -1060,6 +1078,7 @@ export function CommentsPanel({
             onReact={(commentId, kind) => react.mutate({ commentId, kind })}
             isHighlighted={highlightedCommentId === thread.id}
             photos={photos}
+            clientLogoId={clientLogoId}
             fromName={fromName}
             versionTag={versionTagOf(thread)}
             selectable={!!versionTagOf(thread)?.old || elsewhere(thread)}

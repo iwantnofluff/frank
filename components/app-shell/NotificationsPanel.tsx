@@ -5,6 +5,8 @@ import { usePresence } from "@/hooks/use-presence";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { useDeleteNotifications, useMarkNotificationsRead, type NotificationRow } from "@/hooks/use-notifications";
 import { errorMessage } from "@/lib/errors";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
+import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { avatarColour } from "@/lib/avatar-colour";
 import { initials } from "@/lib/initials";
 
@@ -22,6 +24,16 @@ function ago(iso: string): string {
 // Which client a notification is about, for the computer's filter.
 function clientOf(n: NotificationRow): string {
   return n.creative?.project?.client?.name ?? n.mention?.project.client ?? "";
+}
+
+// Its picture (direct instruction, 24 Dec 2026): the photo of the client's
+// person who commented or approved, else the client's logo, else none and
+// the client's initials.
+function pictureOf(n: NotificationRow): { id: string | null; logo: boolean } {
+  const photo = n.kind === "client_comment" ? n.comment?.photo : n.kind === "client_approval" ? n.approver_photo : null;
+  if (photo) return { id: photo, logo: false };
+  const logo = n.creative?.project?.client?.logo_asset_id ?? n.mention?.project.clientLogo ?? null;
+  return { id: logo, logo: !!logo };
 }
 
 type Tab = "all" | "mentions";
@@ -56,6 +68,7 @@ export function NotificationsPanel({
   // What's New, in your picture's menu (AccountMenu).
 }) {
   const pop = usePresence(open);
+  const { data: pictures } = useAvatarUrls(items.map((n) => pictureOf(n).id));
   const panel = useRef<HTMLDivElement>(null);
   const markRead = useMarkNotificationsRead();
   const remove = useDeleteNotifications();
@@ -123,6 +136,7 @@ export function NotificationsPanel({
   const row = (n: NotificationRow) => {
     const post = n.creative;
     const client = post?.project?.client?.name ?? n.mention?.project.client ?? "";
+    const picture = pictureOf(n);
     const button = (
       <button
         key={n.id}
@@ -133,9 +147,14 @@ export function NotificationsPanel({
           onOpenItem(n);
         }}
       >
-        <span className="ni" style={{ background: avatarColour(client || "Frank") }}>
-          {initials(client, "F")}
-        </span>
+        <PersonAvatar
+          className="ni"
+          style={{ background: avatarColour(client || "Frank") }}
+          initials={initials(client, "F")}
+          photoUrl={picture.id ? pictures?.[picture.id] : null}
+          hasPhoto={!!picture.id}
+          logo={picture.logo}
+        />
         <span>
           <span className="nt">
             {n.kind === "announcement" ? (

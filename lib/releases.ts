@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.64",
+    date: "2026-12-24",
+    title: "Client logos on client comments",
+    changes: [
+      "A client's comments show the client's logo, unless the person has added their own photo. Notifications of their comments and approvals do the same.",
+      "Other notifications about a client's work show the client's logo in place of its initials.",
+      "Fixed: a project's Health no longer shows through the Notifications panel.",
+    ],
+  },
+  {
     version: "1.168.63",
     date: "2026-12-23",
     title: "Pinterest and Story formats",

@@ -301,7 +301,7 @@ export function DesktopReview({
                     style={pickComment(c, controller) ? { cursor: "pointer" } : undefined}
                   >
                     <div className="cmt-h">
-                      <LinkCommentHead comment={c} avatarClass="who" clientName={clientName} agencyName={agencyName} />
+                      <LinkCommentHead comment={c} avatarClass="who" clientName={clientName} agencyName={agencyName} clientLogoUrl={clientLogoUrl} />
                     </div>
                     <MomentBadge comment={c} controller={controller} />
                     <SharedCommentText comment={c} controller={controller} />
