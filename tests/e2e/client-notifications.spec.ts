@@ -38,8 +38,8 @@ test("a client's comment and approval reach the team's bell, and are emailed", a
   await page.goto(APP_URL + "/dashboard");
   await page.getByRole("button", { name: "Notifications" }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
-  await expect(panel).toContainText("Priya Client commented on", { timeout: 20_000 });
-  await expect(panel).toContainText("approved");
+  await expect(panel).toContainText("Priya Client from E2E Test Client commented on", { timeout: 20_000 });
+  await expect(panel).toContainText("Priya Client from E2E Test Client approved");
   await panel.locator(".nrow", { hasText: "commented on" }).click();
   await page.waitForURL("**/creatives/" + frank.creativeId, { timeout: 15_000 });
 });

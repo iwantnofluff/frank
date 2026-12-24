@@ -36,6 +36,15 @@ function pictureOf(n: NotificationRow): { id: string | null; logo: boolean } {
   return { id: logo, logo: !!logo };
 }
 
+// Who on the client's side did it (direct instruction, 24 Dec 2026):
+// "Arjun Shah from Jabu Kothari". With no name, or logged by the team, the
+// client itself: "Jabu Kothari, via Raj Rana (WhatsApp),".
+function ClientWho({ name, client, via = null }: { name: string | null | undefined; client: string; via?: string | null }) {
+  if (via) return <><b>{client || "The client"}</b>, {via},</>;
+  if (!name || name === "The client") return <b>{client || "The client"}</b>;
+  return <><b>{name}</b>{client ? ` from ${client}` : ""}</>;
+}
+
 type Tab = "all" | "mentions";
 
 // Someone @mentioning you, in a post's comment or a project's Discussion.
@@ -176,14 +185,12 @@ export function NotificationsPanel({
               </>
             ) : n.kind === "client_comment" ? (
               <>
-                <b>{n.comment?.who ?? "The client"}</b> commented on <b>{post?.name ?? "a post"}</b>
-                {client ? ` · ${client}` : ""}
+                <ClientWho name={n.comment?.who} client={client} via={n.comment?.via} /> commented on <b>{post?.name ?? "a post"}</b>
                 {n.comment?.body && <span className="nq">“{n.comment.body}”</span>}
               </>
             ) : n.kind === "client_approval" ? (
               <>
-                <b>{post?.approved_by_name ?? "The client"}</b> approved <b>{post?.name ?? "a post"}</b>
-                {client ? ` · ${client}` : ""}
+                <ClientWho name={post?.approved_by_name} client={client} /> approved <b>{post?.name ?? "a post"}</b>
               </>
             ) : n.kind === "live_unapproved" ? (
               <>

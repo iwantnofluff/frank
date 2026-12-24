@@ -115,6 +115,22 @@ test("a client's comments and approval carry their logo, or the person's own pho
     await admin.from("users").update({ avatar_asset_id: null }).eq("id", clientId);
   }
 
+  // Logged by the team for the client: the client's, via whoever logged it.
+  // (Seeded: the person who logs one isn't told of it themselves.)
+  const { data: logged, error: logErr } = await admin
+    .from("comments")
+    .insert({ creative_id: frank.creativeId, author_id: staffId, body: "Said by phone", visibility: "public", for_client: true, client_source: "whatsapp" })
+    .select("id")
+    .single();
+  expect(logErr).toBeNull();
+  const { error: noteErr } = await admin
+    .from("notifications")
+    .insert({ agency_id: frank.agencyId, user_id: staffId, kind: "client_comment", creative_id: frank.creativeId, comment_id: logged!.id, in_app: true, email_due: false });
+  expect(noteErr).toBeNull();
+  await open();
+  await page.getByRole("button", { name: "Notifications" }).click();
+  await expect(panel.locator(".nrow", { hasText: "Said by phone" })).toContainText("E2E Test Client, via E2E Staff (WhatsApp), commented on E2E Test Creative", { timeout: 20_000 });
+
   // A review link has the logo too, for someone not signed in.
   const guest = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const g = await guest.newPage();

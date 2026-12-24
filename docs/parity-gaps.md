@@ -8077,6 +8077,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Notifications say who from which client (1.168.66)
+
+Asked directly: "Arjun Shah from Jabu Kothari commented on…". A client's comment or approval in Notifications names the person, then the client, before what they did; the client's name no longer repeats after the post. A comment the team logged for the client reads "Jabu Kothari, via Raj Rana (WhatsApp), commented on…", and one with no name kept starts with the client's. Mentions and other notices are as they were. The emails and Slack messages weren't changed: they already name the client, in their own layout.
+
+**Verified**: `client-notifications` checks the wording for a comment and an approval, and `client-faces` for a comment logged for the client. Looked at all three at 1440px and 390px. Those two and every other spec touching the bell or notifications pass (34 tests).
+
 ## Client logos edged in comments and notifications (1.168.65)
 
 Asked directly: the logo on client comments and notifications has the same border as on the client screens. It now shares their rule, a 1px line at 25% black drawn over the picture. The first version's line was paler and sat under the picture, so a logo with its own background hid it. No Help change: Help doesn't describe the border.

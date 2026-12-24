@@ -24,7 +24,7 @@ export interface NotificationRow {
   announcement: { id: string; title: string; body: string; who: string; audience: "team" | "everyone"; created_at: string } | null;
   // For a comment, or a mention in one: who, their photo if they have one
   // (none when logged for the client), and what they said.
-  comment: { id: string; body: string; who: string; photo: string | null } | null;
+  comment: { id: string; body: string; who: string; via: string | null; photo: string | null } | null;
   // For a mention: who, what they wrote, and the project.
   mention: { who: string; body: string; project: { id: string; name: string; client: string | null; clientId: string | null; clientLogo: string | null } } | null;
   created_at: string;
@@ -86,6 +86,7 @@ export function useNotifications(enabled = true) {
             body: r.body as string,
             photo: r.for_client ? null : (photos.get(r.author_id as string) ?? null),
             // Logged for the client (phase149): the client's, via its author.
+            via: r.for_client ? viaText(names.get(r.author_id as string) ?? "the team", r.client_source as string | null) : null,
             who: r.for_client
               ? `The client, ${viaText(names.get(r.author_id as string) ?? "the team", r.client_source as string | null)}`
               : ((r.guest_name as string | null) ?? names.get(r.author_id as string) ?? "The client"),

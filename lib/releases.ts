@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.66",
+    date: "2026-12-24",
+    title: "Notifications say who from which client",
+    changes: [
+      "A client's comment or approval in Notifications now names the person and their client, such as Maya Fernandes from Lumen Skin commented on a post.",
+      "A comment your team logged for a client starts with the client's name, then who logged it.",
+    ],
+  },
+  {
     version: "1.168.65",
     date: "2026-12-24",
     title: "A border around client logos on comments",
