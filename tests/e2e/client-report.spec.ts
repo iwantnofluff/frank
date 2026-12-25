@@ -141,3 +141,26 @@ test("the Report fits a phone", async ({ page, frank }) => {
     await page.screenshot({ path: `${process.env.SHOT_DIR}/project-phone.png` });
   }
 });
+
+// Direct instruction, 25 Dec 2026.
+test("the Report keeps its project selected on the left, and closes to it", async ({ page, frank }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/report`);
+  const close = page.getByRole("link", { name: "Close Report" });
+  await expect(close).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "E2E Test Project Planner" })).toHaveAttribute("aria-current", "true");
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/report-close.png` });
+  // Where Settings has its own.
+  await page.goto(`${APP_URL}/clients/${frank.clientId}/settings`);
+  const settingsClose = page.getByRole("button", { name: "Close Client Settings" });
+  await expect(settingsClose).toBeVisible();
+  // Once the page has finished sliding in.
+  await page.waitForTimeout(600);
+  const box = await settingsClose.boundingBox();
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/report`);
+  await expect.poll(() => close.boundingBox()).toEqual(box);
+  await close.click();
+  await expect(page).toHaveURL(new RegExp(`/projects/${frank.projectId}$`));
+});

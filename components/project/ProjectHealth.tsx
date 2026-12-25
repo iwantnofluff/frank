@@ -2,10 +2,16 @@
 
 import { itemWord } from "@/lib/item-word";
 import { useMemo, type ReactNode } from "react";
-import { useAnalytics } from "@/hooks/use-analytics";
+import { useMonthHealth } from "@/hooks/use-month-health";
 import { projectHealth, type HealthPart } from "@/lib/project-health";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+const PULSE = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 12h4l3-7 4 14 3-7h4" />
+  </svg>
+);
 
 const show = (p: HealthPart, n: number | null) =>
   n === null ? "—" : p.kind === "share" ? `${Math.round(n * 100)}%` : n < 1 ? n.toFixed(2) : n.toFixed(1);
@@ -23,6 +29,7 @@ export function ProjectHealth({
   month,
   inList = false,
   empty = null,
+  expected = false,
   delivery = "scheduled",
 }: {
   projectId: string;
@@ -30,11 +37,14 @@ export function ProjectHealth({
   month: Date;
   inList?: boolean;
   empty?: ReactNode;
+  // The project is known to have posts planned that month: the pill's place
+  // is held while the score loads, so nothing beside it moves.
+  expected?: boolean;
   // What its pieces are called: posts, or a Project's assets.
   delivery?: "scheduled" | "continuous";
 }) {
   const word = itemWord(delivery);
-  const { data, dataUpdatedAt } = useAnalytics(true);
+  const { data, dataUpdatedAt, isPending } = useMonthHealth(month);
   const health = useMemo(() => {
     if (!data) return null;
     const start = new Date(month.getFullYear(), month.getMonth(), 1);
@@ -52,14 +62,23 @@ export function ProjectHealth({
     );
   }, [data, dataUpdatedAt, projectId, month]);
 
-  if (!health || health.planned === 0) return <>{empty}</>;
   const monthName = `${MONTHS[month.getMonth()]} ${month.getFullYear()}`;
+  if (isPending && expected) {
+    return (
+      <div className="health" aria-label={`Health for ${monthName}, loading`}>
+        <span className="health-pill">
+          {PULSE}
+          {/* As wide as a score. */}
+          Health <span className="health-wait" aria-hidden="true" />
+        </span>
+      </div>
+    );
+  }
+  if (!health || health.planned === 0) return <>{empty}</>;
   return (
     <div className="health" tabIndex={0} aria-label={`Health for ${monthName}: ${health.score ?? "not yet measured"}`}>
       <span className={`health-pill${health.tone ? ` ${health.tone}` : ""}`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 12h4l3-7 4 14 3-7h4" />
-        </svg>
+        {PULSE}
         {inList ? health.score ?? "—" : `Health ${health.score ?? "—"}`}
       </span>
       <div className="health-card" role="tooltip">

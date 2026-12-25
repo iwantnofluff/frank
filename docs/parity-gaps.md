@@ -8077,6 +8077,16 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The project page loads steadily, and the Report closes (1.171.1)
+
+Reported directly: as a project loaded, an Active dropdown flashed in its header then went, and the Health pill came in late. Asked for directly: the Report keeps its project selected on the left, and has an X at the top right as Settings has.
+
+The dropdown belongs in the header only where a Project has no table to hold it; it was also drawn while the posts were loading. It now waits until they have loaded. The Health pill was late for two reasons: it started only once the table was drawn, and it read the whole workspace's history (posts, stage moves, versions and comments, 1,000 rows at a time) to score one month. It now reads only the posts planned in that month, in one request (`lib/month-health.ts`), started with the page, then the months either side, so moving to one has its score ready. While it loads, a project with posts planned that month holds the pill's place without a number, so nothing beside it moves. Analytics still reads everything, as it needs to. A post timed for exactly midnight on the 1st was counted in the month before; times are now compared as times.
+
+The Report's X goes back to its project, in the same place as Settings' X, and stays in view as the page scrolls (on a phone, it sits beside the title and scrolls away). The Concept Generator, also opened from a project, doesn't select its project on the left: not asked for, left as it was.
+
+**Verified**: timed frame by frame on the development copy before and after: the dropdown showed for 65 to 270ms on each of four loads and now never does; the pill came 0.8 to 1.2 seconds after the table and now comes with it, its score 0.3 to 0.5 seconds later. On live's data, read only, the new read and the old gave the same result, part by part, for all 468 project-months tried (65 with a score); no post there is timed for midnight on the 1st. The old read took 4.3 seconds; the new, mostly 0.3 to 1.6 seconds, with two at 2.2 and 3.2 (the database's own share for the busiest month, 292 posts, is 0.6). `project-health` gains a test holding the requests back: no dropdown, the pill's place held, the icons within 3px. `client-report` gains one for the selected project and the X, in the same spot as Client Settings'. Both, and the specs for the left panel, filters, narrow windows and comments, pass, with the unit tests.
+
 ## The Report, once a month (1.171.0)
 
 Decided directly, after 1.170.0 let any stretch of time be generated: a report is made for a month once it's over, with no dates to pick, and one press writes all of it, each post's analysis included.

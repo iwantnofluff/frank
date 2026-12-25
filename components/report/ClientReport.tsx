@@ -88,6 +88,12 @@ export function ClientReport({ projectId, clientId, clientName }: { projectId: s
 
   return (
     <div className="pad report">
+      {/* Back to its project, as Settings' X (direct instruction). */}
+      <Link className="help-ib rp-close" href={`/projects/${projectId}`} aria-label="Close Report" title="Close Report">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </Link>
       <h1 className="h1">{clientName} Report</h1>
       <p className="sub">What we delivered, what&rsquo;s waiting on them and what&rsquo;s next. Only your team can open this page.</p>
       <div className="an-filters rp-filters">

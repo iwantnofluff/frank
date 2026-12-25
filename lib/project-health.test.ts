@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { APost } from "./analytics.ts";
-import { dueAt, partScore, projectHealth, toneOf } from "./project-health.ts";
+import { dueAt, partScore, plannedIn, projectHealth, toneOf } from "./project-health.ts";
 
 const d = (day: number) => new Date(Date.UTC(2026, 11, day, 12)).toISOString();
 const post = (id: string, projectId: string, over: Partial<APost> = {}): APost => ({
@@ -29,6 +29,16 @@ test("a part scores 75 at the workspace's figure, more for better, less for wors
 test("Other Content is due at the end of its due date", () => {
   assert.equal(dueAt(post("a", "p", { scheduledAt: null, dueOn: "2026-12-10" })), new Date("2026-12-10T23:59:59").toISOString());
   assert.equal(dueAt(post("a", "p", { scheduledAt: null, dueOn: null })), null);
+});
+
+test("a post at midnight on the 1st is that month's, however its time is written", () => {
+  const nov = new Date(Date.UTC(2026, 10, 1));
+  const dec = new Date(Date.UTC(2026, 11, 1));
+  const jan = new Date(Date.UTC(2027, 0, 1));
+  const p = post("a", "p", { scheduledAt: "2026-12-01T00:00:00+00:00" });
+  assert.equal(plannedIn(p, dec, jan), true);
+  assert.equal(plannedIn(p, nov, dec), false);
+  assert.equal(plannedIn(post("b", "p", { scheduledAt: null, dueOn: null }), dec, jan), false);
 });
 
 test("on time: of the month's posts due by now, those approved by their date", () => {

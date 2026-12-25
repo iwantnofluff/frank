@@ -14,6 +14,9 @@ import { useCreatives } from "@/hooks/use-creatives";
 import { useHiddenStatusIds } from "@/hooks/use-stage-statuses";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
 import { useIsStaff } from "@/hooks/use-is-staff";
+import { useClientDetail } from "@/hooks/use-client";
+import { useMonthHealthAhead } from "@/hooks/use-month-health";
+import { plannedIn } from "@/lib/project-health";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { conceptsAllowed } from "@/lib/plans";
 import { useMyMembership } from "@/hooks/use-my-membership";
@@ -160,7 +163,14 @@ export default function ProjectPage({
   // read-only while still resolving, not shown/editable by default.
   const confirmedStaff = isStaff && !isStaffPending;
   // The month the table, Board or Calendar shows, for the health pill.
+  // Until it says, the one it will open on, so the pill needn't wait for it.
   const [shownMonth, setShownMonth] = useState<Date | null>(null);
+  const [today] = useState(() => new Date());
+  const opensOn = calendarFocusDate ?? askedMonth;
+  const healthMonth = useMemo(() => shownMonth ?? (opensOn ? new Date(opensOn) : today), [shownMonth, opensOn, today]);
+  useMonthHealthAhead(healthMonth, confirmedStaff && !phone);
+  // The sample client's posts aren't scored.
+  const { data: client } = useClientDetail(project?.client_id ?? "");
   // Who else on the team has this project open (phase82): the team only.
   const present = useProjectPresence(id, { viewing: null, editing: false }, confirmedStaff);
   // Each person's own count of Discussion messages they haven't seen
@@ -191,6 +201,12 @@ export default function ProjectPage({
       ),
     [creatives, archiveFilter],
   );
+
+  const healthExpected = useMemo(() => {
+    const start = new Date(healthMonth.getFullYear(), healthMonth.getMonth(), 1);
+    const end = new Date(healthMonth.getFullYear(), healthMonth.getMonth() + 1, 1);
+    return client?.is_sample === false && activeCreatives.some((c) => plannedIn({ scheduledAt: c.scheduled_at, dueOn: c.due_on }, start, end));
+  }, [client, activeCreatives, healthMonth]);
 
   // Not on this project, or it's gone: said plainly, not an empty page
   // (direct instruction: the Table's link is shared with clients).
@@ -305,8 +321,10 @@ export default function ProjectPage({
             }}
           />
           {/* Where there's no table to hold it (Other Content with nothing
-              to show), Active and Archived stay here. */}
-          {confirmedStaff && !tableShown && archiveSwitch}
+              to show), Active and Archived stay here. Not while the page is
+              still loading: it showed for a moment, then went into the
+              table's toolbar (reported directly, 25 Dec 2026). */}
+          {confirmedStaff && !isLoading && project?.delivery === "continuous" && !tableShown && archiveSwitch}
           {/* The project's own icons (direct instruction, in place of the
               "…" menu; no separator before them since 6 Dec 2026):
               Discussion (the chat icon, "chatting" from the Noun Project),
@@ -377,7 +395,7 @@ export default function ProjectPage({
               </div>
               {/* How the month shown is going (decided directly, 14 Dec
                   2026), after Settings (direct instruction). */}
-              {shownMonth && <ProjectHealth projectId={id} projectName={project.name} month={shownMonth} delivery={project.delivery} />}
+              <ProjectHealth projectId={id} projectName={project.name} month={healthMonth} delivery={project.delivery} expected={healthExpected} />
             </>
           )}
           {/* The planner's concepts (phase176; the project's, decided

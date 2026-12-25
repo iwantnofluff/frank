@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.171.1",
+    date: "2026-12-25",
+    title: "A steadier project page, and a way out of the Report",
+    changes: [
+      "A project's Health score loads with the page, not a second or more after it, and nothing beside it moves.",
+      "The Active dropdown no longer flashes up at the top of a project while its table loads.",
+      "On a client's Report, the project stays selected on the left, and an X at the top right goes back to it.",
+    ],
+  },
+  {
     version: "1.171.0",
     date: "2026-12-25",
     title: "One report a month, on one press",

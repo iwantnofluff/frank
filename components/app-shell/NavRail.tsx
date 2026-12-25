@@ -156,6 +156,9 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
   const { data: stars } = useStarredProjects();
   const currentStarred = !!projectId && !!stars?.some((p) => p.id === projectId);
 
+  // On a project's table, or its Report (direct instruction, 25 Dec 2026).
+  const onProject = (id: string | undefined) => pathname === `/projects/${id}` || pathname === `/projects/${id}/report`;
+
   // Named for the client (direct instruction): "Casa Carigar Settings".
   const { data: clientRow } = useClientDetail(clientId ?? "");
   const client = clientRow ?? (seeded && seeded.clientId === clientId ? { name: seeded.clientName } : undefined);
@@ -192,7 +195,7 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
           name={projectName ?? null}
           delivery={delivery ?? "scheduled"}
           clientName={client?.name ?? null}
-          current={pathname === `/projects/${projectId}`}
+          current={onProject(projectId)}
         />
       </RailSlot>
       {/* Starred projects, in the order starred; up to 8 show before the
@@ -211,7 +214,7 @@ export function NavRail({ seed }: { seed: RailSeed | null }) {
                 delivery={p.delivery}
                 clientName={p.clientName}
                 starred
-                current={pathname === `/projects/${p.id}` || (!!routeCreativeId && projectId === p.id)}
+                current={onProject(p.id) || (!!routeCreativeId && projectId === p.id)}
               />
             ))}
           </div>

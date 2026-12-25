@@ -16173,6 +16173,9 @@ button.hbrand-add:hover {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.health-wait {
+  width: 2ch;
+}
 .health-pill.good {
   background: var(--stage-approved-bg);
   color: var(--stage-approved-ink);
@@ -16539,6 +16542,28 @@ button.hbrand-add:hover {
    shared screen. */
 .report .sub {
   margin-bottom: 18px;
+}
+/* Its X, where Settings has its own, with a strip down the right for it:
+   it stays in view as the page scrolls. */
+.pad.report {
+  padding-right: 62px;
+}
+.rp-close {
+  position: sticky;
+  top: 20px;
+  z-index: 2;
+  float: right;
+  margin: -10px -42px 0 0;
+}
+@media (max-width: 900px) {
+  /* Beside the title only, the width kept for the page. */
+  .pad.report {
+    padding-right: 18px;
+  }
+  .rp-close {
+    position: static;
+    margin: 0 0 0 12px;
+  }
 }
 /* The month's report to generate, or the one that's open. */
 .rp-filters {

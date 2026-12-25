@@ -33,7 +33,7 @@ export interface ProjectHealth {
 
 // When a post is due: its planned date, else (Other Content) its due date,
 // at the end of that day.
-export function dueAt(p: APost): string | null {
+export function dueAt(p: Pick<APost, "scheduledAt" | "dueOn">): string | null {
   if (p.scheduledAt) return p.scheduledAt;
   if (p.dueOn) return new Date(`${p.dueOn}T23:59:59`).toISOString();
   return null;
@@ -62,6 +62,15 @@ export function partScore(mine: number | null, average: number | null, better: "
 export function toneOf(score: number | null): HealthTone | null {
   if (score === null) return null;
   return score >= 75 ? "good" : score >= 55 ? "fair" : "poor";
+}
+
+// Whether it's planned (or due) in the month from `start` up to `end`. As
+// times, not text: a post at midnight on the 1st was put in the month before.
+export function plannedIn(p: Pick<APost, "scheduledAt" | "dueOn">, start: Date, end: Date): boolean {
+  const at = dueAt(p);
+  if (at === null) return false;
+  const t = new Date(at).getTime();
+  return t >= start.getTime() && t < end.getTime();
 }
 
 function figures(posts: APost[], events: AEvent[], versions: AVersion[], comments: AComment[], now: Date, lead: (clientId: string) => number) {
@@ -99,12 +108,7 @@ export function projectHealth(
   now: Date,
   lead: (clientId: string) => number = () => 28,
 ): ProjectHealth {
-  const from = monthStart.toISOString();
-  const to = monthEnd.toISOString();
-  const inMonth = allPosts.filter((p) => {
-    const at = dueAt(p);
-    return at !== null && at >= from && at < to;
-  });
+  const inMonth = allPosts.filter((p) => plannedIn(p, monthStart, monthEnd));
   const mine = inMonth.filter((p) => p.projectId === projectId);
   const m = figures(mine, events, versions, comments, now, lead);
   const w = figures(inMonth, events, versions, comments, now, lead);

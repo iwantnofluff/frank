@@ -141,3 +141,45 @@ test("each project's health on the client's page", async ({ page, browser, frank
     await admin.from("projects").delete().eq("id", other!.id);
   }
 });
+
+// Loading (reported directly, 25 Dec 2026): the header's Active dropdown
+// showed for a moment before the table took it, and the score came in late,
+// moving what's beside it. Its place is held now, and it's read by month.
+test("nothing in the project's header flashes or moves while it loads", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const now = new Date();
+  const mid = new Date(now.getFullYear(), now.getMonth(), 15, 12).toISOString();
+  await admin.from("creatives").insert({ project_id: frank.projectId, name: "This month's", format: "ig_feed", stage: 1, created_by: staffId, scheduled_at: mid });
+  const hold = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let scored = 0;
+  await page.route(/\/rest\/v1\/creatives\?/, async (route) => {
+    const health = route.request().url().includes("is_sample");
+    if (health) scored++;
+    await hold(health ? 4000 : 1500);
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __seen: boolean };
+    w.__seen = false;
+    const look = () => {
+      if (document.querySelector(".hdr-acts select.sort")) w.__seen = true;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await expect(page.locator(".projpage table").first()).toBeVisible({ timeout: 20_000 });
+  // The table's here and the score isn't: its pill is, without a number.
+  const pill = page.locator(".health-pill");
+  await expect(page.locator(".health")).toHaveAttribute("aria-label", /loading$/);
+  const tray = page.locator(".hdr-acts .tray");
+  const before = (await tray.boundingBox())!;
+  await expect(pill).toHaveText(/^Health \d+$/, { timeout: 15_000 });
+  expect(Math.abs((await tray.boundingBox())!.x - before.x)).toBeLessThanOrEqual(3);
+  expect(await page.evaluate(() => (window as unknown as { __seen: boolean }).__seen)).toBe(false);
+  // The months either side are read ahead.
+  await expect.poll(() => scored).toBe(3);
+});
