@@ -48,6 +48,34 @@ export function engagementRate(f: Figures): number | null {
   return interactions(f)! / f.reach;
 }
 
+// A month's posts together: each figure added up over the posts that have
+// it, and null where none does, never 0. The rate is of the posts whose
+// every part is known.
+export interface Totals {
+  posts: number; // with any figures
+  figures: Figures;
+  interactions: number | null;
+  average: number | null; // interactions a post
+  rate: number | null;
+}
+export function totalsOf(list: Figures[]): Totals {
+  const figures: Figures = {};
+  for (const { key } of FIGURES) {
+    const known = list.flatMap((f) => f[key] ?? []);
+    if (known.length) figures[key] = known.reduce((a, b) => a + b, 0);
+  }
+  const each = list.flatMap((f) => interactions(f) ?? []);
+  const sum = each.reduce((a, b) => a + b, 0);
+  const rated = list.filter((f) => engagementRate(f) !== null);
+  return {
+    posts: list.filter((f) => Object.keys(f).length).length,
+    figures,
+    interactions: each.length ? sum : null,
+    average: each.length ? sum / each.length : null,
+    rate: rated.length ? rated.reduce((n, f) => n + interactions(f)!, 0) / rated.reduce((n, f) => n + f.reach!, 0) : null,
+  };
+}
+
 export interface DatedPost {
   id: string;
   at: Date;

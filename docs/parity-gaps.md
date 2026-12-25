@@ -8076,6 +8076,26 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A monthly report to send to the client (1.172.0)
+
+Asked directly, with the agency's own July report as the model: a complete account for the client of what was done, the strategy, the findings and the data. Decided directly: the client's copy is a download of the Report as seen in Frank, not a separate page or link.
+
+Download PDF, on a generated report, lays that same page out for A4 (print styles, no new dependency) and opens the browser's own print window, where it's saved as a PDF. It adds a cover with both logos and a foot with page numbers, shows every post, and leaves out the buttons and empty sections. Added to the page: Executive Summary, Our Strategy (the month's Monthly Strategy and how the posts delivered on it), Month by Month, What Worked (by type of post, the best three, and why), and next month's aims in What's Next. The strategy's Notes, the workspace's own fields and boxes holding only "work in progress" are never shown. "Waiting on the Client" is now "Waiting for Approval", as the client reads it too. Posts whose artwork was cleared show Instagram's own picture.
+
+Frank writes the new parts in the same requests as before (phase246 adds `client_reports.story`). A report from before then offers Finish Report, up to two requests, which keeps every word already there and adds the strategy as it is that day.
+
+**Gaps:** views, reach, saves and shares, follower and non-follower splits, and the audience's age, gender and cities need `instagram_business_manage_insights`. Where views came from, and follows and profile visits for each Reel, aren't in Meta's documentation for this kind of connection. Ad spend is in Ads Manager, which Frank isn't connected to. The months side by side go back two months, as far as a kept report's posts do. Instagram's pictures need the account connected when the PDF is made, and go back five pages of the feed. The page foot shows in Chrome and Edge; Safari may leave it out.
+
+**Verified**: phase246 rehearsed with a rollback and applied to staging. An eight page PDF of a seeded month made and looked at page by page, with logos and pictures, and the page at 1440 and 390px. Frank's real writing read once, finishing an older report. The three `client-report` specs, with a new one for the download, the unit tests, type check, lint and production build pass. The browser's print window itself, and Safari, weren't tried.
+
+## How the month's posts did, at the top of the Report (1.172.0)
+
+Asked directly: views, engagement and the like among the Report's main numbers, and followers taken out of them. A second row adds up the month's planner posts: Engagement (likes and comments today), Average per post, Likes and Comments, each beside the month before, with how many of the posts have figures. It shows only what Instagram has given, and isn't there when no post has any. The change in followers moved into Instagram Growth. Reports already generated show it too, from the figures kept in them.
+
+**Gap:** views, reach, saves and shares need Meta's `instagram_business_manage_insights`, which Frank hasn't asked for: a new App Review submission and video, and code to read them. The row already has places for them, and for the engagement rate.
+
+**Verified**: the totals unit-tested; looked at on the local test app at 1440, 1000 and 390px, with today's figures and with every figure seeded. The three `client-report` specs, unit tests, type check, lint and production build pass. Live holds likes and comments for November and December for most connected clients (read only).
+
 ## The Report in one column (1.171.6)
 
 Reported directly: What We Delivered listed the same posts as Post by Post, and the side by side sections (1.171.2 to 1.171.4) should go back to one column. They are now one section, What We Delivered: each post once, with its artwork, figures, Frank's analysis and its See on Instagram link. Other projects' work, which has no figures, is listed under the posts as Other Work. By Format's bars became a line of counts at the top of the section, of the posts only, shown when there's more than one format.

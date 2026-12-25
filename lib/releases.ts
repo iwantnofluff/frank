@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.172.0",
+    date: "2026-12-25",
+    title: "A monthly report to send to the client",
+    changes: [
+      "Download PDF on a generated Report saves it as an A4 document with a cover, your logo and the client's, ready to send.",
+      "A Report now has an executive summary, the month's strategy and how the posts delivered on it, the months side by side, what worked and why, and next month's aims.",
+      "It opens with how the month's posts did together: engagement, the average per post, likes and comments, beside the month before. Views, reach, saves and shares join them once Instagram lets Frank read them.",
+      "Posts whose artwork Frank has cleared show Instagram's own picture.",
+      "Reports already generated get the new parts with Finish Report.",
+    ],
+  },
+  {
     version: "1.171.6",
     date: "2026-12-25",
     title: "The Report in one column",

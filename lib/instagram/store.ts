@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { frontDoorFor, tenantFromHost } from "@/lib/tenant";
 import { decryptToken, encryptToken } from "./secrets";
 import { saveDailyCounts } from "./daily-counts";
-import { withoutInstagram, type Snapshot } from "../client-report.ts";
+import { withoutInstagram, type Snapshot, ownStory, type Story } from "../client-report.ts";
 import { fetchChildren, fetchMedia, fetchProfile, isTokenGone, refreshToken, type InstagramMedia, type InstagramProfile } from "./api";
 
 // Server-only, with the service role (phase54): the token table has no
@@ -267,11 +267,11 @@ async function forgetSavedReports(admin: SupabaseClient, clientIds: string[]) {
   const { data: ids, error } = await admin.from("client_reports").select("id").in("client_id", clientIds);
   if (error) throw new Error(error.message);
   for (const { id } of ids ?? []) {
-    const { data: row, error: readError } = await admin.from("client_reports").select("snapshot, analyses").eq("id", id).maybeSingle();
+    const { data: row, error: readError } = await admin.from("client_reports").select("snapshot, analyses, story").eq("id", id).maybeSingle();
     if (readError) throw new Error(readError.message);
     const was = row?.snapshot as Snapshot | undefined;
     if (!was || !(was.username || was.followers.length || was.posts.some((p) => p.readAt || p.permalink))) continue;
-    const { error: writeError } = await admin.from("client_reports").update({ ...withoutInstagram(was, row!.analyses as Record<string, string>), insights: "", recommendations: "" }).eq("id", id);
+    const { error: writeError } = await admin.from("client_reports").update({ ...withoutInstagram(was, row!.analyses as Record<string, string>), insights: "", recommendations: "", story: ownStory(row!.story as Story) }).eq("id", id);
     if (writeError) throw new Error(writeError.message);
   }
 }

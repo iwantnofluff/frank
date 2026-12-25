@@ -16629,8 +16629,18 @@ button.hbrand-add:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 0 30px;
 }
-.rp-stats.four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* How the posts did, under what was done: four to a row, any fewer filling
+   it. */
+.rp-stats:has(+ .rp-results) {
+  margin-bottom: 12px;
+}
+.rp-results {
+  display: flex;
+  flex-wrap: wrap;
+}
+.rp-results > .stat {
+  flex: 1 1 22%;
+  min-width: 0;
 }
 .rp-sec {
   margin-bottom: 34px;
@@ -17021,12 +17031,14 @@ button.hbrand-add:hover {
     flex-direction: column;
     align-items: flex-start;
   }
-  .rp-stats,
-  .rp-stats.four {
+  .rp-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .rp-stats:not(.four) .stat:last-child {
+  .rp-stats .stat:last-child {
     grid-column: 1 / -1;
+  }
+  .rp-results > .stat {
+    flex-basis: 45%;
   }
   .rp-post-a {
     grid-column: 1 / -1;
@@ -22743,4 +22755,241 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
 .rx-btn:focus-visible::after {
   opacity: 1;
   visibility: visible;
+}
+
+/* The Report as a document (phase246): its tables, the strategy, and Frank's
+   paragraphs. */
+.rp-para {
+  margin: 0 0 10px;
+  font-size: 14.2px;
+  line-height: 1.6;
+}
+.rp-table,
+.rp-plan {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.rp-table {
+  overflow-x: auto;
+}
+.rp-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.2px;
+}
+.rp-table th,
+.rp-table td {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.rp-table thead th {
+  border-top: 0;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rp-table tbody th {
+  font-weight: 600;
+}
+.rp-table .n {
+  text-align: right;
+  white-space: nowrap;
+}
+.rp-table a:hover {
+  color: var(--action);
+}
+.rp-plan {
+  margin: 0;
+  padding: 4px 16px;
+}
+.rp-plan > div {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 12px 0;
+  font-size: 13.2px;
+  line-height: 1.5;
+}
+.rp-plan > div + div {
+  border-top: 1px solid var(--line);
+}
+.rp-plan dt {
+  color: var(--muted);
+}
+.rp-plan dd {
+  margin: 0;
+  white-space: pre-line;
+}
+.rp-plan + div,
+.rp-plan + .rp-none {
+  margin-top: 12px;
+}
+.rp-kept-acts {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.rp-cover {
+  display: none;
+}
+@media (max-width: 899px) {
+  .rp-plan > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Download PDF: the Report alone on A4, as on the page, without what's
+   there to press. Everything around it goes, and what holds it stops
+   scrolling, so it runs on over as many pages as it needs. */
+@media print {
+  :has(.pad.report) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  :has(.pad.report) > :not(:has(.pad.report), .pad.report) {
+    display: none !important;
+  }
+  .pad.report {
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pad.report > :not(.rp-close) {
+    max-width: none;
+  }
+  .report :is(.rp-close, .rp-head, .rp-kept, .rp-acts, .rp-more, .an-pick, .rp-days, .autherr, .note, .rp-nofigs, .artmini-none),
+  .rp-sec > .rp-none,
+  .rp-sec:has(> .rp-none, > .rp-points > .rp-none, > .note):not(:has(> .rp-plan)),
+  .rp-post-a:has(.rp-none) {
+    display: none;
+  }
+  .rp-cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 255mm;
+    break-after: page;
+  }
+  .rp-cover p {
+    margin: 0;
+  }
+  .rp-cover-logo {
+    display: block;
+  }
+  .rp-cover-logo img {
+    display: block;
+    max-width: 44mm;
+    max-height: 32mm;
+    object-fit: contain;
+    object-position: left;
+  }
+  .rp-cover-logo.theirs {
+    margin-bottom: 8mm;
+  }
+  .rp-cover-logo.theirs img {
+    max-width: 24mm;
+    max-height: 24mm;
+  }
+  .rp-cover-t {
+    font-size: 30pt;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .rp-cover-m {
+    font-size: 17pt;
+  }
+  .rp-cover-p {
+    color: var(--muted);
+  }
+  /* A sheet of A4 is as narrow as a phone to the rules above. */
+  .rp-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rp-stats .stat:last-child {
+    grid-column: auto;
+  }
+  .rp-results > .stat {
+    flex-basis: 22%;
+  }
+  .rp-plan > div {
+    grid-template-columns: 38mm minmax(0, 1fr);
+  }
+  .rp-post {
+    grid-template-columns: 30mm minmax(0, 1fr);
+    gap: 0 6mm;
+    padding: 5mm;
+  }
+  .rp-post:has(.artmini-none) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rp-post:has(.artmini-none) .rp-post-a {
+    grid-column: 1;
+  }
+  .rp-art.artmini {
+    grid-row: 1 / 3;
+    width: 30mm;
+  }
+  .rp-post-a {
+    grid-column: 2;
+  }
+  .rp-figs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rp-cap {
+    -webkit-line-clamp: 6;
+  }
+  .rp-table {
+    overflow: visible;
+  }
+  .rp-table thead th {
+    white-space: normal;
+  }
+  .rp-table th,
+  .rp-table td {
+    padding: 2mm 2.5mm;
+  }
+  /* The posts, one after another, from a page of their own. */
+  .rp-sec:has(> .rp-posts) {
+    break-before: page;
+  }
+  .rp-posts {
+    display: block;
+  }
+  .rp-post {
+    margin-bottom: 4mm;
+  }
+  .rp-list li > .rp-side {
+    flex-direction: row;
+    gap: 10px;
+  }
+  .rp-post,
+  .stats,
+  .rp-chart,
+  .rp-plan > div,
+  .rp-points li,
+  .rp-list li,
+  .rp-table tr {
+    break-inside: avoid;
+  }
+  .rp-sec-h,
+  .rp-order,
+  .rp-formats,
+  .rp-line-t,
+  .rp-also {
+    break-after: avoid;
+  }
 }

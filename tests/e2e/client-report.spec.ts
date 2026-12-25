@@ -68,12 +68,15 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   // This project alone to begin with.
   await expect(tile(page, "Delivered").locator(".n")).toHaveText("1");
   await expect(tile(page, "Delivered").locator(".an-hint")).toHaveText(/^1 in \w+ \d{4}$/);
-  await expect(tile(page, "Waiting on the client").locator(".n")).toHaveText("1");
-  await expect(tile(page, "Waiting on the client").locator(".an-hint")).toHaveText("1 past the planned date");
+  await expect(tile(page, "Waiting for approval").locator(".n")).toHaveText("1");
+  await expect(tile(page, "Waiting for approval").locator(".an-hint")).toHaveText("1 past the planned date");
   await expect(tile(page, "Coming up").locator(".n")).toHaveText("2");
-  await expect(tile(page, "Instagram followers").locator(".n")).toHaveText(growth ? `+${growth.change}` : "—");
+  // Followers are Instagram Growth's alone; with no figures, no row of them.
+  await expect(tile(page, "Instagram followers")).toHaveCount(0);
+  await expect(page.locator(".rp-results")).toHaveCount(0);
+  if (growth) await expect(section(page, "Instagram Growth")).toContainText(`+${growth.change} followers`);
   await expect(section(page, "What We Delivered").getByRole("link", { name: "See on Instagram" })).toHaveAttribute("href", "https://www.instagram.com/p/REPORT/");
-  await expect(section(page, "Waiting on the Client")).toContainText("With Them Late");
+  await expect(section(page, "Waiting for Approval")).toContainText("With Them Late");
   // Sent back is the team's, and said as the client would hear it.
   await expect(section(page, "What’s Next").locator("li").filter({ hasText: "Sent Back" })).toContainText("In progress");
   await expect(section(page, "What’s Next").locator("li").filter({ hasText: "Ready To Go" })).toContainText("Approved");
@@ -101,7 +104,6 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   await page.getByLabel("Project", { exact: true }).selectOption({ label: "E2E Website" });
   await expect(tile(page, "Delivered").locator(".n")).toHaveText("1");
   await expect(page.getByRole("heading", { name: "Instagram Growth" })).toHaveCount(0);
-  await expect(tile(page, "Instagram followers")).toHaveCount(0);
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/report-web.png` });
 
   // A client's posts are set against their contract.
@@ -171,14 +173,14 @@ test("the Report keeps its project selected on the left, and closes to it", asyn
   await expect.poll(() => close.boundingBox()).toEqual(box);
   // The strip Settings keeps down the right for it (direct instruction),
   // and the X stays in view as the page scrolls.
-  const [left, right] = await page.locator(".rp-stats").evaluate((el) => {
+  const [left, right] = await page.locator(".rp-stats").first().evaluate((el) => {
     const [pad, b] = [el.closest(".pad")!.getBoundingClientRect(), el.getBoundingClientRect()];
     return [b.left - pad.left, pad.right - b.right];
   });
   expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
   expect(right).toBeGreaterThanOrEqual(62);
   await page.setViewportSize({ width: 1440, height: 420 });
-  await page.getByRole("heading", { name: "Waiting on the Client" }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Waiting for Approval" }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
   await expect.poll(async () => Math.round((await close.boundingBox())!.y)).toBe(92);
   await close.click();

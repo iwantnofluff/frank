@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { all } from "@/hooks/use-analytics";
-import { REPORT_POST_SELECT, toReportPost, type DailyCount, type Period, type RPost, type RProject, type Snapshot, type Written } from "@/lib/client-report";
+import { REPORT_POST_SELECT, toReportPost, type DailyCount, type Period, type RPost, type RProject, type Snapshot, type Story, type Written } from "@/lib/client-report";
 
 export interface ClientReportData {
   projects: RProject[];
@@ -71,6 +71,7 @@ export interface SavedReport extends SavedReportRow {
   recommendations: string;
   // Each post's, by its id.
   analyses: Record<string, string>;
+  story: Story;
 }
 const ROW = "id, scope, project_name, period, period_label, created_at, created_by_name";
 const toRow = (d: Record<string, unknown>): SavedReportRow => ({
@@ -100,12 +101,12 @@ export function useSavedReport(clientId: string, id: string) {
     queryFn: async (): Promise<SavedReport | null> => {
       const { data, error } = await createClient()
         .from("client_reports")
-        .select(`${ROW}, snapshot, insights, recommendations, analyses`)
+        .select(`${ROW}, snapshot, insights, recommendations, analyses, story`)
         .eq("client_id", clientId)
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
-      return data ? { ...toRow(data), snapshot: data.snapshot as Snapshot, insights: data.insights as string, recommendations: data.recommendations as string, analyses: data.analyses as Record<string, string> } : null;
+      return data ? { ...toRow(data), snapshot: data.snapshot as Snapshot, insights: data.insights as string, recommendations: data.recommendations as string, analyses: data.analyses as Record<string, string>, story: data.story as Story } : null;
     },
   });
 }

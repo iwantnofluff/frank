@@ -36,6 +36,8 @@ export function PostByPost({
   formats,
   showProject,
   kept,
+  printing,
+  pictures,
   children,
 }: {
   items: Item[];
@@ -44,18 +46,23 @@ export function PostByPost({
   formats: string;
   showProject: boolean;
   kept?: KeptPosts;
+  // Being downloaded: all of them, newest first.
+  printing: boolean;
+  // Instagram's own picture of a post, by its link.
+  pictures: Map<string, string>;
   // Work with no figures, under the posts.
   children?: ReactNode;
 }) {
   const [order, setOrder] = useState<"new" | "best">("new");
   const [every, setEvery] = useState(false);
   const sorted = useMemo(() => {
-    if (order === "new") return items;
+    if (order === "new" || printing) return items;
     const score = (i: Item) => interactions(figuresOf(i.post)) ?? -1;
     return [...items].sort((a, b) => score(b) - score(a));
-  }, [items, order]);
-  const shown = every ? sorted : sorted.slice(0, SHOWN);
-  const ids = shown.map((i) => i.post.id);
+  }, [items, order, printing]);
+  const shown = every || printing ? sorted : sorted.slice(0, SHOWN);
+  // All of them from the start, so a download has nothing to wait for.
+  const ids = items.map((i) => i.post.id);
   const { data: artwork } = useArtworkByCreative(ids);
   const { data: thumbnails } = useThumbnailsByCreative(ids);
   const { data: copy } = useCopyVersionsByCreative(kept ? [] : ids);
@@ -67,7 +74,7 @@ export function PostByPost({
         <div className="rp-sec-h">
           <h2>What We Delivered</h2>
           <span>
-            Each post against their own average.
+            Each post against the account’s own average.
             {readAt && ` Likes and comments read from Instagram on ${dayMonth(new Date(readAt))}.`}
           </span>
         </div>
@@ -91,7 +98,7 @@ export function PostByPost({
           const caption = kept ? (kept.captions[i.post.id] ?? "") : (words?.caption ?? words?.primary ?? "");
           return (
             <article className="rp-post" key={i.post.id} aria-label={i.post.name}>
-              <PostThumb className="rp-art" artwork={artwork?.[i.post.id]} thumbnail={thumbnails?.[i.post.id]} format={i.post.format} emptyIcon />
+              <PostThumb className="rp-art" artwork={artwork?.[i.post.id]} thumbnail={thumbnails?.[i.post.id]} format={i.post.format} emptyIcon instead={i.post.permalink ? pictures.get(i.post.permalink) : null} />
               <div className="rp-post-b">
                 <div className="rp-post-h">
                   <h3>

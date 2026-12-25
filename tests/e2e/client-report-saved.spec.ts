@@ -52,7 +52,8 @@ function rowFor(frank: Frank, [rain, shine]: string[], over: Record<string, unkn
   };
   return {
     client_id: frank.clientId, scope: frank.projectId, project_ids: [frank.projectId], project_name: "E2E Test Project", period: MONTH, period_label: LABEL,
-    snapshot, insights: "First: What stood out.", recommendations: "More Reels: They did best.", analyses: { [rain]: "Regulars: 17 likes from them." }, ...over,
+    snapshot, insights: "First: What stood out.", recommendations: "More Reels: They did best.", analyses: { [rain]: "Regulars: 17 likes from them." },
+    story: { summary: "November in short.\nIt went well.", delivered: "Calm: Rain or Shine carried it.", worked: "Morning Shine: The hour.", plan: [{ label: "Objective", value: "Own the rain" }], next: [{ label: "Objective", value: "Own the sun" }] }, ...over,
   };
 }
 
@@ -120,6 +121,22 @@ test("last month is generated once, all of it on one press, and stays as it was"
   await expect(section("What We Recommend").locator("li")).toContainText("More Reels");
   const article = (name: string) => page.getByRole("article", { name });
   await expect(article("Rain or Shine").locator(".rp-points li")).toContainText("17 likes from them");
+
+  // The two posts together, from the figures kept.
+  const total = (label: string) => page.locator(".rp-results .stat").filter({ has: page.getByText(label, { exact: true }) });
+  await expect(total("Engagement").locator(".n")).toHaveText("38");
+  await expect(total("Engagement").locator(".an-hint")).toHaveText("Likes and comments on 2 posts");
+  await expect(total("Average per post").locator(".n")).toHaveText("19");
+  await expect(total("Views")).toHaveCount(0);
+
+  // A document for the client: the month in short, its strategy, and what
+  // worked, best first.
+  await expect(section("Executive Summary").locator("p.rp-para")).toHaveCount(2);
+  await expect(section("Our Strategy")).toContainText("Own the rain");
+  await expect(section("Our Strategy")).toContainText("Rain or Shine carried it");
+  await expect(section("What Worked").locator("tbody tr").first()).toContainText("Morning Shine");
+  await expect(section("What Worked")).toContainText("The hour.");
+  await expect(section("What’s Next")).toContainText("Own the sun");
 
   // One Frank couldn't write: finished later, and only that.
   await expect(article("Morning Shine")).toContainText("Frank hasn't analysed this post.");
@@ -244,8 +261,60 @@ test("when Instagram's data has to go, it goes from kept reports too", async ({ 
   await admin.from("instagram_connections").insert({ client_id: frank.clientId, ig_user_id: ig, username: "e2e_kept", connected_by_name: "E2E Staff" });
   const { data: kept } = await admin.from("client_reports").insert(rowFor(frank, posts)).select("id").single();
   expect(await forgetInstagramUser(admin, ig)).toBe(1);
-  const { data } = await admin.from("client_reports").select("snapshot, insights, recommendations, analyses").eq("id", kept!.id).single();
+  const { data } = await admin.from("client_reports").select("snapshot, insights, recommendations, analyses, story").eq("id", kept!.id).single();
   const s = data!.snapshot as Snapshot;
   expect([data!.insights, data!.recommendations, data!.analyses, s.username, s.followers, s.posts[0].read, s.posts[0].permalink]).toEqual(["", "", {}, null, [], {}, null]);
+  // The strategy is the agency's own.
+  expect(data!.story).toEqual({ plan: [{ label: "Objective", value: "Own the rain" }], next: [{ label: "Objective", value: "Own the sun" }] });
   expect(s.posts[0].name).toBe("Rain or Shine");
+});
+
+test("Download PDF prints the report alone, all of it, with nothing to press", async ({ page, frank }) => {
+  const posts = await seedPosts(frank);
+  const row = rowFor(frank, posts);
+  // More posts than the page shows at first.
+  const more = Array.from({ length: 6 }, (_, i) => ({ ...row.snapshot.posts[0], id: `00000000-0000-4000-8000-00000000000${i}`, name: `Extra ${i}` }));
+  row.snapshot.posts.push(...more);
+  const { data: kept, error } = await admin.from("client_reports").insert({ ...row, analyses: {} }).select("id").single();
+  expect(error).toBeNull();
+  // The agency's logo and the client's, from this browser's own copies.
+  const by = await userId(frank.staffEmail);
+  const logos: string[] = [];
+  for (const n of ["agency", "client"]) {
+    const { data, error: e } = await admin.from("assets").insert({ agency_id: frank.agencyId, storage_key: `${frank.agencyId}/${n}.png`, filename: `${n}.png`, mime_type: "image/png", bytes: 1, created_by: by }).select("id").single();
+    expect(e).toBeNull();
+    logos.push(data!.id as string);
+  }
+  expect((await admin.from("agency_settings").upsert({ agency_id: frank.agencyId, logo_asset_id: logos[0] }, { onConflict: "agency_id" })).error).toBeNull();
+  expect((await admin.from("clients").update({ logo_asset_id: logos[1] }).eq("id", frank.clientId)).error).toBeNull();
+  const square = (c: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><rect width="320" height="320" fill="${c}"/></svg>`)}`;
+  await page.addInitScript((copies) => localStorage.setItem("frank:picture-copies", copies), JSON.stringify({ [logos[0]]: square("black"), [logos[1]]: square("green") }));
+  await page.addInitScript(() => {
+    window.print = () => { (window as unknown as { printed: string }).printed = document.title; };
+  });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}/report?saved=${kept!.id}`);
+  await expect(page.locator(".rp-post")).toHaveCount(5);
+  await expect(page.locator(".rp-cover")).toBeHidden();
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  // The file's name.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { printed?: string }).printed)).toBe(`E2E Test Client ${LABEL} Report`);
+  await expect(page.locator(".rp-post")).toHaveCount(8);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".rp-cover")).toContainText(`${LABEL} Report`);
+  await expect(page.locator(".rp-cover")).toContainText("E2E Test Project");
+  await expect(page.locator(".rp-cover-logo img:visible")).toHaveCount(2);
+  if (process.env.SHOT_DIR) await page.pdf({ path: `${process.env.SHOT_DIR}/report.pdf`, preferCSSPageSize: true, printBackground: true });
+  expect(await page.locator("button:visible, select:visible, nav:visible").count()).toBe(0);
+  await expect(page.getByText("Frank hasn't analysed this post.").first()).toBeHidden();
+  await expect(page.getByRole("heading", { name: "What We Delivered" })).toBeVisible();
+  // Nothing planned, but next month's aims are there; nothing waiting at all.
+  await expect(page.getByText("Own the sun")).toBeVisible();
+  await expect(page.getByText("Nothing was planned.")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Waiting for Approval" })).toBeHidden();
+  // Done: the page is as it was.
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await expect(page.locator(".rp-post")).toHaveCount(5);
+  await expect(page.getByRole("button", { name: "Download PDF" })).toBeEnabled();
 });

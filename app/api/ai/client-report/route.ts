@@ -6,9 +6,10 @@ import type { AllowanceStatus } from "@/lib/ai/credits";
 import type { Attachment } from "@/lib/ai/attachment";
 import { loadArtworkImage } from "@/lib/ai/artwork-image";
 import { modelById } from "@/lib/ai/models";
-import { insightsPrompt, postAnalysesPrompt, recommendationsPrompt, splitAnalyses, tidyPoints, type PromptPost } from "@/lib/ai/build-report-prompts";
+import { insightsPrompt, postAnalysesPrompt, recommendationsPrompt, splitAnalyses, splitParts, tidyPoints, type PromptPost } from "@/lib/ai/build-report-prompts";
 import {
   analysedPosts,
+  bestPosts,
   growthIn,
   isMonthId,
   monthLabel,
@@ -27,10 +28,12 @@ import {
   type RPost,
   type RProject,
   type Snapshot,
+  type Story,
   type Written,
 } from "@/lib/client-report";
 import { baselineFor, byFormatFacts, FIGURES, figuresOf, type DatedPost } from "@/lib/post-results";
 import { formatById } from "@/lib/formats";
+import { addMonths, planOf, reportStrategy, STRATEGY_SELECT, type StrategyRow } from "@/lib/monthly-strategy";
 import { isPendingNote, SECTION_LABELS_FOR_AI } from "@/lib/knowledge-sections";
 
 // Generate Report (phase243, decided directly): a client's month, once it's
@@ -82,12 +85,12 @@ export async function POST(request: Request) {
   if (body.reportId) {
     const { data: row } = await supabase
       .from("client_reports")
-      .select("id, scope, period, snapshot, insights, recommendations, analyses")
+      .select("id, scope, period, snapshot, insights, recommendations, analyses, story")
       .eq("id", body.reportId)
       .eq("client_id", clientId)
       .maybeSingle();
     if (!row || !isMonthId(row.period)) return fail("This report isn't available", 404);
-    kept = { id: row.id, have: { insights: row.insights, recommendations: row.recommendations, analyses: row.analyses as Record<string, string> } };
+    kept = { id: row.id, have: { insights: row.insights, recommendations: row.recommendations, analyses: row.analyses as Record<string, string>, story: row.story as Story } };
     snapshot = row.snapshot as Snapshot;
     scope = row.scope;
     month = row.period;
@@ -152,10 +155,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const { written, error } = await write({ supabase, agencyId, userId: user.id, clientId, clientName: client.name as string, snapshot, scope, todo });
+  const strategy = await strategyOf(supabase, clientId, month, reportOf(snapshot, scope).report.deliveredPosts > 0);
+  if (!strategy) return fail("Couldn't load the month's strategy", 500);
+  const { written, error } = await write({ supabase, agencyId, userId: user.id, clientId, clientName: client.name as string, snapshot, scope, todo, plan: strategy.forFrank });
+  // The strategy as it is now, unless it's been kept already.
+  const plans = { plan: have.story.plan ?? strategy.plan, next: have.story.next ?? strategy.next };
   // Nothing came: nothing to keep. Anything that did is kept, as it's been
   // paid for, and the rest can be finished.
-  if (!written.insights && !written.recommendations && !Object.keys(written.analyses).length) return fail(error ?? "Frank's answer came back empty. Try again.", 502);
+  if (![written.insights, written.recommendations, ...Object.values(written.analyses), written.story.summary, written.story.worked].some(Boolean)) return fail(error ?? "Frank's answer came back empty. Try again.", 502);
   if (kept) {
     const { data, error: saveError } = await supabase
       .from("client_reports")
@@ -163,6 +170,12 @@ export async function POST(request: Request) {
         insights: have.insights.trim() ? have.insights : written.insights,
         recommendations: have.recommendations.trim() ? have.recommendations : written.recommendations,
         analyses: { ...written.analyses, ...have.analyses },
+        story: {
+          ...plans,
+          summary: have.story.summary?.trim() ? have.story.summary : written.story.summary,
+          delivered: have.story.delivered?.trim() ? have.story.delivered : written.story.delivered,
+          worked: have.story.worked?.trim() ? have.story.worked : written.story.worked,
+        },
       })
       .eq("id", kept.id)
       .select("id");
@@ -180,6 +193,7 @@ export async function POST(request: Request) {
       period_label: monthLabel(month),
       snapshot,
       ...written,
+      story: { ...written.story, ...plans },
     })
     .select("id")
     .single();
@@ -224,8 +238,9 @@ async function write(input: {
   snapshot: Snapshot;
   scope: string;
   todo: ReturnType<typeof toWrite>;
+  plan: { label: string; value: string }[];
 }): Promise<{ written: Written; error: string | null }> {
-  const { supabase, agencyId, userId, clientId, clientName, snapshot, scope, todo } = input;
+  const { supabase, agencyId, userId, clientId, clientName, snapshot, scope, todo, plan } = input;
   const { report, period, now } = reportOf(snapshot, scope);
   const local = (d: Date) => theirs(d, snapshot.tzOffset ?? d.getTimezoneOffset());
   const [knowledge, artwork] = await Promise.all([brandNotes(supabase, clientId), artworkOf(supabase, agencyId, todo.posts.map((i) => i.post.id))]);
@@ -270,6 +285,7 @@ async function write(input: {
           "report_insights",
           insightsPrompt({
             ...about,
+            plan,
             facts: [
               // A contract covers all of the client's posts.
               ...reportFacts({
@@ -288,7 +304,7 @@ async function write(input: {
     todo.recommendations
       ? ask(
           "report_recommendations",
-          recommendationsPrompt({ ...about, followers: growth ? `${growth.from.followers} on ${growth.from.on}, ${growth.to.followers} on ${growth.to.on}.` : null }),
+          recommendationsPrompt({ ...about, best: bestPosts(shown).map((i) => i.post.name), followers: growth ? `${growth.from.followers} on ${growth.from.on}, ${growth.to.followers} on ${growth.to.on}.` : null }),
         )
       : "",
     ...batches.map(async (batch) => {
@@ -300,9 +316,33 @@ async function write(input: {
       return splitAnalyses(text, batch.length).flatMap((t, n) => (t ? [[batch[n].post.id, t] as const] : []));
     }),
   ]);
+  const start = splitParts(insights, ["Summary", "Insights", "Strategy"], "Insights");
+  const after = splitParts(recommendations, ["Recommendations", "What worked"], "Recommendations");
   return {
-    written: { insights: tidyPoints(insights, 6000), recommendations: tidyPoints(recommendations, 6000), analyses: Object.fromEntries(analyses.flat()) },
+    written: {
+      insights: tidyPoints(start.Insights, 6000),
+      recommendations: tidyPoints(after.Recommendations, 6000),
+      analyses: Object.fromEntries(analyses.flat()),
+      story: { summary: tidyPoints(start.Summary, 4000), delivered: tidyPoints(start.Strategy, 4000), worked: tidyPoints(after["What worked"], 4000) },
+    },
     error,
+  };
+}
+
+// The month's strategy and the next month's, for a report with posts in it:
+// as the client is shown it, and everything but the team's notes for Frank.
+async function strategyOf(supabase: SupabaseClient, clientId: string, month: string, posts: boolean) {
+  if (!posts) return { plan: [], next: [], forFrank: [] };
+  const first = `${month.slice(2)}-01`;
+  const after = addMonths(first, 1);
+  const { data, error } = await supabase.from("client_monthly_strategies").select(`month, archived_at, ${STRATEGY_SELECT}`).eq("client_id", clientId).in("month", [first, after]);
+  if (error) return null;
+  const rows = data as unknown as (StrategyRow & { month: string; archived_at: string | null })[];
+  const its = rows.find((r) => r.month === first);
+  return {
+    plan: planOf(its),
+    next: planOf(rows.find((r) => r.month === after && !r.archived_at)),
+    forFrank: reportStrategy(its),
   };
 }
 

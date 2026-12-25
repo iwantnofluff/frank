@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  axisTicks, buildReport, growthIn, isMonthId, lastMonth, monthLabel, NOTHING_WRITTEN, outPosts, periodOf, reportFacts, reportOf, showsInstagram, thisMonth, toWrite, withoutInstagram, workFor,
+  axisTicks, bestPosts, buildReport, byType, ownStory, trendOf, growthIn, isMonthId, lastMonth, monthLabel, NOTHING_WRITTEN, outPosts, periodOf, reportFacts, reportOf, showsInstagram, thisMonth, toWrite, withoutInstagram, workFor,
   type Report, type RPost, type RProject,
 } from "./client-report.ts";
 import { baselineFor, type DatedPost } from "./post-results.ts";
@@ -114,7 +114,7 @@ test("a month's report is its insights, what to do next, and its posts eight to 
   assert.equal(of([post({ id: "page", projectId: "w", approvedAt: at(4) })]).requests, 1);
   const nine = Array.from({ length: 9 }, (_, i) => post({ id: `n${i}`, scheduledAt: at(i + 1), read: { likes: i } }));
   assert.equal(of(nine).requests, 4);
-  const left = of(nine, { insights: "Kept", recommendations: "", analyses: Object.fromEntries(nine.slice(1).map((x) => [x.id, "Kept"])) });
+  const left = of(nine, { ...NOTHING_WRITTEN, insights: "Kept", story: { summary: "Kept" }, analyses: Object.fromEntries(nine.slice(1).map((x) => [x.id, "Kept"])) });
   assert.deepEqual([left.insights, left.recommendations, left.posts.map((x) => x.post.id), left.requests], [false, true, ["n0"], 2]);
   assert.ok(isMonthId("m:2026-12") && !isMonthId("m:2026-13") && !isMonthId("30"));
 });
@@ -149,4 +149,25 @@ test("Instagram's figures leave a kept report, and the team's own words on other
   assert.deepEqual(analyses, { b: "Ours" });
   assert.deepEqual(ids(reportOf(snapshot, "p").report.delivered), ["b", "a"]);
   assert.deepEqual(reportOf(snapshot, "w").report.delivered, []);
+});
+
+test("types, best posts and the months before are added up from the posts' own figures", () => {
+  const posts = [
+    post({ id: "a", format: "ig_reel", scheduledAt: at(5), read: { likes: 30, comments: 6 } }),
+    post({ id: "b", format: "ig_reel", scheduledAt: at(6), read: { likes: 4 } }),
+    post({ id: "c", scheduledAt: at(7), read: { likes: 10 } }),
+    post({ id: "none", scheduledAt: at(8) }),
+    post({ id: "zero", scheduledAt: at(9), read: { likes: 0 } }),
+    post({ id: "nov", scheduledAt: at(9, 11), read: { likes: 7 } }),
+    post({ id: "aug", scheduledAt: at(9, 8), read: { likes: 70 } }),
+  ];
+  const month = periodOf("m:2026-12", NOW);
+  const r = buildReport([planner], posts, month, NOW);
+  const types = byType(r.delivered.map((d) => d.post));
+  assert.deepEqual(types.map((t) => [t.format, t.totals.posts, t.totals.interactions, t.share]), [["ig_reel", 2, 40, 0.8], ["ig_feed", 2, 10, 0.2]]);
+  assert.deepEqual(ids(bestPosts(r.delivered)), ["a", "c", "b"]);
+  assert.deepEqual(bestPosts(r.delivered.filter((d) => d.post.id === "a")), []);
+  // October had nothing go out.
+  assert.deepEqual(trendOf([planner], posts, month, NOW).map((t) => [t.since.getMonth() + 1, t.posts, t.totals.interactions, t.best?.id]), [[11, 1, 7, "nov"], [12, 5, 50, "a"]]);
+  assert.deepEqual(ownStory({ summary: "26 likes", worked: "x", plan: [{ label: "Objective", value: "Ours" }] }), { plan: [{ label: "Objective", value: "Ours" }] });
 });

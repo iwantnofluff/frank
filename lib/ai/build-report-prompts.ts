@@ -93,13 +93,18 @@ export function recommendationsPrompt(input: {
   knowledge: string | null;
   followers: string | null;
   posts: PromptPost[];
+  // The names of the posts that did best, best first.
+  best: string[];
 }): string {
   return [
     `You are a strategist at a creative agency, writing the recommendations in a report to the client, ${input.clientName}, for ${input.periodLabel}.`,
     "From the posts below and how each did, write three to five things to do next: what to make more of, what to change or stop, and one thing to try. Each should be something the agency could brief tomorrow.",
     "Rest each on the posts it comes from, by name, with the figure that suggests it.",
     ...HONEST,
-    'Reply with the recommendations only, one on each line, each as "Short heading: one or two sentences". No bullets, no numbering, no markdown, nothing before or after.',
+    input.best.length
+      ? `Also say why the posts that did best may have worked: ${input.best.map((b) => `"${b}"`).join(", ")}. One point for each, with the post's name as its heading, on what about its idea, timing or making is worth carrying forward. Don't repeat its figures: they're beside it.`
+      : "",
+    `Reply with ${input.best.length ? 'two parts, each under a line with only its name: "Recommendations", then "What worked"' : 'a line with only "Recommendations", and them under it'}. One point on each line, each as "Short heading: one or two sentences". No bullets, no numbering, no markdown, nothing before or after.`,
     "",
     input.knowledge ? `## About the brand\n${input.knowledge}\n` : "",
     input.followers ? `## Followers\n${input.followers}\n` : "",
@@ -112,25 +117,31 @@ export function recommendationsPrompt(input: {
     .join("\n");
 }
 
-// What stood out, for the team to use on a call (decided directly). It's on
-// a page they may be sharing, so it's fit for the client to read.
+// The start of the report (phase246): what the month added up to, what stood
+// out, and how the posts answered the month's strategy. It's sent to the
+// client.
 export function insightsPrompt(input: {
   clientName: string;
   periodLabel: string;
   knowledge: string | null;
   facts: string[];
   posts: PromptPost[];
+  // The month's strategy, filled fields only.
+  plan: { label: string; value: string }[];
 }): string {
   return [
-    `You are a strategist at a creative agency, getting your team ready for a call with their client, ${input.clientName}, about ${input.periodLabel}.`,
-    "From the facts and posts below, list the three to five things most worth raising: what did best and least well and what they share, a pattern across formats, subjects or captions, how their account is growing, how much went out, and anything the client needs to act on. Most important first.",
+    `You are a strategist at a creative agency, writing the opening of a monthly report to the client, ${input.clientName}, for ${input.periodLabel}. They may read only this part.`,
+    "First, a summary of the month in two short paragraphs, 80 to 130 words in all: what we set out to do, what went out, how it did, and what it adds up to. Plain sentences, not a list, and no greeting.",
+    "Then the insights: from the facts and posts below, list the three to five things most worth raising: what did best and least well and what they share, a pattern across formats, subjects or captions, how their account is growing, how much went out, and anything the client needs to act on. Most important first.",
     "Leave out what's ordinary, anything a glance at the totals already says, and any kind of point you have no facts for. Fewer good points are better than five.",
     "Say what happened and why it matters. Never say what to do next with the content (no \"next time we'd\", no \"worth trying\"): recommendations have a section of their own.",
-    "The client may see this on a shared screen, so put anything they're holding up as a friendly prompt, never as blame.",
+    "Put anything they're holding up as a friendly prompt, never as blame.",
     ...HONEST_INSIGHTS,
-    'Reply with the insights only, one on each line, each as "Short heading: one or two sentences someone could say aloud". No bullets, no numbering, no markdown, nothing before or after.',
+    input.plan.length ? "Last, two or three points on how the posts answered the month's strategy below: which posts carried which part of it, by name, and plainly, any part that nothing went out for. Don't repeat the strategy back." : "",
+    `Reply in ${input.plan.length ? "three parts" : "two parts"}, each under a line with only its name: "Summary", "Insights"${input.plan.length ? ', "Strategy"' : ""}. Outside the summary, one point on each line, each as "Short heading: one or two sentences". No bullets, no numbering, no markdown, nothing before or after.`,
     "",
     input.knowledge ? `## About the brand\n${input.knowledge}\n` : "",
+    input.plan.length ? `## The month's strategy\n${input.plan.map((f) => `${f.label}: ${cut(f.value, 1500)}`).join("\n")}\n` : "",
     "## The facts",
     input.facts.join("\n"),
     "",
@@ -143,6 +154,20 @@ export function insightsPrompt(input: {
   ]
     .filter((l) => l !== "")
     .join("\n");
+}
+
+// An answer in named parts, each under a line with only its name. With no
+// such line at all, it's all the first `otherwise` part's.
+export function splitParts<K extends string>(text: string, names: readonly K[], otherwise: K): Record<K, string> {
+  const out = Object.fromEntries(names.map((n) => [n, ""])) as Record<K, string>;
+  let at: K = otherwise;
+  for (const line of text.split("\n")) {
+    const said = line.replace(/[#*:]/g, "").trim().toLowerCase();
+    const name = names.find((n) => n.toLowerCase() === said);
+    if (name) at = name;
+    else out[at] += `${line}\n`;
+  }
+  return out;
 }
 
 // The answer as it's kept: no fences, bullets or bold a model adds.

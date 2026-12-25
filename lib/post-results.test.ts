@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analysisLines, baselineFor, byFormatFacts, cleanFigures, engagementRate, interactions, type DatedPost } from "./post-results.ts";
-import { postAnalysesPrompt, recommendationsPrompt, splitAnalyses, tidyPoints, type PromptPost } from "./ai/build-report-prompts.ts";
+import { analysisLines, baselineFor, byFormatFacts, cleanFigures, engagementRate, interactions, totalsOf, type DatedPost } from "./post-results.ts";
+import { postAnalysesPrompt, recommendationsPrompt, splitAnalyses, tidyPoints, type PromptPost, splitParts } from "./ai/build-report-prompts.ts";
 
 const post = (id: string, day: number, format: string, likes?: number): DatedPost => ({ id, at: new Date(2026, 11, day), format, figures: likes === undefined ? {} : { likes } });
 
@@ -42,7 +42,7 @@ test("the prompts carry the figures given, with their averages, and nothing for 
   assert.match(rain, /^Rain[\s\S]*Its artwork isn't attached/);
   assert.match(shine, /^Shine[\s\S]*No figures\.$/);
   assert.doesNotMatch(shine, /isn't attached/);
-  assert.match(recommendationsPrompt({ clientName: "X", periodLabel: "July", knowledge: null, followers: null, posts: [p] }), /Rain · Instagram Reel/);
+  assert.match(recommendationsPrompt({ clientName: "X", periodLabel: "July", knowledge: null, followers: null, best: [], posts: [p] }), /Rain · Instagram Reel/);
 });
 
 test("an answer on several posts is each one's own, whatever its marks, and a missing one is empty", () => {
@@ -53,4 +53,17 @@ test("an answer on several posts is each one's own, whatever its marks, and a mi
 
 test("formats are compared only with two posts or more", () => {
   assert.deepEqual(byFormatFacts([post("a", 1, "reel", 10), post("b", 2, "reel", 25), post("c", 3, "feed", 90)], (f) => f ?? "Post"), ["reel: 2 posts, averaging 17.5 likes."]);
+});
+
+test("a month's totals add up what's known, and say nothing of what isn't", () => {
+  const t = totalsOf([{ likes: 10, comments: 2 }, {}, { likes: 20, comments: 0, saves: 3, shares: 1, reach: 240 }]);
+  assert.deepEqual(t.figures, { likes: 30, comments: 2, saves: 3, shares: 1, reach: 240 });
+  assert.deepEqual([t.posts, t.interactions, t.average, t.rate], [2, 36, 18, 0.1]);
+  assert.deepEqual(totalsOf([{}]), { posts: 0, figures: {}, interactions: null, average: null, rate: null });
+});
+
+test("an answer in parts is taken apart by its headings, and one with none is all the first kind", () => {
+  const names = ["Summary", "Insights", "Strategy"] as const;
+  assert.deepEqual(splitParts("**Summary**\nA month.\n## Insights:\nOne: Two.", names, "Insights"), { Summary: "A month.\n", Insights: "One: Two.\n", Strategy: "" });
+  assert.equal(splitParts("One: Two.", names, "Insights").Insights, "One: Two.\n");
 });

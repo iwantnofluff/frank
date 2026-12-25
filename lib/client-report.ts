@@ -1,5 +1,6 @@
 import { STAGE } from "./stage-labels.ts";
-import { BASE_DAYS, cleanFigures, figuresOf, type DatedPost, type Figures } from "./post-results.ts";
+import type { PlanField } from "./monthly-strategy.ts";
+import { BASE_DAYS, cleanFigures, figuresOf, interactions, totalsOf, type DatedPost, type Figures, type Totals } from "./post-results.ts";
 
 // A client's Report (decided directly, 25 Dec 2026): what was delivered in
 // a period, what's waiting on the client, what's next, and how their
@@ -134,6 +135,8 @@ export interface Item {
 export interface Report {
   delivered: Item[]; // newest first
   deliveredBefore: number;
+  // The posts among those, for how they did together.
+  postsBefore: RPost[];
   // Planners' posts alone, as a contract counts them.
   deliveredPosts: number;
   // Of the posts, not other projects' work.
@@ -155,6 +158,7 @@ export function buildReport(projects: RProject[], posts: RPost[], period: Period
     return at ? [{ post, project, at }] : [];
   });
   const delivered = done.filter((d) => d.at >= period.since && d.at < period.until).sort((a, b) => b.at.getTime() - a.at.getTime());
+  const before = done.filter((d) => d.at >= period.prevSince && d.at < period.since);
   const formats = new Map<string | null, number>();
   for (const d of delivered) if (d.project.delivery === "scheduled") formats.set(d.post.format, (formats.get(d.post.format) ?? 0) + 1);
   // Work still going on: not an archived project's.
@@ -164,7 +168,8 @@ export function buildReport(projects: RProject[], posts: RPost[], period: Period
   const horizon = new Date(now.getTime() + NEXT_DAYS * DAY_MS);
   return {
     delivered,
-    deliveredBefore: done.filter((d) => d.at >= period.prevSince && d.at < period.since).length,
+    deliveredBefore: before.length,
+    postsBefore: before.filter((d) => d.project.delivery === "scheduled").map((d) => d.post),
     deliveredPosts: delivered.filter((d) => d.project.delivery === "scheduled").length,
     byFormat: [...formats].map(([format, count]) => ({ format, count })).sort((a, b) => b.count - a.count),
     // Changes asked for put it back with the team.
@@ -258,12 +263,24 @@ export const analysedPosts = (r: Report): Item[] => r.delivered.filter((d) => d.
 // What's still to write on a report: everything, for a new one; or what
 // Frank couldn't, on one already kept. What to do next needs two posts with
 // figures to go by.
+// The rest of a report's words (phase246), and the strategy it was made to.
+// None on one from before, until it's finished.
+export interface Story {
+  summary?: string;
+  // How the posts answered the month's strategy.
+  delivered?: string;
+  // Why the best posts worked.
+  worked?: string;
+  plan?: PlanField[];
+  next?: PlanField[];
+}
 export interface Written {
   insights: string;
   recommendations: string;
   analyses: Record<string, string>;
+  story: Story;
 }
-export const NOTHING_WRITTEN: Written = { insights: "", recommendations: "", analyses: {} };
+export const NOTHING_WRITTEN: Written = { insights: "", recommendations: "", analyses: {}, story: {} };
 export interface ToWrite {
   insights: boolean;
   recommendations: boolean;
@@ -274,10 +291,65 @@ export interface ToWrite {
 export function toWrite(r: Report, have: Written): ToWrite {
   if (!r.delivered.length) return { insights: false, recommendations: false, posts: [], requests: 0 };
   const all = analysedPosts(r);
-  const insights = !have.insights.trim();
-  const recommendations = !have.recommendations.trim() && all.filter((d) => Object.keys(figuresOf(d.post)).length).length >= 2;
+  // The summary is written with the insights, and what worked with the
+  // recommendations: a request each.
+  const insights = !have.insights.trim() || !have.story.summary?.trim();
+  const recommendations = (!have.recommendations.trim() || (!have.story.worked?.trim() && bestPosts(all).length > 0)) && all.filter((d) => Object.keys(figuresOf(d.post)).length).length >= 2;
   const posts = all.filter((d) => !have.analyses[d.post.id]?.trim());
   return { insights, recommendations, posts, requests: Number(insights) + Number(recommendations) + Math.ceil(posts.length / POSTS_A_REQUEST) };
+}
+
+// How each type of post did, the most engagement first; only those with
+// figures.
+export interface TypeRow {
+  format: string | null;
+  totals: Totals;
+  // Of all their engagement; null with none at all.
+  share: number | null;
+}
+export function byType(posts: RPost[]): TypeRow[] {
+  const groups = new Map<string | null, Figures[]>();
+  for (const p of posts) if (interactions(figuresOf(p)) !== null) groups.set(p.format, [...(groups.get(p.format) ?? []), figuresOf(p)]);
+  const rows = [...groups].map(([format, list]) => ({ format, totals: totalsOf(list) }));
+  const all = rows.reduce((n, r) => n + r.totals.interactions!, 0);
+  return rows.map((r) => ({ ...r, share: all ? r.totals.interactions! / all : null })).sort((a, b) => b.totals.interactions! - a.totals.interactions!);
+}
+
+// The posts with the most engagement. None with fewer than two to choose
+// from, or for one with no engagement.
+export const BEST = 3;
+export function bestPosts(items: Item[]): Item[] {
+  const known = items.filter((i) => interactions(figuresOf(i.post)) !== null);
+  if (known.length < 2) return [];
+  return known
+    .filter((i) => interactions(figuresOf(i.post))! > 0)
+    .sort((a, b) => interactions(figuresOf(b.post))! - interactions(figuresOf(a.post))!)
+    .slice(0, BEST);
+}
+
+// The month beside the two before it, which is as far back as a kept
+// report's posts go; only months something went out in.
+export interface TrendRow {
+  since: Date;
+  posts: number;
+  totals: Totals;
+  best: RPost | null;
+}
+export function trendOf(projects: RProject[], posts: RPost[], period: Period, now: Date): TrendRow[] {
+  const planners = new Set(projects.filter((p) => p.delivery === "scheduled").map((p) => p.id));
+  const out = posts.flatMap((post) => {
+    const at = planners.has(post.projectId) ? deliveredAt(post, "scheduled", now) : null;
+    return at ? [{ post, at }] : [];
+  });
+  return [2, 1, 0].flatMap((back) => {
+    const since = new Date(period.since.getFullYear(), period.since.getMonth() - back, 1);
+    const until = new Date(period.since.getFullYear(), period.since.getMonth() - back + 1, 1);
+    const its = out.filter((o) => o.at >= since && o.at < until).map((o) => o.post);
+    if (!its.length) return [];
+    const score = (p: RPost) => interactions(figuresOf(p)) ?? 0;
+    const best = its.reduce((a, b) => (score(b) > score(a) ? b : a));
+    return [{ since, posts: its.length, totals: totalsOf(its.map(figuresOf)), best: score(best) ? best : null }];
+  });
 }
 
 export const isMonthId = (id: unknown): id is string => typeof id === "string" && /^m:\d{4}-(0[1-9]|1[0-2])$/.test(id);
@@ -344,6 +416,9 @@ export function withoutInstagram(s: Snapshot, analyses: Record<string, string>):
   };
   return { snapshot, analyses: Object.fromEntries(Object.entries(analyses).filter(([id]) => !read.has(id))) };
 }
+
+// What's left of its story then: the strategy, which is the agency's.
+export const ownStory = (s: Story): Story => ({ ...(s.plan && { plan: s.plan }), ...(s.next && { next: s.next }) });
 
 // Round numbers for a chart's axis, from at or under the lowest to at or
 // over the highest.

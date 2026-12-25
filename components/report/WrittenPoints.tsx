@@ -14,6 +14,7 @@ export function WrittenPoints({
   save,
   max,
   empty,
+  prose = false,
 }: {
   // "Analysis of Rain or Shine", for screen readers.
   label: string;
@@ -22,6 +23,8 @@ export function WrittenPoints({
   max: number;
   // Said when Frank wrote nothing.
   empty: string;
+  // Paragraphs, not points.
+  prose?: boolean;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -44,7 +47,7 @@ export function WrittenPoints({
     return (
       <div className="rp-notes rp-drafting">
         <FitTextarea aria-label={label} rows={5} maxLength={max} value={editing} onChange={(e) => setEditing(e.target.value)} />
-        <p className="an-note">One point on each line. Words before a colon show as its heading.</p>
+        <p className="an-note">{prose ? "Each line is a paragraph." : "One point on each line. Words before a colon show as its heading."}</p>
         {error && <p className="autherr">{error}</p>}
         <div className="rp-acts">
           <button type="button" className="btn sm primary" disabled={saving || !editing.trim()} onClick={keep}>
@@ -61,14 +64,22 @@ export function WrittenPoints({
     <div className="rp-points">
       {lines.length ? (
         <>
-          <ul>
-            {lines.map((l, i) => (
-              <li key={i}>
-                {l.head && <b>{l.head}: </b>}
-                {l.body}
-              </li>
-            ))}
-          </ul>
+          {prose ? (
+            text.split("\n").filter((l) => l.trim()).map((l, i) => (
+              <p className="rp-para" key={i}>
+                {l}
+              </p>
+            ))
+          ) : (
+            <ul>
+              {lines.map((l, i) => (
+                <li key={i}>
+                  {l.head && <b>{l.head}: </b>}
+                  {l.body}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="rp-acts">
             <button type="button" className="btn sm" onClick={() => setEditing(text)} aria-label={`Edit: ${label}`}>
               Edit

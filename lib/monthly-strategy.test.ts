@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addMonths, filledFields, monthLabel, monthOf, strategyForPrompt } from "./monthly-strategy.ts";
+import { addMonths, filledFields, monthLabel, monthOf, strategyForPrompt, planOf, reportStrategy } from "./monthly-strategy.ts";
 import { buildCopyChatPrompt, type CopyChatContext } from "./ai/copy-chat.ts";
 
 test("a month is its first day, from a date or a live date", () => {
@@ -58,4 +58,11 @@ test("Draft with Frank's prompt carries the month's strategy when there is one",
   assert.match(withIt, /strategy for Nov 2026/);
   assert.match(withIt, /Objective: Launch the new range/);
   assert.doesNotMatch(buildCopyChatPrompt(context, [], {}), /strategy for/);
+});
+
+test("a Report shows the strategy without notes, own fields or a box only holding a place", () => {
+  const row = { objective: "Own the rain", offers: "Work in progress", key_dates: "TBC", notes: "Ours alone", extra_fields: [{ id: "t", label: "Targets", value: "20 likes" }] };
+  assert.deepEqual(planOf(row), [{ label: "Objective", value: "Own the rain" }]);
+  assert.deepEqual(reportStrategy(row).map((f) => f.label), ["Objective", "Targets"]);
+  assert.deepEqual(planOf(null), []);
 });

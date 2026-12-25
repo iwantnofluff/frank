@@ -24,6 +24,7 @@ export function PostThumb({
   format,
   sizes,
   removed = false,
+  instead,
 }: {
   artwork: PostArtwork | undefined;
   thumbnail: ThumbnailAsset | undefined;
@@ -36,8 +37,13 @@ export function PostThumb({
   // The post's artwork was removed after it went live (phase219): a kept
   // low-res copy gets a badge; with nothing kept, struck through.
   removed?: boolean;
+  // A picture for when there's none here to show: the post's on Instagram.
+  instead?: string | null;
 }) {
-  const shown = thumbnail ?? artwork?.first;
+  const kept = thumbnail ?? artwork?.first;
+  // A picture reads better than a video's first moment, too.
+  const other = instead && (!kept || (!thumbnail && artwork?.first.mime_type.startsWith("video/"))) ? instead : null;
+  const shown = other ? undefined : kept;
   const video = !thumbnail && !!artwork?.first.mime_type.startsWith("video/");
   const { data: url } = useArtworkThumbUrl(shown?.storage_key);
   const t = postTemplate(format);
@@ -47,14 +53,16 @@ export function PostThumb({
   const fill = t.platform === "board" ? " whole" : t.platform === "email" ? " top" : "";
   return (
     <span
-      className={`${className} artmini${shown ? "" : " artmini-none"}${tablet ? ` tablet${fill}` : ""}`}
+      className={`${className} artmini${shown || other ? "" : " artmini-none"}${tablet ? ` tablet${fill}` : ""}`}
       style={{ aspectRatio: String(ratio) }}
-      title={!shown && removed ? "Artwork removed after it went live" : undefined}
+      title={!shown && !other && removed ? "Artwork removed after it went live" : undefined}
     >
-      {!shown && removed && <RemovedArtIcon />}
-      {!shown && !removed && emptyIcon && <NoArtIcon />}
+      {!shown && !other && removed && <RemovedArtIcon />}
+      {!shown && !other && !removed && emptyIcon && <NoArtIcon />}
       {shown?.original_removed_at && <LowResBadge />}
-      {url &&
+      {/* eslint-disable-next-line @next/next/no-img-element -- Instagram's own short-lived link */}
+      {other && <img src={other} alt="" loading="lazy" draggable={false} />}
+      {url && shown &&
         (video ? (
           <video src={`${url}#t=0.1`} muted playsInline preload="metadata" />
         ) : (

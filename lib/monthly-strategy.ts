@@ -54,6 +54,24 @@ export function filledFields(row: StrategyRow | null | undefined): { key: string
   return [...own, ...extra];
 }
 
+// A month's strategy as a client's Report shows it (phase246): what was
+// decided, without the team's notes, the workspace's own fields, or a box
+// only holding a "work in progress".
+export interface PlanField {
+  label: string;
+  value: string;
+}
+const HOLDING = /^(work in progress|wip|tbc|tbd|pending|n\/?a|none|-)\.?$/i;
+// What Frank writes the report from: all of that, with the workspace's own.
+export function reportStrategy(row: StrategyRow | null | undefined): (PlanField & { key: string })[] {
+  return filledFields(row).filter((f) => f.key !== "notes" && !HOLDING.test(f.value));
+}
+export function planOf(row: StrategyRow | null | undefined): PlanField[] {
+  return reportStrategy(row)
+    .filter((f) => !f.key.startsWith("extra:"))
+    .map(({ label, value }) => ({ label, value }));
+}
+
 // For a prompt: the month's filled fields, or null when there are none.
 export function strategyForPrompt(month: string, row: StrategyRow | null | undefined): string | null {
   const filled = filledFields(row);
