@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.170.1",
+    date: "2026-12-25",
+    title: "Nothing to type in on the Report",
+    changes: [
+      "Add Figures and Write are gone from a client's Report. A post's figures come from Instagram by themselves, and Frank writes the analysis, which you can still edit.",
+    ],
+  },
+  {
     version: "1.170.0",
     date: "2026-12-25",
     title: "Generate a client's Report, and keep every one",

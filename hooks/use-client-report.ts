@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { all } from "@/hooks/use-analytics";
 import { REPORT_POST_SELECT, toReportPost, type DailyCount, type Period, type RPost, type RProject, type Snapshot } from "@/lib/client-report";
-import type { Figures } from "@/lib/post-results";
 
 export interface ClientReportData {
   projects: RProject[];
@@ -55,14 +54,14 @@ export function useClientReport(clientId: string | null | undefined) {
   });
 }
 
-// A post's typed figures or its analysis (phase239): whichever is given.
+// A post's analysis (phase239).
 export function useSavePostResults(clientId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ postId, ...patch }: { postId: string; typed?: Figures; analysis?: string }) => {
+    mutationFn: async ({ postId, analysis }: { postId: string; analysis: string }) => {
       const { data, error } = await createClient()
         .from("post_results")
-        .upsert({ creative_id: postId, ...patch }, { onConflict: "creative_id" })
+        .upsert({ creative_id: postId, analysis }, { onConflict: "creative_id" })
         .select("creative_id");
       if (error) throw error;
       if (!data?.length) throw new Error("That couldn't be saved");

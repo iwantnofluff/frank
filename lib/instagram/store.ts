@@ -261,7 +261,7 @@ export async function forgetInstagramUser(admin: SupabaseClient, userId: string)
 
 // The account's figures in Reports already generated (phase241), and the
 // words written from them. The Reports themselves stay, with what the
-// agency delivered and typed in.
+// agency delivered.
 async function forgetSavedReports(admin: SupabaseClient, clientIds: string[]) {
   if (!clientIds.length) return;
   const { data: ids, error } = await admin.from("client_reports").select("id").in("client_id", clientIds);

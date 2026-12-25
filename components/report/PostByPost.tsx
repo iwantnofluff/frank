@@ -11,7 +11,6 @@ import { baselineFor, engagementRate, FIGURES, figuresOf, interactions, type Dat
 import type { Item } from "@/lib/client-report";
 import { formatById } from "@/lib/formats";
 import { DraftedPoints, Points } from "./DraftedPoints";
-import { FiguresModal } from "./FiguresModal";
 
 // The period's posts one by one (phase239, decided directly, after the
 // agency's own report): each with its artwork, its words, how it did
@@ -38,7 +37,6 @@ export function PostByPost({
 }) {
   const [order, setOrder] = useState<"new" | "best">("new");
   const [every, setEvery] = useState(false);
-  const [typing, setTyping] = useState<string | null>(null);
   const save = useSavePostResults(clientId);
   const sorted = useMemo(() => {
     if (order === "new") return items;
@@ -50,7 +48,6 @@ export function PostByPost({
   const { data: artwork } = useArtworkByCreative(ids);
   const { data: thumbnails } = useThumbnailsByCreative(ids);
   const { data: copy } = useCopyVersionsByCreative(kept ? [] : ids);
-  const typingPost = items.find((i) => i.post.id === typing)?.post;
   const readAt = items.reduce<string | null>((m, i) => (i.post.readAt && (!m || i.post.readAt > m) ? i.post.readAt : m), null);
 
   return (
@@ -89,19 +86,16 @@ export function PostByPost({
                 {caption && <p className="rp-cap">{caption}</p>}
                 <dl className="rp-figs">
                   {FIGURES.filter((x) => f[x.key] !== undefined).map((x) => {
-                    const unit = "percent" in x ? "%" : "";
                     const base = baselineFor(own, all, x.key);
                     return (
                       <div key={x.key}>
                         <dt>{x.label}</dt>
                         <dd>
                           {num(f[x.key]!)}
-                          {unit}
                         </dd>
                         {base && (
                           <small title={`The average of their ${base.posts} ${base.sameFormat ? "posts in this format" : "posts"} in the 90 days before`}>
                             Average {avg(base.average)}
-                            {unit}
                           </small>
                         )}
                       </div>
@@ -115,6 +109,7 @@ export function PostByPost({
                     </div>
                   )}
                 </dl>
+                {!Object.keys(f).length && <p className="rp-none rp-nofigs">No figures from Instagram for this post{kept ? "" : " yet"}.</p>}
                 {kept ? (
                   i.post.analysis && (
                     <div className="rp-points">
@@ -122,18 +117,13 @@ export function PostByPost({
                     </div>
                   )
                 ) : (
-                  <>
-                    <button type="button" className="btn sm rp-figbtn" aria-label={`Edit figures: ${i.post.name}`} onClick={() => setTyping(i.post.id)}>
-                      {Object.keys(f).length ? "Edit Figures" : "Add Figures"}
-                    </button>
-                    <DraftedPoints
-                      label={`Analysis of ${i.post.name}`}
-                      text={i.post.analysis}
-                      postId={i.post.id}
-                      save={(analysis) => save.mutateAsync({ postId: i.post.id, analysis })}
-                      max={4000}
-                    />
-                  </>
+                  <DraftedPoints
+                    label={`Analysis of ${i.post.name}`}
+                    text={i.post.analysis}
+                    postId={i.post.id}
+                    save={(analysis) => save.mutateAsync({ postId: i.post.id, analysis })}
+                    max={4000}
+                  />
                 )}
               </div>
             </article>
@@ -145,7 +135,6 @@ export function PostByPost({
           {every ? "Show Fewer" : `Show All ${items.length}`}
         </button>
       )}
-      {typingPost && <FiguresModal key={typingPost.id} post={typingPost} clientId={clientId} onClose={() => setTyping(null)} />}
     </>
   );
 }

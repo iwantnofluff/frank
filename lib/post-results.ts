@@ -1,7 +1,8 @@
 import type { RPost } from "./client-report.ts";
 
-// How a live post did (phase239): what Instagram gives, and what the team
-// types in from its app for the rest. Instagram's own figure always wins.
+// How a live post did (phase239), from Instagram alone (decided directly:
+// nothing is typed in). Today it gives Frank likes and comments; the others
+// show once it gives those.
 
 export const FIGURES = [
   { key: "likes", label: "Likes" },
@@ -12,29 +13,25 @@ export const FIGURES = [
   { key: "shares", label: "Shares" },
   { key: "profile_visits", label: "Profile visits" },
   { key: "follows", label: "Follows" },
-  { key: "followers_pct", label: "Views from followers", percent: true },
   { key: "facebook_views", label: "Facebook views" },
 ] as const;
 export type FigureKey = (typeof FIGURES)[number]["key"];
 export type Figures = Partial<Record<FigureKey, number>>;
 
-// Only known figures, each a whole number from 0 (a percentage to 100, with
-// a decimal).
+// Only known figures, each a whole number from 0.
 export function cleanFigures(raw: unknown): Figures {
   const out: Figures = {};
   if (!raw || typeof raw !== "object") return out;
   for (const f of FIGURES) {
     const v = (raw as Record<string, unknown>)[f.key];
     if (typeof v !== "number" || !Number.isFinite(v) || v < 0) continue;
-    if ("percent" in f) {
-      if (v <= 100) out[f.key] = Math.round(v * 10) / 10;
-    } else out[f.key] = Math.round(v);
+    out[f.key] = Math.round(v);
   }
   return out;
 }
 
-export function figuresOf(post: Pick<RPost, "read" | "typed">): Figures {
-  return { ...post.typed, ...post.read };
+export function figuresOf(post: Pick<RPost, "read">): Figures {
+  return post.read;
 }
 
 // Likes, comments, saves and shares together, from those known; null with

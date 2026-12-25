@@ -27,8 +27,7 @@ export interface PromptPost {
 function figureLines(p: PromptPost): string[] {
   return FIGURES.filter((f) => p.figures[f.key] !== undefined).map((f) => {
     const b = p.baselines[f.key];
-    const unit = "percent" in f ? "%" : "";
-    return `${f.label}: ${n(p.figures[f.key]!)}${unit}${b ? ` (the average of their ${b.posts} ${b.sameFormat ? "earlier posts in this format" : "earlier posts"} is ${n(b.average)}${unit})` : ""}`;
+    return `${f.label}: ${n(p.figures[f.key]!)}${b ? ` (the average of their ${b.posts} ${b.sameFormat ? "earlier posts in this format" : "earlier posts"} is ${n(b.average)})` : ""}`;
   });
 }
 

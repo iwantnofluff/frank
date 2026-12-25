@@ -21,8 +21,8 @@ export function Points({ text }: { text: string }) {
   );
 }
 
-// Words for the client that the team has the last word on (phase239). With
-// a post, Frank can draft them: the draft opens in the box to be read and
+// Frank's words for the client, which the team can change but never has to
+// write (decided directly: nothing on the Report is typed in). With a post, Frank can draft them: the draft opens in the box to be read and
 // edited, and is kept only on Save.
 export function DraftedPoints({
   label,
@@ -87,9 +87,11 @@ export function DraftedPoints({
             {draft.isPending ? "Frank is writing…" : some ? "Draft Again" : "Draft with Frank"}
           </button>
         )}
-        <button type="button" className="btn sm" disabled={draft.isPending} onClick={() => setEditing(text)} aria-label={`${some ? "Edit" : "Write"}: ${label}`}>
-          {some ? "Edit" : "Write"}
-        </button>
+        {some && (
+          <button type="button" className="btn sm" disabled={draft.isPending} onClick={() => setEditing(text)} aria-label={`Edit: ${label}`}>
+            Edit
+          </button>
+        )}
       </div>
       {draft.error && (
         <p className="autherr">

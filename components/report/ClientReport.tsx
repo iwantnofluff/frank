@@ -263,8 +263,8 @@ function KeptReport({ id, projectId, clientId }: { id: string; projectId: string
         kept={{
           username: kept.snapshot.username,
           captions: kept.snapshot.captions,
-          insights: words("insights", "Insights", "Frank has no insights here. Write your own, or generate the report again."),
-          recommendations: words("recommendations", "Recommendations", "Frank recommends once two of the period's posts have figures. Write your own, or generate the report again."),
+          insights: words("insights", "Insights", "Frank has no insights here. Generate the report again for new ones."),
+          recommendations: words("recommendations", "Recommendations", "Frank recommends once two of the period's posts have figures from Instagram."),
         }}
       />
     </>

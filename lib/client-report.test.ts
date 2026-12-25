@@ -11,7 +11,7 @@ const at = (day: number, month = 12) => new Date(2026, month - 1, day, 10).toISO
 const planner: RProject = { id: "p", name: "Planner", type: "Social Media", delivery: "scheduled", archived: false };
 const web: RProject = { id: "w", name: "Site", type: "Web", delivery: "continuous", archived: false };
 const post = (o: Partial<RPost> & { id: string }): RPost => ({
-  name: o.id, projectId: "p", format: "ig_feed", stage: 5, exception: null, approvedAt: null, scheduledAt: null, dueOn: null, liveAt: null, permalink: null, read: {}, readAt: null, typed: {}, analysis: "", ...o,
+  name: o.id, projectId: "p", format: "ig_feed", stage: 5, exception: null, approvedAt: null, scheduledAt: null, dueOn: null, liveAt: null, permalink: null, read: {}, readAt: null, analysis: "", ...o,
 });
 const ids = (list: { post: RPost }[]) => list.map((i) => i.post.id);
 
@@ -109,7 +109,7 @@ test("a report asks Frank once, twice with two posts' figures, and not at all wi
   const of = (posts: RPost[]) => requestsFor(buildReport([planner, web], posts, p, NOW));
   assert.equal(of([]), 0);
   assert.equal(of([post({ id: "a", stage: 4, scheduledAt: at(27) })]), 1);
-  const out = ["a", "b"].map((id) => post({ id, scheduledAt: at(10), typed: { likes: 3 } }));
+  const out = ["a", "b"].map((id) => post({ id, scheduledAt: at(10), read: { likes: 3 } }));
   assert.equal(of(out.slice(1)), 1);
   assert.equal(of(out), 2);
   assert.ok(isPeriodId("m:2026-12") && isPeriodId("90"));
@@ -138,9 +138,9 @@ test("a kept report draws the same as the page did, and names nothing of other p
   assert.ok(JSON.stringify(workFor([planner, other], posts, "", p, NOW)).includes("Secret Launch"));
 });
 
-test("Instagram's figures leave a kept report, and what the team typed stays", () => {
-  const posts = [post({ id: "a", read: { likes: 5 }, readAt: at(4), typed: { reach: 80 }, analysis: "5 likes" }), post({ id: "b", analysis: "Ours" })];
+test("Instagram's figures leave a kept report, and the team's own words on other posts stay", () => {
+  const posts = [post({ id: "a", read: { likes: 5 }, readAt: at(4), analysis: "5 likes" }), post({ id: "b", analysis: "Ours" })];
   const s = withoutInstagram({ now: at(25), since: at(1), until: at(25), prevSince: at(1), projects: [planner], posts, followers: [{ on: "2026-12-01", followers: 9 }], username: "x", contract: 4, captions: {} });
   assert.deepEqual([s.username, s.followers, s.posts[0].read, s.posts[0].analysis], [null, [], {}, ""]);
-  assert.deepEqual([s.posts[0].typed.reach, s.posts[1].analysis, s.contract], [80, "Ours", 4]);
+  assert.deepEqual([s.posts[1].analysis, s.contract], ["Ours", 4]);
 });

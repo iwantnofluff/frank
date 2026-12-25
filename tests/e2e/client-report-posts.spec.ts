@@ -4,7 +4,7 @@ import { logPostFigures } from "@/lib/instagram/post-figures";
 import { encryptToken } from "@/lib/instagram/secrets";
 
 // A client's Report, post by post (phase239, decided directly, 25 Dec
-// 2026): each live post's figures, Instagram's and typed in, against the
+// 2026): each live post's figures, read from Instagram, against the
 // client's average; Frank's analysis, kept only on Save. The team's only. Never a live AI answer here: the route is stubbed.
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -29,7 +29,7 @@ async function live(frank: Frank, name: string, days: number, media: string) {
   return { id: data!.id as string, media: `${media}-${data!.id}` };
 }
 
-test("likes and comments are read from Instagram, the rest typed in, each against the client's average", async ({ page, frank }) => {
+test("likes and comments are read from Instagram, never typed in, each against the client's average", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const posts = [];
   for (const [name, days] of [["First Reel", -20], ["Second Reel", -16], ["Third Reel", -12], ["Rain or Shine", -4]] as const) posts.push(await live(frank, name, days, "m"));
@@ -65,19 +65,17 @@ test("likes and comments are read from Instagram, the rest typed in, each agains
   // The first has nothing before it to be set against.
   await expect(page.getByRole("article", { name: "First Reel" }).locator(".rp-figs small")).toHaveCount(0);
 
-  await card.getByRole("button", { name: "Edit figures" }).click();
-  const box = page.getByRole("dialog", { name: "Edit Figures" });
-  await expect(box.getByLabel("Likes")).toBeDisabled();
-  await box.getByLabel("Accounts reached").fill("360");
-  await box.getByLabel("Saves").fill("1");
-  await box.getByLabel("Shares").fill("0");
-  await box.getByLabel("Views from followers (%)").fill("80.8");
-  await box.getByRole("button", { name: "Save" }).click();
-  await expect(box).toHaveCount(0);
-  await expect(figure("Accounts reached").locator("dd")).toHaveText("360");
-  await expect(figure("Views from followers").locator("dd")).toHaveText("80.8%");
+  // Nothing here is typed in (decided directly, 25 Dec 2026); figures
+  // Instagram comes to give show by themselves, and the rate with them.
+  await expect(card.getByRole("button")).toHaveCount(1);
+  await expect(card.getByRole("button", { name: "Draft with Frank" })).toBeVisible();
+  await admin.from("post_live_dates").update({ figures: { likes: 17, comments: 0, reach: 360, saves: 1, shares: 0 } }).eq("creative_id", posts[3].id);
+  await admin.from("post_live_dates").update({ figures: null, figures_at: null }).eq("creative_id", posts[0].id);
+  await page.reload();
   await expect(figure("Engagement rate").locator("dd")).toHaveText("5.0%");
+  await expect(page.getByRole("article", { name: "First Reel" })).toContainText("No figures from Instagram for this post yet.");
 
+  if (process.env.SHOT_DIR) await page.locator(".rp-posts").screenshot({ path: `${process.env.SHOT_DIR}/posts.png` });
   // The best first.
   await page.getByLabel("Order", { exact: true }).selectOption("best");
   await expect(page.locator(".rp-post h3").first()).toHaveText("Third Reel");

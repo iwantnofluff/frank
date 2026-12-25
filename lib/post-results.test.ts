@@ -1,18 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analysisLines, baselineFor, byFormatFacts, cleanFigures, engagementRate, figuresOf, interactions, type DatedPost } from "./post-results.ts";
+import { analysisLines, baselineFor, byFormatFacts, cleanFigures, engagementRate, interactions, type DatedPost } from "./post-results.ts";
 import { postAnalysisPrompt, recommendationsPrompt, tidyPoints, type PromptPost } from "./ai/build-report-prompts.ts";
 
 const post = (id: string, day: number, format: string, likes?: number): DatedPost => ({ id, at: new Date(2026, 11, day), format, figures: likes === undefined ? {} : { likes } });
 
 test("only known figures are kept, whole and in range", () => {
-  assert.deepEqual(cleanFigures({ likes: 12.4, views: -1, reach: "9", followers_pct: 80.84, made_up: 3 }), { likes: 12, followers_pct: 80.8 });
-  assert.deepEqual(cleanFigures({ followers_pct: 101 }), {});
+  assert.deepEqual(cleanFigures({ likes: 12.4, views: -1, reach: "9", made_up: 3 }), { likes: 12 });
   assert.deepEqual(cleanFigures(null), {});
-});
-
-test("Instagram's own figure wins over one typed in", () => {
-  assert.deepEqual(figuresOf({ typed: { likes: 5, views: 688 }, read: { likes: 17 } }), { likes: 17, views: 688 });
 });
 
 test("interactions add what's known; the rate waits for every part of it", () => {

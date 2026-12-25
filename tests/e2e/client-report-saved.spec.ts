@@ -31,7 +31,7 @@ function rowFor(frank: Frank, postId: string, insights: string) {
     posts: [
       {
         id: postId, name: "Rain or Shine", projectId: frank.projectId, format: "ig_reel", stage: 6, exception: null, approvedAt: from(-9), scheduledAt: from(-4), dueOn: null,
-        liveAt: from(-4), permalink: "https://www.instagram.com/p/KEPT/", read: { likes: 17, comments: 0 }, readAt: from(0), typed: { reach: 360 }, analysis: "Regulars: 17 likes from them.",
+        liveAt: from(-4), permalink: "https://www.instagram.com/p/KEPT/", read: { likes: 17, comments: 0 }, readAt: from(0), analysis: "Regulars: 17 likes from them.",
       },
     ],
     followers: [{ on: from(-20).slice(0, 10), followers: 4000 }, { on: from(-1).slice(0, 10), followers: 4100 }],
@@ -182,6 +182,5 @@ test("when Instagram's data has to go, it goes from kept reports too", async ({ 
   const { data } = await admin.from("client_reports").select("snapshot, insights, recommendations").eq("id", kept!.id).single();
   const s = data!.snapshot as Snapshot;
   expect([data!.insights, data!.recommendations, s.username, s.followers, s.posts[0].read, s.posts[0].permalink]).toEqual(["", "", null, [], {}, null]);
-  expect(s.posts[0].typed).toEqual({ reach: 360 });
   expect((await admin.from("post_results").select("analysis").eq("creative_id", postId).single()).data!.analysis).toBe("");
 });

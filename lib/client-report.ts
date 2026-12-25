@@ -26,22 +26,21 @@ export interface RPost {
   dueOn: string | null;
   liveAt: string | null;
   permalink: string | null;
-  // How it did (phase239): Instagram's, when they were read, and typed in.
+  // How it did (phase239): Instagram's figures, and when they were read.
   read: Figures;
   readAt: string | null;
-  typed: Figures;
   analysis: string;
 }
 
 // A post as the Report reads it, on the page and on the server alike.
 export const REPORT_POST_SELECT =
-  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at), post_results(typed, analysis)";
+  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at), post_results(analysis)";
 
 export function toReportPost(c: Record<string, unknown>): RPost {
   // One of each a post, so the database gives them on their own, not in a
   // list.
   const live = c.post_live_dates as { live_at: string; permalink: string | null; figures: unknown; figures_at: string | null } | null;
-  const results = c.post_results as { typed: unknown; analysis: string } | null;
+  const results = c.post_results as { analysis: string } | null;
   return {
     id: c.id as string,
     name: c.name as string,
@@ -56,7 +55,6 @@ export function toReportPost(c: Record<string, unknown>): RPost {
     permalink: live?.permalink ?? null,
     read: cleanFigures(live?.figures),
     readAt: live?.figures_at ?? null,
-    typed: cleanFigures(results?.typed),
     analysis: results?.analysis ?? "",
   };
 }
@@ -302,7 +300,7 @@ export function workFor(projects: RProject[], posts: RPost[], scope: string, per
 }
 
 // A kept Report once its Instagram data has to go (Meta's removal and
-// deletion requests): what the agency planned and typed in stays.
+// deletion requests): what the agency planned stays.
 export function withoutInstagram(s: Snapshot): Snapshot {
   return {
     ...s,
