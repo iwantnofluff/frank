@@ -167,11 +167,21 @@ test("a notification shows its post on hover", async ({ page, frank }) => {
   await page.getByRole("button", { name: "Notifications" }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
   const about = panel.locator(".nrow", { hasText: "approved" });
+  await expect(about).toBeVisible({ timeout: 20_000 });
+  // Got ready as the panel opened (reported directly, 25 Dec 2026: it
+  // showed late): with the post's own lookups held up, a hover still opens
+  // on its artwork, caption and client.
+  await page.waitForLoadState("networkidle");
+  await page.route(/rest\/v1\/(creative_versions|copy_versions|thumbnail_versions|projects)/, async (r) => {
+    await new Promise((ok) => setTimeout(ok, 5000));
+    await r.continue().catch(() => {});
+  });
   const card = page.locator(".evpop.on");
-  await about.hover({ timeout: 20_000 });
-  await expect(card).toContainText("Glow into the new year", { timeout: 15_000 });
+  await about.hover();
+  await expect(card).toContainText("Glow into the new year", { timeout: 3_000 });
   await expect(card).toContainText("E2E Test Client");
   await width(card.locator(`img[alt="E2E Test Creative"]`)).toBe(400);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
   // Beside the panel, not over it, and wholly on the screen.
   const c = (await card.boundingBox())!;
   const p = (await panel.boundingBox())!;

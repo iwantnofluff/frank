@@ -8077,6 +8077,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A notification's post on hover, at once (1.168.69)
+
+Reported directly: the post took some time to show. The card only began reading its artwork, caption and client once it had opened, and waited 200ms before opening. Now, as Notifications opens, the first 30 posts listed have those read in one request each, as the project's table does, and their small pictures loaded; the sharp one replaces it as it arrives. It opens after 80ms on a notification. An artwork with no small copy (a video, a GIF, an older upload) isn't downloaded until it's pointed at, so opening the bell never fetches large originals. No Help change: Help doesn't describe the speed.
+
+**Verified**: timed in the browser on six posts, with 150ms added to every request, before and after, twice each. The artwork showed 0.73 to 1.14s after pointing before, and 0.09s after (0.25s for a post with no small copy); the caption 0.38 to 0.75s before, 0.09s after. The requests made before any hover were the logo and small copies only. `client-faces` now holds the post's own lookups back 5s and checks a hover still opens on its artwork, caption and client. Of 77 tests using the bell or the preview card, 76 passed; the other is below.
+
+**Open, not from this work (found 25 Dec 2026):** `project-calendar`'s "a post with no date is an Idea" fails now and then: after clearing the Planned Date, Escape sometimes closes the whole date window rather than just its calendar, so Save is gone. 2 of 8 runs with this change, 1 of 16 on the released code without it. Someone clearing a date and pressing Escape quickly could meet it too; the clearing would not be saved.
+
 ## A notification's post on hover (1.168.68)
 
 Asked directly: the table's hover preview of a post, on Notifications. Pointing anywhere on a notification about a post shows the same card beside the panel, held while the pointer is on it. It has that post's own client, whichever page you're on. A mention in a project's Discussion and an announcement have no post, so show nothing; nor does a phone, which has no hover. The card's code is fetched on the first hover, as the bell is on every page.

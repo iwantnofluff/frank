@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.69",
+    date: "2026-12-25",
+    title: "Notification previews show at once",
+    changes: ["Hovering a notification shows its post almost instantly, artwork, caption and client together. Videos, GIFs and older uploads can take a moment longer."],
+  },
+  {
     version: "1.168.68",
     date: "2026-12-25",
     title: "See a notification's post on hover",

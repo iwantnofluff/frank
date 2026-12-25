@@ -109,6 +109,21 @@ export function prefetchArtwork(qc: QueryClient, storageKey: string | undefined)
     .catch(() => {});
 }
 
+// The same for a list's small copies, all signed together, into the cache
+// useArtworkThumbUrl reads. Only copies are downloaded ahead: a file with
+// none (a video, a GIF, an older upload) is an original of any size, so
+// just its link is signed.
+export function prefetchArtworkThumbs(qc: QueryClient, storageKeys: string[]) {
+  for (const key of new Set(storageKeys)) {
+    void qc
+      .fetchQuery({ queryKey: ["artwork-thumb-url", key], queryFn: () => artworkUrlFor(key, "thumb"), staleTime: SIGNED_URL_FRESH_MS })
+      .then((url) => {
+        if (!decodeURIComponent(new URL(url).pathname).endsWith(key)) new Image().src = url;
+      })
+      .catch(() => {});
+  }
+}
+
 export function useAssetSignedUrl(storageKey: string | undefined) {
   return useQuery({
     queryKey: ["asset-signed-url", storageKey],

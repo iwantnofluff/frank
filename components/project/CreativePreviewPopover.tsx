@@ -47,6 +47,7 @@ export type PreviewedPost = Pick<CreativeListRow, "id" | "name" | "format" | "fo
 export function CreativePreviewPopover({
   creative,
   projectId: givenProjectId,
+  client,
   anchorRect,
   onMouseEnter,
   onMouseLeave,
@@ -55,6 +56,8 @@ export function CreativePreviewPopover({
   creative: PreviewedPost;
   // The post's project, where the page isn't it (Notifications).
   projectId?: string;
+  // Its client, when already known, so the post's account shows at once.
+  client?: { id: string; name: string; logoUrl: string | null };
   anchorRect: DOMRect;
   // What the table already has (direct instruction, 12 Dec 2026: the
   // preview showed late): the post's latest artwork, video thumbnail and
@@ -72,14 +75,16 @@ export function CreativePreviewPopover({
   const pathProjectId = usePathname().match(/^\/projects\/([^/]+)/)?.[1] ?? "";
   const projectId = givenProjectId ?? pathProjectId;
   const { data: project } = useProject(projectId);
-  const clientLogoUrl = useClientLogoUrl(project?.client_id);
+  const clientId = client?.id ?? project?.client_id;
+  const readLogoUrl = useClientLogoUrl(client?.logoUrl ? undefined : clientId);
+  const clientLogoUrl = client?.logoUrl ?? readLogoUrl;
   // Its Instagram handle and picture once the client's connected, as the
   // post's page shows (direct instruction, 13 Dec 2026); its name and logo
   // until then. The handle from the connection, at once; the picture from
   // the feed, as Instagram's own picture links expire.
   const { data: connections } = useInstagramConnections();
-  const handle = connections?.find((c) => c.client_id === project?.client_id)?.username;
-  const { data: igPages } = useClientInstagramFeed(handle ? project?.client_id : null);
+  const handle = connections?.find((c) => c.client_id === clientId)?.username;
+  const { data: igPages } = useClientInstagramFeed(handle ? clientId : null);
   const igFirst = igPages?.pages[0];
   const igPicture = igFirst?.status === "ok" ? igFirst.feed.profile.pictureUrl : null;
   const { data: versions, isPending: versionsPending } = useCreativeVersions(creative.id);
@@ -218,7 +223,7 @@ export function CreativePreviewPopover({
           <PlatformPost
             format={creative.format}
             frame="card"
-            accountName={project?.clients?.name ?? "Client"}
+            accountName={client?.name ?? project?.clients?.name ?? "Client"}
             avatarUrl={clientLogoUrl ?? null}
             instagram={handle ? { username: handle, pictureUrl: igPicture } : null}
             media={media}
