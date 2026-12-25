@@ -42,14 +42,19 @@ function relativeTime(iso: string): string {
 // row), and a real "published X ago" once creatives.published_at is set.
 // No fabricated likes/views — the prototype's own numbers there
 // (`nfmt(400+hash(name)%2400)`) have no schema backing at all.
+export type PreviewedPost = Pick<CreativeListRow, "id" | "name" | "format" | "formats" | "sizes" | "artwork_removed_at" | "published_at">;
+
 export function CreativePreviewPopover({
   creative,
+  projectId: givenProjectId,
   anchorRect,
   onMouseEnter,
   onMouseLeave,
   hint,
 }: {
-  creative: CreativeListRow;
+  creative: PreviewedPost;
+  // The post's project, where the page isn't it (Notifications).
+  projectId?: string;
   anchorRect: DOMRect;
   // What the table already has (direct instruction, 12 Dec 2026: the
   // preview showed late): the post's latest artwork, video thumbnail and
@@ -64,7 +69,8 @@ export function CreativePreviewPopover({
 }) {
   const { data: copyVersions } = useCopyVersions(creative.id);
   // Shown on a project's own page: its client's logo beside the handle.
-  const projectId = usePathname().match(/^\/projects\/([^/]+)/)?.[1] ?? "";
+  const pathProjectId = usePathname().match(/^\/projects\/([^/]+)/)?.[1] ?? "";
+  const projectId = givenProjectId ?? pathProjectId;
   const { data: project } = useProject(projectId);
   const clientLogoUrl = useClientLogoUrl(project?.client_id);
   // Its Instagram handle and picture once the client's connected, as the

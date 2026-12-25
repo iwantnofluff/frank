@@ -1,5 +1,6 @@
 "use client";
 
+import type { CreativeListRow } from "@/hooks/use-creatives";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { viaText } from "@/lib/comment-for-client";
@@ -37,6 +38,11 @@ export interface NotificationRow {
     publish_on: string | null;
     approved_at: string | null;
     approved_by_name: string | null;
+    // For its preview on hover, as the table's.
+    formats: CreativeListRow["formats"];
+    sizes: CreativeListRow["sizes"];
+    artwork_removed_at: CreativeListRow["artwork_removed_at"];
+    published_at: CreativeListRow["published_at"];
     approved_by_email: string | null;
     project: { id: string; name: string; client: { id: string; name: string; logo_asset_id: string | null } | null } | null;
   } | null;
@@ -53,7 +59,7 @@ export function useNotifications(enabled = true) {
       const { data, error } = await supabase
         .from("notifications")
         .select(
-          "id, kind, comment_id, discussion_id, announcement_id, created_at, read_at, creative:creatives(id, name, format, due_on, publish_on, approved_at, approved_by_name, approved_by_email, project:projects(id, name, client:clients(id, name, logo_asset_id)))",
+          "id, kind, comment_id, discussion_id, announcement_id, created_at, read_at, creative:creatives(id, name, format, formats, sizes, artwork_removed_at, published_at, due_on, publish_on, approved_at, approved_by_name, approved_by_email, project:projects(id, name, client:clients(id, name, logo_asset_id)))",
         )
         // Only those meant for the bell (a client may want email only).
         .eq("in_app", true)

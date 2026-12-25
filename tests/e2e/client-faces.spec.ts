@@ -138,3 +138,69 @@ test("a client's comments and approval carry their logo, or the person's own pho
   await width(g.locator(".pavatar.clogo img").first()).toBe(300);
   await guest.close();
 });
+
+// Pointing at a notification shows its post, as the table's Creative does
+// (direct instruction, 25 Dec 2026), from any page: with that post's own
+// client and artwork. Not for one about no post, nor on a phone.
+test("a notification shows its post on hover", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id as string;
+  const art = await asset(frank, staffId, frank.creativeId, await image(page, 400, 500, "#7c3aed"));
+  const { error } = await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: art, created_by: staffId });
+  expect(error).toBeNull();
+  await frank.createCopyVersion(frank.creativeId, 1, { caption: "Glow into the new year" });
+  const { data: ann, error: annErr } = await admin
+    .from("announcements")
+    .insert({ agency_id: frank.agencyId, title: "Office closed", body: "Back Monday", audience: "team", created_by: staffId })
+    .select("id")
+    .single();
+  expect(annErr).toBeNull();
+  const { error: noteErr } = await admin.from("notifications").insert([
+    { agency_id: frank.agencyId, user_id: staffId, kind: "client_approval", creative_id: frank.creativeId, in_app: true },
+    { agency_id: frank.agencyId, user_id: staffId, kind: "announcement", announcement_id: ann!.id, in_app: true, read_at: new Date().toISOString() },
+  ]);
+  expect(noteErr).toBeNull();
+
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/dashboard`);
+  await page.getByRole("button", { name: "Notifications" }).click();
+  const panel = page.getByRole("dialog", { name: "Notifications" });
+  const about = panel.locator(".nrow", { hasText: "approved" });
+  const card = page.locator(".evpop.on");
+  await about.hover({ timeout: 20_000 });
+  await expect(card).toContainText("Glow into the new year", { timeout: 15_000 });
+  await expect(card).toContainText("E2E Test Client");
+  await width(card.locator(`img[alt="E2E Test Creative"]`)).toBe(400);
+  // Beside the panel, not over it, and wholly on the screen.
+  const c = (await card.boundingBox())!;
+  const p = (await panel.boundingBox())!;
+  expect(c.x + c.width).toBeLessThanOrEqual(p.x + 1);
+  expect(c.x).toBeGreaterThanOrEqual(0);
+  expect(c.y + c.height).toBeLessThanOrEqual(900);
+  // Held while the pointer is on it, a click there leaving the panel open.
+  await card.hover();
+  await page.waitForTimeout(500);
+  await expect(card).toBeVisible();
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(panel).toBeVisible();
+  // Off both, or on one about no post: gone.
+  await panel.locator(".nrow", { hasText: "announced" }).hover();
+  await expect(card).toHaveCount(0);
+  await page.waitForTimeout(500);
+  await expect(card).toHaveCount(0);
+  // Opening it puts the preview away too.
+  await about.hover();
+  await expect(card).toBeVisible();
+  await about.click();
+  await page.waitForURL(`**/creatives/${frank.creativeId}`, { timeout: 15_000 });
+  await expect(card).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${APP_URL}/dashboard`);
+  await page.getByRole("button", { name: /^Notifications/ }).last().click();
+  await about.hover({ timeout: 20_000 });
+  await page.waitForTimeout(600);
+  await expect(card).toHaveCount(0);
+});

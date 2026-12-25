@@ -5,6 +5,9 @@ import { usePresence } from "@/hooks/use-presence";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { useDeleteNotifications, useMarkNotificationsRead, type NotificationRow } from "@/hooks/use-notifications";
 import { errorMessage } from "@/lib/errors";
+import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
+import type { PreviewedPost } from "@/components/project/CreativePreviewPopover";
 import { WhoFrom } from "@/components/ui/WhoFrom";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
@@ -21,6 +24,11 @@ function ago(iso: string): string {
   if (days === 1) return "Yesterday";
   return `${days} days ago`;
 }
+
+// Fetched when first hovered: the panel is on every page, and the preview
+// brings every platform's post with it.
+const loadPreview = () => import("@/components/project/CreativePreviewPopover").then((m) => m.CreativePreviewPopover);
+const CreativePreviewPopover = dynamic(loadPreview, { ssr: false });
 
 // Which client a notification is about, for the computer's filter.
 function clientOf(n: NotificationRow): string {
@@ -99,6 +107,8 @@ export function NotificationsPanel({
       const t = e.target as Node;
       // The phone's bar opens and closes it itself (PhoneTabBar).
       if ((t as Element).closest?.(".tabbar")) return;
+      // A post's preview is the panel's, though drawn beside it.
+      if ((t as Element).closest?.(".evpop")) return;
       if (!panel.current?.contains(t) && !anchor.current?.contains(t)) onClose();
     }
     function onKey(e: KeyboardEvent) {
@@ -130,6 +140,27 @@ export function NotificationsPanel({
     setSelecting(false);
     setSelected(new Set());
   }
+  // A post's preview on hover, as the table's (direct instruction, 25 Dec
+  // 2026): beside the panel, held while the pointer is on it. A computer's
+  // only: a phone has no hover.
+  const [hover, setHover] = useState<{ post: PreviewedPost; projectId?: string; rect: DOMRect } | null>(null);
+  const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  if (!open && hover) setHover(null);
+  const cancelHide = () => {
+    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+  };
+  const scheduleHide = () => {
+    cancelHide();
+    hoverTimeout.current = setTimeout(() => setHover(null), 200);
+  };
+  const preview = (n: NotificationRow, target: HTMLElement) => {
+    const post = n.creative;
+    if (phone || !post) return;
+    cancelHide();
+    void loadPreview();
+    const rect = target.getBoundingClientRect();
+    hoverTimeout.current = setTimeout(() => setHover({ post, projectId: post.project?.id, rect }), 200);
+  };
   const stopSelecting = () => {
     setSelecting(false);
     setSelected(new Set());
@@ -143,7 +174,11 @@ export function NotificationsPanel({
         key={n.id}
         type="button"
         className={`nrow${n.read_at ? "" : " unread"}`}
+        onMouseEnter={(e) => preview(n, e.currentTarget)}
+        onMouseLeave={scheduleHide}
         onClick={() => {
+          cancelHide();
+          setHover(null);
           if (!n.read_at) markRead.mutate([n.id]);
           onOpenItem(n);
         }}
@@ -346,6 +381,20 @@ export function NotificationsPanel({
         )}
         {listRead.map(row)}
       </div>
+      {/* On the body: fixed to the window, not to the panel, whose own
+          motion would otherwise hold it. */}
+      {hover &&
+        createPortal(
+          <CreativePreviewPopover
+            key={hover.post.id}
+            creative={hover.post}
+            projectId={hover.projectId}
+            anchorRect={hover.rect}
+            onMouseEnter={cancelHide}
+            onMouseLeave={scheduleHide}
+          />,
+          document.body,
+        )}
     </div>
   );
 }

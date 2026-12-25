@@ -8077,6 +8077,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A notification's post on hover (1.168.68)
+
+Asked directly: the table's hover preview of a post, on Notifications. Pointing anywhere on a notification about a post shows the same card beside the panel, held while the pointer is on it. It has that post's own client, whichever page you're on. A mention in a project's Discussion and an announcement have no post, so show nothing; nor does a phone, which has no hover. The card's code is fetched on the first hover, as the bell is on every page.
+
+**Verified**: `client-faces` has a new test: the artwork, caption and client from the dashboard, the card beside the panel and wholly on screen, held under the pointer, gone on an announcement and once the notification is opened, and nothing on a phone. Looked at at 1440px. Every spec using the bell or the preview card passes (70 tests).
+
 ## Your own team said the same way: who, from which agency (1.168.67)
 
 Asked directly: "even non clients should follow the same structure. Aditya Agarwal from No Fluff commented on…". One wording (`lib/who-from.ts`) now covers both sides wherever Frank says who did something: mentions and announcements in Notifications, the mention pop-up, Slack messages (were "Aditya Agarwal (No Fluff)") and the client activity emails (the client's name no longer repeated after the post and under the heading). In Activity, a project's log and the phone's, comments, approvals and change requests say it. A guess: the team's own work there (moved, edited, uploaded) doesn't, since only the team does it and every line would repeat the agency's name.

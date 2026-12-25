@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.68",
+    date: "2026-12-25",
+    title: "See a notification's post on hover",
+    changes: ["On a computer, hover a notification about a post to see the post beside it: its artwork, caption and client, as in the table's Creative column."],
+  },
+  {
     version: "1.168.67",
     date: "2026-12-24",
     title: "Your team named the same way as clients",
