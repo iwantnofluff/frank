@@ -5475,6 +5475,7 @@ select.sort:hover {
   top: 82px;
 }
 .ig.story .ig-h b,
+.ig.story .ig-h .loc,
 .ig.story .ig-h .dots {
   color: #fff;
 }
@@ -15308,40 +15309,34 @@ button.feedgrid-live {
   border-radius: 50%;
   background: #2a2a2a;
 }
-/* A Story fills the screen, with no likes or caption (as .ig.story). */
-/* As tall as the story itself (direct instruction: it didn't reach the
-   frame's foot), so it runs right to the bottom, whole. */
+/* A Story, as .ig.story lays one out on the Review page's phone: the same
+   phone as every other post's (reported directly, 25 Dec 2026), the status
+   bar's space, the 9:16 artwork the screen's width, the reply bar in what's
+   left. 45 + 533 + 64 is the 642px screen, an iPhone's own proportions. */
 .evpop.phonepop.story {
-  height: auto;
-  /* Up to the notch, nothing above it now (12 Dec 2026). */
-  padding-top: 0;
+  padding-top: 45px;
   background: #000;
 }
 .phonepop.story .phonepop-scroll {
-  overflow: hidden;
   padding-bottom: 0;
   background: #000;
-  flex: none;
 }
-/* The whole story, full width and uncropped as the Review page shows it
-   (direct instruction), the screen's black below where its reply bar sits. */
-.phonepop.story .pp-media > img,
-.phonepop.story .pp-media > video,
-.phonepop.story .pp-media > .ig-noart,
-.phonepop.story .pp-media > .pp-loading {
+.phonepop.story .ig-media > img,
+.phonepop.story .ig-media > video,
+.phonepop.story .ig-media > .ig-noart,
+.phonepop.story .ig-media > .pp-loading {
+  width: 100%;
+  height: auto;
   aspect-ratio: 9 / 16;
-  height: auto;
   object-fit: cover;
-  /* The frame's own corners, inside its border. */
-  border-radius: 29px;
+  border-radius: 0 0 10px 10px;
 }
-.phonepop.story .pp-media {
-  height: auto;
+.phonepop.story .ig-media > img,
+.phonepop.story .ig-media > video {
+  display: block;
 }
-.phonepop.story .pp-acts,
 .phonepop.story .pp-published,
-.phonepop.story .pp-pending,
-.phonepop.story .pp-cap {
+.phonepop.story .pp-pending {
   display: none;
 }
 

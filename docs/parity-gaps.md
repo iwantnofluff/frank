@@ -8077,6 +8077,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A Story's preview on hover is a full phone (1.168.70)
+
+Reported directly: hovering a Story showed a shorter phone than other posts, which looked odd. Its phone was cut to the 9:16 artwork, 551px tall against 660px. (That was an earlier instruction, so the artwork reached the frame's foot; the reply bar now fills that space.) It's now drawn by the same component as the post's own page: the status bar's space, the client's account over the artwork, the artwork whole, then Instagram's Send message bar, or an ad's button. The same in the table, the calendar, the Board and Notifications. On a Stories ad the word Ad was grey over the artwork and hard to read; it's white now, on the post's page too. No Help change: Help doesn't describe the preview's shape.
+
+**Verified**: measured at 1440x900: an Instagram, Facebook and WhatsApp story, a Stories ad and a story with no artwork are each 318x660, as a feed post is, with the artwork 300x533 and nothing cut off. In a 640px window it shortens as the others do and scrolls. Looked at each kind but Facebook's and WhatsApp's, which are drawn the same. `stories` has a new test comparing the two phones. All 83 tests drawing a Story, the preview or a review link pass.
+
 ## A notification's post on hover, at once (1.168.69)
 
 Reported directly: the post took some time to show. The card only began reading its artwork, caption and client once it had opened, and waited 200ms before opening. Now, as Notifications opens, the first 30 posts listed have those read in one request each, as the project's table does, and their small pictures loaded; the sharp one replaces it as it arrives. It opens after 80ms on a notification. An artwork with no small copy (a video, a GIF, an older upload) isn't downloaded until it's pointed at, so opening the bell never fetches large originals. No Help change: Help doesn't describe the speed.

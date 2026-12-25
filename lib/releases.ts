@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.168.70",
+    date: "2026-12-25",
+    title: "Stories preview in a full phone",
+    changes: [
+      "Hovering a Story shows it in the same full-size phone as other posts, with the client's account at the top and the reply bar below the artwork.",
+      "The word Ad on a Stories ad is white, so it reads over the artwork.",
+    ],
+  },
+  {
     version: "1.168.69",
     date: "2026-12-25",
     title: "Notification previews show at once",

@@ -151,3 +151,38 @@ test("a series is 2 to 20 on both platforms; the old Story and Pin can't be pick
   const old = page.getByRole("dialog", { name: "Formats" }).getByRole("group", { name: "No longer offered here" });
   await expect(old.getByRole("checkbox", { name: "Instagram Story", exact: true })).toHaveAttribute("aria-checked", "true");
 });
+
+// In the table's hover, a Story's phone is the same as every other post's
+// (reported directly, 25 Dec 2026: it stopped at the artwork, so was
+// shorter), laid out as on the post's page: the artwork whole, the reply
+// bar under it.
+test("a story's preview on hover is a full phone, as a feed post's is", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const now = new Date();
+  const scheduled_at = new Date(now.getFullYear(), now.getMonth(), 15, 12).toISOString();
+  for (const [name, format] of [["Hover story", "ig_story_static"], ["Hover feed", "ig_feed"]]) {
+    const id = await frank.createCreativeAtStage(4, name);
+    const { error } = await admin.from("creatives").update({ format, formats: [format], scheduled_at }).eq("id", id);
+    expect(error).toBeNull();
+  }
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const pop = page.locator(".evpop.on");
+  const hover = async (name: string) => {
+    await page.mouse.move(5, 5);
+    await expect(pop).toHaveCount(0);
+    await page.locator("tr[data-row]", { hasText: name }).locator(".artcell").first().hover({ timeout: 20_000 });
+    await expect(pop).toContainText("No artwork yet", { timeout: 10_000 });
+    return (await pop.boundingBox())!;
+  };
+  const feed = await hover("Hover feed");
+  const story = await hover("Hover story");
+  expect([story.width, story.height]).toEqual([feed.width, feed.height]);
+  await expect(pop).toHaveClass(/story/);
+  const art = (await pop.locator(".ig-media > *").first().boundingBox())!;
+  expect(art.height / art.width).toBeCloseTo(16 / 9, 1);
+  const reply = (await pop.locator(".ig-reply").boundingBox())!;
+  expect(reply.y).toBeGreaterThanOrEqual(art.y + art.height - 1);
+  expect(reply.y + reply.height).toBeLessThanOrEqual(story.y + story.height);
+});

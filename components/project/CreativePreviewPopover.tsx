@@ -212,28 +212,24 @@ export function CreativePreviewPopover({
       {/* On an iPad, the post's name stays put above its screen. */}
       {tablet && header}
       <div className="phonepop-scroll">
-        {story ? (
-          // A Story fills the screen.
-          <div className="pp-media">{media}</div>
-        ) : (
-          // In a phone, the platform's own post alone: no name-and-logo
-          // header above it (direct instruction, 12 Dec 2026), its account
-          // already at the post's top.
-          <>
-          <PlatformPost
-            format={creative.format}
-            frame="card"
-            accountName={client?.name ?? project?.clients?.name ?? "Client"}
-            avatarUrl={clientLogoUrl ?? null}
-            instagram={handle ? { username: handle, pictureUrl: igPicture } : null}
-            media={media}
-            // A carousel's dots, as Instagram shows one in the feed.
-            slideCount={fetched ? versionSlides(versions?.[0]).length : undefined}
-            fields={latestCopy?.fields}
-            footer={published}
-          />
-          </>
-        )}
+        {/* In a phone, the platform's own post alone: no name-and-logo
+            header above it (direct instruction, 12 Dec 2026), its account
+            already at the post's top. A Story fills the phone's screen as on
+            the Review page, its account over it and the reply bar below
+            (reported directly, 25 Dec 2026: its phone stopped at the
+            artwork, shorter than every other post's). */}
+        <PlatformPost
+          format={creative.format}
+          frame={story ? "phone" : "card"}
+          accountName={client?.name ?? project?.clients?.name ?? "Client"}
+          avatarUrl={clientLogoUrl ?? null}
+          instagram={handle ? { username: handle, pictureUrl: igPicture } : null}
+          media={media}
+          // A carousel's dots, as Instagram shows one in the feed.
+          slideCount={fetched ? versionSlides(versions?.[0]).length : undefined}
+          fields={latestCopy?.fields}
+          footer={published}
+        />
       </div>
     </div>
   );
