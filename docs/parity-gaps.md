@@ -2224,7 +2224,6 @@ Decided directly: each client can have its Instagram connected, so the Feed Prev
 
 Gaps:
 - **Not tried against Instagram itself yet.** That needs Frank's Meta app ID and secret (`INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`) and a tester account. The endpoints follow Meta's Business Login documentation.
-- **Clients can connect only after Meta approves Frank** (Advanced Access).
 - **The live grid shows Instagram's latest 12 posts.**
 - **Reels and Tagged** stay plain chrome, as before.
 
@@ -8076,6 +8075,24 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - On the post page, a 1440 × 6000 landing page in the window, scrolled 1200, and a 600 × 2400 email centred.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
+
+## A Feed in one language, with honest labels (1.171.5)
+
+Reported directly: posts looked repeated in BabyUp's Feed. They were each post's English and Italian versions, side by side in one planner. Decided directly: a Feed holds one language at a time, that of the post that's open; posts with no language are in every Feed, and a post with none shows them all. A line at the foot says when others are left out. The same on a review link, whose function now gives each post's language (phase245: one added field, nothing else changed). The account's real posts all show, as Instagram doesn't say their language.
+
+Also, with no Instagram connected, an Approved post past its date read Live, though nobody had moved it there. It now keeps its stage. Connected, it still says Not found on Instagram.
+
+**Gap:** a client has one Instagram account in Frank. A client with an account for each language (whether BabyUp does was asked, not answered) can connect only one; the other language's posts would sit above the wrong real feed and say Not found on Instagram.
+
+**Verified**: phase245 rehearsed with a rollback on staging and live, the function there compared with this one (only the language line differs, the same people may call it), and applied to both. `feed-preview-live` gains a test of both languages on the post page and a review link. It, `stories-off-grid`, `shared-review-public`, `instagram-connections` and the other review link specs were run on the local test database, with the unit tests and the production build. Not yet looked at with BabyUp's own posts.
+
+## Clients connect their own Instagram on live (setting, 2026-12-25)
+
+The user reported Meta's approval of Advanced Access for `instagram_business_basic`. Asked directly: `INSTAGRAM_CLIENT_CONNECT=on` was added in Vercel for Production only (not staging), and 1.171.4 redeployed with it. Help says a client's own people can connect from a post's Feed Preview.
+
+Still to do, by the user: publish the Meta app, change the Frank Review password, and connect an account that was never a tester, which is what proves the approval works. The App Review's data handling answers name only Supabase and Vercel; the Report also sends like, comment and follower counts to the AI provider, so the provider should be added there.
+
+**Verified**: Vercel lists the setting for Production, and the redeploy finished and serves 1.171.4. Not seen from a client's own sign-in on live, nor tried against Instagram with an account that isn't a tester.
 
 ## The Report's right margin (1.171.4)
 

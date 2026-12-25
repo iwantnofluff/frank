@@ -93,7 +93,7 @@ export function isPastDue(post: { stage: number; due_on?: string | null }, now: 
 export type LiveSource = "instagram" | "manual" | null;
 export type FeedTileState =
   | "hide" // found, and the real one's in the connected feed
-  | "live" // found (no connection to show it), or set Live by hand once due
+  | "live" // found (no connection to show it), or at Live and due
   | "scheduled" // at Live, its date still ahead
   | "missing" // due, connected, and not found on Instagram
   | "stage"; // not live: its stage pill, as before
@@ -110,5 +110,9 @@ export function feedTileState(
   const at = post.scheduled_at ?? (day ? `${day}T00:00:00` : null);
   if (at && new Date(at).getTime() > now) return "scheduled";
   if (source === "manual") return "live";
-  return connected ? "missing" : "live";
+  if (connected) return "missing";
+  // With nowhere to look, only what someone moved to Live says so: an
+  // Approved post past its date may not have gone out (reported directly,
+  // 25 Dec 2026).
+  return post.stage === STAGE.live ? "live" : "stage";
 }

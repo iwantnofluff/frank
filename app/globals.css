@@ -13830,6 +13830,13 @@ a.profproject:hover .pp-t b {
   color: var(--muted);
   padding: 10px 12px 12px;
 }
+/* Clear of the phone's rounded corners at its foot. */
+.phoneframe .fp-note {
+  padding: 8px 24px;
+}
+.phoneframe .fp-note:last-child {
+  padding-bottom: 26px;
+}
 /* A client's own Connect (decided directly, 4 Dec 2026), after the note's
    words; and what came of it, in red when it didn't. */
 .fp-note .fp-connect {

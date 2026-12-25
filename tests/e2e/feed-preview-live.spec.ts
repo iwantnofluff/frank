@@ -42,15 +42,16 @@ test("Feed Preview dates every tile, says Scheduled, Live or Not found on Instag
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   await page.getByRole("button", { name: "Feed", exact: true }).click();
   const tile = (name: string) => page.locator(".feedgrid-tile", { hasText: name });
-  // No connection: due posts say Live, as Frank can't look.
-  await expect(tile("Went Live Yesterday").locator(".stagepill")).toHaveText("Live");
+  // No connection: a due post nobody moved to Live keeps its stage (reported
+  // directly, 25 Dec 2026).
+  await expect(tile("Went Live Yesterday").locator(".stagepill")).toContainText("Approved");
   await expect(tile("Scheduled For Next Week").locator(".stagepill")).toHaveText("Scheduled");
   await expect(tile("Approved For Next Week").locator(".stagepill")).toContainText("Approved");
   await expect(tile("Still In Review").locator(".pp-empty-date")).not.toBeEmpty();
   // Past its date and not live: the date in bold red (direct instruction).
   await expect(tile("Late In Review").locator(".pp-empty-date")).toHaveClass(/overdue/);
   await expect(tile("Still In Review").locator(".pp-empty-date")).not.toHaveClass(/overdue/);
-  await expect(tile("Went Live Yesterday")).not.toHaveClass(/not-live/);
+  await expect(tile("Went Live Yesterday")).toHaveClass(/not-live/);
 
   // Connected: the client's feed answers with its real post.
   await page.route(`**/api/clients/${frank.clientId}/instagram*`, (r) =>
@@ -120,6 +121,44 @@ test("a client's Feed Preview and a review link's Feed label tiles the same way"
   await guest.locator(".dk-bar").getByRole("button", { name: "Feed" }).click();
   await expect(guest.locator(".feedgrid .stagepill", { hasText: "Scheduled" }).first()).toBeVisible({ timeout: 20_000 });
   await expect(guest.locator(".feedgrid .stagepill", { hasText: /^Live$/ }).first()).toBeVisible();
+});
+
+// Reported directly, 25 Dec 2026: each post and its translation sat side by
+// side and read as repeats.
+test("a Feed holds one language at a time, on the post page and a review link", async ({ page, browser, frank }) => {
+  test.setTimeout(90_000);
+  const make = async (name: string, language: string | null, days: number) => {
+    const id = await frank.createCreativeAtStage(4, name);
+    const { error } = await admin.from("creatives").update({ language, scheduled_at: new Date(Date.now() + days * day).toISOString() }).eq("id", id);
+    if (error) throw error;
+    return id;
+  };
+  const en = await make("Santa List", "English", 2);
+  const it = await make("Lista di Babbo", "Italian", 2);
+  await make("No Words", null, 3);
+  await admin.from("creatives").update({ archived_at: new Date().toISOString() }).eq("id", frank.creativeId);
+  await frank.loginAsStaff(page);
+  const names = page.locator(".feedgrid-tile .pp-empty b");
+  const note = page.locator(".fp-note", { hasText: "posts only" });
+  await page.goto(`${APP_URL}/creatives/${en}`);
+  await page.getByRole("button", { name: "Feed", exact: true }).click();
+  await expect(names).toHaveText(["No Words", "Santa List"], { timeout: 20_000 });
+  await expect(note).toHaveText("Showing English posts only, like the one that’s open.");
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/feed.png` });
+  await page.goto(`${APP_URL}/creatives/${it}`);
+  await page.getByRole("button", { name: "Feed", exact: true }).click();
+  await expect(names).toHaveText(["No Words", "Lista di Babbo"], { timeout: 20_000 });
+
+  const token = await frank.createSharedLink();
+  const guest = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  await guest.goto(`${APP_URL}/review/${token}`);
+  const shared = guest.locator(".feedgrid .sharedfeed-planned .pp-art-title");
+  for (const [open, there] of [["Santa List", "Santa List"], ["Lista di Babbo", "Lista di Babbo"]]) {
+    await guest.locator(".dk-item", { hasText: open }).click();
+    await guest.locator(".dk-bar").getByRole("button", { name: "Feed" }).click();
+    await expect(shared).toHaveText(["No Words", there], { timeout: 20_000 });
+  }
+  if (process.env.SHOT_DIR) await guest.screenshot({ path: `${process.env.SHOT_DIR}/shared.png` });
 });
 
 test("the Feed Preview and a review link's Feed put the newest post first, as Instagram does (phase93)", async ({ page, frank }) => {

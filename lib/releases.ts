@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.171.5",
+    date: "2026-12-25",
+    title: "A Feed in one language, with honest labels",
+    changes: [
+      "A post's Feed, on its page and on a review link, shows posts in that post's language, so a post and its translation no longer look like repeats.",
+      "With no Instagram connected, an Approved post past its date says Approved in the Feed, not Live, until someone moves it to Live.",
+    ],
+  },
+  {
     version: "1.171.4",
     date: "2026-12-25",
     title: "The Report's margin matches Settings",

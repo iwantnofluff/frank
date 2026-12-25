@@ -71,5 +71,5 @@ Put the real times in place of 0:00.
 
 ## After Meta approves
 
-1. In Vercel, add `INSTAGRAM_CLIENT_CONNECT=on` to the live project (and staging, if you want it there), then redeploy. Clients signed in to Frank then see **Connect Instagram** in their Feed Preview. Until then they're told their agency will connect it.
-2. Remove the "Clients can connect only after Meta approves Frank" gap in `docs/parity-gaps.md`.
+1. Done for live, 25 Dec 2026. In Vercel, add `INSTAGRAM_CLIENT_CONNECT=on` to the live project (and staging, if you want it there), then redeploy. Clients signed in to Frank then see **Connect Instagram** in their Feed Preview. Until then they're told their agency will connect it.
+2. Done, 25 Dec 2026. Remove the "Clients can connect only after Meta approves Frank" gap in `docs/parity-gaps.md`.

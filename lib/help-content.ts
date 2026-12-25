@@ -339,6 +339,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         items: [
           "Connect Instagram: signs in with the Instagram account this browser is signed into at instagram.com. Sign into the client's account there first.",
           "Send Link: makes a link the client opens to connect it themselves. It works once, for seven days.",
+          "Or the client's own people: signed in to Frank, they choose Connect Instagram in a post's Feed Preview.",
         ],
       },
       {
@@ -349,7 +350,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Once connected, check the username shown is the right account.",
         ],
       },
-      { kind: "p", text: "In a post's Feed, Frank's planned posts sit among the real ones. Once Frank finds a post on the client's Instagram, the real post takes its tile. Until then a post at Live with its date still ahead says Scheduled, and one that's due but not found says Not found on Instagram." },
+      { kind: "p", text: "A post's Feed shows posts in that post's language, and any with no language set, so a post and its translation don't sit side by side: open the Italian one to see the Italian posts. The account's real posts all show, whatever their language. Frank's planned posts sit among the real ones. Once Frank finds a post on the client's Instagram, the real post takes its tile. Until then a post at Live with its date still ahead says Scheduled, and one that's due but not found says Not found on Instagram." },
       { kind: "p", text: "Once an account is connected, Frank saves its follower and post counts once a day, so there's a record of how it grows. A client's [Report](help:client-report) shows it. Instagram only gives today's figure, so days before it was connected, or while it needs reconnecting, can't be filled in. Disconnecting the account deletes its daily counts." },
       {
         kind: "note",

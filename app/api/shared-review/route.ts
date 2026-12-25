@@ -559,7 +559,7 @@ export async function POST(request: Request) {
 }
 
 // One of the feed function's entries (phase67, phase166).
-type FeedRow = { id: string | null; shared?: boolean; name?: string | null; date?: string | null; stage: number; reel: boolean };
+type FeedRow = { id: string | null; shared?: boolean; name?: string | null; date?: string | null; stage: number; language?: string | null; reel: boolean };
 
 function sentIds(link: LinkRow | null, shown: string[]): string[] | null {
   const chosen = link?.scope === "one" ? [link.creative_id] : link?.scope === "pick" ? (link.picked_creatives ?? []) : null;

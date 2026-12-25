@@ -11,6 +11,7 @@ import type { LiveFeed } from "@/lib/instagram/store";
 import { CommentCount } from "./CommentCount";
 import { feedTileState } from "@/lib/post-live";
 import { FeedStateLabel } from "@/components/creative-review/StagePill";
+import { inFeedOf } from "@/lib/languages";
 import { STAGE } from "@/lib/stage-labels";
 
 const GRID_SLOTS = 9;
@@ -27,7 +28,10 @@ const GRID_SLOTS = 9;
 const tileDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 export function SharedFeedGrid({ controller, brandName }: { controller: ReviewController; brandName: string }) {
-  const { liveFeed, liveLoading, creatives, feed, active, goTo, setView } = controller;
+  const { liveFeed, liveLoading, creatives, feed: everyLanguage, active, goTo, setView } = controller;
+  // In the open post's language only, as on its own page (inFeedOf).
+  const open = everyLanguage.find((e) => e.id && e.id === active?.id);
+  const feed = everyLanguage.filter((e) => inFeedOf(e, open));
   const [tab, setTab] = useState<FeedTab>("posts");
   // A live post opened in the post view, over the grid.
   const [openPost, setOpenPost] = useState<LiveFeed["posts"][number] | null>(null);
@@ -153,6 +157,7 @@ export function SharedFeedGrid({ controller, brandName }: { controller: ReviewCo
         ))}
         {liveFeed && <LoadMore {...controller.liveMore} />}
       </div>
+      {feed.length < everyLanguage.length && <p className="fp-note">Showing {open?.language} posts only, like the one that&rsquo;s open.</p>}
     </div>
   );
 }

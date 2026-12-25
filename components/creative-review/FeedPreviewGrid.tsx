@@ -18,6 +18,7 @@ import { LivePostView } from "@/components/creative-review/LivePostView";
 import { useClientInstagramSlides } from "@/hooks/use-instagram";
 import type { LiveFeed } from "@/lib/instagram/store";
 import { onGrid, postFormats } from "@/lib/formats";
+import { inFeedOf } from "@/lib/languages";
 import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
 
 const GRID_SLOTS = 9;
@@ -72,7 +73,9 @@ export function FeedPreviewGrid({
   // Newest first, as Instagram's grid reads (direct instruction: they were
   // in the planner's order, oldest first): by Planned Date, or a continuous
   // project's Live Date. Ideas (no date yet) are left out.
-  const creatives = useMemo(() => {
+  // In the open post's language only (inFeedOf).
+  const open = allCreatives?.find((c) => c.id === activeCreativeId);
+  const everyLanguage = useMemo(() => {
     const when = (c: CreativeListRow) => {
       const day = goLiveDay(c);
       const at = c.scheduled_at ?? (day ? `${day}T00:00:00` : null);
@@ -86,6 +89,7 @@ export function FeedPreviewGrid({
       .sort((a, b) => (a.t === b.t ? a.i - b.i : b.t - a.t))
       .map(({ c }) => c);
   }, [allCreatives, activeCreativeId, hiddenStatuses]);
+  const creatives = everyLanguage.filter((c) => inFeedOf(c, open));
   // The client's real feed, once connected (phase54): the planned posts
   // first, then the real ones after them, the way the grid will read once
   // these go live.
@@ -225,6 +229,7 @@ export function FeedPreviewGrid({
         </div>
       )}
       {outcomeText && <p className={`fp-note${outcome === "connected" ? "" : " fp-err"}`}>{outcomeText}</p>}
+      {creatives.length < everyLanguage.length && <p className="fp-note">Showing {open?.language} posts only, like the one that&rsquo;s open.</p>}
       {live && live.status !== "ok" && (
         <p className="fp-note">
           {live.status === "error"

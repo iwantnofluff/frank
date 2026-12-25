@@ -70,10 +70,12 @@ test("feedTileState: Scheduled until due, Live once found, missing when due and 
   assert.equal(feedTileState(due, "instagram", true, now), "hide");
   assert.equal(feedTileState(due, "instagram", false, now), "live");
   assert.equal(feedTileState(ahead, "instagram", true, now), "hide");
-  // Due and not found: missing when connected, Live (as before) when not.
+  // Due and not found: missing when connected; when not, Live only if moved
+  // there, else its stage (25 Dec 2026).
   assert.equal(feedTileState(due, null, true, now), "missing");
   assert.equal(feedTileState(due, null, false, now), "live");
   assert.equal(feedTileState(approvedDue, null, true, now), "missing");
+  assert.equal(feedTileState(approvedDue, null, false, now), "stage");
   // Set Live by hand once due: Live.
   assert.equal(feedTileState(due, "manual", true, now), "live");
   // Not live: its stage.

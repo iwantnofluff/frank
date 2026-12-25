@@ -52,6 +52,14 @@ export function languageKey(post: { language?: string | null }): LanguageKey {
   return (post.language as Language | null | undefined) ?? "none";
 }
 
+// Whether a post is in the Feed of the one that's open: one language at a
+// time (direct instruction, 25 Dec 2026: a post and its translation read as
+// repeats). A post with no language is in every one, and every post is in
+// its.
+export function inFeedOf(post: { language?: string | null }, open: { language?: string | null } | null | undefined): boolean {
+  return !post.language || !open?.language || post.language === open.language;
+}
+
 // A client's starred languages first, in the list's order, then the rest
 // (direct instruction, 3 Dec 2026). Anything starred that isn't a language
 // is ignored.

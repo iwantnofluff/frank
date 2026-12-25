@@ -143,6 +143,7 @@ export interface SharedFeedEntry {
   cover_url?: string | null;
   cover_video?: boolean;
   stage: number;
+  language?: string | null;
   reel: boolean;
   // How it went live (phase185): found on Instagram, or set Live by hand.
   live_source?: "instagram" | "manual" | null;
