@@ -46,8 +46,15 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
   const readAt = items.reduce<string | null>((m, i) => (i.post.readAt && (!m || i.post.readAt > m) ? i.post.readAt : m), null);
 
   return (
-    <>
+    <section className="rp-sec">
       <div className="rp-order">
+        <div className="rp-sec-h">
+          <h2>Post by Post</h2>
+          <span>
+            How each post did, against their own average.
+            {readAt && ` Likes and comments read from Instagram on ${dayMonth(new Date(readAt))}.`}
+          </span>
+        </div>
         <label className="an-pick">
           <span>Order</span>
           <select aria-label="Order" value={order} onChange={(e) => setOrder(e.target.value as "new" | "best")}>
@@ -55,7 +62,6 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
             <option value="best">Most interactions first</option>
           </select>
         </label>
-        {readAt && <span className="an-note">Likes and comments read from Instagram on {dayMonth(new Date(readAt))}.</span>}
       </div>
       <div className={`rp-posts${kept ? "" : " two"}`}>
         {shown.map((i) => {
@@ -127,6 +133,6 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
           {every ? "Show Fewer" : `Show All ${items.length}`}
         </button>
       )}
-    </>
+    </section>
   );
 }

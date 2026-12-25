@@ -16868,11 +16868,25 @@ button.hbrand-add:hover {
 /* Post by Post (phase239): a card a post, its artwork beside its words. */
 .rp-order {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 24px;
   margin-bottom: 12px;
+}
+.rp-order .rp-sec-h {
+  margin-bottom: 0;
+}
+.rp-order .an-pick {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 899px) {
+  .rp-order {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 .rp-posts {
   display: flex;

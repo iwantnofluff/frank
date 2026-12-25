@@ -495,9 +495,7 @@ function Drawing({
       </div>
 
       {livePosts.length > 0 && (
-        <Section title="Post by Post" sub="How each post did, against their own average">
-          <PostByPost items={livePosts} all={view.out} showProject={allWork} kept={kept?.posts} />
-        </Section>
+        <PostByPost items={livePosts} all={view.out} showProject={allWork} kept={kept?.posts} />
       )}
     </>
   );

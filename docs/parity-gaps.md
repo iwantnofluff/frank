@@ -8077,6 +8077,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Post by Post's heading (1.171.3)
+
+Reported directly: "Likes and comments read from Instagram on 25 Dec." looked wrong alone at the far right. It now follows the words beside the Post by Post title, and Order sits at the right of that line instead of on a row of its own. On a phone, Order is under them.
+
+**Verified**: looked at on a generated report, at 1636px and 390px. `client-report`, `client-report-posts` and `client-report-saved` pass, with the unit tests and the production build.
+
 ## The Report fills the page (1.171.2)
 
 Asked directly: the current month by its name in place of "This month's report", and a better fit with no empty space on the right. "December's report can be generated from 1 January", "December so far" in Month, and "From November's posts" over a generated report's recommendations.
