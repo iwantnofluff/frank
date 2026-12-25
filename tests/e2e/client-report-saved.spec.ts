@@ -144,6 +144,17 @@ test("last month is generated once, all of it on one press, and stays as it was"
   await expect(article("Rain or Shine")).toContainText("The caption that day");
   await expect(article("Morning Shine").locator(".rp-points li")).toContainText("It landed");
 
+  // Side by side; with nothing to recommend, Insights has the width.
+  const widths = async () => [(await section("Insights").boundingBox())!.width, (await section("What We Recommend").boundingBox())!.width, (await page.locator(".rp-stats").boundingBox())!.width].map(Math.round);
+  const [i, w, whole] = await widths();
+  expect(i).toBe(w);
+  expect(i).toBeLessThan(whole / 2);
+  await staff.from("client_reports").update({ recommendations: "" }).eq("client_id", frank.clientId);
+  await page.reload();
+  await expect(section("What We Recommend")).toContainText("Frank recommends once two");
+  expect(await widths()).toEqual([whole, whole, whole]);
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/alone.png` });
+
   // This month again: last month is there to open, not to generate twice.
   await month.selectOption("");
   await expect(card).toContainText(`${LABEL} is ready`);

@@ -281,6 +281,7 @@ function KeptReport({ id, projectId, clientId, generate }: { id: string; project
         kept={{
           username: kept.snapshot.username,
           insights: <WrittenPoints label="Insights" text={kept.insights} empty="Frank has no insights here." save={(insights) => edit.mutateAsync({ insights })} max={6000} />,
+          recommends: !!kept.recommendations.trim(),
           recommendations: (
             <WrittenPoints
               label="Recommendations"
@@ -315,7 +316,8 @@ function Drawing({
   scope: string;
   // The client's Instagram now; null with none, undefined while loading.
   account?: { username: string; needs_reconnect_at: string | null } | null;
-  kept?: { username: string | null; insights: ReactNode; recommendations: ReactNode; posts: KeptPosts };
+  // `recommends`: Frank had something to recommend.
+  kept?: { username: string | null; insights: ReactNode; recommendations: ReactNode; recommends: boolean; posts: KeptPosts };
 }) {
   const { now, period, contract } = drawn;
   const view = useMemo(() => {
@@ -359,9 +361,10 @@ function Drawing({
         )}
       </div>
 
-      {/* Frank's words side by side, the full width of the page. */}
+      {/* Frank's words side by side; with nothing to recommend, Insights has
+          the width and why there's nothing is a line under it. */}
       {kept && (
-        <div className={livePosts.length > 0 ? "rp-pair" : "rp-alone"}>
+        <div className={livePosts.length > 0 && kept.recommends ? "rp-pair" : "rp-alone"}>
           <Section title="Insights" sub="What stood out, to use on a call">
             {kept.insights}
           </Section>

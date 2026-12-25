@@ -164,13 +164,14 @@ test("the Report keeps its project selected on the left, and closes to it", asyn
   const box = await settingsClose.boundingBox();
   await page.goto(`${APP_URL}/projects/${frank.projectId}/report`);
   await expect.poll(() => close.boundingBox()).toEqual(box);
-  // The page fills the width: as much room on the right as on the left.
-  const edges = await page.locator(".rp-stats").evaluate((el) => {
-    const pad = el.closest(".pad")!.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    return [r.left - pad.left, pad.right - r.right];
-  });
-  expect(Math.abs(edges[0] - edges[1])).toBeLessThanOrEqual(1);
+  // The strip Settings keeps down the right for it (direct instruction),
+  // and the X stays in view as the page scrolls.
+  const strip = await page.locator(".rp-stats").evaluate((el) => el.closest(".pad")!.getBoundingClientRect().right - el.getBoundingClientRect().right);
+  expect(strip).toBe(62);
+  await page.setViewportSize({ width: 1440, height: 420 });
+  await page.getByRole("heading", { name: "Waiting on the Client" }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+  await expect.poll(async () => Math.round((await close.boundingBox())!.y)).toBe(92);
   await close.click();
   await expect(page).toHaveURL(new RegExp(`/projects/${frank.projectId}$`));
 });

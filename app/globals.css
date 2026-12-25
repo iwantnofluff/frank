@@ -16543,16 +16543,17 @@ button.hbrand-add:hover {
 .report .sub {
   margin-bottom: 18px;
 }
-/* Its X, where Settings has its own; no strip kept down the right for it, so
-   the page fills the width evenly (direct instruction). */
+/* Its X and the strip down the right for it, as Settings has (direct
+   instruction): it stays in view as the page scrolls. */
 .pad.report {
-  position: relative;
+  padding-right: 62px;
 }
 .rp-close {
-  position: absolute;
+  position: sticky;
   top: 20px;
-  right: 20px;
   z-index: 2;
+  float: right;
+  margin: -10px -42px 0 0;
 }
 /* The title, and what to show, on one line. */
 .rp-head {
@@ -16560,7 +16561,22 @@ button.hbrand-add:hover {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px 24px;
-  padding-right: 36px;
+}
+@media (max-width: 900px) {
+  /* The X beside the title only, the width kept for the page. */
+  .pad.report {
+    position: relative;
+    padding-right: 18px;
+  }
+  .rp-close {
+    position: absolute;
+    right: 20px;
+    float: none;
+    margin: 0;
+  }
+  .rp-head {
+    padding-right: 36px;
+  }
 }
 .rp-head > .rp-filters {
   flex: none;

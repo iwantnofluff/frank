@@ -8077,6 +8077,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Report's right margin (1.171.4)
+
+Asked directly: more margin on the right, as the Settings pages have. The 62px strip Settings keeps for its X is back (1.171.2 had taken it out to even the margins), so the X stays in view as the page scrolls again. A phone keeps the X beside the title. Seen in the same screenshot: with nothing to recommend, What We Recommend was a tall empty box beside Insights; Insights now has the full width, its points in two columns, with the reason on one line under it.
+
+**Verified**: Settings and the Report measured beside each other: 62px on both, the X in the same place. `client-report` checks the strip and that the X stays put on scrolling; `client-report-saved` checks both layouts of Insights. Looked at on a computer and a phone. Both pass with `client-report-posts`, the unit tests and the production build.
+
 ## Post by Post's heading (1.171.3)
 
 Reported directly: "Likes and comments read from Instagram on 25 Dec." looked wrong alone at the far right. It now follows the words beside the Post by Post title, and Order sits at the right of that line instead of on a row of its own. On a phone, Order is under them.

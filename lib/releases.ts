@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.171.4",
+    date: "2026-12-25",
+    title: "The Report's margin matches Settings",
+    changes: [
+      "A client's Report has the same margin on the right as Settings, and its X stays in view as you scroll.",
+      "When Frank has nothing to recommend, Insights uses the full width instead of sitting beside an empty box.",
+    ],
+  },
+  {
     version: "1.171.3",
     date: "2026-12-25",
     title: "A tidier Post by Post heading",
