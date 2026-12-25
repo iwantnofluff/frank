@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ImageType } from "./attachment";
-import { previewKey } from "@/lib/artwork-preview";
+import { previewKey, thumbKey } from "@/lib/artwork-preview";
 
 // The provider's own limit for one image. The lighter copy made at upload
 // is well under it.
@@ -17,12 +17,15 @@ export function sniffImage(bytes: Uint8Array): ImageType | null {
 
 // An uploaded image's lighter copy, else the original if small enough, read
 // as the caller (storage's own RLS applies); null when neither can be read
-// as an image.
+// as an image. With `small`, the 400px copy too, all that's left once a
+// post's artwork has been removed (phase219): enough for what it shows, not
+// for checking it.
 export async function loadArtworkImage(
   supabase: SupabaseClient,
   storageKey: string,
+  small = false,
 ): Promise<{ bytes: Uint8Array; mediaType: ImageType } | null> {
-  for (const key of [previewKey(storageKey), storageKey]) {
+  for (const key of [previewKey(storageKey), storageKey, ...(small ? [thumbKey(storageKey)] : [])]) {
     const { data } = await supabase.storage.from("assets").download(key);
     if (data && data.size <= MAX_IMAGE_BYTES) {
       const bytes = new Uint8Array(await data.arrayBuffer());

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.171.0",
+    date: "2026-12-25",
+    title: "One report a month, on one press",
+    changes: [
+      "A client's report is made once a month, for the month that's just ended, with no dates to pick. Generate Report writes the insights, what to do next and an analysis of every post in one go.",
+      "Month lists every report already generated, with its figures as they were. Opening one uses no AI requests.",
+      "Eight posts are analysed on one AI request, so a month of 12 posts uses four in all.",
+    ],
+  },
+  {
     version: "1.170.1",
     date: "2026-12-25",
     title: "Nothing to type in on the Report",

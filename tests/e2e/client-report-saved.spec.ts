@@ -1,19 +1,31 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL, PHONE_VIEWPORT, type Frank } from "./fixtures";
 import { forgetInstagramUser } from "@/lib/instagram/store";
-import type { Snapshot } from "@/lib/client-report";
+import { lastMonth, monthLabel, periodOf, type Snapshot } from "@/lib/client-report";
 
-// Generate Report and the ones kept (phase241, decided directly, 25 Dec
-// 2026): Frank writes only when asked, and every report generated stays
-// open to the team as it was. Never a live AI answer here: the route is
-// stood in for by a row saved the way it saves one, as the person.
+// Generate Report (phase241, phase243; decided directly, 25 Dec 2026): a
+// month's report once it's over, everything in it on one press, once, and
+// kept as it was. Never a live AI answer here: the route is stood in for by
+// a row saved the way it saves one, as the person.
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const DAY = 86_400_000;
-const from = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+const NOW = new Date();
+const MONTH = lastMonth(NOW);
+const LABEL = monthLabel(MONTH);
+const PERIOD = periodOf(MONTH, NOW);
+const on = (day: number) => new Date(PERIOD.since.getFullYear(), PERIOD.since.getMonth(), day, 12).toISOString();
 const userId = async (email: string) => (await admin.from("users").select("id").eq("email", email).single()).data!.id as string;
+const ask = (frank: Frank) => ({
+  clientId: frank.clientId,
+  projectId: frank.projectId,
+  month: MONTH,
+  since: PERIOD.since.toISOString(),
+  until: PERIOD.until.toISOString(),
+  prevSince: PERIOD.prevSince.toISOString(),
+  tzOffset: NOW.getTimezoneOffset(),
+});
 
 async function signIn(email: string, password: string) {
   const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
@@ -21,45 +33,51 @@ async function signIn(email: string, password: string) {
   return c;
 }
 
-function rowFor(frank: Frank, postId: string, insights: string) {
+function rowFor(frank: Frank, [rain, shine]: string[], over: Record<string, unknown> = {}) {
+  const post = (id: string, name: string, day: number, likes: number) => ({
+    id, name, projectId: frank.projectId, format: "ig_reel", stage: 6, exception: null, approvedAt: on(1), scheduledAt: on(day), dueOn: null,
+    liveAt: on(day), permalink: "https://www.instagram.com/p/KEPT/", read: { likes, comments: 0 }, readAt: NOW.toISOString(),
+  });
   const snapshot: Snapshot = {
-    now: from(0),
-    since: from(-30),
-    until: from(0),
-    prevSince: from(-60),
+    now: NOW.toISOString(),
+    since: PERIOD.since.toISOString(),
+    until: PERIOD.until.toISOString(),
+    prevSince: PERIOD.prevSince.toISOString(),
     projects: [{ id: frank.projectId, name: "E2E Test Project", type: "Social Media", delivery: "scheduled", archived: false }],
-    posts: [
-      {
-        id: postId, name: "Rain or Shine", projectId: frank.projectId, format: "ig_reel", stage: 6, exception: null, approvedAt: from(-9), scheduledAt: from(-4), dueOn: null,
-        liveAt: from(-4), permalink: "https://www.instagram.com/p/KEPT/", read: { likes: 17, comments: 0 }, readAt: from(0), analysis: "Regulars: 17 likes from them.",
-      },
-    ],
-    followers: [{ on: from(-20).slice(0, 10), followers: 4000 }, { on: from(-1).slice(0, 10), followers: 4100 }],
+    posts: [post(rain, "Rain or Shine", 10, 17), post(shine, "Morning Shine", 12, 21)],
+    followers: [{ on: on(2).slice(0, 10), followers: 4000 }, { on: on(20).slice(0, 10), followers: 4100 }],
     username: "e2e_kept",
     contract: null,
-    captions: { [postId]: "The caption that day" },
+    captions: { [rain]: "The caption that day" },
   };
   return {
-    client_id: frank.clientId, scope: frank.projectId, project_ids: [frank.projectId], project_name: "E2E Test Project", period: "30", period_label: "25 Nov to 25 Dec 2026",
-    snapshot, insights, recommendations: "More Reels: They did best.",
+    client_id: frank.clientId, scope: frank.projectId, project_ids: [frank.projectId], project_name: "E2E Test Project", period: MONTH, period_label: LABEL,
+    snapshot, insights: "First: What stood out.", recommendations: "More Reels: They did best.", analyses: { [rain]: "Regulars: 17 likes from them." }, ...over,
   };
 }
 
-async function seedPost(frank: Frank) {
+async function seedPosts(frank: Frank): Promise<string[]> {
   await admin.from("projects").update({ type: "Social Media" }).eq("id", frank.projectId);
-  const { data, error } = await admin
-    .from("creatives")
-    .insert({ project_id: frank.projectId, created_by: await userId(frank.staffEmail), name: "Rain or Shine", format: "ig_reel", formats: ["ig_reel"], stage: 6, scheduled_at: from(-4), approved_at: from(-9) })
-    .select("id")
-    .single();
-  expect(error).toBeNull();
-  await admin.from("post_live_dates").upsert({ creative_id: data!.id, live_at: from(-4), scheduled_at: from(-4), source: "instagram", instagram_media_id: `k-${data!.id}`, figures: { likes: 17, comments: 0 }, figures_at: from(0) });
-  return data!.id as string;
+  const by = await userId(frank.staffEmail);
+  const out: string[] = [];
+  for (const [name, day, likes] of [["Rain or Shine", 10, 17], ["Morning Shine", 12, 21]] as const) {
+    const { data, error } = await admin
+      .from("creatives")
+      .insert({ project_id: frank.projectId, created_by: by, name, format: "ig_reel", formats: ["ig_reel"], stage: 6, scheduled_at: on(day), approved_at: on(1) })
+      .select("id")
+      .single();
+    expect(error).toBeNull();
+    const id = data!.id as string;
+    await admin.from("post_live_dates").upsert({ creative_id: id, live_at: on(day), scheduled_at: on(day), source: "instagram", instagram_media_id: `k-${id}`, figures: { likes, comments: 0 }, figures_at: NOW.toISOString() });
+    out.push(id);
+  }
+  return out;
 }
 
-test("nothing's asked of Frank until Generate Report, and each one stays as it was beside the next", async ({ page, frank }) => {
+test("last month is generated once, all of it on one press, and stays as it was", async ({ page, frank }) => {
   test.setTimeout(90_000);
-  const postId = await seedPost(frank);
+  const posts = await seedPosts(frank);
+  const [rain, shine] = posts;
   const staff = await signIn(frank.staffEmail, frank.staffPassword);
   const asked: Record<string, unknown>[] = [];
   let refuse = true;
@@ -69,58 +87,73 @@ test("nothing's asked of Frank until Generate Report, and each one stays as it w
     if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text());
   });
   await page.route("**/api/ai/client-report", async (r) => {
-    asked.push(r.request().postDataJSON());
+    const body = r.request().postDataJSON();
+    asked.push(body);
     if (refuse) return r.fulfill({ status: 502, json: { error: "Not in tests" } });
-    const { data, error } = await staff.from("client_reports").insert(rowFor(frank, postId, `Number ${asked.length}: What stood out.`)).select("id").single();
+    if (body.reportId) {
+      const { data } = await staff.from("client_reports").update({ analyses: { [rain]: "Regulars: 17 likes from them.", [shine]: "Second go: It landed." } }).eq("id", body.reportId).select("id");
+      expect(data).toHaveLength(1);
+      return r.fulfill({ json: { id: body.reportId } });
+    }
+    const { data, error } = await staff.from("client_reports").insert(rowFor(frank, posts)).select("id").single();
     expect(error).toBeNull();
     await r.fulfill({ json: { id: data!.id } });
   });
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}/report`);
+  const card = page.locator(".rp-kept");
   const generate = page.getByRole("button", { name: "Generate Report" });
-  await expect(generate).toBeEnabled();
-  await expect(page.locator(".rp-genhint")).toContainText("It uses 1 AI request; this page uses none.");
-  await expect(page.getByRole("button", { name: /Saved Reports/ })).toHaveCount(0);
+  await expect(card).toContainText(`${LABEL} report`);
+  await expect(card).toContainText("the insights to raise, what to do next and an analysis of each of its 2 posts. It uses 3 AI requests, once");
+  await expect(page.getByLabel("Period")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Insights", exact: true })).toHaveCount(0);
   expect(asked).toEqual([]);
-
   await generate.click();
   await expect(page.getByText("Not in tests")).toBeVisible();
   refuse = false;
   await generate.click();
-  await expect(page.locator(".rp-kept")).toContainText("25 Nov to 25 Dec 2026");
-  await expect(page.locator(".rp-kept")).toContainText("by E2E Staff");
-  expect(asked[1]).toMatchObject({ kind: "generate", clientId: frank.clientId, projectId: frank.projectId, period: "30" });
+  await expect(card).toContainText("by E2E Staff");
+  expect(asked[1]).toMatchObject(ask(frank));
+  const month = page.getByLabel("Month", { exact: true });
+  await expect(month.locator("option:checked")).toHaveText(LABEL);
   const section = (title: string) => page.locator(".rp-sec").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
-  await expect(section("Insights").locator("li")).toHaveText("Number 2: What stood out.");
   await expect(section("What We Recommend").locator("li")).toContainText("More Reels");
+  const article = (name: string) => page.getByRole("article", { name });
+  await expect(article("Rain or Shine").locator(".rp-points li")).toContainText("17 likes from them");
 
-  // The words can be changed; the figures stay as they were, whatever the
-  // post has now.
+  // One Frank couldn't write: finished later, and only that.
+  await expect(article("Morning Shine")).toContainText("Frank hasn't analysed this post.");
+  await expect(card).toContainText("Finishing it uses 1 AI request.");
+  await page.getByRole("button", { name: "Finish Report" }).click();
+  await expect(article("Morning Shine").locator(".rp-points li")).toContainText("It landed");
+  await expect(page.getByRole("button", { name: "Finish Report" })).toHaveCount(0);
+  expect(Object.keys(asked[2]).sort()).toEqual(["clientId", "reportId"]);
+
+  // The words can be changed; the figures and captions stay as they were.
   await section("Insights").getByRole("button", { name: "Edit: Insights" }).click();
   await section("Insights").getByLabel("Insights", { exact: true }).fill("Edited: By the team.");
   await section("Insights").getByRole("button", { name: "Save", exact: true }).click();
-  await expect(section("Insights").locator("li")).toHaveText("Edited: By the team.");
-  await admin.from("post_live_dates").update({ figures: { likes: 90, comments: 9 } }).eq("creative_id", postId);
+  await article("Rain or Shine").getByRole("button", { name: "Edit: Analysis of Rain or Shine" }).click();
+  await article("Rain or Shine").getByLabel("Analysis of Rain or Shine", { exact: true }).fill("Edited too: Yes.");
+  await article("Rain or Shine").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(article("Rain or Shine").locator(".rp-points li")).toHaveText("Edited too: Yes.");
+  await admin.from("post_live_dates").update({ figures: { likes: 90, comments: 9 } }).eq("creative_id", rain);
   await page.reload();
   await expect(section("Insights").locator("li")).toHaveText("Edited: By the team.");
-  const card = page.getByRole("article", { name: "Rain or Shine" });
-  await expect(card.locator(".rp-figs dd").first()).toHaveText("17");
-  await expect(card).toContainText("The caption that day");
-  await expect(card.locator(".rp-points li")).toContainText("17 likes from them");
-  await expect(card.getByRole("button")).toHaveCount(0);
+  await expect(article("Rain or Shine").locator(".rp-figs dd").first()).toHaveText("17");
+  await expect(article("Rain or Shine")).toContainText("The caption that day");
+  await expect(article("Morning Shine").locator(".rp-points li")).toContainText("It landed");
 
-  // Again: another, and the first still there.
-  await page.getByRole("link", { name: "Back to Today’s Report" }).click();
-  await expect(card.locator(".rp-figs dd").first()).toHaveText("90");
-  await expect(page.locator(".rp-genhint")).toContainText("Last generated for this on");
-  await generate.click();
-  await expect(section("Insights").locator("li")).toHaveText("Number 3: What stood out.");
-  await page.getByRole("link", { name: "Back to Today’s Report" }).click();
-  await page.getByRole("button", { name: "Saved Reports (2)" }).click();
-  const list = page.getByRole("dialog", { name: "Saved Reports" });
-  await expect(list.locator("li")).toHaveCount(2);
-  await list.getByRole("link").last().click();
+  // This month again: last month is there to open, not to generate twice.
+  await month.selectOption("");
+  await expect(card).toContainText(`${LABEL} is ready`);
+  await expect(generate).toHaveCount(0);
+  // Another project's, or all of them, is its own.
+  await page.getByLabel("Project", { exact: true }).selectOption("all");
+  await expect(generate).toBeVisible();
+  await expect(month.locator("option")).toHaveCount(1);
+  await page.getByLabel("Project", { exact: true }).selectOption(frank.projectId);
+  await page.getByRole("button", { name: "Open Report" }).click();
   await expect(section("Insights").locator("li")).toHaveText("Edited: By the team.");
   expect(asked).toHaveLength(3);
   expect(errors).toEqual([]);
@@ -129,13 +162,14 @@ test("nothing's asked of Frank until Generate Report, and each one stays as it w
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test("a kept report is only for those who see its projects, and only its words can change", async ({ page, frank }) => {
+test("a report is only for those who see its projects, once a month, and only its words can change", async ({ page, frank }) => {
   test.setTimeout(60_000);
-  const postId = await seedPost(frank);
+  const posts = await seedPosts(frank);
   const staff = await signIn(frank.staffEmail, frank.staffPassword);
-  const { data: kept, error } = await staff.from("client_reports").insert(rowFor(frank, postId, "One: Point.")).select("id, created_by").single();
+  const { data: kept, error } = await staff.from("client_reports").insert(rowFor(frank, posts)).select("id, created_by").single();
   expect(error).toBeNull();
   expect(kept!.created_by).toBe(await userId(frank.staffEmail));
+  expect((await staff.from("client_reports").insert(rowFor(frank, posts))).error?.code).toBe("23505");
   expect((await staff.from("client_reports").update({ period_label: "x" }).eq("id", kept!.id)).error).not.toBeNull();
   expect((await staff.from("client_reports").delete().eq("id", kept!.id)).error).not.toBeNull();
 
@@ -154,33 +188,51 @@ test("a kept report is only for those who see its projects, and only its words c
   // The client: not the rows, the page or the route.
   const client = await signIn(frank.clientEmail, frank.clientPassword);
   expect(await sees(client)).toBe(0);
-  expect((await client.from("client_reports").insert(rowFor(frank, postId, "x"))).error).not.toBeNull();
+  expect((await client.from("client_reports").insert(rowFor(frank, posts, { scope: "all" }))).error).not.toBeNull();
   await frank.loginAsClient(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}/report?saved=${kept!.id}`);
   await expect(page.getByText("Reports are your agency’s")).toBeVisible();
-  const ask = { kind: "generate", clientId: frank.clientId, projectId: frank.projectId, period: "30", since: from(-30), until: from(0), prevSince: from(-60) };
-  expect((await page.request.post(`${APP_URL}/api/ai/client-report`, { data: ask })).status()).toBe(403);
+  const post = (data: Record<string, unknown>) => page.request.post(`${APP_URL}/api/ai/client-report`, { data });
+  expect((await post(ask(frank))).status()).toBe(403);
 
-  // Refused before anything's asked of Frank: no period, or nothing in it.
   await page.context().clearCookies();
   await frank.loginAsStaff(page);
-  expect((await page.request.post(`${APP_URL}/api/ai/client-report`, { data: { ...ask, period: "7" } })).status()).toBe(400);
-  await admin.from("creatives").update({ archived_at: from(0) }).eq("project_id", frank.projectId);
-  const none = await page.request.post(`${APP_URL}/api/ai/client-report`, { data: ask });
+  // Generated already: that one, and nothing asked of Frank.
+  expect(await (await post(ask(frank))).json()).toEqual({ id: kept!.id });
+  // Not this month, one long gone, or another month's dates.
+  const now = periodOf(`m:${NOW.getFullYear()}-${String(NOW.getMonth() + 1).padStart(2, "0")}`, NOW);
+  const dates = (p: typeof now) => ({ since: p.since.toISOString(), until: p.until.toISOString(), prevSince: p.prevSince.toISOString() });
+  const id = (d: Date) => `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const older = periodOf(id(PERIOD.prevSince), NOW);
+  for (const bad of [{ month: id(NOW), ...dates(now) }, { month: id(older.since), ...dates(older) }, { ...dates(older) }, { month: "30" }]) {
+    const res = await post({ ...ask(frank), projectId: null, ...bad });
+    expect(res.status()).toBe(400);
+  }
+  // More than the workspace has left: refused before it's begun.
+  const cap = (await admin.from("agencies").select("ai_monthly_request_cap").eq("id", frank.agencyId).single()).data!.ai_monthly_request_cap as number;
+  const by = await userId(frank.staffEmail);
+  const used = await admin.from("ai_usage_events").insert(Array.from({ length: cap - 2 }, () => ({ agency_id: frank.agencyId, user_id: by, model: "claude-sonnet-5-6", task: "proofread" })));
+  expect(used.error).toBeNull();
+  const short = await post({ ...ask(frank), projectId: null });
+  expect(short.status()).toBe(429);
+  expect((await short.json()).error).toContain("needs 3 AI requests and this workspace has 2 left");
+  // Nothing delivered: nothing to write.
+  await admin.from("creatives").update({ archived_at: NOW.toISOString() }).eq("project_id", frank.projectId);
+  const none = await post({ ...ask(frank), projectId: null });
   expect(none.status()).toBe(400);
-  expect((await none.json()).error).toContain("nothing delivered or waiting");
-  expect((await admin.from("ai_usage_events").select("id").eq("agency_id", frank.agencyId)).data).toEqual([]);
+  expect((await none.json()).error).toContain(`Nothing was delivered in ${LABEL}`);
+  const { data: asked } = await admin.from("ai_usage_events").select("id").eq("agency_id", frank.agencyId).neq("task", "proofread");
+  expect(asked).toEqual([]);
 });
 
 test("when Instagram's data has to go, it goes from kept reports too", async ({ frank }) => {
-  const postId = await seedPost(frank);
-  await admin.from("post_results").upsert({ creative_id: postId, analysis: "Regulars: 17 likes." });
+  const posts = await seedPosts(frank);
   const ig = `1784${Date.now()}${Math.floor(Math.random() * 1000)}`;
   await admin.from("instagram_connections").insert({ client_id: frank.clientId, ig_user_id: ig, username: "e2e_kept", connected_by_name: "E2E Staff" });
-  const { data: kept } = await admin.from("client_reports").insert(rowFor(frank, postId, "Likes: 17.")).select("id").single();
+  const { data: kept } = await admin.from("client_reports").insert(rowFor(frank, posts)).select("id").single();
   expect(await forgetInstagramUser(admin, ig)).toBe(1);
-  const { data } = await admin.from("client_reports").select("snapshot, insights, recommendations").eq("id", kept!.id).single();
+  const { data } = await admin.from("client_reports").select("snapshot, insights, recommendations, analyses").eq("id", kept!.id).single();
   const s = data!.snapshot as Snapshot;
-  expect([data!.insights, data!.recommendations, s.username, s.followers, s.posts[0].read, s.posts[0].permalink]).toEqual(["", "", null, [], {}, null]);
-  expect((await admin.from("post_results").select("analysis").eq("creative_id", postId).single()).data!.analysis).toBe("");
+  expect([data!.insights, data!.recommendations, data!.analyses, s.username, s.followers, s.posts[0].read, s.posts[0].permalink]).toEqual(["", "", {}, null, [], {}, null]);
+  expect(s.posts[0].name).toBe("Rain or Shine");
 });

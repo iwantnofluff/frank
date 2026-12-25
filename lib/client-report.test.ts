@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  axisTicks, buildReport, growthIn, isPeriodId, monthOptions, outPosts, periodOf, reportFacts, requestsFor, showsInstagram, withoutInstagram, workFor,
+  axisTicks, buildReport, growthIn, isMonthId, lastMonth, monthLabel, NOTHING_WRITTEN, outPosts, periodOf, reportFacts, reportOf, showsInstagram, thisMonth, toWrite, withoutInstagram, workFor,
   type Report, type RPost, type RProject,
 } from "./client-report.ts";
 import { baselineFor, type DatedPost } from "./post-results.ts";
@@ -11,7 +11,7 @@ const at = (day: number, month = 12) => new Date(2026, month - 1, day, 10).toISO
 const planner: RProject = { id: "p", name: "Planner", type: "Social Media", delivery: "scheduled", archived: false };
 const web: RProject = { id: "w", name: "Site", type: "Web", delivery: "continuous", archived: false };
 const post = (o: Partial<RPost> & { id: string }): RPost => ({
-  name: o.id, projectId: "p", format: "ig_feed", stage: 5, exception: null, approvedAt: null, scheduledAt: null, dueOn: null, liveAt: null, permalink: null, read: {}, readAt: null, analysis: "", ...o,
+  name: o.id, projectId: "p", format: "ig_feed", stage: 5, exception: null, approvedAt: null, scheduledAt: null, dueOn: null, liveAt: null, permalink: null, read: {}, readAt: null, ...o,
 });
 const ids = (list: { post: RPost }[]) => list.map((i) => i.post.id);
 
@@ -60,8 +60,8 @@ test("a month is set against the month before, a rolling period against the same
   assert.equal(jan.prevLabel, "in December 2026");
   const p = periodOf("30", NOW);
   assert.equal(p.since.getTime() - p.prevSince.getTime(), 30 * 86_400_000);
-  assert.deepEqual(monthOptions(at(20, 10), NOW).map((m) => m.id), ["m:2026-12", "m:2026-11", "m:2026-10"]);
-  assert.equal(monthOptions(null, NOW).length, 1);
+  assert.deepEqual([thisMonth(NOW), lastMonth(NOW), lastMonth(new Date(2027, 0, 1))], ["m:2026-12", "m:2026-11", "m:2026-12"]);
+  assert.equal(monthLabel("m:2026-11"), "November 2026");
 });
 
 test("growth counts from the last reading before the period, else the first since", () => {
@@ -104,16 +104,19 @@ test("the facts say what's delivered, held to a contract only for a month, waiti
   assert.doesNotMatch(reportFacts({ report: buildReport([planner], work, rolling, NOW), period: rolling, growth: null, contract: 15, now: NOW }).join(), /Contract/);
 });
 
-test("a report asks Frank once, twice with two posts' figures, and not at all with nothing to write about", () => {
-  const p = periodOf("30", NOW);
-  const of = (posts: RPost[]) => requestsFor(buildReport([planner, web], posts, p, NOW));
-  assert.equal(of([]), 0);
-  assert.equal(of([post({ id: "a", stage: 4, scheduledAt: at(27) })]), 1);
-  const out = ["a", "b"].map((id) => post({ id, scheduledAt: at(10), read: { likes: 3 } }));
-  assert.equal(of(out.slice(1)), 1);
-  assert.equal(of(out), 2);
-  assert.ok(isPeriodId("m:2026-12") && isPeriodId("90"));
-  assert.ok(!isPeriodId("m:2026-13") && !isPeriodId("7"));
+test("a month's report is its insights, what to do next, and its posts eight to a request; finishing asks only for what's missing", () => {
+  const p = periodOf("m:2026-12", NOW);
+  const of = (posts: RPost[], have = NOTHING_WRITTEN) => toWrite(buildReport([planner, web], posts, p, NOW), have);
+  // Waiting work alone isn't a month to report on.
+  assert.equal(of([post({ id: "a", stage: 4, scheduledAt: at(27) })]).requests, 0);
+  // One post, or other work: nothing to recommend from.
+  assert.equal(of([post({ id: "a", scheduledAt: at(10), read: { likes: 3 } })]).requests, 2);
+  assert.equal(of([post({ id: "page", projectId: "w", approvedAt: at(4) })]).requests, 1);
+  const nine = Array.from({ length: 9 }, (_, i) => post({ id: `n${i}`, scheduledAt: at(i + 1), read: { likes: i } }));
+  assert.equal(of(nine).requests, 4);
+  const left = of(nine, { insights: "Kept", recommendations: "", analyses: Object.fromEntries(nine.slice(1).map((x) => [x.id, "Kept"])) });
+  assert.deepEqual([left.insights, left.recommendations, left.posts.map((x) => x.post.id), left.requests], [false, true, ["n0"], 2]);
+  assert.ok(isMonthId("m:2026-12") && !isMonthId("m:2026-13") && !isMonthId("30"));
 });
 
 test("a kept report draws the same as the page did, and names nothing of other projects", () => {
@@ -125,7 +128,7 @@ test("a kept report draws the same as the page did, and names nothing of other p
     post({ id: "waiting", stage: 4, scheduledAt: at(27) }),
     post({ id: "brief", stage: 1 }),
     post({ id: "long-ago", scheduledAt: new Date(2025, 1, 1).toISOString() }),
-    ...[1, 2, 3].map((d) => post({ id: `o${d}`, projectId: "other", name: "Secret", scheduledAt: at(d), read: { likes: d }, readAt: at(4), analysis: "Secret" })),
+    ...[1, 2, 3].map((d) => post({ id: `o${d}`, projectId: "other", name: "Secret", scheduledAt: at(d), read: { likes: d }, readAt: at(4) })),
   ];
   const kept = workFor([planner, other], posts, planner.id, p, NOW);
   assert.deepEqual(kept.posts.map((x) => x.id), ["out", "before", "waiting", "o1", "o2", "o3"]);
@@ -139,8 +142,11 @@ test("a kept report draws the same as the page did, and names nothing of other p
 });
 
 test("Instagram's figures leave a kept report, and the team's own words on other posts stay", () => {
-  const posts = [post({ id: "a", read: { likes: 5 }, readAt: at(4), analysis: "5 likes" }), post({ id: "b", analysis: "Ours" })];
-  const s = withoutInstagram({ now: at(25), since: at(1), until: at(25), prevSince: at(1), projects: [planner], posts, followers: [{ on: "2026-12-01", followers: 9 }], username: "x", contract: 4, captions: {} });
-  assert.deepEqual([s.username, s.followers, s.posts[0].read, s.posts[0].analysis], [null, [], {}, ""]);
-  assert.deepEqual([s.posts[1].analysis, s.contract], ["Ours", 4]);
+  const posts = [post({ id: "a", scheduledAt: at(5), read: { likes: 5 }, readAt: at(4) }), post({ id: "b", scheduledAt: at(6) })];
+  const was = { now: at(25), since: at(1), until: at(25), prevSince: at(1), projects: [planner, web], posts, followers: [{ on: "2026-12-01", followers: 9 }], username: "x", contract: 4, captions: {} };
+  const { snapshot, analyses } = withoutInstagram(was, { a: "5 likes", b: "Ours" });
+  assert.deepEqual([snapshot.username, snapshot.followers, snapshot.posts[0].read, snapshot.contract], [null, [], {}, 4]);
+  assert.deepEqual(analyses, { b: "Ours" });
+  assert.deepEqual(ids(reportOf(snapshot, "p").report.delivered), ["b", "a"]);
+  assert.deepEqual(reportOf(snapshot, "w").report.delivered, []);
 });

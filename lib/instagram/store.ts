@@ -267,11 +267,11 @@ async function forgetSavedReports(admin: SupabaseClient, clientIds: string[]) {
   const { data: ids, error } = await admin.from("client_reports").select("id").in("client_id", clientIds);
   if (error) throw new Error(error.message);
   for (const { id } of ids ?? []) {
-    const { data: row, error: readError } = await admin.from("client_reports").select("snapshot").eq("id", id).maybeSingle();
+    const { data: row, error: readError } = await admin.from("client_reports").select("snapshot, analyses").eq("id", id).maybeSingle();
     if (readError) throw new Error(readError.message);
     const was = row?.snapshot as Snapshot | undefined;
     if (!was || !(was.username || was.followers.length || was.posts.some((p) => p.readAt || p.permalink))) continue;
-    const { error: writeError } = await admin.from("client_reports").update({ snapshot: withoutInstagram(was), insights: "", recommendations: "" }).eq("id", id);
+    const { error: writeError } = await admin.from("client_reports").update({ ...withoutInstagram(was, row!.analyses as Record<string, string>), insights: "", recommendations: "" }).eq("id", id);
     if (writeError) throw new Error(writeError.message);
   }
 }
@@ -290,18 +290,6 @@ async function forgetLiveDates(admin: SupabaseClient, clientIds: string[]) {
     if (postError) throw new Error(postError.message);
     const postIds = (posts ?? []).map((c) => c.id as string);
     for (let j = 0; j < postIds.length; j += 200) {
-      // An analysis quotes the figures it was written from.
-      const { data: read, error: readError } = await admin
-        .from("post_live_dates")
-        .select("creative_id")
-        .eq("source", "instagram")
-        .not("figures", "is", null)
-        .in("creative_id", postIds.slice(j, j + 200));
-      if (readError) throw new Error(readError.message);
-      if (read?.length) {
-        const { error: wordsError } = await admin.from("post_results").update({ analysis: "" }).in("creative_id", read.map((r) => r.creative_id as string));
-        if (wordsError) throw new Error(wordsError.message);
-      }
       const { error: deleteError } = await admin
         .from("post_live_dates")
         .delete()

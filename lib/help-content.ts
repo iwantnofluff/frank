@@ -540,29 +540,31 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: "What you delivered, what's waiting on the client, what's next and how their Instagram grew, for a call.",
     blocks: [
       { kind: "p", text: "On a computer, open one of the client's projects and choose Report (the bar chart icon, beside Settings) at the top. Only your team can open it, never the client. It shows nothing about your team's own pace or rework, so you can share your screen." },
-      { kind: "p", text: "It opens on the last 30 days of that project. Period picks another stretch or a single month; Project picks another of the client's projects, or all of them." },
+      { kind: "p", text: "It opens on this month so far for that project. Project picks another of the client's projects, or all of them; Month opens any month's report already generated." },
       {
         kind: "list",
         items: [
-          "What We Delivered: a Content Planner's approved posts, on the day they went live (or their planned day, until Frank knows), and other projects' work on the day it was approved. For a single month across all projects, the card at the top counts planner posts against the posts a month in the client's contract.",
+          "What We Delivered: a Content Planner's approved posts, on the day they went live (or their planned day, until Frank knows), and other projects' work on the day it was approved. Across all projects, the card at the top counts planner posts against the posts a month in the client's contract.",
           "Waiting on the Client: what's in Client Review now, and anything past its planned date. Work they've asked for changes on is back with you, so it isn't here.",
           "What's Next: work planned for the next 30 days.",
-          "Instagram Growth: followers over the period, for Social Media planners. Frank saves the count once a day from when [their account is connected](help:connect-instagram), so growth shows after two days. Move along the line for a day's figure, or open Every day's figure.",
+          "Instagram Growth: followers over the month, for Social Media planners. Frank saves the count once a day from when [their account is connected](help:connect-instagram), so growth shows after two days. Move along the line for a day's figure, or open Every day's figure.",
         ],
       },
       { kind: "h", text: "Generate Report" },
-      { kind: "p", text: "The figures are always there and use no AI requests. When you want Frank's words too, pick the Period and Project and choose Generate Report. The line beneath says how many AI requests it will use: one for Insights, and one more for What We Recommend once at least two of the period's posts have figures." },
+      { kind: "p", text: "Once a month is over, its report can be generated: the card at the top says which month, and there are no dates to pick. Generate Report writes everything in one go, which can take a minute or two:" },
       {
         kind: "list",
         items: [
           "Insights: three to five things that stood out, to raise on the call.",
-          "What We Recommend: what to make more of, change or try next.",
+          "What We Recommend: what to make more of, change or try next, once at least two of the month's posts have figures.",
+          "An analysis of each Content Planner post, from its artwork, caption, figures and [the client's Knowledge](client:/settings/knowledge).",
         ],
       },
-      { kind: "p", text: "Both are written so the client can read them on a shared screen. Edit changes either one." },
-      { kind: "p", text: "Every report you generate is kept. Saved Reports lists them all, with who generated each and when. Opening one shows Frank's words and the figures as they were that day, and uses no AI requests. Generating again adds a new report and never replaces an old one. Anyone on your team who can see the client can open them, and nobody can delete them." },
+      { kind: "p", text: "The card says how many of your workspace's [AI requests](/settings/ai/credit-usage) it will use: one for Insights, one for What We Recommend, and one for every eight posts. A month with 12 posts uses four. The page itself uses none, and nor does opening a report again." },
+      { kind: "p", text: "Each project has one report a month, and so does All projects. It's kept in Month for good, with the figures as they were the day it was generated, so it always reads the same. If Frank couldn't write part of it, Finish Report writes just that part. Edit changes any of Frank's words." },
+      { kind: "note", text: "Only the month that's just ended can be generated, so generate November's before the end of December. Anyone on your team who can see the report's projects can open it, and nobody can delete it." },
       { kind: "h", text: "Post by Post" },
-      { kind: "p", text: "Each Content Planner post that went out in the period has a card: its artwork, caption, date and figures. Order puts the newest first, or the ones with the most likes, comments, saves and shares." },
+      { kind: "p", text: "Each Content Planner post that went out in the month has a card: its artwork, caption, date and figures. Order puts the newest first, or the ones with the most likes, comments, saves and shares." },
       {
         kind: "list",
         items: [
@@ -572,9 +574,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Engagement rate: likes, comments, saves and shares as a share of accounts reached. It shows once Frank can read all five.",
         ],
       },
-      { kind: "p", text: "Draft with Frank writes a few points on the post from its artwork, caption, figures and [the client's Knowledge](client:/settings/knowledge). Read it, change what you like and choose Save; nothing is kept until you do. Once there's an analysis, Edit changes it. Each line is a point, and the words before a colon become its heading." },
-      { kind: "p", text: "A saved report holds each post's analysis as it was when you generated it, so draft those first if you want them in it. The artwork shown is always the post's latest." },
-      { kind: "note", text: "Each post's draft uses one of your workspace's [monthly AI requests](/settings/ai/credit-usage), and only when you choose it. Frank looks at a post's artwork only when your Drafting Model is a Claude one, and at a video's thumbnail rather than the video." },
+      { kind: "p", text: "In a generated report, each card has Frank's analysis too. The artwork shown is always the post's latest. Frank looks at artwork only when your Drafting Model is a Claude one, and at a video's thumbnail rather than the video." },
     ],
   },
   {

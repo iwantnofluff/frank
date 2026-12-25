@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL, PHONE_VIEWPORT, type Frank } from "./fixtures";
+import { dayKey, growthIn, periodOf, thisMonth } from "@/lib/client-report";
 
 // A client's Report (decided directly, 25 Dec 2026), opened beside Settings
 // on its project: what was delivered, what's waiting on them, what's next,
@@ -10,6 +11,11 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 });
 const DAY = 86_400_000;
 const from = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+// The page is this month so far: just into it, whatever today is, and the
+// middle of the one before.
+const NOW = new Date();
+const thisMonthAt = new Date(NOW.getFullYear(), NOW.getMonth(), 1, 0, 1).toISOString();
+const monthBefore = new Date(NOW.getFullYear(), NOW.getMonth() - 1, 15, 12).toISOString();
 
 async function seed(frank: Frank) {
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
@@ -22,26 +28,26 @@ async function seed(frank: Frank) {
     .select("id")
     .single();
   const rows = [
-    { project_id: frank.projectId, name: "Out Last Week", format: "ig_reel", formats: ["ig_reel"], stage: 6, scheduled_at: from(-8), approved_at: from(-12) },
-    { project_id: frank.projectId, name: "Out The Month Before", format: "ig_feed", formats: ["ig_feed"], stage: 5, scheduled_at: from(-40), approved_at: from(-45) },
+    { project_id: frank.projectId, name: "Out This Month", format: "ig_reel", formats: ["ig_reel"], stage: 6, scheduled_at: thisMonthAt, approved_at: from(-32) },
+    { project_id: frank.projectId, name: "Out The Month Before", format: "ig_feed", formats: ["ig_feed"], stage: 5, scheduled_at: monthBefore, approved_at: from(-65) },
     { project_id: frank.projectId, name: "With Them Late", format: "ig_feed", formats: ["ig_feed"], stage: 4, scheduled_at: from(-2) },
     { project_id: frank.projectId, name: "Sent Back", format: "ig_feed", formats: ["ig_feed"], stage: 4, exception: "changes_requested", scheduled_at: from(5) },
     { project_id: frank.projectId, name: "Ready To Go", format: "ig_feed", formats: ["ig_feed"], stage: 5, scheduled_at: from(3), approved_at: from(-1) },
-    { project_id: web!.id, name: "Home Page Built", stage: 5, approved_at: from(-3), due_on: from(-1).slice(0, 10) },
+    { project_id: web!.id, name: "Home Page Built", stage: 5, approved_at: thisMonthAt, due_on: from(-1).slice(0, 10) },
   ];
   for (const r of rows) {
     const { error } = await admin.from("creatives").insert({ created_by: staffId, ...r });
     expect(error).toBeNull();
   }
-  const late = (await admin.from("creatives").select("id").eq("name", "Out Last Week").eq("project_id", frank.projectId).single()).data!.id;
-  await admin.from("post_live_dates").upsert({ creative_id: late, live_at: from(-7), scheduled_at: from(-8), source: "instagram", instagram_media_id: `m-${late}`, permalink: "https://www.instagram.com/p/REPORT/" });
+  const late = (await admin.from("creatives").select("id").eq("name", "Out This Month").eq("project_id", frank.projectId).single()).data!.id;
+  await admin.from("post_live_dates").upsert({ creative_id: late, live_at: thisMonthAt, scheduled_at: thisMonthAt, source: "instagram", instagram_media_id: `m-${late}`, permalink: "https://www.instagram.com/p/REPORT/" });
 }
 
 const tile = (page: import("@playwright/test").Page, label: string) =>
   page.locator(".rp-stats .stat").filter({ has: page.getByText(label, { exact: true }) });
 const section = (page: import("@playwright/test").Page, title: string) => page.locator(".rp-sec").filter({ has: page.getByRole("heading", { name: title }) });
 
-test("the Report opens beside Settings and says what's done, waiting and next, by project and period", async ({ page, frank }) => {
+test("the Report opens beside Settings and says what's done, waiting and next, by project", async ({ page, frank }) => {
   test.setTimeout(90_000);
   await seed(frank);
   const { data: conn } = await admin
@@ -49,14 +55,10 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
     .insert({ client_id: frank.clientId, ig_user_id: "17841400000000238", username: "e2e_report", connected_by_name: "E2E Staff" })
     .select("id")
     .single();
-  await admin.from("instagram_daily_counts").insert(
-    Array.from({ length: 20 }, (_, i) => ({
-      connection_id: conn!.id,
-      client_id: frank.clientId,
-      on_date: from(i - 20).slice(0, 10),
-      followers_count: 4000 + i * 12,
-    })),
-  );
+  const counts = Array.from({ length: 40 }, (_, i) => ({ on: dayKey(new Date(Date.now() + (i - 39) * DAY)), followers: 4000 + i * 12 }));
+  await admin.from("instagram_daily_counts").insert(counts.map((c) => ({ connection_id: conn!.id, client_id: frank.clientId, on_date: c.on, followers_count: c.followers })));
+  // None on the first of a month: it has only that day.
+  const growth = growthIn(counts, periodOf(thisMonth(NOW), NOW));
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await page.locator(".tray.actions").getByRole("link", { name: "Report" }).click();
@@ -65,11 +67,11 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
 
   // This project alone to begin with.
   await expect(tile(page, "Delivered").locator(".n")).toHaveText("1");
-  await expect(tile(page, "Delivered").locator(".an-hint")).toHaveText("1 in the 30 days before");
+  await expect(tile(page, "Delivered").locator(".an-hint")).toHaveText(/^1 in \w+ \d{4}$/);
   await expect(tile(page, "Waiting on the client").locator(".n")).toHaveText("1");
   await expect(tile(page, "Waiting on the client").locator(".an-hint")).toHaveText("1 past the planned date");
   await expect(tile(page, "Coming up").locator(".n")).toHaveText("2");
-  await expect(tile(page, "Instagram followers").locator(".n")).toHaveText("+228");
+  await expect(tile(page, "Instagram followers").locator(".n")).toHaveText(growth ? `+${growth.change}` : "—");
   await expect(section(page, "What We Delivered").getByRole("link", { name: "See on Instagram" })).toHaveAttribute("href", "https://www.instagram.com/p/REPORT/");
   await expect(section(page, "Waiting on the Client")).toContainText("With Them Late");
   // Sent back is the team's, and said as the client would hear it.
@@ -77,11 +79,13 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   await expect(section(page, "What’s Next").locator("li").filter({ hasText: "Ready To Go" })).toContainText("Approved");
 
   // The chart's figures, by the arrow keys.
-  const plot = page.locator(".rp-plot");
-  await plot.focus();
-  await expect(page.locator(".rp-tip b")).toHaveText("4,228");
-  await plot.press("ArrowLeft");
-  await expect(page.locator(".rp-tip b")).toHaveText("4,216");
+  if (growth) {
+    const plot = page.locator(".rp-plot");
+    await plot.focus();
+    await expect(page.locator(".rp-tip b")).toHaveText("4,468");
+    await plot.press("ArrowLeft");
+    await expect(page.locator(".rp-tip b")).toHaveText("4,456");
+  }
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/report.png`, fullPage: true });
 
   // All of the client's work.
@@ -95,12 +99,14 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   await expect(tile(page, "Instagram followers")).toHaveCount(0);
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/report-web.png` });
 
-  // A month sets a client's posts against their contract.
+  // A client's posts are set against their contract.
   await admin.from("client_preferences").upsert({ client_id: frank.clientId, contracted_posts_per_month: 15 }, { onConflict: "client_id" });
-  await page.reload();
   await page.getByLabel("Project", { exact: true }).selectOption({ label: "All projects" });
-  await page.getByLabel("Period", { exact: true }).selectOption({ index: 3 });
-  await expect(tile(page, "Delivered").locator(".an-hint")).toHaveText(/^\d of 15 posts in the contract$/);
+  await page.waitForURL(/project=all/);
+  await page.reload();
+  await expect(tile(page, "Delivered").locator(".an-hint")).toHaveText("1 of 15 posts in the contract");
+  // No dates to pick: only this month, until others are generated.
+  await expect(page.getByLabel("Month", { exact: true }).locator("option")).toHaveText(["This month so far"]);
 });
 
 test("the Report is the team's only", async ({ browser, frank }) => {

@@ -3,26 +3,27 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useClientReport, useEditSavedReport, useGenerateReport, useSavedReport, useSavedReports } from "@/hooks/use-client-report";
+import { useClientReport, useEditSavedReport, useGenerateReport, useSavedReport, useSavedReports, type SavedReportRow } from "@/hooks/use-client-report";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useInstagramConnections } from "@/hooks/use-instagram";
 import { ComputerLink } from "@/components/ui/ComputerLink";
-import { Modal } from "@/components/ui/Modal";
 import { AiErrorText } from "@/components/ai/AiErrorText";
-import { DraftedPoints } from "./DraftedPoints";
 import { FollowersChart } from "./FollowersChart";
-import { PostByPost } from "./PostByPost";
+import { PostByPost, type KeptPosts } from "./PostByPost";
+import { WrittenPoints } from "./WrittenPoints";
 import {
   buildReport,
-  deliveredAt,
   growthIn,
-  monthOptions,
+  lastMonth,
+  monthLabel,
   NEXT_DAYS,
+  NOTHING_WRITTEN,
   outPosts,
   periodOf,
-  requestsFor,
-  ROLLING,
+  reportOf,
   showsInstagram,
+  thisMonth,
+  toWrite,
   type DailyCount,
   type Item,
   type Period,
@@ -37,8 +38,8 @@ import { errorMessage } from "@/lib/errors";
 // on one page. The same sections for every type of work, with Instagram's
 // growth where there's Social Media work. It starts on the project it was
 // opened from; the client's other projects, or all of them, are in Project.
-// Its figures are always there; Frank writes only on Generate Report
-// (decided directly), and each one generated is kept (phase241).
+// This month's figures are always there; Frank writes only on Generate
+// Report (decided directly), once a month is over, and each is kept.
 const SHOWN = 8;
 const num = (n: number) => n.toLocaleString("en-GB");
 const signed = (n: number) => (n > 0 ? `+${num(n)}` : n < 0 ? `−${num(-n)}` : "0");
@@ -57,167 +58,169 @@ interface Drawn {
   contract: number | null;
 }
 
+// This month as it stands, or a month already generated (?saved=). There
+// are no dates to pick (decided directly): a report is made once its month
+// is over, and every one made is in Month.
 export function ClientReport({ projectId, clientId, clientName }: { projectId: string; clientId: string; clientName: string }) {
-  const keptId = useSearchParams().get("saved");
-  const [scope, setScope] = useState(projectId); // "" for all of them
-  const [periodId, setPeriodId] = useState("30");
+  const router = useRouter();
+  const search = useSearchParams();
+  const keptId = search.get("saved");
+  const { data, error } = useClientReport(clientId);
+  const { data: rows, error: rowsError } = useSavedReports(clientId);
+  const generate = useGenerateReport(clientId);
+  const open = rows?.find((k) => k.id === keptId);
+  // "all", or a project.
+  const scope = open?.scope ?? search.get("project") ?? projectId;
+  const mine = (rows ?? []).filter((k) => k.scope === scope);
+
+  // The client's projects, and any gone since that a report was made for.
+  const projects = useMemo(() => {
+    const out = new Map((data?.projects ?? []).filter((p) => !p.archived || p.id === projectId).map((p) => [p.id, p.name]));
+    for (const k of rows ?? []) if (k.scope !== "all" && !out.has(k.scope)) out.set(k.scope, k.projectName);
+    return [...out];
+  }, [data, rows, projectId]);
+
+  const show = (to: { scope: string; saved?: string }) => {
+    const q = to.saved ? `?saved=${to.saved}` : to.scope === projectId ? "" : `?project=${to.scope}`;
+    generate.reset();
+    router.push(`/projects/${projectId}/report${q}`);
+  };
+
   return (
     <div className="pad report">
       <h1 className="h1">{clientName} Report</h1>
       <p className="sub">What we delivered, what&rsquo;s waiting on them and what&rsquo;s next. Only your team can open this page.</p>
+      <div className="an-filters rp-filters">
+        <label className="an-pick">
+          <span>Month</span>
+          <select aria-label="Month" value={open?.id ?? ""} disabled={!rows || generate.isPending} onChange={(e) => show({ scope, saved: e.target.value || undefined })}>
+            <option value="">This month so far</option>
+            {mine.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.periodLabel}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="an-pick">
+          <span>Project</span>
+          <select
+            aria-label="Project"
+            value={scope}
+            disabled={!data || generate.isPending}
+            // The same month of the other's, where it has one.
+            onChange={(e) => show({ scope: e.target.value, saved: open && rows?.find((k) => k.scope === e.target.value && k.period === open.period)?.id })}
+          >
+            <option value="all">All projects</option>
+            {projects.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {error && <p className="autherr">{errorMessage(error, "Couldn't load the Report")}</p>}
+      {rowsError && <p className="autherr">{errorMessage(rowsError, "Couldn't load the months already generated")}</p>}
       {keptId ? (
-        <KeptReport key={keptId} id={keptId} projectId={projectId} clientId={clientId} />
+        <KeptReport key={keptId} id={keptId} projectId={projectId} clientId={clientId} generate={generate} />
       ) : (
-        <TodaysReport projectId={projectId} clientId={clientId} scope={scope} setScope={setScope} periodId={periodId} setPeriodId={setPeriodId} />
+        <ThisMonth key={scope} clientId={clientId} scope={scope} rows={rows && mine} generate={generate} onMade={(saved) => show({ scope, saved })} />
       )}
     </div>
   );
 }
 
-function TodaysReport({
-  projectId,
-  clientId,
-  scope,
-  setScope,
-  periodId,
-  setPeriodId,
-}: {
-  projectId: string;
-  clientId: string;
-  scope: string;
-  setScope: (id: string) => void;
-  periodId: string;
-  setPeriodId: (id: string) => void;
-}) {
-  const router = useRouter();
+type Generate = ReturnType<typeof useGenerateReport>;
+
+function GenerateError({ generate }: { generate: Generate }) {
+  if (!generate.error) return null;
+  return (
+    <p className="autherr">
+      <AiErrorText text={errorMessage(generate.error, "Frank couldn't write the report")} />
+    </p>
+  );
+}
+
+const requestsText = (n: number) => `${n} AI request${n === 1 ? "" : "s"}`;
+
+function ThisMonth({ clientId, scope, rows, generate, onMade }: { clientId: string; scope: string; rows?: SavedReportRow[]; generate: Generate; onMade: (id: string) => void }) {
   const { data, error, dataUpdatedAt } = useClientReport(clientId);
   const { data: prefs } = useClientPreferences(clientId);
   const { data: connections } = useInstagramConnections();
-  const { data: kept, error: keptError } = useSavedReports(clientId);
-  const generate = useGenerateReport(clientId);
-  const [listing, setListing] = useState(false);
-
   const drawn = useMemo((): Drawn | null => {
     if (!data) return null;
     // "Now" is when it was read, so the page stays the same between renders.
     const now = new Date(dataUpdatedAt);
-    return { ...data, now, period: periodOf(periodId, now), contract: prefs?.contracted_posts_per_month ?? null };
-  }, [data, dataUpdatedAt, periodId, prefs]);
-  const requests = useMemo(
-    () => (drawn ? requestsFor(buildReport(scope ? drawn.projects.filter((p) => p.id === scope) : drawn.projects, drawn.posts, drawn.period, drawn.now)) : null),
-    [drawn, scope],
-  );
-  const months = useMemo(() => {
-    if (!data) return [];
-    const now = new Date(dataUpdatedAt);
-    const delivery = new Map(data.projects.map((p) => [p.id, p.delivery]));
-    const first = data.posts
-      .map((p) => deliveredAt(p, delivery.get(p.projectId) ?? "scheduled", now)?.toISOString())
-      .filter((d): d is string => !!d)
-      .sort()[0];
-    return monthOptions(first ?? null, now);
-  }, [data, dataUpdatedAt]);
-  const last = kept?.find((k) => k.scope === (scope || "all") && k.period === periodId);
-  const address = (id: string) => `/projects/${projectId}/report?saved=${id}`;
+    return { ...data, now, period: periodOf(thisMonth(now), now), contract: prefs?.contracted_posts_per_month ?? null };
+  }, [data, dataUpdatedAt, prefs]);
+  // The month just over: what a report on it would hold.
+  const last = useMemo(() => {
+    if (!drawn) return null;
+    const id = lastMonth(drawn.now);
+    const period = periodOf(id, drawn.now);
+    const report = buildReport(scope === "all" ? drawn.projects : drawn.projects.filter((p) => p.id === scope), drawn.posts, period, drawn.now);
+    return { id, period, label: monthLabel(id), todo: toWrite(report, NOTHING_WRITTEN) };
+  }, [drawn, scope]);
 
+  if (!drawn || !last) return error ? null : <p className="sub">Frank is working…</p>;
+  const made = rows?.find((k) => k.period === last.id);
+  const { requests, posts, recommendations } = last.todo;
+  const written = ["the insights to raise", recommendations && "what to do next", posts.length && `an analysis of ${posts.length === 1 ? "its one post" : `each of its ${posts.length} posts`}`].filter(Boolean) as string[];
+  const nextOn = new Date(drawn.period.until).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
   return (
     <>
-      <div className="an-filters rp-filters">
-        <label className="an-pick">
-          <span>Period</span>
-          <select aria-label="Period" value={periodId} disabled={generate.isPending} onChange={(e) => setPeriodId(e.target.value)}>
-            {ROLLING.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-            <optgroup label="Months">
-              {months.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <label className="an-pick">
-          <span>Project</span>
-          <select aria-label="Project" value={scope} disabled={generate.isPending} onChange={(e) => setScope(e.target.value)}>
-            <option value="">All projects</option>
-            {data?.projects
-              .filter((p) => !p.archived || p.id === projectId)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-          </select>
-        </label>
-        <div className="rp-gen">
-          <button
-            type="button"
-            className="btn primary"
-            disabled={!drawn || !requests || generate.isPending}
-            onClick={() => drawn && generate.mutate({ projectId: scope || null, periodId, period: drawn.period }, { onSuccess: (id) => router.push(address(id)) })}
-          >
-            {generate.isPending ? "Frank is writing…" : "Generate Report"}
-          </button>
-          {!!kept?.length && (
-            <button type="button" className="btn" onClick={() => setListing(true)}>
-              Saved Reports ({kept.length})
+      <GenerateError generate={generate} />
+      {rows && (
+        <div className="rp-kept">
+          {made ? (
+            <div>
+              <b>{last.label} is ready</b>
+              <span>This month&rsquo;s report can be generated from {nextOn}.</span>
+            </div>
+          ) : requests ? (
+            <div>
+              <b>{last.label} report</b>
+              <span>
+                {generate.isPending
+                  ? "Frank is reading the month and writing. This can take a minute or two."
+                  : `Frank writes ${written.length > 1 ? `${written.slice(0, -1).join(", ")} and ${written.at(-1)}` : written[0]}. It uses ${requestsText(requests)}, once: the report is then kept in Month.`}
+              </span>
+            </div>
+          ) : (
+            <div>
+              <b>No {last.label} report</b>
+              <span>
+                Nothing was delivered in {last.label}. This month&rsquo;s report can be generated from {nextOn}.
+              </span>
+            </div>
+          )}
+          {made ? (
+            <button type="button" className="btn" onClick={() => onMade(made.id)}>
+              Open Report
             </button>
+          ) : (
+            requests > 0 && (
+              <button
+                type="button"
+                className="btn primary"
+                disabled={generate.isPending}
+                onClick={() => generate.mutate({ projectId: scope === "all" ? null : scope, month: last.id, period: last.period }, { onSuccess: onMade })}
+              >
+                {generate.isPending ? "Frank is writing…" : "Generate Report"}
+              </button>
+            )
           )}
         </div>
-      </div>
-      {generate.error && (
-        <p className="autherr">
-          <AiErrorText text={errorMessage(generate.error, "Frank couldn't write the report")} />
-        </p>
       )}
-      {keptError && <p className="autherr">{errorMessage(keptError, "Couldn't load your saved reports")}</p>}
-      {requests !== null && (
-        <p className="rp-genhint">
-          {requests === 0
-            ? "Nothing was delivered or is waiting in this period, so there's nothing for Frank to write about."
-            : `Generate Report has Frank list the insights to raise${requests === 2 ? " and what to do next" : ""}, and keeps them with these figures. It uses ${requests === 2 ? "2 AI requests" : "1 AI request"}; this page uses none.`}
-          {last && (
-            <>
-              {" "}
-              Last generated for this on {fullDay(last.createdAt)}. <Link href={address(last.id)}>Open it</Link>
-            </>
-          )}
-        </p>
-      )}
-
-      {error && <p className="autherr">{errorMessage(error, "Couldn't load the Report")}</p>}
-      {!data && !error && <p className="sub">Frank is working…</p>}
-      {drawn && <Drawing drawn={drawn} clientId={clientId} scope={scope} account={connections && (connections.find((c) => c.client_id === clientId) ?? null)} />}
-      {listing && kept && (
-        <Modal title="Saved Reports" onClose={() => setListing(false)}>
-          <p className="sub">Every report generated for this client, as it was that day. Opening one uses no AI requests.</p>
-          <ul className="an-list rp-list rp-saved">
-            {kept.map((k) => (
-              <li key={k.id}>
-                <span className="rp-name">
-                  <Link href={address(k.id)}>{k.periodLabel}</Link>
-                  <small>{k.projectName}</small>
-                </span>
-                <span className="rp-side">
-                  {fullDay(k.createdAt)}
-                  {k.createdBy && <small>{k.createdBy}</small>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Modal>
-      )}
+      <Drawing drawn={drawn} clientId={clientId} scope={scope} account={connections && (connections.find((c) => c.client_id === clientId) ?? null)} />
     </>
   );
 }
 
 // A generated Report as it was (phase241): the same page, drawn from what
 // was kept, with Frank's words. Only the words can be changed.
-function KeptReport({ id, projectId, clientId }: { id: string; projectId: string; clientId: string }) {
+function KeptReport({ id, projectId, clientId, generate }: { id: string; projectId: string; clientId: string; generate: Generate }) {
   const { data: kept, error } = useSavedReport(clientId, id);
   const edit = useEditSavedReport(id);
   const drawn = useMemo((): Drawn | null => {
@@ -226,45 +229,60 @@ function KeptReport({ id, projectId, clientId }: { id: string; projectId: string
     const now = new Date(s.now);
     return { ...s, now, period: { ...periodOf(kept.period, now), since: new Date(s.since), until: new Date(s.until), prevSince: new Date(s.prevSince) } };
   }, [kept]);
-  const back = (
-    <Link className="btn" href={`/projects/${projectId}/report`}>
-      Back to Today&rsquo;s Report
-    </Link>
-  );
   if (error || kept === null) {
     return (
       <>
         <p className="autherr">{error ? errorMessage(error, "Couldn't load this report") : "This report can't be found."}</p>
-        {back}
+        <Link className="btn" href={`/projects/${projectId}/report`}>
+          Back to This Month
+        </Link>
       </>
     );
   }
   if (!kept || !drawn) return <p className="sub">Frank is working…</p>;
-  const scope = kept.scope === "all" ? "" : kept.scope;
-  const words = (kind: "insights" | "recommendations", label: string, empty: string) => (
-    <DraftedPoints label={label} text={kept[kind]} empty={empty} save={(t) => edit.mutateAsync(kind === "insights" ? { insights: t } : { recommendations: t })} max={6000} />
-  );
+  const monthly = drawn.period.month;
+  // What Frank couldn't write the first time.
+  const missing = monthly ? toWrite(reportOf(kept.snapshot, kept.scope).report, kept).requests : 0;
   return (
     <>
+      <GenerateError generate={generate} />
       <div className="rp-kept">
         <div>
           <b>{kept.periodLabel}</b>
           <span>
             {kept.projectName}. Generated on {fullDay(kept.createdAt)}
             {kept.createdBy ? ` by ${kept.createdBy}` : ""}, with the figures as they were.
+            {missing > 0 && ` Frank couldn't write all of it. Finishing it uses ${requestsText(missing)}.`}
           </span>
         </div>
-        {back}
+        {missing > 0 && (
+          <button type="button" className="btn primary" disabled={generate.isPending} onClick={() => generate.mutate({ reportId: id })}>
+            {generate.isPending ? "Frank is writing…" : "Finish Report"}
+          </button>
+        )}
       </div>
       <Drawing
         drawn={drawn}
         clientId={clientId}
-        scope={scope}
+        scope={kept.scope}
         kept={{
           username: kept.snapshot.username,
-          captions: kept.snapshot.captions,
-          insights: words("insights", "Insights", "Frank has no insights here. Generate the report again for new ones."),
-          recommendations: words("recommendations", "Recommendations", "Frank recommends once two of the period's posts have figures from Instagram."),
+          insights: <WrittenPoints label="Insights" text={kept.insights} empty="Frank has no insights here." save={(insights) => edit.mutateAsync({ insights })} max={6000} />,
+          recommendations: (
+            <WrittenPoints
+              label="Recommendations"
+              text={kept.recommendations}
+              empty="Frank recommends once two of the month's posts have figures from Instagram."
+              save={(recommendations) => edit.mutateAsync({ recommendations })}
+              max={6000}
+            />
+          ),
+          posts: {
+            captions: kept.snapshot.captions,
+            analyses: kept.analyses,
+            saveAnalysis: (postId, text) => edit.mutateAsync({ analyses: { ...kept.analyses, [postId]: text } }),
+            monthly,
+          },
         }}
       />
     </>
@@ -280,14 +298,15 @@ function Drawing({
 }: {
   drawn: Drawn;
   clientId: string;
+  // "all", or a project.
   scope: string;
   // The client's Instagram now; null with none, undefined while loading.
   account?: { username: string; needs_reconnect_at: string | null } | null;
-  kept?: { username: string | null; captions: Record<string, string>; insights: ReactNode; recommendations: ReactNode };
+  kept?: { username: string | null; insights: ReactNode; recommendations: ReactNode; posts: KeptPosts };
 }) {
   const { now, period, contract } = drawn;
   const view = useMemo(() => {
-    const projects = scope ? drawn.projects.filter((p) => p.id === scope) : drawn.projects;
+    const projects = scope === "all" ? drawn.projects : drawn.projects.filter((p) => p.id === scope);
     return {
       now,
       period,
@@ -300,13 +319,11 @@ function Drawing({
   }, [drawn, scope, period, now]);
   const r = view.report;
   // A contract covers all of the client's posts, by the month.
-  const vsContract = period.month && !scope && contract !== null;
-  const allWork = !scope;
+  const allWork = scope === "all";
+  const vsContract = period.month && allWork && contract !== null;
   const livePosts = r.delivered.filter((d) => d.project.delivery === "scheduled");
   const overdue = r.waiting.filter((w) => w.at && w.at < now).length;
   const username = kept ? kept.username : account?.username;
-  // Drawn afresh for another project or stretch of time.
-  const which = `${scope}|${period.month ? "m" : ""}${Math.round((period.until.getTime() - period.since.getTime()) / 86_400_000)}|${period.month ? period.since.getTime() : ""}`;
 
   return (
     <>
@@ -316,13 +333,13 @@ function Drawing({
           l="Delivered"
           hint={vsContract ? `${num(r.deliveredPosts)} of ${num(contract)} posts in the contract` : `${num(r.deliveredBefore)} ${view.period.prevLabel}`}
         />
-        <Tile n={num(r.waiting.length)} l="Waiting on the client" hint={overdue ? `${num(overdue)} past the planned date` : "Right now"} />
-        <Tile n={num(r.next.length)} l="Coming up" hint={`In the next ${NEXT_DAYS} days`} />
+        <Tile n={num(r.waiting.length)} l="Waiting on the client" hint={overdue ? `${num(overdue)} past the planned date` : kept ? "When it was generated" : "Right now"} />
+        <Tile n={num(r.next.length)} l="Coming up" hint={kept ? `In the ${NEXT_DAYS} days after` : `In the next ${NEXT_DAYS} days`} />
         {view.instagram && (
           <Tile
             n={view.growth ? signed(view.growth.change) : "—"}
             l="Instagram followers"
-            hint={view.growth ? `${num(view.growth.to.followers)} on ${readingDay(view.growth.to.on)}` : "Not enough days yet"}
+            hint={view.growth ? `${num(view.growth.to.followers)} on ${readingDay(view.growth.to.on)}` : kept ? "Not enough days" : "Not enough days yet"}
           />
         )}
       </div>
@@ -337,21 +354,25 @@ function Drawing({
         <Section title="Instagram Growth" sub={username ? `@${username}` : undefined}>
           {!kept && account === null ? (
             <p className="note">
-              Connect their account in{" "}
-              <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
-                Client Settings → Instagram
-              </ComputerLink>{" "}
-              and Frank will save its followers every day.
+              <span>
+                Connect their account in{" "}
+                <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
+                  Client Settings → Instagram
+                </ComputerLink>{" "}
+                and Frank will save its followers every day.
+              </span>
             </p>
           ) : (
             <>
               {account?.needs_reconnect_at && (
                 <p className="note">
-                  This account needs reconnecting in{" "}
-                  <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
-                    Client Settings → Instagram
-                  </ComputerLink>
-                  . No new days are saved until then.
+                  <span>
+                    This account needs reconnecting in{" "}
+                    <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
+                      Client Settings → Instagram
+                    </ComputerLink>
+                    . No new days are saved until then.
+                  </span>
                 </p>
               )}
               {view.growth ? (
@@ -360,15 +381,15 @@ function Drawing({
                     {num(view.growth.from.followers)} followers on {readingDay(view.growth.from.on)}, {num(view.growth.to.followers)} on{" "}
                     {readingDay(view.growth.to.on)}.
                   </p>
-                  <FollowersChart key={which} readings={view.growth.readings} />
+                  <FollowersChart readings={view.growth.readings} />
                 </>
               ) : (
                 (kept || account) && (
                   <p className="rp-none">
                     {kept
-                      ? "There weren't two days of followers to compare in this period."
+                      ? "There weren't two days of followers to compare that month."
                       : view.savedFrom
-                      ? `Followers are saved once a day, from ${readingDay(view.savedFrom)}. Growth shows once this period has two days to compare.`
+                      ? `Followers are saved once a day, from ${readingDay(view.savedFrom)}. Growth shows once this month has two days to compare.`
                       : "Followers are saved once a day. Growth shows once there are two days to compare."}
                   </p>
                 )
@@ -380,7 +401,7 @@ function Drawing({
 
       <Section title="What We Delivered">
         {r.delivered.length === 0 ? (
-          <p className="rp-none">Nothing delivered in this period.</p>
+          <p className="rp-none">Nothing delivered in this month{kept ? "" : " yet"}.</p>
         ) : (
           <div className="rp-cols">
             <List
@@ -420,17 +441,17 @@ function Drawing({
       {livePosts.length > 0 && (
         <>
           <Section title="Post by Post" sub="How each post did, against their own average">
-            <PostByPost key={which} items={livePosts} all={view.out} clientId={clientId} showProject={allWork} kept={kept} />
+            <PostByPost items={livePosts} all={view.out} showProject={allWork} kept={kept?.posts} />
           </Section>
           {kept && (
-            <Section title="What We Recommend" sub="From this period&rsquo;s posts">
+            <Section title="What We Recommend" sub="From this month&rsquo;s posts">
               {kept.recommendations}
             </Section>
           )}
         </>
       )}
 
-      <Section title="Waiting on the Client" sub="With them for review now, whatever the period">
+      <Section title="Waiting on the Client" sub={kept ? "With them for review the day it was generated" : "With them for review now, whatever the month"}>
         {r.waiting.length === 0 ? (
           <p className="rp-none">Nothing is waiting on them.</p>
         ) : (
@@ -450,9 +471,9 @@ function Drawing({
         )}
       </Section>
 
-      <Section title="What’s Next" sub={`Planned for the next ${NEXT_DAYS} days`}>
+      <Section title="What’s Next" sub={kept ? `Planned for the ${NEXT_DAYS} days after it was generated` : `Planned for the next ${NEXT_DAYS} days`}>
         {r.next.length === 0 ? (
-          <p className="rp-none">Nothing is planned for the next {NEXT_DAYS} days.</p>
+          <p className="rp-none">{kept ? "Nothing was planned." : `Nothing is planned for the next ${NEXT_DAYS} days.`}</p>
         ) : (
           <List items={r.next} project={allWork} side={(i) => <><span className="rp-state">{standing(i)}</span><span>{dayMonth(i.at!)}</span></>} />
         )}

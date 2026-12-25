@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { analysisLines, baselineFor, byFormatFacts, cleanFigures, engagementRate, interactions, type DatedPost } from "./post-results.ts";
-import { postAnalysisPrompt, recommendationsPrompt, tidyPoints, type PromptPost } from "./ai/build-report-prompts.ts";
+import { postAnalysesPrompt, recommendationsPrompt, splitAnalyses, tidyPoints, type PromptPost } from "./ai/build-report-prompts.ts";
 
 const post = (id: string, day: number, format: string, likes?: number): DatedPost => ({ id, at: new Date(2026, 11, day), format, figures: likes === undefined ? {} : { likes } });
 
@@ -35,12 +35,20 @@ test("a point's heading is what's before its colon, and a model's marks go", () 
 
 test("the prompts carry the figures given, with their averages, and nothing for those missing", () => {
   const p: PromptPost = { name: "Rain", date: "31 July 2026", format: "Instagram Reel", caption: "Tea.", textOnImage: null, figures: { likes: 17 }, baselines: { likes: { average: 24.33, posts: 4, sameFormat: true } } };
-  const one = postAnalysisPrompt({ clientName: "ITO EN", knowledge: null, post: p, hasImage: false });
+  const one = postAnalysesPrompt({ clientName: "ITO EN", knowledge: null, posts: [{ ...p, hasImage: false }, { ...p, name: "Shine", figures: {}, hasImage: true }] });
   assert.match(one, /Likes: 17 \(the average of their 4 earlier posts in this format is 24\.3\)/);
   assert.doesNotMatch(one, /Views:/);
-  assert.match(one, /artwork isn't attached/);
-  assert.match(postAnalysisPrompt({ clientName: "X", knowledge: null, post: { ...p, figures: {} }, hasImage: true }), /None yet/);
+  const [, rain, shine] = one.split(/## Post \d\n/);
+  assert.match(rain, /^Rain[\s\S]*Its artwork isn't attached/);
+  assert.match(shine, /^Shine[\s\S]*No figures\.$/);
+  assert.doesNotMatch(shine, /isn't attached/);
   assert.match(recommendationsPrompt({ clientName: "X", periodLabel: "July", knowledge: null, followers: null, posts: [p] }), /Rain · Instagram Reel/);
+});
+
+test("an answer on several posts is each one's own, whatever its marks, and a missing one is empty", () => {
+  const text = "Post 1\nOne: a.\n\n**Post 3:**\n- Three: c.\n- More: d.\n## Post 9\nLost: x.";
+  assert.deepEqual(splitAnalyses(text, 3), ["One: a.", "", "Three: c.\nMore: d."]);
+  assert.deepEqual(splitAnalyses("", 2), ["", ""]);
 });
 
 test("formats are compared only with two posts or more", () => {

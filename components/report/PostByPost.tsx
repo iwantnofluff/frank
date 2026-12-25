@@ -6,38 +6,33 @@ import { PostThumb } from "@/components/project/PostThumb";
 import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 import { useCopyVersionsByCreative } from "@/hooks/use-copy-versions-by-creative";
-import { useSavePostResults } from "@/hooks/use-client-report";
 import { baselineFor, engagementRate, FIGURES, figuresOf, interactions, type DatedPost } from "@/lib/post-results";
 import type { Item } from "@/lib/client-report";
 import { formatById } from "@/lib/formats";
-import { DraftedPoints, Points } from "./DraftedPoints";
+import { WrittenPoints } from "./WrittenPoints";
 
-// The period's posts one by one (phase239, decided directly, after the
-// agency's own report): each with its artwork, its words, how it did
-// against the client's own average, and what to make of it.
+// A month's posts one by one (phase239, decided directly, after the
+// agency's own report): each with its artwork, its words and how it did
+// against the client's own average; and, once the month's report is
+// generated, what Frank makes of it.
 const SHOWN = 5;
 const num = (n: number) => n.toLocaleString("en-GB");
 const avg = (n: number) => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString("en-GB");
 const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
-// In a kept Report (phase241) nothing here can be changed: its figures and
-// captions are as they were.
-export function PostByPost({
-  items,
-  all,
-  clientId,
-  showProject,
-  kept,
-}: {
-  items: Item[];
-  all: DatedPost[];
-  clientId: string;
-  showProject: boolean;
-  kept?: { captions: Record<string, string> };
-}) {
+export interface KeptPosts {
+  // As they were.
+  captions: Record<string, string>;
+  // Frank's, by post. A report from before they were monthly says nothing
+  // where there's none.
+  analyses: Record<string, string>;
+  saveAnalysis: (postId: string, text: string) => Promise<unknown>;
+  monthly: boolean;
+}
+
+export function PostByPost({ items, all, showProject, kept }: { items: Item[]; all: DatedPost[]; showProject: boolean; kept?: KeptPosts }) {
   const [order, setOrder] = useState<"new" | "best">("new");
   const [every, setEvery] = useState(false);
-  const save = useSavePostResults(clientId);
   const sorted = useMemo(() => {
     if (order === "new") return items;
     const score = (i: Item) => interactions(figuresOf(i.post)) ?? -1;
@@ -110,18 +105,12 @@ export function PostByPost({
                   )}
                 </dl>
                 {!Object.keys(f).length && <p className="rp-none rp-nofigs">No figures from Instagram for this post{kept ? "" : " yet"}.</p>}
-                {kept ? (
-                  i.post.analysis && (
-                    <div className="rp-points">
-                      <Points text={i.post.analysis} />
-                    </div>
-                  )
-                ) : (
-                  <DraftedPoints
+                {kept && (kept.monthly || kept.analyses[i.post.id]) && (
+                  <WrittenPoints
                     label={`Analysis of ${i.post.name}`}
-                    text={i.post.analysis}
-                    postId={i.post.id}
-                    save={(analysis) => save.mutateAsync({ postId: i.post.id, analysis })}
+                    text={kept.analyses[i.post.id] ?? ""}
+                    empty="Frank hasn't analysed this post."
+                    save={(t) => kept.saveAnalysis(i.post.id, t)}
                     max={4000}
                   />
                 )}

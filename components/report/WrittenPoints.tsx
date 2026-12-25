@@ -1,0 +1,83 @@
+"use client";
+
+import { useState } from "react";
+import { FitTextarea } from "@/components/ui/FitTextarea";
+import { analysisLines } from "@/lib/post-results";
+import { errorMessage } from "@/lib/errors";
+
+// Frank's words on a report, which the team can change but never has to
+// write (decided directly: nothing on the Report is typed in). Words before
+// a colon show as a heading.
+export function WrittenPoints({
+  label,
+  text,
+  save,
+  max,
+  empty,
+}: {
+  // "Analysis of Rain or Shine", for screen readers.
+  label: string;
+  text: string;
+  save: (text: string) => Promise<unknown>;
+  max: number;
+  // Said when Frank wrote nothing.
+  empty: string;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const lines = analysisLines(text);
+  const keep = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await save(editing!.trim());
+      setEditing(null);
+    } catch (e) {
+      setError(errorMessage(e, "Couldn't save that"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (editing !== null) {
+    return (
+      <div className="rp-notes rp-drafting">
+        <FitTextarea aria-label={label} rows={5} maxLength={max} value={editing} onChange={(e) => setEditing(e.target.value)} />
+        <p className="an-note">One point on each line. Words before a colon show as its heading.</p>
+        {error && <p className="autherr">{error}</p>}
+        <div className="rp-acts">
+          <button type="button" className="btn sm primary" disabled={saving || !editing.trim()} onClick={keep}>
+            {saving ? "Saving…" : "Save"}
+          </button>
+          <button type="button" className="btn sm" disabled={saving} onClick={() => setEditing(null)}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="rp-points">
+      {lines.length ? (
+        <>
+          <ul>
+            {lines.map((l, i) => (
+              <li key={i}>
+                {l.head && <b>{l.head}: </b>}
+                {l.body}
+              </li>
+            ))}
+          </ul>
+          <div className="rp-acts">
+            <button type="button" className="btn sm" onClick={() => setEditing(text)} aria-label={`Edit: ${label}`}>
+              Edit
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="rp-none">{empty}</p>
+      )}
+    </div>
+  );
+}

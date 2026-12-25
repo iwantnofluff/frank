@@ -12,18 +12,21 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 });
 const DAY = 86_400_000;
 const from = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+// Minutes into this month, whatever today is, or days before it.
+const START = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+const into = (n: number) => new Date(START + (n > 0 ? n * 60_000 : n * DAY)).toISOString();
 
-async function live(frank: Frank, name: string, days: number, media: string) {
+async function live(frank: Frank, name: string, n: number, media: string) {
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const { data, error } = await admin
     .from("creatives")
-    .insert({ project_id: frank.projectId, created_by: staffId, name, format: "ig_reel", formats: ["ig_reel"], stage: 6, scheduled_at: from(days), approved_at: from(days - 5) })
+    .insert({ project_id: frank.projectId, created_by: staffId, name, format: "ig_reel", formats: ["ig_reel"], stage: 6, scheduled_at: into(n), approved_at: into(-30) })
     .select("id")
     .single();
   expect(error).toBeNull();
   const saved = await admin
     .from("post_live_dates")
-    .upsert({ creative_id: data!.id, live_at: from(days), scheduled_at: from(days), source: "instagram", instagram_media_id: `${media}-${data!.id}` })
+    .upsert({ creative_id: data!.id, live_at: into(n), scheduled_at: into(n), source: "instagram", instagram_media_id: `${media}-${data!.id}` })
     .select("creative_id");
   expect(saved.error).toBeNull();
   return { id: data!.id as string, media: `${media}-${data!.id}` };
@@ -32,7 +35,7 @@ async function live(frank: Frank, name: string, days: number, media: string) {
 test("likes and comments are read from Instagram, never typed in, each against the client's average", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const posts = [];
-  for (const [name, days] of [["First Reel", -20], ["Second Reel", -16], ["Third Reel", -12], ["Rain or Shine", -4]] as const) posts.push(await live(frank, name, days, "m"));
+  for (const [name, n] of [["First Reel", 1], ["Second Reel", 2], ["Third Reel", 3], ["Rain or Shine", 4]] as const) posts.push(await live(frank, name, n, "m"));
   const { data: conn } = await admin
     .from("instagram_connections")
     .insert({ client_id: frank.clientId, ig_user_id: "17841400000000239", username: "e2e_posts", connected_by_name: "E2E Staff" })
@@ -67,8 +70,7 @@ test("likes and comments are read from Instagram, never typed in, each against t
 
   // Nothing here is typed in (decided directly, 25 Dec 2026); figures
   // Instagram comes to give show by themselves, and the rate with them.
-  await expect(card.getByRole("button")).toHaveCount(1);
-  await expect(card.getByRole("button", { name: "Draft with Frank" })).toBeVisible();
+  await expect(card.getByRole("button")).toHaveCount(0);
   await admin.from("post_live_dates").update({ figures: { likes: 17, comments: 0, reach: 360, saves: 1, shares: 0 } }).eq("creative_id", posts[3].id);
   await admin.from("post_live_dates").update({ figures: null, figures_at: null }).eq("creative_id", posts[0].id);
   await page.reload();
@@ -79,52 +81,4 @@ test("likes and comments are read from Instagram, never typed in, each against t
   // The best first.
   await page.getByLabel("Order", { exact: true }).selectOption("best");
   await expect(page.locator(".rp-post h3").first()).toHaveText("Third Reel");
-});
-
-test("Frank's analysis opens to be edited, is kept on Save, and is the team's only", async ({ page, frank }) => {
-  test.setTimeout(90_000);
-  const { id } = await live(frank, "Rain or Shine", -4, "a");
-  const asked: Record<string, unknown>[] = [];
-  let refuse = true;
-  // The page's own errors; a refused request isn't one.
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => {
-    if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text());
-  });
-  await page.route("**/api/ai/client-report", async (r) => {
-    asked.push(r.request().postDataJSON());
-    if (refuse) return r.fulfill({ status: 502, json: { error: "Not in tests" } });
-    await r.fulfill({ json: { text: "Steady hands (Ego Morphing): It spoke to people who know them.\nA quiet week: Fewer likes than usual." } });
-  });
-  await frank.loginAsStaff(page);
-  await page.goto(`${APP_URL}/projects/${frank.projectId}/report`);
-  const card = page.getByRole("article", { name: "Rain or Shine" });
-  await card.getByRole("button", { name: "Draft with Frank" }).click();
-  await expect(card.getByText("Not in tests")).toBeVisible();
-  refuse = false;
-  await card.getByRole("button", { name: "Draft with Frank" }).click();
-  const box = card.getByLabel("Analysis of Rain or Shine", { exact: true });
-  await expect(box).toHaveValue(/Steady hands/);
-  expect(asked[1]).toMatchObject({ kind: "post", postId: id });
-  // Not kept until it's saved.
-  expect((await admin.from("post_results").select("analysis").eq("creative_id", id)).data).toEqual([]);
-  await box.fill("Steady hands (Ego Morphing): It spoke to their regulars.");
-  await card.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(card.locator(".rp-points li b")).toHaveText("Steady hands (Ego Morphing):");
-
-  await page.reload();
-  await expect(card.locator(".rp-points li")).toContainText("their regulars");
-  expect(errors).toEqual([]);
-
-  // A client: neither the rows nor the route.
-  const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-  await c.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
-  expect((await c.from("post_results").select("analysis")).data).toEqual([]);
-  expect((await c.from("post_results").upsert({ creative_id: id, analysis: "x" })).error).not.toBeNull();
-  await page.context().clearCookies();
-  await page.unroute("**/api/ai/client-report");
-  await frank.loginAsClient(page);
-  const res = await page.request.post(`${APP_URL}/api/ai/client-report`, { data: { kind: "post", postId: id } });
-  expect(res.status()).toBe(403);
 });

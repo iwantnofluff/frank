@@ -1,7 +1,7 @@
 import { FIGURES, type Baseline, type FigureKey, type Figures } from "../post-results.ts";
 
-// Frank's words for a client's Report (phase239): one post's analysis, and
-// what to do next across them. Pure, as the other prompt builders are.
+// Frank's words for a client's monthly Report (phase243): what stood out,
+// what to do next, and each post's analysis. Pure, as the other prompt builders are.
 
 // The agency's own principles, as a Paid Campaign's Principles field lists
 // them (phase221).
@@ -45,28 +45,46 @@ const HONEST_INSIGHTS = [
   "Write for the client: plain, warm and direct, in British English, sentence case, no exclamation marks, no ampersands, no hype. Be straight about a weak result.",
 ];
 
-export function postAnalysisPrompt(input: { clientName: string; knowledge: string | null; post: PromptPost; hasImage: boolean }): string {
-  const { post } = input;
-  const figures = figureLines(post);
+export function postAnalysesPrompt(input: { clientName: string; knowledge: string | null; posts: (PromptPost & { hasImage: boolean })[] }): string {
+  const { posts } = input;
   return [
-    `You are a strategist at a creative agency, writing about one social media post for a report to the client, ${input.clientName}.`,
-    input.hasImage ? "The post's artwork (or the thumbnail of its video) is attached." : "The artwork isn't attached, so don't describe it.",
-    "Write two or three points on what the post did and why it may have landed as it did, from its idea, its artwork, its words and its figures.",
-    `Where one of these principles truly describes how the post persuades, name it in brackets in the heading: ${PRINCIPLES}. At most two, and none is fine.`,
+    `You are a strategist at a creative agency, writing about ${posts.length === 1 ? "one social media post" : `${posts.length} social media posts, one by one,`} for a monthly report to the client, ${input.clientName}.`,
+    "For each post write two or three points on what it did and why it may have landed as it did, from its idea, its artwork, its words and its figures. Each post is read on its own, so don't refer to the others or repeat a point across them.",
+    "Where a post's artwork (or the thumbnail of its video) is attached, it's titled with the post's number. Never describe artwork that isn't attached.",
+    `Where one of these principles truly describes how a post persuades, name it in brackets in the heading: ${PRINCIPLES}. At most two a post, and none is fine.`,
+    "With no figures for a post, write only about its idea and how it's made, and don't comment on how it did.",
     ...HONEST,
-    'Reply with the points only, one on each line, each as "Short heading: one or two sentences". No bullets, no markdown, nothing before or after.',
+    'For every post, reply with a line saying only "Post 1" (then "Post 2", and so on), and under it its points, one on each line, each as "Short heading: one or two sentences". No bullets, no markdown, nothing before or after.',
     "",
     input.knowledge ? `## About the brand\n${input.knowledge}\n` : "",
-    "## The post",
-    `${post.name} · ${post.format} · live ${post.date}`,
-    post.caption ? `Caption: ${cut(post.caption, 1500)}` : "No caption.",
-    post.textOnImage ? `Text on Image: ${cut(post.textOnImage, 500)}` : "",
-    "",
-    "## Its figures",
-    figures.length ? figures.join("\n") : "None yet. Write only about the idea and how it's made, and don't comment on how it did.",
+    ...posts.map((post, i) => {
+      const figures = figureLines(post);
+      return [
+        `## Post ${i + 1}`,
+        `${post.name} · ${post.format} · live ${post.date}`,
+        post.caption ? `Caption: ${cut(post.caption, 1500)}` : "No caption.",
+        post.textOnImage ? `Text on Image: ${cut(post.textOnImage, 500)}` : "",
+        post.hasImage ? "" : "Its artwork isn't attached.",
+        figures.length ? figures.join("\n") : "No figures.",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    }),
   ]
     .filter((l) => l !== "")
     .join("\n");
+}
+
+// The answer above, by post: "" for any the model left out.
+export function splitAnalyses(text: string, count: number): string[] {
+  const out = Array.from({ length: count }, () => "");
+  let at = -1;
+  for (const line of text.split("\n")) {
+    const m = line.match(/^[\s#*]*post\s+(\d+)[\s*:.]*$/i);
+    if (m) at = Number(m[1]) - 1;
+    else if (at >= 0 && at < count) out[at] += `${line}\n`;
+  }
+  return out.map((t) => tidyPoints(t, 4000));
 }
 
 export function recommendationsPrompt(input: {

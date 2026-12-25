@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { all } from "@/hooks/use-analytics";
-import { REPORT_POST_SELECT, toReportPost, type DailyCount, type Period, type RPost, type RProject, type Snapshot } from "@/lib/client-report";
+import { REPORT_POST_SELECT, toReportPost, type DailyCount, type Period, type RPost, type RProject, type Snapshot, type Written } from "@/lib/client-report";
 
 export interface ClientReportData {
   projects: RProject[];
@@ -54,22 +54,6 @@ export function useClientReport(clientId: string | null | undefined) {
   });
 }
 
-// A post's analysis (phase239).
-export function useSavePostResults(clientId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ postId, analysis }: { postId: string; analysis: string }) => {
-      const { data, error } = await createClient()
-        .from("post_results")
-        .upsert({ creative_id: postId, analysis }, { onConflict: "creative_id" })
-        .select("creative_id");
-      if (error) throw error;
-      if (!data?.length) throw new Error("That couldn't be saved");
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["client-report", clientId] }),
-  });
-}
-
 // The Reports generated for a client (phase241), newest first, without what
 // each one holds.
 export interface SavedReportRow {
@@ -85,6 +69,8 @@ export interface SavedReport extends SavedReportRow {
   snapshot: Snapshot;
   insights: string;
   recommendations: string;
+  // Each post's, by its id.
+  analyses: Record<string, string>;
 }
 const ROW = "id, scope, project_name, period, period_label, created_at, created_by_name";
 const toRow = (d: Record<string, unknown>): SavedReportRow => ({
@@ -114,12 +100,12 @@ export function useSavedReport(clientId: string, id: string) {
     queryFn: async (): Promise<SavedReport | null> => {
       const { data, error } = await createClient()
         .from("client_reports")
-        .select(`${ROW}, snapshot, insights, recommendations`)
+        .select(`${ROW}, snapshot, insights, recommendations, analyses`)
         .eq("client_id", clientId)
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
-      return data ? { ...toRow(data), snapshot: data.snapshot as Snapshot, insights: data.insights as string, recommendations: data.recommendations as string } : null;
+      return data ? { ...toRow(data), snapshot: data.snapshot as Snapshot, insights: data.insights as string, recommendations: data.recommendations as string, analyses: data.analyses as Record<string, string> } : null;
     },
   });
 }
@@ -128,7 +114,7 @@ export function useSavedReport(clientId: string, id: string) {
 export function useEditSavedReport(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (words: { insights: string } | { recommendations: string }) => {
+    mutationFn: async (words: Partial<Written>) => {
       const { data, error } = await createClient().from("client_reports").update(words).eq("id", id).select("id");
       if (error) throw error;
       if (!data?.length) throw new Error("That couldn't be saved");
@@ -138,36 +124,29 @@ export function useEditSavedReport(id: string) {
   });
 }
 
-async function askFrank(body: Record<string, unknown>, key: "id" | "text"): Promise<string> {
-  const res = await fetch("/api/ai/client-report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || typeof data[key] !== "string") throw new Error(data.error ?? "Frank couldn't write that");
-  return data[key];
-}
-
-// Generate Report: Frank writes it and it's kept, the id given back.
+// Generate Report, for the month that's just ended; or what's still to
+// write on one already kept. Its id is given back.
 export function useGenerateReport(clientId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ projectId, periodId, period }: { projectId: string | null; periodId: string; period: Period }) =>
-      askFrank(
-        {
-          kind: "generate",
-          clientId,
-          projectId,
-          period: periodId,
-          since: period.since.toISOString(),
-          until: period.until.toISOString(),
-          prevSince: period.prevSince.toISOString(),
-          tzOffset: new Date().getTimezoneOffset(),
-        },
-        "id",
-      ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["saved-reports", clientId] }),
+    mutationFn: async (ask: { projectId: string | null; month: string; period: Period } | { reportId: string }): Promise<string> => {
+      const body =
+        "reportId" in ask
+          ? { clientId, reportId: ask.reportId }
+          : {
+              clientId,
+              projectId: ask.projectId,
+              month: ask.month,
+              since: ask.period.since.toISOString(),
+              until: ask.period.until.toISOString(),
+              prevSince: ask.period.prevSince.toISOString(),
+              tzOffset: ask.period.since.getTimezoneOffset(),
+            };
+      const res = await fetch("/api/ai/client-report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || typeof data.id !== "string") throw new Error(data.error ?? "Frank couldn't write the report");
+      return data.id;
+    },
+    onSuccess: (id) => Promise.all([qc.invalidateQueries({ queryKey: ["saved-reports", clientId] }), qc.invalidateQueries({ queryKey: ["saved-report", id] })]),
   });
-}
-
-// Frank's draft on one post, which the page keeps on Save.
-export function useDraftAnalysis() {
-  return useMutation({ mutationFn: (postId: string) => askFrank({ kind: "post", postId, tzOffset: new Date().getTimezoneOffset() }, "text") });
 }

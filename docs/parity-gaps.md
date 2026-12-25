@@ -8077,6 +8077,20 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Report, once a month (1.171.0)
+
+Decided directly, after 1.170.0 let any stretch of time be generated: a report is made for a month once it's over, with no dates to pick, and one press writes all of it, each post's analysis included.
+
+- **The page** is this month so far. The month just ended is on a card at the top, with Generate Report and how many AI requests it will use. Month lists every report made for the project picked, and nothing else.
+- **One a month** for each project and for all of them together (a unique index, phase243), so pressing twice, or two people at once, can't pay for it twice over: the second is given the first's. The route takes only the month just ended. A month nobody generated before the next one ended can't be made later.
+- **AI requests:** one for Insights, one for What We Recommend, and one for every eight posts' analyses, in place of one for each. It isn't started if the workspace hasn't enough left for all of it. If part of it fails, the rest is kept and Finish Report asks for just that part, from the same kept figures.
+- **Analyses** are on the report (`client_reports.analyses`), not the post. `post_results` goes (phase244, after the code that reads it is replaced), refusing if an analysis isn't on a saved report. The one report made on live before this, over 30 days, stays in Month with its two analyses.
+- **Artwork:** most of a month's is past its client's days and removed by then, so Frank is given the 400px copy that's kept (phase219). The design checks still never use it.
+
+**Not built:** generating it by itself on the 1st, or a month missed.
+
+**Verified**: unit tests for what a report asks for, what finishing asks for and splitting an answer by post. `client-report-saved`: nothing asked until the button, a refusal, one press, a post left out then finished, words edited while figures stay, last month opened rather than made again, another project's own; and through the real route, a client, this month, an older month and mismatched dates refused, one already made given back, too few requests left and an empty month refused, all before Frank is asked. Two real reports: ten posts in 33 seconds on four requests, and three on three with one post's artwork down to its small copy, which Frank described. Looked at at 1280 and 390px. phase243 rehearsed on both databases and applied to staging.
+
 ## The Report, post by post (1.170.0)
 
 Asked directly, with a page of the agency's own report to a client: figures by post, the mood of live comments, recommendations, and a breakdown of each post. Decided directly: what today's Instagram permission allows first, the rest after Meta's decision on the current review.

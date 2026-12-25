@@ -16540,26 +16540,9 @@ button.hbrand-add:hover {
 .report .sub {
   margin-bottom: 18px;
 }
-/* Generate Report and the ones kept (phase241), at the end of the row. */
+/* The month's report to generate, or the one that's open. */
 .rp-filters {
-  align-items: flex-end;
-  margin-bottom: 10px;
-}
-.rp-gen {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-.rp-genhint {
-  max-width: 92ch;
-  margin: 0 0 20px;
-  font-size: 13.2px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.rp-genhint a {
-  color: var(--action);
-  font-weight: 500;
+  margin-bottom: 16px;
 }
 .rp-kept {
   display: flex;
@@ -16579,12 +16562,6 @@ button.hbrand-add:hover {
   display: block;
   font-size: 13.2px;
   color: var(--muted);
-}
-.rp-saved li > .rp-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
 }
 .rp-stats {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -16920,9 +16897,6 @@ button.hbrand-add:hover {
   font-size: 13.2px;
   line-height: 1.5;
 }
-.rp-empty {
-  margin-bottom: 12px;
-}
 .rp-points b {
   font-weight: 600;
 }
@@ -16947,10 +16921,6 @@ button.hbrand-add:hover {
   }
 }
 @media (max-width: 899px) {
-  .rp-gen {
-    width: 100%;
-    margin-left: 0;
-  }
   .rp-kept {
     flex-direction: column;
     align-items: flex-start;

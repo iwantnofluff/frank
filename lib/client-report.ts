@@ -29,18 +29,15 @@ export interface RPost {
   // How it did (phase239): Instagram's figures, and when they were read.
   read: Figures;
   readAt: string | null;
-  analysis: string;
 }
 
 // A post as the Report reads it, on the page and on the server alike.
 export const REPORT_POST_SELECT =
-  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at), post_results(analysis)";
+  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at)";
 
 export function toReportPost(c: Record<string, unknown>): RPost {
-  // One of each a post, so the database gives them on their own, not in a
-  // list.
+  // One a post, so the database gives it on its own, not in a list.
   const live = c.post_live_dates as { live_at: string; permalink: string | null; figures: unknown; figures_at: string | null } | null;
-  const results = c.post_results as { analysis: string } | null;
   return {
     id: c.id as string,
     name: c.name as string,
@@ -55,7 +52,6 @@ export function toReportPost(c: Record<string, unknown>): RPost {
     permalink: live?.permalink ?? null,
     read: cleanFigures(live?.figures),
     readAt: live?.figures_at ?? null,
-    analysis: results?.analysis ?? "",
   };
 }
 export interface DailyCount {
@@ -84,6 +80,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const monthName = (d: Date) => d.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
+// The rolling ones only for reports kept from before they were monthly.
 // "30", or a month as "m:2026-12", in the viewer's own time.
 export function periodOf(id: string, now: Date): Period {
   if (id.startsWith("m:")) {
@@ -102,14 +99,14 @@ export function periodOf(id: string, now: Date): Period {
   };
 }
 
-// Every month from the first piece of work to this one, newest first.
-export function monthOptions(first: string | null, now: Date): { id: string; label: string }[] {
-  const start = first ? new Date(first) : now;
-  const out: { id: string; label: string }[] = [];
-  for (let d = new Date(now.getFullYear(), now.getMonth(), 1); ; d = new Date(d.getFullYear(), d.getMonth() - 1, 1)) {
-    out.push({ id: `m:${d.getFullYear()}-${pad(d.getMonth() + 1)}`, label: monthName(d) });
-    if (d <= start || out.length >= 60) return out;
-  }
+const monthId = (d: Date) => `m:${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+export const thisMonth = (now: Date) => monthId(now);
+// The one a report can be generated for (decided directly: once a month is
+// over, with no dates to pick).
+export const lastMonth = (now: Date) => monthId(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+export function monthLabel(id: string): string {
+  const [y, m] = id.slice(2).split("-").map(Number);
+  return monthName(new Date(y, m - 1, 1));
 }
 
 // When a piece of work was delivered: a planner's post on the day it went
@@ -251,15 +248,38 @@ export function outPosts(projects: RProject[], posts: RPost[], now: Date): Dated
   });
 }
 
-// What generating it asks of Frank: Insights always, and what to do next
-// once two of the period's posts have figures to go by. None with nothing
-// to write about.
-export function requestsFor(r: Report): 0 | 1 | 2 {
-  if (!r.delivered.length && !r.waiting.length) return 0;
-  return r.delivered.filter((d) => d.project.delivery === "scheduled" && Object.keys(figuresOf(d.post)).length).length >= 2 ? 2 : 1;
+// Each of a month's posts is analysed with it, this many to a request, the
+// newest first up to a limit no month comes near.
+export const POSTS_A_REQUEST = 8;
+const MOST_POSTS = 64;
+export const analysedPosts = (r: Report): Item[] => r.delivered.filter((d) => d.project.delivery === "scheduled").slice(0, MOST_POSTS);
+
+// What's still to write on a report: everything, for a new one; or what
+// Frank couldn't, on one already kept. What to do next needs two posts with
+// figures to go by.
+export interface Written {
+  insights: string;
+  recommendations: string;
+  analyses: Record<string, string>;
+}
+export const NOTHING_WRITTEN: Written = { insights: "", recommendations: "", analyses: {} };
+export interface ToWrite {
+  insights: boolean;
+  recommendations: boolean;
+  posts: Item[];
+  // AI requests.
+  requests: number;
+}
+export function toWrite(r: Report, have: Written): ToWrite {
+  if (!r.delivered.length) return { insights: false, recommendations: false, posts: [], requests: 0 };
+  const all = analysedPosts(r);
+  const insights = !have.insights.trim();
+  const recommendations = !have.recommendations.trim() && all.filter((d) => Object.keys(figuresOf(d.post)).length).length >= 2;
+  const posts = all.filter((d) => !have.analyses[d.post.id]?.trim());
+  return { insights, recommendations, posts, requests: Number(insights) + Number(recommendations) + Math.ceil(posts.length / POSTS_A_REQUEST) };
 }
 
-export const isPeriodId = (id: unknown): id is string => typeof id === "string" && /^(30|90|365|m:\d{4}-(0[1-9]|1[0-2]))$/.test(id);
+export const isMonthId = (id: unknown): id is string => typeof id === "string" && /^m:\d{4}-(0[1-9]|1[0-2])$/.test(id);
 
 // A generated Report's figures as they were (phase241): the same rows the
 // page draws from, so a kept one is drawn by the same code.
@@ -274,6 +294,17 @@ export interface Snapshot {
   username: string | null;
   contract: number | null;
   captions: Record<string, string>;
+  // For Frank alone: the words on each post's artwork, and how far the
+  // clock of whoever generated it was from UTC. Not on the earliest ones.
+  textOnImage?: Record<string, string>;
+  tzOffset?: number;
+}
+
+// The Report a kept one shows.
+export function reportOf(s: Snapshot, scope: string): { report: Report; period: Period; now: Date } {
+  const now = new Date(s.now);
+  const period: Period = { since: new Date(s.since), until: new Date(s.until), prevSince: new Date(s.prevSince), prevLabel: "", month: true };
+  return { report: buildReport(scope === "all" ? s.projects : s.projects.filter((p) => p.id === scope), s.posts, period, now), period, now };
 }
 
 // Only the posts a Report over this period draws: what it lists, what it
@@ -295,19 +326,22 @@ export function workFor(projects: RProject[], posts: RPost[], scope: string, per
   });
   return {
     projects: projects.map((p) => (delivery.has(p.id) ? p : { ...p, name: "" })),
-    posts: kept.map((p) => (delivery.has(p.projectId) ? p : { ...p, name: "", analysis: "", permalink: null })),
+    posts: kept.map((p) => (delivery.has(p.projectId) ? p : { ...p, name: "", permalink: null })),
   };
 }
 
 // A kept Report once its Instagram data has to go (Meta's removal and
-// deletion requests): what the agency planned stays.
-export function withoutInstagram(s: Snapshot): Snapshot {
-  return {
+// deletion requests), with the analyses written from it: what the agency
+// planned stays.
+export function withoutInstagram(s: Snapshot, analyses: Record<string, string>): { snapshot: Snapshot; analyses: Record<string, string> } {
+  const read = new Set(s.posts.filter((p) => p.readAt || p.permalink).map((p) => p.id));
+  const snapshot = {
     ...s,
     username: null,
     followers: [],
-    posts: s.posts.map((p) => (p.readAt || p.permalink ? { ...p, read: {}, readAt: null, liveAt: null, permalink: null, analysis: "" } : p)),
+    posts: s.posts.map((p) => (read.has(p.id) ? { ...p, read: {}, readAt: null, liveAt: null, permalink: null } : p)),
   };
+  return { snapshot, analyses: Object.fromEntries(Object.entries(analyses).filter(([id]) => !read.has(id))) };
 }
 
 // Round numbers for a chart's axis, from at or under the lowest to at or
