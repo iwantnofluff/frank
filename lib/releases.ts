@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.171.6",
+    date: "2026-12-25",
+    title: "The Report in one column",
+    changes: [
+      "A client's Report reads down one column, with every section the same width and more room on both sides.",
+      "What We Delivered and Post by Post are now one section: each post once, with its artwork, figures, Frank's analysis and its link on Instagram. Other projects' work is listed under the posts.",
+      "By Format is now a line at the top of What We Delivered.",
+    ],
+  },
+  {
     version: "1.171.5",
     date: "2026-12-25",
     title: "A Feed in one language, with honest labels",

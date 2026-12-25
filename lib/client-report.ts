@@ -136,6 +136,7 @@ export interface Report {
   deliveredBefore: number;
   // Planners' posts alone, as a contract counts them.
   deliveredPosts: number;
+  // Of the posts, not other projects' work.
   byFormat: { format: string | null; count: number }[];
   waiting: Item[]; // the soonest first, undated last
   next: Item[]; // soonest first
@@ -155,7 +156,7 @@ export function buildReport(projects: RProject[], posts: RPost[], period: Period
   });
   const delivered = done.filter((d) => d.at >= period.since && d.at < period.until).sort((a, b) => b.at.getTime() - a.at.getTime());
   const formats = new Map<string | null, number>();
-  for (const d of delivered) formats.set(d.post.format, (formats.get(d.post.format) ?? 0) + 1);
+  for (const d of delivered) if (d.project.delivery === "scheduled") formats.set(d.post.format, (formats.get(d.post.format) ?? 0) + 1);
   // Work still going on: not an archived project's.
   const open = own.filter(({ project }) => !project.archived).map(({ post, project }) => ({ post, project, at: plannedAt(post, project.delivery) }));
   const soonest = (a: Item, b: Item) => (a.at?.getTime() ?? Infinity) - (b.at?.getTime() ?? Infinity) || a.post.name.localeCompare(b.post.name);

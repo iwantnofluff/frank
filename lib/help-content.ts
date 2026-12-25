@@ -545,7 +545,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
-          "What We Delivered: a Content Planner's approved posts, on the day they went live (or their planned day, until Frank knows), and other projects' work on the day it was approved. Across all projects, the card at the top counts planner posts against the posts a month in the client's contract.",
+          "What We Delivered: a Content Planner's approved posts, on the day they went live (or their planned day, until Frank knows), each with how it did. Other projects' work is listed under them, on the day it was approved. Across all projects, the card at the top counts planner posts against the posts a month in the client's contract.",
           "Waiting on the Client: what's in Client Review now, and anything past its planned date. Work they've asked for changes on is back with you, so it isn't here.",
           "What's Next: work planned for the next 30 days.",
           "Instagram Growth: followers over the month, for Social Media planners. Frank saves the count once a day from when [their account is connected](help:connect-instagram), so growth shows after two days. Move along the line for a day's figure, or open Every day's figure.",
@@ -564,8 +564,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { kind: "p", text: "The card says how many of your workspace's [AI requests](/settings/ai/credit-usage) it will use: one for Insights, one for What We Recommend, and one for every eight posts. A month with 12 posts uses four. The page itself uses none, and nor does opening a report again." },
       { kind: "p", text: "Each project has one report a month, and so does All projects. It's kept in Month for good, with the figures as they were the day it was generated, so it always reads the same. If Frank couldn't write part of it, Finish Report writes just that part. Edit changes any of Frank's words." },
       { kind: "note", text: "Only the month that's just ended can be generated, so generate November's before the end of December. Anyone on your team who can see the report's projects can open it, and nobody can delete it." },
-      { kind: "h", text: "Post by Post" },
-      { kind: "p", text: "Each Content Planner post that went out in the month has a card: its artwork, caption, date and figures. Order puts the newest first, or the ones with the most likes, comments, saves and shares." },
+      { kind: "h", text: "How Each Post Did" },
+      { kind: "p", text: "In What We Delivered, each Content Planner post that went out in the month has a card: its artwork, caption, date and figures, and a link to it on Instagram once Frank has found it there. Order puts the newest first, or the ones with the most likes, comments, saves and shares." },
       {
         kind: "list",
         items: [

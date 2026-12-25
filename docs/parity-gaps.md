@@ -8076,6 +8076,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Report in one column (1.171.6)
+
+Reported directly: What We Delivered listed the same posts as Post by Post, and the side by side sections (1.171.2 to 1.171.4) should go back to one column. They are now one section, What We Delivered: each post once, with its artwork, figures, Frank's analysis and its See on Instagram link. Other projects' work, which has no figures, is listed under the posts as Other Work. By Format's bars became a line of counts at the top of the section, of the posts only, shown when there's more than one format.
+
+Every section is one width (960px at most), down the middle, with at least 62px either side on a computer; the X stays where Settings has it. The order is Insights, What We Recommend, What We Delivered, Instagram Growth, Waiting on the Client, What's Next.
+
+**Verified**: looked at on the local test app at 1636, 1000 and 390px wide, for a generated report (four posts, a web page, long analyses) and the current month. `client-report`, `client-report-saved` and `client-report-posts` pass, now checking that each thing delivered shows once and that every section has the same edges; with the unit tests, type check, lint and production build. Sample posts had no artwork; not yet looked at with a real client's.
+
 ## A Feed in one language, with honest labels (1.171.5)
 
 Reported directly: posts looked repeated in BabyUp's Feed. They were each post's English and Italian versions, side by side in one planner. Decided directly: a Feed holds one language at a time, that of the post that's open; posts with no language are in every Feed, and a post with none shows them all. A line at the foot says when others are left out. The same on a review link, whose function now gives each post's language (phase245: one added field, nothing else changed). The account's real posts all show, as Instagram doesn't say their language.
@@ -8090,7 +8098,7 @@ Also, with no Instagram connected, an Approved post past its date read Live, tho
 
 The user reported Meta's approval of Advanced Access for `instagram_business_basic`. Asked directly: `INSTAGRAM_CLIENT_CONNECT=on` was added in Vercel for Production only (not staging), and 1.171.4 redeployed with it. Help says a client's own people can connect from a post's Feed Preview.
 
-Still to do, by the user: publish the Meta app, change the Frank Review password, and connect an account that was never a tester, which is what proves the approval works. The App Review's data handling answers name only Supabase and Vercel; the Report also sends like, comment and follower counts to the AI provider, so the provider should be added there.
+The user published the Meta app the same day. Still to do, by the user: change the Frank Review password, and connect an account that was never a tester, which is what proves the approval works. The App Review's data handling answers name only Supabase and Vercel; the Report also sends like, comment and follower counts to the AI provider, so the provider should be added there.
 
 **Verified**: Vercel lists the setting for Production, and the redeploy finished and serves 1.171.4. Not seen from a client's own sign-in on live, nor tried against Instagram with an account that isn't a tester.
 

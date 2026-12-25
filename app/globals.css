@@ -16549,11 +16549,17 @@ button.hbrand-add:hover {
    shared screen. */
 .report .sub {
   margin-bottom: 18px;
+  text-wrap: balance;
 }
 /* Its X and the strip down the right for it, as Settings has (direct
    instruction): it stays in view as the page scrolls. */
 .pad.report {
-  padding-right: 62px;
+  padding-inline: 62px;
+}
+/* One column down the middle, a gutter either side (direct instruction). */
+.pad.report > :not(.rp-close) {
+  max-width: 960px;
+  margin-inline: auto;
 }
 .rp-close {
   position: sticky;
@@ -16573,7 +16579,7 @@ button.hbrand-add:hover {
   /* The X beside the title only, the width kept for the page. */
   .pad.report {
     position: relative;
-    padding-right: 18px;
+    padding-inline: 18px;
   }
   .rp-close {
     position: absolute;
@@ -16651,54 +16657,23 @@ button.hbrand-add:hover {
   font-size: 13.2px;
   color: var(--muted);
 }
-.rp-cols,
-.rp-pair {
-  display: grid;
-  gap: 0 24px;
-}
-.rp-cols {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-}
-@media (max-width: 1240px) {
-  /* The lists one above the other, what's short beside them. */
-  .rp-cols {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-  .rp-short {
-    grid-column: 2;
-    grid-row: 1 / 3;
-  }
-}
-.rp-cols .an-bar {
-  grid-template-columns: minmax(0, 172px) minmax(40px, 1fr) 20px;
-}
-/* Insights and What We Recommend: two cards of one height. */
-.rp-pair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.rp-pair > .rp-sec {
-  display: flex;
-  flex-direction: column;
-}
-.rp-pair .rp-points {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.rp-pair .rp-acts {
-  margin-top: auto;
-}
-/* Something short, or nothing to say, is a card as the lists are. */
-.rp-cols .rp-sec > .rp-none,
-.rp-cols .rp-sec > .an-bars {
+/* Nothing to say is a card, as the lists are. */
+.rp-sec > .rp-none {
   padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--surface);
 }
-.rp-bar-l,
+.rp-formats {
+  margin: -4px 0 12px;
+  font-size: 13.2px;
+  color: var(--muted);
+}
+.rp-also {
+  margin: 22px 0 10px;
+  font-size: 14.2px;
+  font-weight: 600;
+}
 .rp-name a,
 .rp-name small {
   overflow: hidden;
@@ -16918,8 +16893,9 @@ button.hbrand-add:hover {
 }
 .rp-post {
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 0 22px;
   align-items: start;
   padding: 16px;
   border: 1px solid var(--line);
@@ -16927,7 +16903,8 @@ button.hbrand-add:hover {
   background: var(--surface);
 }
 .rp-art.artmini {
-  width: 124px;
+  grid-row: 1 / 3;
+  width: 132px;
   height: auto;
   min-height: 0;
   border-radius: 10px;
@@ -16976,6 +16953,12 @@ button.hbrand-add:hover {
   font-size: 11.7px;
   color: var(--muted);
 }
+.rp-post-h span a {
+  color: var(--action);
+}
+.rp-post-h span a:hover {
+  text-decoration: underline;
+}
 .rp-nofigs {
   margin-top: 12px;
 }
@@ -17004,52 +16987,13 @@ button.hbrand-add:hover {
 .rp-points b {
   font-weight: 600;
 }
-/* With nothing beside it, its points run in two columns. */
-@media (min-width: 900px) {
-  .rp-alone .rp-points ul {
-    display: block;
-    columns: 2;
-    column-gap: 40px;
-  }
-  .rp-alone .rp-points li {
-    margin-bottom: 8px;
-    break-inside: avoid;
-  }
-  /* Before they're analysed, posts sit two to a row, an odd one out filling
-     its own. */
-  .rp-posts.two {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .rp-posts.two > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
 .rp-post-a {
   grid-column: 2;
+  margin-top: 14px;
 }
 .rp-post-a .rp-points,
 .rp-post-a .rp-notes {
   margin-top: 0;
-}
-/* A post, then Frank's reading of it, side by side. */
-@media (min-width: 1100px) {
-  .rp-post.read {
-    grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1.25fr);
-  }
-  .rp-post-a {
-    grid-column: 3;
-    align-self: stretch;
-    padding-left: 20px;
-    border-left: 1px solid var(--line);
-  }
-  .rp-post-a .rp-points {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .rp-post.read .rp-cap {
-    -webkit-line-clamp: 5;
-  }
 }
 .rp-acts {
   display: flex;
@@ -17061,10 +17005,11 @@ button.hbrand-add:hover {
 @media (max-width: 899px) {
   .rp-post {
     grid-template-columns: 72px minmax(0, 1fr);
-    gap: 14px;
+    gap: 0 14px;
     padding: 12px;
   }
   .rp-art.artmini {
+    grid-row: auto;
     width: 72px;
   }
   .rp-figs {
@@ -17082,14 +17027,6 @@ button.hbrand-add:hover {
   }
   .rp-stats:not(.four) .stat:last-child {
     grid-column: 1 / -1;
-  }
-  .rp-cols,
-  .rp-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rp-short {
-    grid-column: auto;
-    grid-row: auto;
   }
   .rp-post-a {
     grid-column: 1 / -1;

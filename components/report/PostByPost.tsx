@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { PostThumb } from "@/components/project/PostThumb";
 import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
@@ -11,7 +11,7 @@ import type { Item } from "@/lib/client-report";
 import { formatById } from "@/lib/formats";
 import { WrittenPoints } from "./WrittenPoints";
 
-// A month's posts one by one (phase239, decided directly, after the
+// What We Delivered: a month's posts one by one (phase239, decided directly, after the
 // agency's own report): each with its artwork, its words and how it did
 // against the client's own average; and, once the month's report is
 // generated, what Frank makes of it.
@@ -30,7 +30,23 @@ export interface KeptPosts {
   monthly: boolean;
 }
 
-export function PostByPost({ items, all, showProject, kept }: { items: Item[]; all: DatedPost[]; showProject: boolean; kept?: KeptPosts }) {
+export function PostByPost({
+  items,
+  all,
+  formats,
+  showProject,
+  kept,
+  children,
+}: {
+  items: Item[];
+  all: DatedPost[];
+  // How many of each, when there's more than one.
+  formats: string;
+  showProject: boolean;
+  kept?: KeptPosts;
+  // Work with no figures, under the posts.
+  children?: ReactNode;
+}) {
   const [order, setOrder] = useState<"new" | "best">("new");
   const [every, setEvery] = useState(false);
   const sorted = useMemo(() => {
@@ -49,21 +65,24 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
     <section className="rp-sec">
       <div className="rp-order">
         <div className="rp-sec-h">
-          <h2>Post by Post</h2>
+          <h2>What We Delivered</h2>
           <span>
-            How each post did, against their own average.
+            Each post against their own average.
             {readAt && ` Likes and comments read from Instagram on ${dayMonth(new Date(readAt))}.`}
           </span>
         </div>
-        <label className="an-pick">
-          <span>Order</span>
-          <select aria-label="Order" value={order} onChange={(e) => setOrder(e.target.value as "new" | "best")}>
-            <option value="new">Newest first</option>
-            <option value="best">Most interactions first</option>
-          </select>
-        </label>
+        {items.length > 1 && (
+          <label className="an-pick">
+            <span>Order</span>
+            <select aria-label="Order" value={order} onChange={(e) => setOrder(e.target.value as "new" | "best")}>
+              <option value="new">Newest first</option>
+              <option value="best">Most interactions first</option>
+            </select>
+          </label>
+        )}
       </div>
-      <div className={`rp-posts${kept ? "" : " two"}`}>
+      {formats && <p className="rp-formats">{formats}</p>}
+      <div className="rp-posts">
         {shown.map((i) => {
           const f = figuresOf(i.post);
           const own: DatedPost = { id: i.post.id, at: i.at!, format: i.post.format, figures: f };
@@ -71,7 +90,7 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
           const words = copy?.[i.post.id]?.[0]?.fields;
           const caption = kept ? (kept.captions[i.post.id] ?? "") : (words?.caption ?? words?.primary ?? "");
           return (
-            <article className={`rp-post${kept && (kept.monthly || kept.analyses[i.post.id]) ? " read" : ""}`} key={i.post.id} aria-label={i.post.name}>
+            <article className="rp-post" key={i.post.id} aria-label={i.post.name}>
               <PostThumb className="rp-art" artwork={artwork?.[i.post.id]} thumbnail={thumbnails?.[i.post.id]} format={i.post.format} emptyIcon />
               <div className="rp-post-b">
                 <div className="rp-post-h">
@@ -82,6 +101,14 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
                     {[dayMonth(i.at!), i.post.format ? (formatById(i.post.format)?.label ?? i.post.format) : null, showProject ? i.project.name : null]
                       .filter(Boolean)
                       .join(" · ")}
+                    {i.post.permalink && (
+                      <>
+                        {"\u00a0· "}
+                        <a href={i.post.permalink} target="_blank" rel="noreferrer">
+                          See on Instagram
+                        </a>
+                      </>
+                    )}
                   </span>
                 </div>
                 {caption && <p className="rp-cap">{caption}</p>}
@@ -112,7 +139,6 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
                 </dl>
                 {!Object.keys(f).length && <p className="rp-none rp-nofigs">No figures from Instagram for this post{kept ? "" : " yet"}.</p>}
               </div>
-              {/* Beside what it's about, not under it (direct instruction). */}
               {kept && (kept.monthly || kept.analyses[i.post.id]) && (
                 <div className="rp-post-a">
                   <WrittenPoints
@@ -133,6 +159,7 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
           {every ? "Show Fewer" : `Show All ${items.length}`}
         </button>
       )}
+      {children}
     </section>
   );
 }

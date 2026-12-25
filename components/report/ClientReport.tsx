@@ -337,6 +337,10 @@ function Drawing({
   const allWork = scope === "all";
   const vsContract = period.month && allWork && contract !== null;
   const livePosts = r.delivered.filter((d) => d.project.delivery === "scheduled");
+  const otherWork = r.delivered.filter((d) => d.project.delivery !== "scheduled");
+  const otherList = <List items={otherWork} project={allWork} side={(i) => <span>{dayMonth(i.at!)}</span>} />;
+  // Only worth saying where there's more than one.
+  const formats = r.byFormat.length > 1 ? r.byFormat.map((f) => `${formatLabel(f.format)} ${f.count}`).join(" · ") : "";
   const overdue = r.waiting.filter((w) => w.at && w.at < now).length;
   const username = kept ? kept.username : account?.username;
   // None for a report kept from when any dates could be picked.
@@ -361,145 +365,117 @@ function Drawing({
         )}
       </div>
 
-      {/* Frank's words side by side; with nothing to recommend, Insights has
-          the width and why there's nothing is a line under it. */}
+      {/* One column, every section the same width, in the order a call goes
+          (direct instruction). */}
       {kept && (
-        <div className={livePosts.length > 0 && kept.recommends ? "rp-pair" : "rp-alone"}>
-          <Section title="Insights" sub="What stood out, to use on a call">
-            {kept.insights}
-          </Section>
-          {livePosts.length > 0 && (
-            <Section title="What We Recommend" sub={`From ${name ?? "these"}${name ? "’s" : ""} posts`}>
-              {kept.recommendations}
-            </Section>
-          )}
-        </div>
+        <Section title="Insights" sub="What stood out, to use on a call">
+          {kept.insights}
+        </Section>
+      )}
+      {kept && livePosts.length > 0 && (
+        <Section title="What We Recommend" sub={`From ${name ?? "these"}${name ? "’s" : ""} posts`}>
+          {kept.recommendations}
+        </Section>
       )}
 
-      {/* The two lists, then everything short in a column of its own, so the
-          three come out about as long as each other (direct instruction). */}
-      <div className="rp-cols">
+      {/* Posts with how they did, then the work that has no figures: each
+          thing delivered is here once (direct instruction). */}
+      {livePosts.length > 0 ? (
+        <PostByPost items={livePosts} all={view.out} formats={formats} showProject={allWork} kept={kept?.posts}>
+          {otherWork.length > 0 && (
+            <>
+              <h3 className="rp-also">Other Work</h3>
+              {otherList}
+            </>
+          )}
+        </PostByPost>
+      ) : (
         <Section title="What We Delivered">
-          {r.delivered.length === 0 ? (
+          {otherWork.length > 0 ? (
+            otherList
+          ) : (
             <p className="rp-none">
               Nothing delivered{name ? ` in ${name}` : ""}
               {kept ? "" : " yet"}.
             </p>
-          ) : (
-            <List
-              items={r.delivered}
-              project={allWork}
-              side={(i) => (
-                <>
-                  {i.post.permalink && (
-                    <a href={i.post.permalink} target="_blank" rel="noreferrer">
-                      See on Instagram
-                    </a>
-                  )}
-                  <span>{dayMonth(i.at!)}</span>
-                </>
-              )}
-            />
           )}
         </Section>
-        <Section title="What’s Next" sub={kept ? `Planned for the ${NEXT_DAYS} days after it was generated` : `Planned for the next ${NEXT_DAYS} days`}>
-          {r.next.length === 0 ? (
-            <p className="rp-none">{kept ? "Nothing was planned." : `Nothing is planned for the next ${NEXT_DAYS} days.`}</p>
+      )}
+
+      {view.instagram && (
+        <Section title="Instagram Growth" sub={username ? `@${username}` : undefined}>
+          {!kept && account === null ? (
+            <p className="note">
+              <span>
+                Connect their account in{" "}
+                <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
+                  Client Settings → Instagram
+                </ComputerLink>{" "}
+                and Frank will save its followers every day.
+              </span>
+            </p>
           ) : (
-            <List items={r.next} project={allWork} side={(i) => <><span className="rp-state">{standing(i)}</span><span>{dayMonth(i.at!)}</span></>} />
-          )}
-        </Section>
-        <div className="rp-short">
-          {view.instagram && (
-            <Section title="Instagram Growth" sub={username ? `@${username}` : undefined}>
-              {!kept && account === null ? (
+            <>
+              {account?.needs_reconnect_at && (
                 <p className="note">
                   <span>
-                    Connect their account in{" "}
+                    This account needs reconnecting in{" "}
                     <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
                       Client Settings → Instagram
-                    </ComputerLink>{" "}
-                    and Frank will save its followers every day.
+                    </ComputerLink>
+                    . No new days are saved until then.
                   </span>
                 </p>
-              ) : (
-                <>
-                  {account?.needs_reconnect_at && (
-                    <p className="note">
-                      <span>
-                        This account needs reconnecting in{" "}
-                        <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
-                          Client Settings → Instagram
-                        </ComputerLink>
-                        . No new days are saved until then.
-                      </span>
-                    </p>
-                  )}
-                  {view.growth ? (
-                    <>
-                      <p className="rp-line-t">
-                        {num(view.growth.from.followers)} followers on {readingDay(view.growth.from.on)}, {num(view.growth.to.followers)} on{" "}
-                        {readingDay(view.growth.to.on)}.
-                      </p>
-                      <FollowersChart readings={view.growth.readings} />
-                    </>
-                  ) : (
-                    (kept || account) && (
-                      <p className="rp-none">
-                        {kept
-                          ? "There weren't two days of followers to compare that month."
-                          : view.savedFrom
-                          ? `Followers are saved once a day, from ${readingDay(view.savedFrom)}. Growth shows once ${name ?? "it"} has two days to compare.`
-                          : "Followers are saved once a day. Growth shows once there are two days to compare."}
-                      </p>
-                    )
-                  )}
-                </>
               )}
-            </Section>
+              {view.growth ? (
+                <>
+                  <p className="rp-line-t">
+                    {num(view.growth.from.followers)} followers on {readingDay(view.growth.from.on)}, {num(view.growth.to.followers)} on{" "}
+                    {readingDay(view.growth.to.on)}.
+                  </p>
+                  <FollowersChart readings={view.growth.readings} />
+                </>
+              ) : (
+                (kept || account) && (
+                  <p className="rp-none">
+                    {kept
+                      ? "There weren't two days of followers to compare that month."
+                      : view.savedFrom
+                      ? `Followers are saved once a day, from ${readingDay(view.savedFrom)}. Growth shows once ${name ?? "it"} has two days to compare.`
+                      : "Followers are saved once a day. Growth shows once there are two days to compare."}
+                  </p>
+                )
+              )}
+            </>
           )}
-          {r.byFormat.length > 0 && (
-            <Section title="By Format">
-              <div className="an-bars">
-                {r.byFormat.map((f) => (
-                  <div className="an-bar" key={f.format ?? ""}>
-                    <span className="rp-bar-l" title={formatLabel(f.format)}>
-                      {formatLabel(f.format)}
-                    </span>
-                    <span className="an-bar-t">
-                      <i style={{ width: `${(f.count / r.byFormat[0].count) * 100}%` }} />
-                    </span>
-                    <span className="an-bar-n">{f.count}</span>
-                  </div>
-                ))}
-              </div>
-            </Section>
-          )}
-          <Section title="Waiting on the Client" sub={kept ? "With them for review the day it was generated" : "With them for review now, whatever the month"}>
-            {r.waiting.length === 0 ? (
-              <p className="rp-none">Nothing is waiting on them.</p>
-            ) : (
-              <List
-                items={r.waiting}
-                project={allWork}
-                side={(i) =>
-                  !i.at ? (
-                    <span>No date yet</span>
-                  ) : i.at < view.now ? (
-                    <span className="an-late">Was planned for {dayMonth(i.at)}</span>
-                  ) : (
-                    <span>Planned for {dayMonth(i.at)}</span>
-                  )
-                }
-              />
-            )}
-          </Section>
-        </div>
-      </div>
-
-      {livePosts.length > 0 && (
-        <PostByPost items={livePosts} all={view.out} showProject={allWork} kept={kept?.posts} />
+        </Section>
       )}
+      <Section title="Waiting on the Client" sub={kept ? "With them for review the day it was generated" : "With them for review now, whatever the month"}>
+        {r.waiting.length === 0 ? (
+          <p className="rp-none">Nothing is waiting on them.</p>
+        ) : (
+          <List
+            items={r.waiting}
+            project={allWork}
+            side={(i) =>
+              !i.at ? (
+                <span>No date yet</span>
+              ) : i.at < view.now ? (
+                <span className="an-late">Was planned for {dayMonth(i.at)}</span>
+              ) : (
+                <span>Planned for {dayMonth(i.at)}</span>
+              )
+            }
+          />
+        )}
+      </Section>
+      <Section title="What’s Next" sub={kept ? `Planned for the ${NEXT_DAYS} days after it was generated` : `Planned for the next ${NEXT_DAYS} days`}>
+        {r.next.length === 0 ? (
+          <p className="rp-none">{kept ? "Nothing was planned." : `Nothing is planned for the next ${NEXT_DAYS} days.`}</p>
+        ) : (
+          <List items={r.next} project={allWork} side={(i) => <><span className="rp-state">{standing(i)}</span><span>{dayMonth(i.at!)}</span></>} />
+        )}
+      </Section>
     </>
   );
 }

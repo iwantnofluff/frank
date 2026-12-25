@@ -91,7 +91,12 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   // All of the client's work.
   await page.getByLabel("Project", { exact: true }).selectOption({ label: "All projects" });
   await expect(tile(page, "Delivered").locator(".n")).toHaveText("2");
-  await expect(section(page, "What We Delivered")).toContainText("E2E Website");
+  // Each thing once: posts as cards, the rest listed under them.
+  await expect(section(page, "What We Delivered")).toHaveCount(1);
+  await expect(section(page, "What We Delivered").getByRole("article")).toHaveCount(1);
+  await expect(section(page, "What We Delivered").locator(".rp-list li")).toHaveCount(1);
+  await expect(section(page, "What We Delivered").locator(".rp-list li")).toContainText("E2E Website");
+  await expect(page.getByRole("heading", { name: "Post by Post" })).toHaveCount(0);
   // Website work alone: nothing of Instagram's.
   await page.getByLabel("Project", { exact: true }).selectOption({ label: "E2E Website" });
   await expect(tile(page, "Delivered").locator(".n")).toHaveText("1");
@@ -166,8 +171,12 @@ test("the Report keeps its project selected on the left, and closes to it", asyn
   await expect.poll(() => close.boundingBox()).toEqual(box);
   // The strip Settings keeps down the right for it (direct instruction),
   // and the X stays in view as the page scrolls.
-  const strip = await page.locator(".rp-stats").evaluate((el) => el.closest(".pad")!.getBoundingClientRect().right - el.getBoundingClientRect().right);
-  expect(strip).toBe(62);
+  const [left, right] = await page.locator(".rp-stats").evaluate((el) => {
+    const [pad, b] = [el.closest(".pad")!.getBoundingClientRect(), el.getBoundingClientRect()];
+    return [b.left - pad.left, pad.right - b.right];
+  });
+  expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+  expect(right).toBeGreaterThanOrEqual(62);
   await page.setViewportSize({ width: 1440, height: 420 });
   await page.getByRole("heading", { name: "Waiting on the Client" }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
