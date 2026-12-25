@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.171.2",
+    date: "2026-12-25",
+    title: "A client's Report fills the page",
+    changes: [
+      "The Report uses the whole width. Insights sits beside What We Recommend, what was delivered beside what's next, and each post beside its analysis.",
+      "The current month is called by its name: December's report can be generated from 1 January.",
+    ],
+  },
+  {
     version: "1.171.1",
     date: "2026-12-25",
     title: "A steadier project page, and a way out of the Report",

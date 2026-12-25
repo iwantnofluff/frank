@@ -8077,6 +8077,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Report fills the page (1.171.2)
+
+Asked directly: the current month by its name in place of "This month's report", and a better fit with no empty space on the right. "December's report can be generated from 1 January", "December so far" in Month, and "From November's posts" over a generated report's recommendations.
+
+The title and its two pickers share a line. The strip kept clear down the right for the X (1.171.1) has gone, so both margins match; the X now scrolls away with the title, where Settings' stays. Insights and What We Recommend are side by side at one height (Insights alone runs its points in two columns). Delivered, What's Next, and a column of the short sections (Instagram Growth, By Format, Waiting on the Client) sit three across, or two across at 1240px and under. Post by Post comes last, each post beside Frank's analysis of it; for the current month, with no analyses, posts sit two to a row. A phone keeps one column. Where one column has less in it than its neighbours, it still ends sooner.
+
+**Verified**: looked at with a generated report of three posts and the current month, at 1636, 1280, 1000 and 390px: nothing cut off or scrolling sideways, no errors in the browser. `client-report` checks the margins match, the X is where Settings has it, the current month's name in Month and both pickers inside a phone's edge; `client-report-saved` checks the wording. Those and `client-report-posts` pass, with the unit tests and the production build.
+
 ## The project page loads steadily, and the Report closes (1.171.1)
 
 Reported directly: as a project loaded, an Active dropdown flashed in its header then went, and the Health pill came in late. Asked for directly: the Report keeps its project selected on the left, and has an X at the top right as Settings has.

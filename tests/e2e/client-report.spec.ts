@@ -106,7 +106,7 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   await page.reload();
   await expect(tile(page, "Delivered").locator(".an-hint")).toHaveText("1 of 15 posts in the contract");
   // No dates to pick: only this month, until others are generated.
-  await expect(page.getByLabel("Month", { exact: true }).locator("option")).toHaveText(["This month so far"]);
+  await expect(page.getByLabel("Month", { exact: true }).locator("option")).toHaveText([`${NOW.toLocaleDateString("en-GB", { month: "long" })} so far`]);
 });
 
 test("the Report is the team's only", async ({ browser, frank }) => {
@@ -134,6 +134,9 @@ test("the Report fits a phone", async ({ page, frank }) => {
   await expect(tile(page, "Delivered").locator(".n")).toHaveText("1");
   await expect(page.getByText(/Connect their account in/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  // Both pickers inside the page's edge.
+  const project = (await page.getByLabel("Project", { exact: true }).boundingBox())!;
+  expect(project.x + project.width).toBeLessThanOrEqual(PHONE_VIEWPORT.width - 10);
   if (process.env.SHOT_DIR) {
     await page.screenshot({ path: `${process.env.SHOT_DIR}/report-phone.png`, fullPage: true });
     await page.goto(`${APP_URL}/projects/${frank.projectId}`);
@@ -161,6 +164,13 @@ test("the Report keeps its project selected on the left, and closes to it", asyn
   const box = await settingsClose.boundingBox();
   await page.goto(`${APP_URL}/projects/${frank.projectId}/report`);
   await expect.poll(() => close.boundingBox()).toEqual(box);
+  // The page fills the width: as much room on the right as on the left.
+  const edges = await page.locator(".rp-stats").evaluate((el) => {
+    const pad = el.closest(".pad")!.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return [r.left - pad.left, pad.right - r.right];
+  });
+  expect(Math.abs(edges[0] - edges[1])).toBeLessThanOrEqual(1);
   await close.click();
   await expect(page).toHaveURL(new RegExp(`/projects/${frank.projectId}$`));
 });

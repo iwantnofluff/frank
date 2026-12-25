@@ -540,7 +540,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: "What you delivered, what's waiting on the client, what's next and how their Instagram grew, for a call.",
     blocks: [
       { kind: "p", text: "On a computer, open one of the client's projects and choose Report (the bar chart icon, beside Settings) at the top. Only your team can open it, never the client. It shows nothing about your team's own pace or rework, so you can share your screen." },
-      { kind: "p", text: "It opens on this month so far for that project. Project picks another of the client's projects, or all of them; Month opens any month's report already generated. The X at the top right goes back to the project." },
+      { kind: "p", text: "It opens on the current month so far for that project. Project picks another of the client's projects, or all of them; Month opens any month's report already generated. The X at the top right goes back to the project." },
       {
         kind: "list",
         items: [

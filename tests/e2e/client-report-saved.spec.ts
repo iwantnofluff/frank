@@ -147,6 +147,8 @@ test("last month is generated once, all of it on one press, and stays as it was"
   // This month again: last month is there to open, not to generate twice.
   await month.selectOption("");
   await expect(card).toContainText(`${LABEL} is ready`);
+  // This month by its name (direct instruction).
+  await expect(card).toContainText(`${NOW.toLocaleDateString("en-GB", { month: "long" })}’s report can be generated from 1 `);
   await expect(generate).toHaveCount(0);
   // Another project's, or all of them, is its own.
   await page.getByLabel("Project", { exact: true }).selectOption("all");

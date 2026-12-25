@@ -44,6 +44,8 @@ const SHOWN = 8;
 const num = (n: number) => n.toLocaleString("en-GB");
 const signed = (n: number) => (n > 0 ? `+${num(n)}` : n < 0 ? `−${num(-n)}` : "0");
 const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+// "December": a month is always named, never "this month" (direct instruction).
+const monthName = (d: Date) => d.toLocaleDateString("en-GB", { month: "long" });
 const fullDay = (at: string) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const readingDay = (on: string) => dayMonth(new Date(`${on}T12:00:00`));
 const formatLabel = (f: string | null) => (f ? (formatById(f)?.label ?? f) : "Other");
@@ -65,6 +67,7 @@ export function ClientReport({ projectId, clientId, clientName }: { projectId: s
   const router = useRouter();
   const search = useSearchParams();
   const keptId = search.get("saved");
+  const [today] = useState(() => new Date());
   const { data, error } = useClientReport(clientId);
   const { data: rows, error: rowsError } = useSavedReports(clientId);
   const generate = useGenerateReport(clientId);
@@ -94,37 +97,41 @@ export function ClientReport({ projectId, clientId, clientName }: { projectId: s
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
       </Link>
-      <h1 className="h1">{clientName} Report</h1>
-      <p className="sub">What we delivered, what&rsquo;s waiting on them and what&rsquo;s next. Only your team can open this page.</p>
-      <div className="an-filters rp-filters">
-        <label className="an-pick">
-          <span>Month</span>
-          <select aria-label="Month" value={open?.id ?? ""} disabled={!rows || generate.isPending} onChange={(e) => show({ scope, saved: e.target.value || undefined })}>
-            <option value="">This month so far</option>
-            {mine.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.periodLabel}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="an-pick">
-          <span>Project</span>
-          <select
-            aria-label="Project"
-            value={scope}
-            disabled={!data || generate.isPending}
-            // The same month of the other's, where it has one.
-            onChange={(e) => show({ scope: e.target.value, saved: open && rows?.find((k) => k.scope === e.target.value && k.period === open.period)?.id })}
-          >
-            <option value="all">All projects</option>
-            {projects.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="rp-head">
+        <div>
+          <h1 className="h1">{clientName} Report</h1>
+          <p className="sub">What we delivered, what&rsquo;s waiting on them and what&rsquo;s next. Only your team can open this page.</p>
+        </div>
+        <div className="an-filters rp-filters">
+          <label className="an-pick">
+            <span>Month</span>
+            <select aria-label="Month" value={open?.id ?? ""} disabled={!rows || generate.isPending} onChange={(e) => show({ scope, saved: e.target.value || undefined })}>
+              <option value="">{monthName(today)} so far</option>
+              {mine.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.periodLabel}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="an-pick">
+            <span>Project</span>
+            <select
+              aria-label="Project"
+              value={scope}
+              disabled={!data || generate.isPending}
+              // The same month of the other's, where it has one.
+              onChange={(e) => show({ scope: e.target.value, saved: open && rows?.find((k) => k.scope === e.target.value && k.period === open.period)?.id })}
+            >
+              <option value="all">All projects</option>
+              {projects.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
       {error && <p className="autherr">{errorMessage(error, "Couldn't load the Report")}</p>}
       {rowsError && <p className="autherr">{errorMessage(rowsError, "Couldn't load the months already generated")}</p>}
@@ -182,7 +189,7 @@ function ThisMonth({ clientId, scope, rows, generate, onMade }: { clientId: stri
           {made ? (
             <div>
               <b>{last.label} is ready</b>
-              <span>This month&rsquo;s report can be generated from {nextOn}.</span>
+              <span>{monthName(drawn.period.since)}&rsquo;s report can be generated from {nextOn}.</span>
             </div>
           ) : requests ? (
             <div>
@@ -197,7 +204,7 @@ function ThisMonth({ clientId, scope, rows, generate, onMade }: { clientId: stri
             <div>
               <b>No {last.label} report</b>
               <span>
-                Nothing was delivered in {last.label}. This month&rsquo;s report can be generated from {nextOn}.
+                Nothing was delivered in {last.label}. {monthName(drawn.period.since)}&rsquo;s report can be generated from {nextOn}.
               </span>
             </div>
           )}
@@ -330,6 +337,8 @@ function Drawing({
   const livePosts = r.delivered.filter((d) => d.project.delivery === "scheduled");
   const overdue = r.waiting.filter((w) => w.at && w.at < now).length;
   const username = kept ? kept.username : account?.username;
+  // None for a report kept from when any dates could be picked.
+  const name = period.month ? monthName(period.since) : null;
 
   return (
     <>
@@ -350,66 +359,30 @@ function Drawing({
         )}
       </div>
 
+      {/* Frank's words side by side, the full width of the page. */}
       {kept && (
-        <Section title="Insights" sub="What stood out, to use on a call">
-          {kept.insights}
-        </Section>
+        <div className={livePosts.length > 0 ? "rp-pair" : "rp-alone"}>
+          <Section title="Insights" sub="What stood out, to use on a call">
+            {kept.insights}
+          </Section>
+          {livePosts.length > 0 && (
+            <Section title="What We Recommend" sub={`From ${name ?? "these"}${name ? "’s" : ""} posts`}>
+              {kept.recommendations}
+            </Section>
+          )}
+        </div>
       )}
 
-      {view.instagram && (
-        <Section title="Instagram Growth" sub={username ? `@${username}` : undefined}>
-          {!kept && account === null ? (
-            <p className="note">
-              <span>
-                Connect their account in{" "}
-                <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
-                  Client Settings → Instagram
-                </ComputerLink>{" "}
-                and Frank will save its followers every day.
-              </span>
+      {/* The two lists, then everything short in a column of its own, so the
+          three come out about as long as each other (direct instruction). */}
+      <div className="rp-cols">
+        <Section title="What We Delivered">
+          {r.delivered.length === 0 ? (
+            <p className="rp-none">
+              Nothing delivered{name ? ` in ${name}` : ""}
+              {kept ? "" : " yet"}.
             </p>
           ) : (
-            <>
-              {account?.needs_reconnect_at && (
-                <p className="note">
-                  <span>
-                    This account needs reconnecting in{" "}
-                    <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
-                      Client Settings → Instagram
-                    </ComputerLink>
-                    . No new days are saved until then.
-                  </span>
-                </p>
-              )}
-              {view.growth ? (
-                <>
-                  <p className="rp-line-t">
-                    {num(view.growth.from.followers)} followers on {readingDay(view.growth.from.on)}, {num(view.growth.to.followers)} on{" "}
-                    {readingDay(view.growth.to.on)}.
-                  </p>
-                  <FollowersChart readings={view.growth.readings} />
-                </>
-              ) : (
-                (kept || account) && (
-                  <p className="rp-none">
-                    {kept
-                      ? "There weren't two days of followers to compare that month."
-                      : view.savedFrom
-                      ? `Followers are saved once a day, from ${readingDay(view.savedFrom)}. Growth shows once this month has two days to compare.`
-                      : "Followers are saved once a day. Growth shows once there are two days to compare."}
-                  </p>
-                )
-              )}
-            </>
-          )}
-        </Section>
-      )}
-
-      <Section title="What We Delivered">
-        {r.delivered.length === 0 ? (
-          <p className="rp-none">Nothing delivered in this month{kept ? "" : " yet"}.</p>
-        ) : (
-          <div className="rp-cols">
             <List
               items={r.delivered}
               project={allWork}
@@ -424,8 +397,66 @@ function Drawing({
                 </>
               )}
             />
-            <div>
-              <h3 className="an-h rp-by">By format</h3>
+          )}
+        </Section>
+        <Section title="What’s Next" sub={kept ? `Planned for the ${NEXT_DAYS} days after it was generated` : `Planned for the next ${NEXT_DAYS} days`}>
+          {r.next.length === 0 ? (
+            <p className="rp-none">{kept ? "Nothing was planned." : `Nothing is planned for the next ${NEXT_DAYS} days.`}</p>
+          ) : (
+            <List items={r.next} project={allWork} side={(i) => <><span className="rp-state">{standing(i)}</span><span>{dayMonth(i.at!)}</span></>} />
+          )}
+        </Section>
+        <div className="rp-short">
+          {view.instagram && (
+            <Section title="Instagram Growth" sub={username ? `@${username}` : undefined}>
+              {!kept && account === null ? (
+                <p className="note">
+                  <span>
+                    Connect their account in{" "}
+                    <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
+                      Client Settings → Instagram
+                    </ComputerLink>{" "}
+                    and Frank will save its followers every day.
+                  </span>
+                </p>
+              ) : (
+                <>
+                  {account?.needs_reconnect_at && (
+                    <p className="note">
+                      <span>
+                        This account needs reconnecting in{" "}
+                        <ComputerLink className="inlink" href={`/clients/${clientId}/settings/instagram`}>
+                          Client Settings → Instagram
+                        </ComputerLink>
+                        . No new days are saved until then.
+                      </span>
+                    </p>
+                  )}
+                  {view.growth ? (
+                    <>
+                      <p className="rp-line-t">
+                        {num(view.growth.from.followers)} followers on {readingDay(view.growth.from.on)}, {num(view.growth.to.followers)} on{" "}
+                        {readingDay(view.growth.to.on)}.
+                      </p>
+                      <FollowersChart readings={view.growth.readings} />
+                    </>
+                  ) : (
+                    (kept || account) && (
+                      <p className="rp-none">
+                        {kept
+                          ? "There weren't two days of followers to compare that month."
+                          : view.savedFrom
+                          ? `Followers are saved once a day, from ${readingDay(view.savedFrom)}. Growth shows once ${name ?? "it"} has two days to compare.`
+                          : "Followers are saved once a day. Growth shows once there are two days to compare."}
+                      </p>
+                    )
+                  )}
+                </>
+              )}
+            </Section>
+          )}
+          {r.byFormat.length > 0 && (
+            <Section title="By Format">
               <div className="an-bars">
                 {r.byFormat.map((f) => (
                   <div className="an-bar" key={f.format ?? ""}>
@@ -439,51 +470,35 @@ function Drawing({
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-        )}
-      </Section>
-
-      {livePosts.length > 0 && (
-        <>
-          <Section title="Post by Post" sub="How each post did, against their own average">
-            <PostByPost items={livePosts} all={view.out} showProject={allWork} kept={kept?.posts} />
-          </Section>
-          {kept && (
-            <Section title="What We Recommend" sub="From this month&rsquo;s posts">
-              {kept.recommendations}
             </Section>
           )}
-        </>
+          <Section title="Waiting on the Client" sub={kept ? "With them for review the day it was generated" : "With them for review now, whatever the month"}>
+            {r.waiting.length === 0 ? (
+              <p className="rp-none">Nothing is waiting on them.</p>
+            ) : (
+              <List
+                items={r.waiting}
+                project={allWork}
+                side={(i) =>
+                  !i.at ? (
+                    <span>No date yet</span>
+                  ) : i.at < view.now ? (
+                    <span className="an-late">Was planned for {dayMonth(i.at)}</span>
+                  ) : (
+                    <span>Planned for {dayMonth(i.at)}</span>
+                  )
+                }
+              />
+            )}
+          </Section>
+        </div>
+      </div>
+
+      {livePosts.length > 0 && (
+        <Section title="Post by Post" sub="How each post did, against their own average">
+          <PostByPost items={livePosts} all={view.out} showProject={allWork} kept={kept?.posts} />
+        </Section>
       )}
-
-      <Section title="Waiting on the Client" sub={kept ? "With them for review the day it was generated" : "With them for review now, whatever the month"}>
-        {r.waiting.length === 0 ? (
-          <p className="rp-none">Nothing is waiting on them.</p>
-        ) : (
-          <List
-            items={r.waiting}
-            project={allWork}
-            side={(i) =>
-              !i.at ? (
-                <span>No date yet</span>
-              ) : i.at < view.now ? (
-                <span className="an-late">Was planned for {dayMonth(i.at)}</span>
-              ) : (
-                <span>Planned for {dayMonth(i.at)}</span>
-              )
-            }
-          />
-        )}
-      </Section>
-
-      <Section title="What’s Next" sub={kept ? `Planned for the ${NEXT_DAYS} days after it was generated` : `Planned for the next ${NEXT_DAYS} days`}>
-        {r.next.length === 0 ? (
-          <p className="rp-none">{kept ? "Nothing was planned." : `Nothing is planned for the next ${NEXT_DAYS} days.`}</p>
-        ) : (
-          <List items={r.next} project={allWork} side={(i) => <><span className="rp-state">{standing(i)}</span><span>{dayMonth(i.at!)}</span></>} />
-        )}
-      </Section>
     </>
   );
 }

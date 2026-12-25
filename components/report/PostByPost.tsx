@@ -57,7 +57,7 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
         </label>
         {readAt && <span className="an-note">Likes and comments read from Instagram on {dayMonth(new Date(readAt))}.</span>}
       </div>
-      <div className="rp-posts">
+      <div className={`rp-posts${kept ? "" : " two"}`}>
         {shown.map((i) => {
           const f = figuresOf(i.post);
           const own: DatedPost = { id: i.post.id, at: i.at!, format: i.post.format, figures: f };
@@ -65,7 +65,7 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
           const words = copy?.[i.post.id]?.[0]?.fields;
           const caption = kept ? (kept.captions[i.post.id] ?? "") : (words?.caption ?? words?.primary ?? "");
           return (
-            <article className="rp-post" key={i.post.id} aria-label={i.post.name}>
+            <article className={`rp-post${kept && (kept.monthly || kept.analyses[i.post.id]) ? " read" : ""}`} key={i.post.id} aria-label={i.post.name}>
               <PostThumb className="rp-art" artwork={artwork?.[i.post.id]} thumbnail={thumbnails?.[i.post.id]} format={i.post.format} emptyIcon />
               <div className="rp-post-b">
                 <div className="rp-post-h">
@@ -105,7 +105,10 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
                   )}
                 </dl>
                 {!Object.keys(f).length && <p className="rp-none rp-nofigs">No figures from Instagram for this post{kept ? "" : " yet"}.</p>}
-                {kept && (kept.monthly || kept.analyses[i.post.id]) && (
+              </div>
+              {/* Beside what it's about, not under it (direct instruction). */}
+              {kept && (kept.monthly || kept.analyses[i.post.id]) && (
+                <div className="rp-post-a">
                   <WrittenPoints
                     label={`Analysis of ${i.post.name}`}
                     text={kept.analyses[i.post.id] ?? ""}
@@ -113,8 +116,8 @@ export function PostByPost({ items, all, showProject, kept }: { items: Item[]; a
                     save={(t) => kept.saveAnalysis(i.post.id, t)}
                     max={4000}
                   />
-                )}
-              </div>
+                </div>
+              )}
             </article>
           );
         })}
