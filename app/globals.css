@@ -225,6 +225,7 @@ a {
 .tool,
 .mtab,
 .badd,
+.tray > a.pjlink,
 .tray > button,
 .cchat-past,
 .reviewnav-toggle,
@@ -2515,6 +2516,7 @@ body.lightrail .search input::placeholder {
   white-space: nowrap;
   flex: none;
 }
+.tray > a.pjlink,
 .tray > button,
 .tray > * > button:first-child,
 .tray > .btn,
@@ -2534,6 +2536,7 @@ body.lightrail .search input::placeholder {
   white-space: nowrap;
   cursor: pointer;
 }
+.tray > a.pjlink:hover,
 .tray > button:hover,
 .tray > * > button:first-child:hover,
 .tray > .btn:hover,
@@ -2547,6 +2550,7 @@ body.lightrail .search input::placeholder {
 .tray > button[aria-pressed="true"]:hover,
 .tray > button[aria-selected="true"]:hover,
 .tray > button[aria-current="true"]:hover,
+.tray.actions > a.pjlink:hover,
 .tray.actions > button:hover,
 .tray.actions > .btn:hover,
 .tray.actions > * > button:first-child:hover,
@@ -2569,7 +2573,8 @@ body.lightrail .search input::placeholder {
   box-shadow: none;
 }
 /* An icon on its own (a project's Discussion, Activity Log and Settings). */
-.tray > .pjlink {
+.tray > .pjlink,
+.tray > a.pjlink {
   width: auto;
   margin: 0;
   padding: 0 8px;
@@ -16527,6 +16532,263 @@ button.hbrand-add:hover {
 /* Short of the promise or the contract, wherever it shows. */
 .analytics .an-late {
   color: var(--rose);
+}
+
+/* A client's Report (decided directly, 25 Dec 2026; not in the prototype):
+   the Analytics page's cards, bars and lists, made to be read from a
+   shared screen. */
+.report .sub {
+  margin-bottom: 18px;
+}
+.rp-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 30px;
+}
+.rp-stats.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rp-sec {
+  margin-bottom: 34px;
+}
+.rp-sec-h {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 12px;
+}
+.rp-sec-h h2 {
+  margin: 0;
+  font-size: 17.2px;
+  font-weight: 600;
+}
+.rp-sec-h span {
+  font-size: 13.2px;
+  color: var(--muted);
+}
+.rp-none,
+.rp-line-t {
+  margin: 0;
+  font-size: 13.2px;
+  color: var(--muted);
+}
+.rp-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.rp-by {
+  margin-top: 0;
+}
+.rp-bar-l,
+.rp-name a,
+.rp-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rp-list li {
+  align-items: center;
+}
+.rp-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.rp-name a {
+  color: var(--ink);
+  font-weight: 500;
+}
+.rp-name a:hover {
+  color: var(--action);
+}
+.rp-name small {
+  font-size: 12.2px;
+  color: var(--muted);
+}
+.rp-list li > .rp-side {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+.rp-more {
+  margin-top: 10px;
+}
+/* Followers by day: a line on true dates, its figures beside it. */
+.rp-chart {
+  position: relative;
+  margin-top: 12px;
+  padding: 18px 18px 12px 70px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.rp-plot {
+  position: relative;
+  height: 190px;
+  touch-action: pan-y;
+}
+.rp-plot:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+.rp-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rp-line {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.rp-area {
+  fill: var(--action);
+  opacity: 0.1;
+}
+.rp-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+.rp-y {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 58px;
+  height: 190px;
+}
+.rp-y span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: 11.7px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.rp-x {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11.7px;
+  color: var(--muted);
+}
+.rp-cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-2);
+}
+.rp-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-sizing: content-box;
+  background: var(--action);
+}
+.rp-tip {
+  position: absolute;
+  top: -8px;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  font-size: 12.7px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rp-tip b {
+  font-weight: 600;
+}
+.rp-tip span {
+  color: var(--muted);
+}
+.rp-days {
+  margin-top: 8px;
+  font-size: 12.7px;
+  color: var(--muted);
+}
+.rp-days summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.rp-dayswrap {
+  max-height: 240px;
+  max-width: 320px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+.rp-days table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+}
+.rp-days th,
+.rp-days td {
+  padding: 5px 8px 5px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.rp-days th {
+  font-weight: 500;
+  color: var(--muted);
+}
+.rp-days td:last-child,
+.rp-days th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rp-notes {
+  max-width: 760px;
+  margin-top: 12px;
+}
+.rp-notes textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.2px;
+  line-height: 1.5;
+}
+@media (max-width: 899px) {
+  .rp-stats,
+  .rp-stats.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rp-stats:not(.four) .stat:last-child {
+    grid-column: 1 / -1;
+  }
+  .rp-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Its state, or link, over its date. */
+  .rp-list li > .rp-side {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+  }
 }
 
 /* Settings → Credit Usage: the allowance used, and the month a column a

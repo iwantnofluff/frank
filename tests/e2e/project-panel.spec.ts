@@ -66,11 +66,13 @@ test("the Activity Log shows what happened, by whom, from the record and the new
   await frank.loginAsStaff(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
-  // Discussion, Activity Log and Settings: three icons, in that order, in
+  // Discussion, Activity Log, Report and Settings: four icons, in that order, in
   // place of the "…" menu (direct instruction).
-  await expect(page.locator(".pjlink")).toHaveCount(3);
-  for (const [i, item] of ["Discussion", "Activity Log", "Settings"].entries()) {
+  await expect(page.locator(".pjlink")).toHaveCount(4);
+  for (const [i, item] of ["Discussion", "Activity Log", "Report", "Settings"].entries()) {
     await expect(page.locator(".pjlink").nth(i)).toHaveAccessibleName(item);
+    // All one size, the Report's link too.
+    expect((await page.locator(".pjlink").nth(i).boundingBox())!.width).toBeCloseTo((await page.locator(".pjlink").first().boundingBox())!.width, 0);
   }
   await expect(page.getByRole("button", { name: "Project options" })).toHaveCount(0);
   await page.getByRole("button", { name: "Activity Log", exact: true }).click();

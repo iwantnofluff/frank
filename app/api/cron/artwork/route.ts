@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { isCopy, pathsToRemove } from "@/lib/artwork-preview";
 import { logLiveDates } from "@/lib/instagram/live-dates";
+import { logDailyCounts } from "@/lib/instagram/daily-counts";
 import { deliverSlack } from "@/lib/slack/deliver";
 import { ROOT_DOMAIN } from "@/lib/tenant";
 
@@ -27,6 +28,14 @@ export async function GET(request: Request) {
     live = await logLiveDates(admin);
   } catch (e) {
     console.error("Live dates failed", e);
+  }
+  // Each connected Instagram account's followers today (phase237), for a
+  // client's growth. Its own step too.
+  let counts: Awaited<ReturnType<typeof logDailyCounts>> | null = null;
+  try {
+    counts = await logDailyCounts(admin);
+  } catch (e) {
+    console.error("Daily Instagram counts failed", e);
   }
   // Anything a Slack channel is still owed (phase154): a post whose page
   // closed before it sent, or Slack briefly away. Its own step too.
@@ -66,5 +75,5 @@ export async function GET(request: Request) {
     .select("id");
   if (sampleError) console.error("Hiding samples failed", sampleError);
   const samplesHidden = hidden?.length ?? 0;
-  return NextResponse.json({ ok: true, files: paths.length, filesRemoved, notificationsRemoved: notificationsRemoved ?? 0, live, samplesHidden });
+  return NextResponse.json({ ok: true, files: paths.length, filesRemoved, notificationsRemoved: notificationsRemoved ?? 0, live, counts, samplesHidden });
 }

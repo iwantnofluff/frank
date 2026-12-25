@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.169.0",
+    date: "2026-12-25",
+    title: "A Report for each client",
+    changes: [
+      "On a computer, the bar chart icon beside Settings on a project opens the client's Report: what you delivered, what's waiting on them, what's next and how their Instagram grew. Pick a period, and one project or all of them. Only your team can open it.",
+      "Notes for the Call, at its foot, are your team's own, and stay closed until you open them.",
+      "Frank saves each connected Instagram account's followers once a day, so growth shows after two days.",
+    ],
+  },
+  {
     version: "1.168.70",
     date: "2026-12-25",
     title: "Stories preview in a full phone",

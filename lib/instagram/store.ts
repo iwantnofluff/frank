@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { frontDoorFor, tenantFromHost } from "@/lib/tenant";
 import { decryptToken, encryptToken } from "./secrets";
+import { saveDailyCounts } from "./daily-counts";
 import { fetchChildren, fetchMedia, fetchProfile, isTokenGone, refreshToken, type InstagramMedia, type InstagramProfile } from "./api";
 
 // Server-only, with the service role (phase54): the token table has no
@@ -34,6 +35,7 @@ export async function saveConnection(
   admin: SupabaseClient,
   input: { clientId: string; profile: InstagramProfile; token: string; expiresAt: Date; connectedByName: string },
 ): Promise<string> {
+  const { data: before } = await admin.from("instagram_connections").select("id, ig_user_id").eq("client_id", input.clientId).maybeSingle();
   const { data: conn, error } = await admin
     .from("instagram_connections")
     .upsert(
@@ -63,8 +65,24 @@ export async function saveConnection(
     refreshed_at: new Date().toISOString(),
   });
   if (tokenError) throw new Error(tokenError.message);
+  // Another account in the last one's place: the last one's history goes.
+  if (before && before.ig_user_id !== input.profile.user_id) {
+    const { error: clearError } = await admin.from("instagram_daily_counts").delete().eq("connection_id", before.id);
+    if (clearError) throw new Error(clearError.message);
+  }
+  await keepCounts(admin, { id: conn.id as string, clientId: input.clientId }, input.profile);
   clearFeedCache(input.clientId);
   return conn.id as string;
+}
+
+// Today's counts, whenever the profile's been read anyway. Never in the way
+// of what it was read for: the nightly run saves them too.
+async function keepCounts(admin: SupabaseClient, connection: { id: string; clientId: string }, profile: InstagramProfile) {
+  try {
+    await saveDailyCounts(admin, connection, profile);
+  } catch (e) {
+    console.error("Saving an Instagram account's daily counts failed", connection.id, (e as Error).message);
+  }
 }
 
 const DAY = 24 * 3600_000;
@@ -209,6 +227,7 @@ export async function liveFeed(admin: SupabaseClient, clientId: string, after?: 
           updated_at: new Date().toISOString(),
         })
         .eq("id", conn.id);
+      await keepCounts(admin, { id: conn.id as string, clientId }, fresh);
     }
     const feed: LiveFeed = { profile, posts: page.media.map(toPost), next: page.next };
     feedCache.set(cacheKey, { at: Date.now(), feed });

@@ -350,6 +350,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
       },
       { kind: "p", text: "In a post's Feed, Frank's planned posts sit among the real ones. Once Frank finds a post on the client's Instagram, the real post takes its tile. Until then a post at Live with its date still ahead says Scheduled, and one that's due but not found says Not found on Instagram." },
+      { kind: "p", text: "Once an account is connected, Frank saves its follower and post counts once a day, so there's a record of how it grows. A client's [Report](help:client-report) shows it. Instagram only gives today's figure, so days before it was connected, or while it needs reconnecting, can't be filled in. Disconnecting the account deletes its daily counts." },
       {
         kind: "note",
         text: "If a connection stops working, it's marked Needs reconnecting. Choose Reconnect to sign in again. Owners and Admins connect accounts, and see every client's in [Workspace Settings → Connections → Instagram](/settings/connections/instagram).",
@@ -529,6 +530,28 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
       },
       { kind: "note", text: "It counts the posts planned in the month, from the same figures as [Analytics](/settings/analytics)." },
+    ],
+  },
+  {
+    id: "client-report",
+    title: "A Client's Report",
+    category: "clients",
+    audience: "team",
+    summary: "What you delivered, what's waiting on the client, what's next and how their Instagram grew, for a call.",
+    blocks: [
+      { kind: "p", text: "On a computer, open one of the client's projects and choose Report (the bar chart icon, beside Settings) at the top. Only your team can open it, never the client. It shows nothing about your team's own pace or rework, so you can share your screen." },
+      { kind: "p", text: "It opens on the last 30 days of that project. Period picks another stretch or a single month; Project picks another of the client's projects, or all of them." },
+      {
+        kind: "list",
+        items: [
+          "What We Delivered: a Content Planner's approved posts, on the day they went live (or their planned day, until Frank knows), and other projects' work on the day it was approved. For a single month across all projects, the card at the top counts planner posts against the posts a month in the client's contract.",
+          "Waiting on the Client: what's in Client Review now, and anything past its planned date. Work they've asked for changes on is back with you, so it isn't here.",
+          "What's Next: work planned for the next 30 days.",
+          "Instagram Growth: followers over the period, for Social Media planners. Frank saves the count once a day from when [their account is connected](help:connect-instagram), so growth shows after two days. Move along the line for a day's figure, or open Every day's figure.",
+        ],
+      },
+      { kind: "p", text: "Notes for the Call, at the foot, are your team's own, one set for each client. They save as you leave the box, and stay closed until you choose Show Notes, so they're off screen when you share it." },
+      { kind: "note", text: "Reach, views and engagement aren't in it: Instagram needs to give Frank another permission first." },
     ],
   },
   {
@@ -757,7 +780,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     blocks: [
       {
         kind: "p",
-        text: "At the top of [a project's page](project:), three icons, together in one group, open its Discussion, its Activity Log and its Settings. Only your team sees them, never the client.",
+        text: "At the top of [a project's page](project:), four icons, together in one group, open its Discussion, its Activity Log, its client's [Report](help:client-report) and its Settings. Only your team sees them, never the client.",
       },
       { kind: "p", text: "Settings (the cog on [the project's page](project:)) lists everyone on the project under People: Owners and Admins first (they're on every project), then the Users and Clients given it." },
       { kind: "p", text: "Owners and Admins have Add or Invite People under the list: add a teammate who isn't on the project's client yet, which gives them the whole client as Team does, or invite someone new by email as a User or one of the client's own people." },
@@ -1005,7 +1028,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         kind: "note",
         text: "Time in each stage and each comment's mood are recorded from 8 October 2026, so older posts show only how long they took in all.",
       },
-      { kind: "p", text: "For one project's month at a glance, see [Project Health](help:project-health)." },
+      { kind: "p", text: "For one project's month at a glance, see [Project Health](help:project-health). For what to tell a client on a call, see [their Report](help:client-report)." },
     ],
   },
   {

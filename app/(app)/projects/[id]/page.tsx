@@ -350,6 +350,16 @@ export default function ProjectPage({
                   <path d="m222.14 788.93v-53.98h755.71v53.98h-755.71zm0-377.86h701.73v53.977h-701.73zm0-161.94h539.8v53.98h-539.8zm593.78 377.86h-593.78v-53.98h593.78v53.98zm-107.96 323.88h-485.82v-53.977h485.82v53.977z" />
                 </svg>
               </button>
+              {/* The client's Report, beside Settings (decided directly,
+                  25 Dec 2026), with the prototype's Analytics icon. */}
+              <Link className="pjlink line" href={`/projects/${id}/report`} aria-label="Report" title="Report">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 20h16" />
+                  <rect x="5.5" y="12" width="3.5" height="5" rx="1" />
+                  <rect x="10.25" y="8" width="3.5" height="9" rx="1" />
+                  <rect x="15" y="4" width="3.5" height="13" rx="1" />
+                </svg>
+              </Link>
               <button
                 type="button"
                 className="pjlink line"

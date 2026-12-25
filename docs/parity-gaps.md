@@ -8077,6 +8077,28 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A client's Report (1.169.0)
+
+Asked directly: one page to talk a client through on a call. Decided directly: opened from an icon beside Settings on a project's page (the prototype's Analytics icon), the team's only to begin with, and the page before any PDF. It's called Report because Workspace Settings has an Analytics page already, about the team's own work. One page for every type of project, not a template each: What We Delivered, Waiting on the Client and What's Next for all, and Instagram Growth where there's a Social Media planner (or a planner with no type). It opens on the project it came from; Project has the others and All projects.
+
+- **Delivered:** a planner's approved post on the day it went live, or its planned day until that's known; other work on the day it was approved. A single month across all projects is set against the client's contract, as posts actually out so far, so mid-month it can read lower than Analytics, which counts approved posts still to come.
+- **Safe to share on screen:** nothing of the team's pace or rework, and stages said as the client would hear them (In progress, With the client, Approved).
+- **Notes for the Call:** one running set a client (`client_report_notes`, phase238), closed each time the page opens. Two people writing at once: the last to leave the box stands.
+
+**Not built:** a branded PDF and one-click copy (left for later, decided directly); results typed in for Paid Campaign, Amazon, Web, Email and Print work; ad results, which need a separate Meta connection; reach, views and engagement, which need another permission; and an icon on a phone, whose project page has none of these icons (the page itself fits a phone).
+
+**Verified**: the calculations are unit-tested (`lib/client-report.test.ts`). `client-report` (new): the icon opens it; delivered, waiting, next and followers by project, for all projects and by month against a contract; no Instagram on website work; the chart by the arrow keys; the notes closed, saved and reopened; a client seeing no icon, no page and no notes, and refused writing them; and no sideways scroll on a phone. Looked at at 1440, 1000 and 390px with 22 posts and 29 days of counts. phase238 rehearsed with a rollback, then applied to staging and live.
+
+## Each Instagram account's followers saved daily (1.169.0)
+
+Asked directly, as the first step towards a client's analytics page. Instagram only gives today's follower count, and Frank kept just the latest, so growth can only be shown from days saved as they pass. The nightly run now saves each working account's followers, following and post counts, one row a day (`instagram_daily_counts`, phase237). Connecting an account and opening its live feed save the day's too; the later reading stands. A day that couldn't be read is left out, never guessed. The team who can see the client can read it; its own people can't, and only the server writes it.
+
+The history goes when the account is disconnected, as the privacy policy says of everything kept from it. So disconnecting and connecting again starts afresh; Reconnect carries on. The privacy policy, the deletion page and Help's Connect Instagram say so.
+
+The client's Report shows them (next entry up). Reach, views and engagement need another Meta permission (`instagram_business_manage_insights`), which waits for the current App Review.
+
+**Verified**: phase237 rehearsed with a rollback, then applied to staging and live. Not tried on a real account yet: staging has none connected, so the first is on live. `instagram-daily-counts` (new), with Instagram stood in for: one row a day, a second run updating it, a failed read changing nothing, an ended sign-in marked for reconnecting, the team reading, the client and a signed-in write refused, Reconnect carrying on, another account starting afresh, and Disconnect clearing it. `instagram-connections`, `live-dates`, `artwork-removal` and `review-link-help` pass, as do the unit tests.
+
 ## A Story's preview on hover is a full phone (1.168.70)
 
 Reported directly: hovering a Story showed a shorter phone than other posts, which looked odd. Its phone was cut to the 9:16 artwork, 551px tall against 660px. (That was an earlier instruction, so the artwork reached the frame's foot; the reply bar now fills that space.) It's now drawn by the same component as the post's own page: the status bar's space, the client's account over the artwork, the artwork whole, then Instagram's Send message bar, or an ad's button. The same in the table, the calendar, the Board and Notifications. On a Stories ad the word Ad was grey over the artwork and hard to read; it's white now, on the post's page too. No Help change: Help doesn't describe the preview's shape.
