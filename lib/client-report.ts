@@ -1,4 +1,5 @@
 import { STAGE } from "./stage-labels.ts";
+import { BASE_DAYS, cleanFigures, figuresOf, type DatedPost, type Figures } from "./post-results.ts";
 
 // A client's Report (decided directly, 25 Dec 2026): what was delivered in
 // a period, what's waiting on the client, what's next, and how their
@@ -25,6 +26,39 @@ export interface RPost {
   dueOn: string | null;
   liveAt: string | null;
   permalink: string | null;
+  // How it did (phase239): Instagram's, when they were read, and typed in.
+  read: Figures;
+  readAt: string | null;
+  typed: Figures;
+  analysis: string;
+}
+
+// A post as the Report reads it, on the page and on the server alike.
+export const REPORT_POST_SELECT =
+  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at), post_results(typed, analysis)";
+
+export function toReportPost(c: Record<string, unknown>): RPost {
+  // One of each a post, so the database gives them on their own, not in a
+  // list.
+  const live = c.post_live_dates as { live_at: string; permalink: string | null; figures: unknown; figures_at: string | null } | null;
+  const results = c.post_results as { typed: unknown; analysis: string } | null;
+  return {
+    id: c.id as string,
+    name: c.name as string,
+    projectId: c.project_id as string,
+    format: (c.formats as string[] | null)?.[0] ?? (c.format as string | null),
+    stage: c.stage as number,
+    exception: c.exception as string | null,
+    approvedAt: c.approved_at as string | null,
+    scheduledAt: c.scheduled_at as string | null,
+    dueOn: c.due_on as string | null,
+    liveAt: live?.live_at ?? null,
+    permalink: live?.permalink ?? null,
+    read: cleanFigures(live?.figures),
+    readAt: live?.figures_at ?? null,
+    typed: cleanFigures(results?.typed),
+    analysis: results?.analysis ?? "",
+  };
 }
 export interface DailyCount {
   on: string; // YYYY-MM-DD
@@ -178,6 +212,104 @@ export function growthIn(counts: DailyCount[], period: Period): Growth | null {
   const from = readings[0];
   const to = readings[readings.length - 1];
   return { readings, from, to, change: to.followers - from.followers };
+}
+
+// What the Report shows, said as plain facts for Frank to draw insights
+// from: every sum is done here, none by the model.
+export function reportFacts(input: {
+  report: Report;
+  period: Period;
+  growth: Growth | null;
+  contract: number | null;
+  now: Date;
+  // A day in the reader's own time, for a server in another.
+  day?: (d: Date) => string;
+}): string[] {
+  const { report: r, period, growth, contract, now } = input;
+  const day = input.day ?? ((d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+  const names = (items: Item[]) => items.slice(0, 5).map((i) => i.post.name).join(", ") + (items.length > 5 ? " and others" : "");
+  const facts = [`Delivered: ${r.delivered.length}, against ${r.deliveredBefore} in the period before.`];
+  if (contract !== null && period.month) {
+    facts.push(`Contract: ${contract} posts a month; ${r.deliveredPosts} have gone out${now < period.until ? ", with the month not over" : ""}.`);
+  }
+  const projects = new Map<string, number>();
+  for (const d of r.delivered) projects.set(d.project.name, (projects.get(d.project.name) ?? 0) + 1);
+  if (projects.size > 1) facts.push(`By project: ${[...projects].map(([name, n]) => `${name} ${n}`).join(", ")}.`);
+  const late = r.waiting.filter((w) => w.at && w.at < now);
+  facts.push(r.waiting.length ? `Waiting on the client now: ${r.waiting.length} (${names(r.waiting)}).` : "Nothing is waiting on the client now.");
+  if (late.length) facts.push(`Past the planned date while waiting: ${late.map((w) => `${w.post.name}, planned for ${day(w.at!)}`).slice(0, 5).join("; ")}.`);
+  facts.push(`Planned for the next ${NEXT_DAYS} days: ${r.next.length}${r.next.length ? ` (${names(r.next)})` : ""}.`);
+  if (growth) facts.push(`Instagram followers: ${growth.from.followers} on ${growth.from.on}, ${growth.to.followers} on ${growth.to.on}, a change of ${growth.change}.`);
+  return facts;
+}
+
+// The planner posts that have gone out, whichever project is picked, for the
+// averages.
+export function outPosts(projects: RProject[], posts: RPost[], now: Date): DatedPost[] {
+  const planners = new Set(projects.filter((p) => p.delivery === "scheduled").map((p) => p.id));
+  return posts.flatMap((p) => {
+    const at = planners.has(p.projectId) ? deliveredAt(p, "scheduled", now) : null;
+    return at ? [{ id: p.id, at, format: p.format, figures: figuresOf(p) }] : [];
+  });
+}
+
+// What generating it asks of Frank: Insights always, and what to do next
+// once two of the period's posts have figures to go by. None with nothing
+// to write about.
+export function requestsFor(r: Report): 0 | 1 | 2 {
+  if (!r.delivered.length && !r.waiting.length) return 0;
+  return r.delivered.filter((d) => d.project.delivery === "scheduled" && Object.keys(figuresOf(d.post)).length).length >= 2 ? 2 : 1;
+}
+
+export const isPeriodId = (id: unknown): id is string => typeof id === "string" && /^(30|90|365|m:\d{4}-(0[1-9]|1[0-2]))$/.test(id);
+
+// A generated Report's figures as they were (phase241): the same rows the
+// page draws from, so a kept one is drawn by the same code.
+export interface Snapshot {
+  now: string;
+  since: string;
+  until: string;
+  prevSince: string;
+  projects: RProject[];
+  posts: RPost[];
+  followers: DailyCount[];
+  username: string | null;
+  contract: number | null;
+  captions: Record<string, string>;
+}
+
+// Only the posts a Report over this period draws: what it lists, what it
+// compares with, and what its averages are worked out from. A Report on one
+// project keeps the others' figures for the averages, but not what they
+// are: not everyone who can open it can see those projects.
+export function workFor(projects: RProject[], posts: RPost[], scope: string, period: Period, now: Date): Pick<Snapshot, "projects" | "posts"> {
+  const own = scope ? projects.filter((p) => p.id === scope) : projects;
+  const r = buildReport(own, posts, period, now);
+  const keep = new Set([...r.delivered, ...r.waiting, ...r.next].map((i) => i.post.id));
+  const base = period.since.getTime() - BASE_DAYS * DAY_MS;
+  for (const o of outPosts(projects, posts, now)) if (o.at.getTime() >= base && o.at < period.until) keep.add(o.id);
+  const delivery = new Map(own.map((p) => [p.id, p.delivery]));
+  const kept = posts.filter((p) => {
+    if (keep.has(p.id)) return true;
+    const d = delivery.get(p.projectId);
+    const at = d && deliveredAt(p, d, now);
+    return !!at && at >= period.prevSince && at < period.since;
+  });
+  return {
+    projects: projects.map((p) => (delivery.has(p.id) ? p : { ...p, name: "" })),
+    posts: kept.map((p) => (delivery.has(p.projectId) ? p : { ...p, name: "", analysis: "", permalink: null })),
+  };
+}
+
+// A kept Report once its Instagram data has to go (Meta's removal and
+// deletion requests): what the agency planned and typed in stays.
+export function withoutInstagram(s: Snapshot): Snapshot {
+  return {
+    ...s,
+    username: null,
+    followers: [],
+    posts: s.posts.map((p) => (p.readAt || p.permalink ? { ...p, read: {}, readAt: null, liveAt: null, permalink: null, analysis: "" } : p)),
+  };
 }
 
 // Round numbers for a chart's axis, from at or under the lowest to at or

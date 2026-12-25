@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.170.0",
+    date: "2026-12-25",
+    title: "Generate a client's Report, and keep every one",
+    changes: [
+      "Generate Report has Frank list the insights to raise on a call and what to do next, for the period and project you pick. It says how many AI requests it will use first, and the page itself uses none.",
+      "Saved Reports keeps every one you generate, with its figures as they were that day. Generating again adds another.",
+      "Post by Post shows how each planner post did against the client's own average. Likes and comments come from Instagram once a day, the rest you can type in, and Frank can draft an analysis of each post.",
+      "Insights take the place of Notes for the Call.",
+    ],
+  },
+  {
     version: "1.169.0",
     date: "2026-12-25",
     title: "A Report for each client",

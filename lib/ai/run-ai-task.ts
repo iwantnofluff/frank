@@ -47,7 +47,11 @@ export type AiTask =
   // Ask Frank (phase147): logged, never counted towards the limit.
   | "ask_frank"
   // Ask Frank about the workspace's data (phase203): counted.
-  | "ask_frank_data";
+  | "ask_frank_data"
+  // A client's Report (phase239): one post's analysis, and what next.
+  | "post_analysis"
+  | "report_recommendations"
+  | "report_insights";
 
 // Requests logged but left out of the monthly limit (decided directly:
 // Ask Frank is help, free to the workspace).

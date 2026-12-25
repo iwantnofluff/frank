@@ -28,12 +28,12 @@ begin
     'copy_versions', 'creative_version_slides', 'creative_versions', 'thumbnail_versions',
     'designer_notes', 'proofreads', 'production_versions', 'designer_note_versions',
     'reference_images', 'design_directions', 'copy_chat_messages', 'copy_chats',
-    'creative_stage_events', 'post_live_dates', 'brand_checks', 'slack_outbox', 'creatives', 'stage_statuses', 'custom_columns', 'project_slack', 'project_slack_list', 'month_reviews',
+    'creative_stage_events', 'post_results', 'post_live_dates', 'brand_checks', 'slack_outbox', 'creatives', 'stage_statuses', 'custom_columns', 'project_slack', 'project_slack_list', 'month_reviews',
     'starred_projects', 'pinned_views', 'project_access', 'projects', 'format_directions', 'proofread_rules', 'framework_levers',
     'agency_knowledge_entries', 'knowledge_entries', 'client_monthly_strategies',
     'client_strategy_overviews', 'concepts', 'concept_requests', 'invites', 'staff_client_access', 'plan_requests',
     'agency_billing', 'memberships', 'calendar_views', 'client_contacts', 'project_folders',
-    'instagram_connect_links', 'instagram_connections', 'client_preferences', 'clients',
+    'instagram_connect_links', 'instagram_daily_counts', 'instagram_connections', 'client_reports', 'client_preferences', 'clients',
     'slack_connections', 'agency_settings'
   ] loop
     execute format('delete from %I where agency_id = $1', t) using p_agency_id;

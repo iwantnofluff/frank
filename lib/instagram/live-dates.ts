@@ -147,7 +147,7 @@ async function candidatePosts(admin: SupabaseClient, clientId: string, since: nu
 }
 
 // The account's posts back to `until`, newest first, a few pages at most.
-async function recentMedia(token: string, until: number): Promise<InstagramMedia[]> {
+export async function recentMedia(token: string, until: number): Promise<InstagramMedia[]> {
   const out: InstagramMedia[] = [];
   let after: string | null = null;
   for (let i = 0; i < MAX_PAGES; i++) {

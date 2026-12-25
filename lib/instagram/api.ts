@@ -124,6 +124,9 @@ export interface InstagramMedia {
   thumbnail_url?: string;
   permalink: string;
   timestamp: string;
+  // Left out where the account hides its likes.
+  like_count?: number;
+  comments_count?: number;
 }
 
 // One page of posts, newest first, and the cursor for the next (null at
@@ -134,7 +137,7 @@ export async function fetchMedia(
   after?: string | null,
 ): Promise<{ media: InstagramMedia[]; next: string | null }> {
   const q = new URLSearchParams({
-    fields: "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp",
+    fields: "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count",
     limit: String(limit),
     access_token: token,
   });

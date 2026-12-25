@@ -550,8 +550,31 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Instagram Growth: followers over the period, for Social Media planners. Frank saves the count once a day from when [their account is connected](help:connect-instagram), so growth shows after two days. Move along the line for a day's figure, or open Every day's figure.",
         ],
       },
-      { kind: "p", text: "Notes for the Call, at the foot, are your team's own, one set for each client. They save as you leave the box, and stay closed until you choose Show Notes, so they're off screen when you share it." },
-      { kind: "note", text: "Reach, views and engagement aren't in it: Instagram needs to give Frank another permission first." },
+      { kind: "h", text: "Generate Report" },
+      { kind: "p", text: "The figures are always there and use no AI requests. When you want Frank's words too, pick the Period and Project and choose Generate Report. The line beneath says how many AI requests it will use: one for Insights, and one more for What We Recommend once at least two of the period's posts have figures." },
+      {
+        kind: "list",
+        items: [
+          "Insights: three to five things that stood out, to raise on the call.",
+          "What We Recommend: what to make more of, change or try next.",
+        ],
+      },
+      { kind: "p", text: "Both are written so the client can read them on a shared screen. Edit changes either one." },
+      { kind: "p", text: "Every report you generate is kept. Saved Reports lists them all, with who generated each and when. Opening one shows Frank's words and the figures as they were that day, and uses no AI requests. Generating again adds a new report and never replaces an old one. Anyone on your team who can see the client can open them, and nobody can delete them." },
+      { kind: "h", text: "Post by Post" },
+      { kind: "p", text: "Each Content Planner post that went out in the period has a card: its artwork, caption, date and figures. Order puts the newest first, or the ones with the most likes, comments, saves and shares." },
+      {
+        kind: "list",
+        items: [
+          "Likes and Comments: read from Instagram once a day, for posts Frank found on the client's connected account in the last 120 days.",
+          "Everything else, such as views, reach, saves and shares: choose Edit Figures and copy them from the post's insights in the Instagram app. Frank can't read these yet.",
+          "Average: the client's own average over the 90 days before that post, from posts in the same format when there are at least three, otherwise from all their posts.",
+          "Engagement rate: likes, comments, saves and shares as a share of accounts reached. It shows once all five are filled in.",
+        ],
+      },
+      { kind: "p", text: "Draft with Frank writes a few points on the post from its artwork, caption, figures and [the client's Knowledge](client:/settings/knowledge). Read it, change what you like and choose Save; nothing is kept until you do. Write lets you do it yourself. Each line is a point, and the words before a colon become its heading." },
+      { kind: "p", text: "A saved report holds each post's analysis as it was when you generated it, so draft those first if you want them in it. The artwork shown is always the post's latest." },
+      { kind: "note", text: "Each post's draft uses one of your workspace's [monthly AI requests](/settings/ai/credit-usage), and only when you choose it. Frank looks at a post's artwork only when your Drafting Model is a Claude one, and at a video's thumbnail rather than the video." },
     ],
   },
   {

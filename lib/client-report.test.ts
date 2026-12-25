@@ -1,13 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { axisTicks, buildReport, growthIn, monthOptions, periodOf, showsInstagram, type RPost, type RProject } from "./client-report.ts";
+import {
+  axisTicks, buildReport, growthIn, isPeriodId, monthOptions, outPosts, periodOf, reportFacts, requestsFor, showsInstagram, withoutInstagram, workFor,
+  type Report, type RPost, type RProject,
+} from "./client-report.ts";
+import { baselineFor, type DatedPost } from "./post-results.ts";
 
 const NOW = new Date(2026, 11, 25, 12);
 const at = (day: number, month = 12) => new Date(2026, month - 1, day, 10).toISOString();
 const planner: RProject = { id: "p", name: "Planner", type: "Social Media", delivery: "scheduled", archived: false };
 const web: RProject = { id: "w", name: "Site", type: "Web", delivery: "continuous", archived: false };
 const post = (o: Partial<RPost> & { id: string }): RPost => ({
-  name: o.id, projectId: "p", format: "ig_feed", stage: 5, exception: null, approvedAt: null, scheduledAt: null, dueOn: null, liveAt: null, permalink: null, ...o,
+  name: o.id, projectId: "p", format: "ig_feed", stage: 5, exception: null, approvedAt: null, scheduledAt: null, dueOn: null, liveAt: null, permalink: null, read: {}, readAt: null, typed: {}, analysis: "", ...o,
 });
 const ids = (list: { post: RPost }[]) => list.map((i) => i.post.id);
 
@@ -81,4 +85,62 @@ test("an axis has round numbers that hold every value", () => {
   assert.deepEqual(axisTicks(1003, 1047), [1000, 1020, 1040, 1060]);
   const flat = axisTicks(500, 500);
   assert.ok(flat[0] <= 500 && flat.at(-1)! >= 500 && flat.length >= 3);
+});
+
+test("the facts say what's delivered, held to a contract only for a month, waiting and late", () => {
+  const work = [
+    post({ id: "Out", scheduledAt: at(10) }),
+    post({ id: "Late", stage: 4, scheduledAt: at(20) }),
+    post({ id: "Soon", stage: 2, scheduledAt: at(28) }),
+  ];
+  const month = periodOf("m:2026-12", NOW);
+  const facts = reportFacts({ report: buildReport([planner], work, month, NOW), period: month, growth: null, contract: 15, now: NOW }).join("\n");
+  assert.match(facts, /Delivered: 1, against 0/);
+  assert.match(facts, /15 posts a month; 1 have gone out, with the month not over/);
+  assert.match(facts, /Past the planned date while waiting: Late, planned for 20 Dec/);
+  assert.match(facts, /next 30 days: 1 \(Soon\)/);
+  assert.doesNotMatch(facts, /followers/);
+  const rolling = periodOf("30", NOW);
+  assert.doesNotMatch(reportFacts({ report: buildReport([planner], work, rolling, NOW), period: rolling, growth: null, contract: 15, now: NOW }).join(), /Contract/);
+});
+
+test("a report asks Frank once, twice with two posts' figures, and not at all with nothing to write about", () => {
+  const p = periodOf("30", NOW);
+  const of = (posts: RPost[]) => requestsFor(buildReport([planner, web], posts, p, NOW));
+  assert.equal(of([]), 0);
+  assert.equal(of([post({ id: "a", stage: 4, scheduledAt: at(27) })]), 1);
+  const out = ["a", "b"].map((id) => post({ id, scheduledAt: at(10), typed: { likes: 3 } }));
+  assert.equal(of(out.slice(1)), 1);
+  assert.equal(of(out), 2);
+  assert.ok(isPeriodId("m:2026-12") && isPeriodId("90"));
+  assert.ok(!isPeriodId("m:2026-13") && !isPeriodId("7"));
+});
+
+test("a kept report draws the same as the page did, and names nothing of other projects", () => {
+  const other: RProject = { ...planner, id: "other", name: "Secret Launch" };
+  const p = periodOf("30", NOW);
+  const posts = [
+    post({ id: "out", scheduledAt: at(10), read: { likes: 9 } }),
+    post({ id: "before", scheduledAt: new Date(2026, 10, 10).toISOString(), approvedAt: at(1) }),
+    post({ id: "waiting", stage: 4, scheduledAt: at(27) }),
+    post({ id: "brief", stage: 1 }),
+    post({ id: "long-ago", scheduledAt: new Date(2025, 1, 1).toISOString() }),
+    ...[1, 2, 3].map((d) => post({ id: `o${d}`, projectId: "other", name: "Secret", scheduledAt: at(d), read: { likes: d }, readAt: at(4), analysis: "Secret" })),
+  ];
+  const kept = workFor([planner, other], posts, planner.id, p, NOW);
+  assert.deepEqual(kept.posts.map((x) => x.id), ["out", "before", "waiting", "o1", "o2", "o3"]);
+  assert.ok(!JSON.stringify(kept).includes("Secret"));
+  const strip = (r: Report) => [ids(r.delivered), r.deliveredBefore, ids(r.waiting), ids(r.next)];
+  assert.deepEqual(strip(buildReport([planner], kept.posts, p, NOW)), strip(buildReport([planner], posts, p, NOW)));
+  const likes = (o: DatedPost[]) => baselineFor(o.find((x) => x.id === "out")!, o, "likes")!.average;
+  assert.equal(likes(outPosts(kept.projects, kept.posts, NOW)), 2);
+  // Every project's: names and all.
+  assert.ok(JSON.stringify(workFor([planner, other], posts, "", p, NOW)).includes("Secret Launch"));
+});
+
+test("Instagram's figures leave a kept report, and what the team typed stays", () => {
+  const posts = [post({ id: "a", read: { likes: 5 }, readAt: at(4), typed: { reach: 80 }, analysis: "5 likes" }), post({ id: "b", analysis: "Ours" })];
+  const s = withoutInstagram({ now: at(25), since: at(1), until: at(25), prevSince: at(1), projects: [planner], posts, followers: [{ on: "2026-12-01", followers: 9 }], username: "x", contract: 4, captions: {} });
+  assert.deepEqual([s.username, s.followers, s.posts[0].read, s.posts[0].analysis], [null, [], {}, ""]);
+  assert.deepEqual([s.posts[0].typed.reach, s.posts[1].analysis, s.contract], [80, "Ours", 4]);
 });

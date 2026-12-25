@@ -114,6 +114,7 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["copy_chats", () => admin.from("copy_chats").delete().eq("agency_id", agencyId)],
     // The stage log (phase71) goes with its posts; said here before them.
     ["creative_stage_events", () => admin.from("creative_stage_events").delete().eq("agency_id", agencyId)],
+    ["post_results", () => admin.from("post_results").delete().eq("agency_id", agencyId)],
     ["post_live_dates", () => admin.from("post_live_dates").delete().eq("agency_id", agencyId)],
     // phase126: a post's final asset link (goes with it anyway).
     ["creative_asset_links", () => admin.from("creative_asset_links").delete().eq("agency_id", agencyId)],
@@ -203,7 +204,7 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["instagram_daily_counts", () => admin.from("instagram_daily_counts").delete().eq("agency_id", agencyId)],
     ["instagram_connections", () => admin.from("instagram_connections").delete().eq("agency_id", agencyId)],
     // Before clients (phase70; it would also go with them, but said here).
-    ["client_report_notes", () => admin.from("client_report_notes").delete().eq("agency_id", agencyId)],
+    ["client_reports", () => admin.from("client_report_recommendations").delete().eq("agency_id", agencyId)],
     ["client_preferences", () => admin.from("client_preferences").delete().eq("agency_id", agencyId)],
     ["clients", () => admin.from("clients").delete().eq("agency_id", agencyId)],
     // After clients (clients.logo_asset_id references assets) and after

@@ -1,9 +1,11 @@
 "use client";
 
-import { use } from "react";
+import { use, useSyncExternalStore } from "react";
 import { useProject } from "@/hooks/use-project";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import { ClientReport } from "@/components/report/ClientReport";
+
+const never = () => () => {};
 
 // A client's Report, opened beside Settings on any of its projects (decided
 // directly, 25 Dec 2026). The team's only, to begin with (decided directly).
@@ -11,7 +13,10 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const { data: project, isPending } = useProject(id);
   const { isStaff, isPending: staffPending } = useIsStaff();
-  if (staffPending || isPending) return <div className="pad" />;
+  // The server's page is blank. The app's bars can have read these before
+  // this part of the page starts, so it starts blank too, and matches.
+  const started = useSyncExternalStore(never, () => true, () => false);
+  if (!started || staffPending || isPending) return <div className="pad" />;
   if (!isStaff || !project?.client_id) {
     return (
       <div className="pad">

@@ -3,7 +3,7 @@ import { test, expect, APP_URL, PHONE_VIEWPORT, type Frank } from "./fixtures";
 
 // A client's Report (decided directly, 25 Dec 2026), opened beside Settings
 // on its project: what was delivered, what's waiting on them, what's next,
-// their Instagram's growth, and the team's notes. The team's only.
+// and their Instagram's growth. The team's only.
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -103,24 +103,8 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   await expect(tile(page, "Delivered").locator(".an-hint")).toHaveText(/^\d of 15 posts in the contract$/);
 });
 
-test("the notes are closed at first, save, and are the team's only; so is the Report", async ({ page, browser, frank }) => {
-  test.setTimeout(90_000);
-  await frank.loginAsStaff(page);
-  await page.goto(`${APP_URL}/projects/${frank.projectId}/report`);
-  await expect(page.getByText("Nothing delivered in this period.")).toBeVisible();
-  await expect(page.getByLabel("Notes for the call")).toHaveCount(0);
-  await page.getByRole("button", { name: "Show Notes" }).click();
-  await page.getByLabel("Notes for the call").fill("Ask about the spring launch.");
-  await page.getByLabel("Notes for the call").blur();
-  await expect(page.locator(".rp-notes .saved-tick")).toContainText("Saved");
-  const { data: row } = await admin.from("client_report_notes").select("body, agency_id, updated_by").eq("client_id", frank.clientId).single();
-  expect(row!.body).toBe("Ask about the spring launch.");
-  expect(row!.agency_id).toBe(frank.agencyId);
-  expect(row!.updated_by).not.toBeNull();
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Show Notes" })).toBeVisible();
-  await expect(page.getByText("Ask about the spring launch.")).toHaveCount(0);
-
+test("the Report is the team's only", async ({ browser, frank }) => {
+  test.setTimeout(60_000);
   const ctx = await browser.newContext();
   try {
     const client = await ctx.newPage();
@@ -133,11 +117,6 @@ test("the notes are closed at first, save, and are the team's only; so is the Re
   } finally {
     await ctx.close();
   }
-  // And the rows themselves, through the client's own session.
-  const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-  await c.auth.signInWithPassword({ email: frank.clientEmail, password: frank.clientPassword });
-  expect((await c.from("client_report_notes").select("body").eq("client_id", frank.clientId)).data).toEqual([]);
-  expect((await c.from("client_report_notes").upsert({ client_id: frank.clientId, body: "x" })).error).not.toBeNull();
 });
 
 test("the Report fits a phone", async ({ page, frank }) => {

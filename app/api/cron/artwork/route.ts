@@ -3,6 +3,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { isCopy, pathsToRemove } from "@/lib/artwork-preview";
 import { logLiveDates } from "@/lib/instagram/live-dates";
 import { logDailyCounts } from "@/lib/instagram/daily-counts";
+import { logPostFigures } from "@/lib/instagram/post-figures";
 import { deliverSlack } from "@/lib/slack/deliver";
 import { ROOT_DOMAIN } from "@/lib/tenant";
 
@@ -36,6 +37,13 @@ export async function GET(request: Request) {
     counts = await logDailyCounts(admin);
   } catch (e) {
     console.error("Daily Instagram counts failed", e);
+  }
+  // And how its posts are doing (phase239), after their live dates.
+  let figures: Awaited<ReturnType<typeof logPostFigures>> | null = null;
+  try {
+    figures = await logPostFigures(admin);
+  } catch (e) {
+    console.error("Post figures failed", e);
   }
   // Anything a Slack channel is still owed (phase154): a post whose page
   // closed before it sent, or Slack briefly away. Its own step too.
@@ -75,5 +83,5 @@ export async function GET(request: Request) {
     .select("id");
   if (sampleError) console.error("Hiding samples failed", sampleError);
   const samplesHidden = hidden?.length ?? 0;
-  return NextResponse.json({ ok: true, files: paths.length, filesRemoved, notificationsRemoved: notificationsRemoved ?? 0, live, counts, samplesHidden });
+  return NextResponse.json({ ok: true, files: paths.length, filesRemoved, notificationsRemoved: notificationsRemoved ?? 0, live, counts, figures, samplesHidden });
 }

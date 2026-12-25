@@ -70,8 +70,9 @@ export default function PrivacyPage() {
             <b>What we keep:</b> the account&rsquo;s Instagram IDs, username, name, profile picture address, follower
             and post counts (one reading a day, to show how the account grows), and who connected it and when. The access token Instagram issues is encrypted (AES-256-GCM)
             before it is stored, and only our servers can read it. When a post the agency planned in Frank is found
-            published on the account, we also keep that Instagram post&rsquo;s ID, its link and when it was published,
-            with the planned post, to show when it went live.
+            published on the account, we also keep that Instagram post&rsquo;s ID, its link, when it was published and how
+            many likes and comments it has, with the planned post, to show when it went live and how it did. A report the
+            agency saves in Frank keeps these figures, and the follower counts, as they were that day.
           </li>
           <li>
             <b>What we don&rsquo;t keep:</b> the posts themselves: their captions, images and videos. They are read
@@ -85,7 +86,7 @@ export default function PrivacyPage() {
             <b>Removing it:</b> an agency Owner or Admin can disconnect the account in Frank at any time, which deletes
             the account&rsquo;s data, its daily counts and its token. You can also remove Frank in Instagram&rsquo;s settings (Apps and
             websites); Instagram then tells us, and we delete the account&rsquo;s data and token, and the Instagram post
-            IDs, links and times kept with planned posts, straight away. A deletion request made through Meta is confirmed at{" "}
+            IDs, links, times and like and comment counts kept with planned posts and in saved reports, and the analysis written from them, straight away. A deletion request made through Meta is confirmed at{" "}
             <a href="/instagram-data-deletion">beingfrank.app/instagram-data-deletion</a>.
           </li>
         </ul>
@@ -130,8 +131,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             Instagram data: the account&rsquo;s details, daily counts and token until it is disconnected or a deletion request
-            arrives; the Instagram post IDs, links and times kept with planned posts until the planned post is deleted
-            or a deletion request arrives, as above.
+            arrives; the Instagram post IDs, links, times and like and comment counts kept with planned posts until the planned post is deleted
+            or a deletion request arrives, as above; the figures in a saved report until the client is deleted or a
+            deletion request arrives.
           </li>
         </ul>
 
