@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.177.0",
+    date: "2026-12-26",
+    title: "The same Save buttons on every tab",
+    changes: [
+      "A post's Edit window has Cancel, Save, and Save and Close on every tab. Save keeps it open; Save and Close closes it after.",
+      "Both save what you've changed on any tab. A date, team or format changed on the Brief used to be lost if you then closed from Content.",
+      "If something kept as versions isn't saved, such as the copy or artwork, Save and Close names it and takes you to it.",
+      "Cancel now warns about every unsaved change, and artwork you've dropped in stays there when you switch tabs.",
+    ],
+  },
+  {
     version: "1.176.2",
     date: "2026-12-26",
     title: "Only the columns you can fill in",

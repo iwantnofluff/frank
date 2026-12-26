@@ -294,7 +294,7 @@ test("a Paid Campaign planner starts from its own columns", async ({ page, frank
   await principles.getByRole("button", { name: "Evidence" }).click();
   await principles.getByRole("button", { name: "Transfer" }).click();
   await expect(principles.locator('[aria-pressed="true"]')).toHaveText(["Transfer", "Evidence"]);
-  await page.locator(".modal").getByRole("button", { name: "Update", exact: true }).last().click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect
     .poll(async () => Object.values((await admin.from("creatives").select("cx").eq("id", post!.id).single()).data!.cx ?? {}).find(Array.isArray))
     .toEqual(["evidence", "transfer"]);

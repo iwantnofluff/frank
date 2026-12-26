@@ -37,7 +37,7 @@ test("a story post takes a number of stories, an upload and Text on Image for ea
   await expect(count).toHaveValue("1");
   await expect(count.locator("option")).toHaveText(Array.from({ length: 20 }, (_, i) => String(i + 1)));
   await count.selectOption("3");
-  await page.getByRole("button", { name: "Update" }).click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await admin.from("creatives").select("slide_count").eq("id", frank.creativeId).single()).data?.slide_count).toBe(3);
 
   // Content: three upload slots, a Text on Image box per story, no Copy.
@@ -110,7 +110,7 @@ test("a post of one story is created, and a set brought down to one is saved", a
   await page.getByRole("tab", { name: "Brief" }).click();
   await expect(page.getByLabel(/^Stories/)).toHaveValue("3");
   await page.getByLabel(/^Stories/).selectOption("1");
-  await page.getByRole("button", { name: "Update" }).click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await admin.from("creatives").select("slide_count").eq("id", frank.creativeId).single()).data?.slide_count).toBeNull();
   await expect(page.getByText(/violates check constraint/)).toHaveCount(0);
 });

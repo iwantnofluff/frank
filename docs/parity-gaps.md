@@ -3511,7 +3511,7 @@ Direct instruction:
 
 Asked to track UX/UI inconsistencies across the app. Measured in the post window this time: every section heading the same size, 20px and a rule and 16px above it, 4px to its description, 8px to the first field, 7px from a field's label to its box, 18px above every button row. Seen but not changed (each is a decision, or wasn't asked):
 1. Text on Image's field label repeats its heading ("Text on Image" / "Text on Image"); VO's says "Script".
-2. The post window's footer button says "Update" on Brief and "Save and Close" on Content.
+2. ~~The post window's footer button says "Update" on Brief and "Save and Close" on Content.~~ Done in 1.177.0: Cancel, Save, and Save and Close on every tab.
 3. A hovered blue button and a disabled one are now the same greyed blue (as asked); nothing tells them apart but the pointer.
 4. The review link's empty comments read "No comments yet." in smaller text; the post page reads "No comments" / "Be the first to leave one."
 5. Two greys for lines: --line (#E3E6EA) and --line-2 (#D5DAE0); the panel dividers, the post toolbar's rule and its separators are --line-2, while some rules are --line.
@@ -8075,6 +8075,20 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - On the post page, a 1440 × 6000 landing page in the window, scrolled 1200, and a 600 × 2400 email centred.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
+
+## The same footer on every tab of the Edit window (1.177.0)
+
+Asked directly whether Content's Save and Close and the Brief's Update should match; the recommended option was chosen: Cancel, Save, and Save and Close on all four tabs, Create Post (or Asset) until the post is made. Checked in the app first: a Planned Date changed on the Brief was lost without a word both by Content's Save and Close and by Cancel.
+
+- **Both saves take every tab's simple fields**: the brief (name, formats, sizes, slide count, dates, team, Concept, References, Principles), the project's own fields, Live Date, Final Asset and Final Thumbnail. Only what changed is written; the brief still goes through the check for someone else's change, and the format warning.
+- **What's kept as versions keeps its own button** (artwork, thumbnail, copy, VO, Text on Image, Thumbnail Text on Image, Notes for Designer). The footer isn't greyed for them any more, nor does the Brief refuse to save over unsaved notes: a line over the buttons names them, and Save and Close goes to the first.
+- **Cancel** (and Escape, and clicking outside) names every unsaved change. Before, it knew only the versioned parts, the Concept and the References, and not the thumbnail or its words.
+- **Found on the way and fixed**: artwork or a thumbnail dropped in and not saved vanished on changing tab (Content now stays, hidden, while it holds one); the project's typed fields only counted once left, so Escape while typing lost them; a post made in this same window showed nothing when someone else had changed it, and didn't save; and after a save, that check could list the Planned Date as changed when only its written form differed.
+- **Also fixed**: Show Theirs on a Production field, pressed before the other person's version had arrived, emptied the box; it now waits for it.
+- **Slide count with artwork waiting**: a PDF sets the count to its pages, which is saved with the artwork rather than by Save, so there's no warning about removing the versions it's about to add to.
+- **Not done**: after Use Mine or a confirmed format change the window stays open, even if Save and Close began it.
+
+**Verified**: `window-footer` (new): the three buttons on each tab; fields from Content and the Brief saved from Checks; the Brief's date saved by Content's Save and Close; an empty name and a bad link each shown on their own tab; Cancel naming two changes and asking nothing on an untouched post; artwork surviving a change of tab and named by Save and Close; the buttons on one line at 1440px and 900px, the narrowest the window opens at. The specs using the old buttons were changed to the new ones. Looked at on all four tabs, with the line showing and with Cancel's question.
 
 ## Only columns with a field, and one way to write optional (1.176.2)
 

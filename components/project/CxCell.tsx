@@ -39,7 +39,9 @@ export function CxCell({
     );
   }
 
-  // Large Text: a box that grows, saved when left (phase96).
+  // Typed fields say so as they're typed, not on leaving them, so the
+  // window knows of a change however it's closed (26 Dec 2026).
+  // Large Text: a box that grows (phase96).
   if (column.type === "long_text") {
     return (
       <div onClick={stop}>
@@ -48,8 +50,10 @@ export function CxCell({
           rows={3}
           value={draft}
           disabled={readOnly}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={() => onSave(draft || null)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            onSave(e.target.value || null);
+          }}
         />
       </div>
     );
@@ -84,8 +88,10 @@ export function CxCell({
           type="number"
           value={draft}
           disabled={readOnly}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={() => onSave(draft === "" ? null : Number(draft))}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            onSave(e.target.value === "" ? null : Number(e.target.value));
+          }}
         />
       </div>
     );
@@ -171,8 +177,10 @@ export function CxCell({
         type="text"
         value={draft}
         disabled={readOnly}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => onSave(draft || null)}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          onSave(e.target.value || null);
+        }}
       />
     </div>
   );

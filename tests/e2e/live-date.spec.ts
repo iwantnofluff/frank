@@ -51,7 +51,7 @@ test("a Paid Campaign's Live Date is entered in the post's window and shows in i
   await expect(field).toBeFocused({ timeout: 10_000 });
   await field.click();
   await page.locator(".cal-day:not(.out)", { hasText: /^10$/ }).first().click();
-  await page.locator(".modal").getByRole("button", { name: "Update", exact: true }).last().click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect
     .poll(async () => (await admin.from("post_live_dates").select("source, live_at").eq("creative_id", post!.id).maybeSingle()).data)
     .toMatchObject({ source: "entered" });

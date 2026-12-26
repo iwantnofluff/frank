@@ -36,12 +36,12 @@ test("two people saving one post: the second is asked, and nothing is lost", asy
     await b.waitForURL("**/dashboard");
     await openBrief(b);
     await b.locator("#nbConcept").fill("Raj's new concept");
-    await b.getByRole("button", { name: "Update" }).click();
+    await b.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
     await expect(b.getByText("Updated").first()).toBeVisible({ timeout: 15_000 }).catch(() => {});
     await b.waitForTimeout(1500);
     // The first person, still on the old version, saves a different change.
     await page.locator("#nbName").fill("Renamed by staff");
-    await page.getByRole("button", { name: "Update" }).click();
+    await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
     const clash = page.getByRole("dialog", { name: "Changed While You Were Editing" });
     await expect(clash).toBeVisible({ timeout: 15_000 });
     await expect(clash).toContainText("Raj Second saved this post");
@@ -51,7 +51,7 @@ test("two people saving one post: the second is asked, and nothing is lost", asy
     await clash.getByRole("button", { name: "Keep Theirs" }).click();
     await expect(page.locator("#nbConcept")).toHaveValue("Raj's new concept");
     await expect(page.locator("#nbName")).toHaveValue("Renamed by staff");
-    await page.getByRole("button", { name: "Update" }).click();
+    await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
     await page.waitForTimeout(2500);
     const { data: end } = await admin.from("creatives").select("name, concept").eq("id", frank.creativeId).single();
     expect(end).toEqual({ name: "Renamed by staff", concept: "Raj's new concept" });
@@ -122,7 +122,7 @@ test("the team sees who's on a project and post, and who's editing", async ({ pa
     await expect(page.getByText("Raj Second is editing", { exact: true })).toHaveCount(0);
     await b.getByRole("tab", { name: "Brief" }).click();
     await b.locator("#nbName").fill("Renamed live by Raj");
-    await b.getByRole("button", { name: "Update" }).click();
+    await b.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Renamed live by Raj").first()).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(".presence-p.editing")).toHaveAttribute("title", "Raj is editing", { timeout: 20_000 });
     await page.getByRole("button", { name: "Edit", exact: true }).click();

@@ -49,7 +49,7 @@ test("a Web project has Links, live or staging, that open from the table", async
   await expect(field.getByRole("link", { name: "Open Link 1" })).toHaveAttribute("href", "https://staging.example.com/home");
   await field.getByRole("button", { name: "Remove Link 3" }).click();
   await expect(box(3)).toHaveCount(0);
-  await page.locator(".modal").getByRole("button", { name: "Update", exact: true }).click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect
     .poll(async () => (await admin.from("creatives").select("cx").eq("id", post!.id).single()).data!.cx?.[col!.key])
     .toEqual(["staging.example.com/home", "https://example.com/home"]);

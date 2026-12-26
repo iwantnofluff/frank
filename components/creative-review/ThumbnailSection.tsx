@@ -17,6 +17,7 @@ export function ThumbnailSection({
   aspectRatio,
   videoKey,
   videoRatio,
+  onPendingChange,
 }: {
   creativeId: string;
   agencyId: string;
@@ -25,6 +26,8 @@ export function ThumbnailSection({
   // paused frame as the thumbnail. null: no video yet.
   videoKey?: string | null;
   videoRatio?: number;
+  // Whether there's one here not saved yet, for the window's footer.
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const [pickingFrame, setPickingFrame] = useState(false);
   const { data: videoUrl } = useArtworkUrl(pickingFrame ? (videoKey ?? undefined) : undefined);
@@ -40,6 +43,8 @@ export function ThumbnailSection({
     },
     [picked],
   );
+  const pending = !!picked;
+  useEffect(() => onPendingChange?.(pending), [pending, onPendingChange]);
   const [problem, setProblem] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);

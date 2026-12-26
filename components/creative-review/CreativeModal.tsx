@@ -195,7 +195,7 @@ const LONG_COPY_FIELDS = new Set(["caption", "description", "body", "notes", "bu
 // Saving used to insert a new copy_versions row unconditionally, even when
 // nothing about the fields had actually changed (e.g. opening the modal and
 // pressing Save without touching Copy at all). Compared against the merge
-// handleSaveUpload actually sends (existing fields + draft fields), not
+// saveCopyIfChanged actually sends (existing fields + draft fields), not
 // draftFields alone — a field this format doesn't use, or one carried over
 // unedited from the latest version, must not register as a "change".
 function fieldsEqual(a: Record<string, string>, b: Record<string, string>): boolean {
@@ -1261,6 +1261,43 @@ function isoToTimeInput(iso: string | null): string {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+// The brief's fields as they'd be saved, each as text, to tell what's been
+// changed and not saved yet (26 Dec 2026).
+type BriefSnap = Record<"name" | "formats" | "team" | "slides" | "sizes" | "planned" | "due" | "publish", string>;
+function briefSnap(f: {
+  name: string;
+  formats: string[];
+  teamUserIds: string[];
+  slideCount: number | null;
+  sizes: FormatSizes;
+  date: string;
+  time: string;
+  dueOn: string;
+  publishOn: string;
+}): BriefSnap {
+  const frames = frameLimits(f.formats);
+  return {
+    name: f.name.trim(),
+    formats: f.formats.join(","),
+    team: f.teamUserIds.join(","),
+    slides: frames ? String(Math.min(Math.max(f.slideCount ?? frames.min, frames.min), frames.max)) : "",
+    sizes: Object.entries(f.sizes)
+      .filter(([id]) => f.formats.includes(id))
+      .map(([id, size]) => `${id}:${JSON.stringify(size)}`)
+      .sort()
+      .join(","),
+    planned: f.date ? `${f.date}T${f.time || "09:00"}` : "",
+    due: f.dueOn,
+    publish: f.publishOn,
+  };
+}
+// The same moment, however each is written ("Z" or "+00:00").
+const sameMoment = (a: string | null | undefined, b: string | null | undefined) =>
+  (a ? new Date(a).getTime() : null) === (b ? new Date(b).getTime() : null);
+// A project field's value, for comparing: empty, unticked and never set
+// are the same.
+const cxText = (v: unknown) => JSON.stringify(v === undefined || v === "" || v === false ? null : v);
+
 // What someone else changed in the brief, against the post as this window
 // opened it (phase82), in words: "Concept", "Live date: 14 Nov".
 function briefChanges(
@@ -1281,7 +1318,7 @@ function briefChanges(
   if (!same(opened.reference_urls ?? [], theirs.referenceUrls)) out.push("References");
   if ((opened.slide_count ?? null) !== storedSlideCount(theirs.slideCount)) out.push(`Slides: ${theirs.slideCount ?? "none"}`);
   if (!same(opened.sizes ?? {}, theirs.sizes)) out.push("Sizes");
-  if ((opened.scheduled_at ?? null) !== theirs.scheduledAt) out.push(`Planned Date: ${day(theirs.scheduledAt)}`);
+  if (!sameMoment(opened.scheduled_at, theirs.scheduledAt)) out.push(`Planned Date: ${day(theirs.scheduledAt)}`);
   if ((opened.destination ?? null) !== theirs.destination) out.push("Where it goes");
   if ((opened.due_on ?? null) !== theirs.dueOn) out.push(`Due: ${day(theirs.dueOn)}`);
   if ((opened.publish_on ?? null) !== theirs.publishOn) out.push(`Planned Date: ${day(theirs.publishOn)}`);
@@ -1306,7 +1343,7 @@ export function CreativeModal(props: CreativeModalProps) {
   // Once a fresh brief is created, its id lives here — unlocks the Upload
   // & Copy tab without needing to close and reopen this window (Tab 1
   // then shows what it just created, same fields, no longer blank), and
-  // lets every further "Update" click amend that same row instead of
+  // lets every further Save click amend that same row instead of
   // creating another one (see handleSaveBrief below).
   const [createdCreativeId, setCreatedCreativeId] = useState<string | null>(null);
 
@@ -1414,7 +1451,7 @@ export function CreativeModal(props: CreativeModalProps) {
   // An Other Content post's Planned Date, beside its Due Date (phase140).
   const [publishOn, setPublishOn] = useState(isCreate ? "" : (props.creative.publish_on ?? ""));
   const [concept, setConcept] = useState(isCreate ? "" : (props.creative.concept ?? ""));
-  // The Concept as last saved with Save Concept, Update or Create Post; on
+  // The Concept as last saved with Save Concept, Save or Create Post; on
   // a new post, as locked in by Save Concept (direct instruction: nothing
   // is made until Create Post). Design with Frank waits for it.
   const [savedConcept, setSavedConcept] = useState<string | null>(isCreate ? null : (props.creative.concept ?? "").trim());
@@ -1441,7 +1478,7 @@ export function CreativeModal(props: CreativeModalProps) {
   const [savedVoiceover, setSavedVoiceover] = useState(initialVoiceover.trim());
   // The project's own fields (custom columns): on a new post kept until
   // it's made; on an existing one, its saved values, each saved again on
-  // Update only if changed (phase96, direct instruction).
+  // Save only if changed (phase96, direct instruction).
   type CxValue = string | number | boolean | string[] | null;
   const initialCx: Record<string, CxValue> = isCreate ? {} : ((props.creative.cx as Record<string, CxValue> | null) ?? {});
   const [cx, setCx] = useState<Record<string, CxValue>>(initialCx);
@@ -1458,7 +1495,7 @@ export function CreativeModal(props: CreativeModalProps) {
   const [nameError, setNameError] = useState<string | null>(null);
   const [formatError, setFormatError] = useState<string | null>(null);
   // What was said (VoicePost), into the fields it covers; the rest stay as
-  // they were, and nothing is saved until Create Post or Update.
+  // they were, and nothing is saved until Create Post or Save.
   function applyVoice(f: VoicePostFields) {
     if (f.name) setName(f.name);
     if (f.formats) {
@@ -1477,14 +1514,12 @@ export function CreativeModal(props: CreativeModalProps) {
     }
   }
 
-  // A brief flash beside Cancel after a successful "Update" (never shown
-  // for the first "Create Post" save) — auto-hides rather than tracking
-  // every field's dirty state, since unlike copySaveNote below it names
-  // no specific version a later edit could make stale.
-  const [showUpdatedNote, setShowUpdatedNote] = useState(false);
-  const updatedNoteTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Save reads "Saved" for a moment after a save (never for the first,
+  // "Create Post").
+  const [showSaved, setShowSaved] = useState(false);
+  const savedNoteTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
-    if (updatedNoteTimeout.current) clearTimeout(updatedNoteTimeout.current);
+    if (savedNoteTimeout.current) clearTimeout(savedNoteTimeout.current);
   }, []);
 
   const creativeId = isCreate ? createdCreativeId : props.creative.id;
@@ -1566,6 +1601,7 @@ export function CreativeModal(props: CreativeModalProps) {
       else next.add(section);
       return next;
     });
+  const openFold = (section: string) => setOpenFolds((prev) => new Set(prev).add(section));
   const tableOrder = projectRow?.default_column_order ?? [];
   // A column the project's table shows (in its order, not hidden): its
   // greyed place in the window when the format has no such field (direct
@@ -1597,8 +1633,8 @@ export function CreativeModal(props: CreativeModalProps) {
   const fieldsIn = (section: FieldSection) => inTableOrder.filter((c) => placedIn(c) === section);
   const ownFields = fieldsIn("details");
   const otherFields = fieldsIn("other");
-  // The project's own fields, each its own write as from the table: from
-  // the Brief's Update, and Production's and Content's Save and Close.
+  // The project's own fields, each its own write as from the table, with
+  // the footer's Save on any tab.
   // Its Live Date (phase208): the post's one live date, entered by the
   // team. One Frank found on Instagram shows, not to be changed.
   const { data: liveRow } = usePostLiveDate(creativeId);
@@ -1618,7 +1654,7 @@ export function CreativeModal(props: CreativeModalProps) {
     if (!creativeId || !customColumns?.length) return;
     for (const col of customColumns) {
       const value = cx[col.key] ?? null;
-      if (value !== (savedCx[col.key] ?? null)) await updateCx.mutateAsync({ creativeId, key: col.key, value });
+      if (cxText(value) !== cxText(savedCx[col.key])) await updateCx.mutateAsync({ creativeId, key: col.key, value });
     }
     setSavedCx(cx);
   }
@@ -1671,6 +1707,10 @@ export function CreativeModal(props: CreativeModalProps) {
   const [savedBrief, setSavedBrief] = useState<{ formats: string[]; slideCount: number | null } | null>(
     isCreate ? null : { formats: postFormats(props.creative), slideCount: props.creative.slide_count ?? null },
   );
+  // The brief as last saved, against what's in the boxes now: the footer's
+  // Save on any tab saves it, and Cancel names what would be lost.
+  const briefNow = briefSnap({ name, formats, teamUserIds, slideCount, sizes, date, time, dueOn, publishOn });
+  const [savedSnap, setSavedSnap] = useState<BriefSnap | null>(isCreate ? null : briefNow);
   // Set while the "remove uploaded creatives?" warning is open.
   const [formatWarning, setFormatWarning] = useState<string[] | null>(null);
   const clearArtwork = useClearArtwork(creativeId ?? "");
@@ -1678,20 +1718,14 @@ export function CreativeModal(props: CreativeModalProps) {
   async function handleSaveBrief({
     artworkCleared = false,
     overBase,
-  }: { artworkCleared?: boolean; overBase?: string } = {}): Promise<boolean> {
+    holdSlides = false,
+  }: { artworkCleared?: boolean; overBase?: string; holdSlides?: boolean } = {}): Promise<boolean> {
     // Whether the brief was saved (a PDF's new slide count, handleSaveCarousel).
     // A format can wait (phase114, direct instruction): ideas and concepts
     // are made without one, and the table offers Add Format.
     setFormatError(null);
     if (!name.trim()) {
       setNameError("Give the brief a name.");
-      return false;
-    }
-    // Notes for Designer save on their own, as versions (phase117, decided
-    // directly): Update asks for them to be saved first.
-    if (creativeId && pendingNotesChange) {
-      setNotesAsk(true);
-      document.querySelector("#nbNotes")?.scrollIntoView({ block: "center", behavior: "smooth" });
       return false;
     }
     setNameError(null);
@@ -1704,7 +1738,7 @@ export function CreativeModal(props: CreativeModalProps) {
     // Only the very first save creates the row — `isCreate` alone stays
     // true for as long as this modal is open (it's fixed at mount from
     // props.mode), so without the `!creativeId` guard every further click
-    // of what's now the same "Update" button inserted another creatives
+    // of what's now Save inserted another creatives
     // row rather than amending the one just made.
     if (isCreate && !creativeId) {
       const newId = await createCreative.mutateAsync({
@@ -1729,6 +1763,24 @@ export function CreativeModal(props: CreativeModalProps) {
       });
       setCreatedCreativeId(newId);
       setSavedBrief({ formats, slideCount });
+      setSavedSnap(briefNow);
+      setSavedCx(cx);
+      // Known from here on, as one opened from the table is, so someone
+      // else's change to it is caught and shown too.
+      setOpened({
+        name: name.trim(),
+        format: formats[0] ?? null,
+        formats,
+        team_user_ids: teamUserIds,
+        concept: concept.trim() || null,
+        reference_urls: tidyReferences(referenceUrls),
+        slide_count: storedSlideCount(slideCount),
+        sizes: keptSizes,
+        scheduled_at: scheduledAt,
+        destination: delivery === "continuous" ? destination.trim() || null : null,
+        due_on: delivery === "continuous" ? dueOn || null : null,
+        publish_on: delivery === "continuous" ? publishOn || null : null,
+      } as unknown as CreativeRow);
       setSavedConcept(concept.trim());
       setSavedRefs(tidyReferences(referenceUrls));
       setConceptNote(null);
@@ -1761,12 +1813,16 @@ export function CreativeModal(props: CreativeModalProps) {
       return true;
     }
 
+    // Artwork dropped in and not saved can bring its own slide count (a
+    // PDF's pages): that's saved with the artwork, not before it.
+    const slides = holdSlides && savedBrief ? savedBrief.slideCount : slideCount;
+
     // Per direct instruction, a format change the uploaded artwork no longer
     // fits (lib/format-change.ts) warns that it will all be removed, and
     // only goes ahead once that's confirmed (confirmFormatChange below).
     if (!artworkCleared && savedBrief && creativeVersions.some((v) => versionSlides(v).length > 0)) {
       const uploadedSlides = Math.max(0, ...versionSlides(creativeVersions[0]).map((s) => s.position));
-      const reasons = artworkChangeReasons(savedBrief, { formats, slideCount }, uploadedSlides);
+      const reasons = artworkChangeReasons(savedBrief, { formats, slideCount: slides }, uploadedSlides);
       if (reasons.length) {
         setFormatWarning(reasons);
         return false;
@@ -1785,7 +1841,7 @@ export function CreativeModal(props: CreativeModalProps) {
         teamUserIds,
         concept,
         referenceUrls: tidyReferences(referenceUrls),
-        slideCount,
+        slideCount: slides,
         sizes: keptSizes,
         scheduledAt,
         destination: delivery === "continuous" ? destination.trim() || null : null,
@@ -1800,7 +1856,7 @@ export function CreativeModal(props: CreativeModalProps) {
         // Changed, but nothing in the brief (a table column, the stage):
         // nothing of theirs to undo, so saved over it.
         if (opened && briefChanges(opened, e.theirs, teamMembers).length === 0) {
-          return handleSaveBrief({ artworkCleared, overBase: e.theirs.updatedAt });
+          return handleSaveBrief({ artworkCleared, holdSlides, overBase: e.theirs.updatedAt });
         }
         setConflict(e);
       }
@@ -1816,7 +1872,7 @@ export function CreativeModal(props: CreativeModalProps) {
       teamUserIds,
       concept,
       referenceUrls: tidyReferences(referenceUrls),
-      slideCount,
+      slideCount: slides,
       sizes: keptSizes,
       scheduledAt,
       destination: delivery === "continuous" ? destination.trim() : null,
@@ -1824,7 +1880,8 @@ export function CreativeModal(props: CreativeModalProps) {
       publishOn: delivery === "continuous" ? publishOn || null : null,
     });
     setConflict(null);
-    setSavedBrief({ formats, slideCount });
+    setSavedBrief({ formats, slideCount: slides });
+    setSavedSnap(holdSlides && savedSnap ? { ...briefNow, slides: savedSnap.slides } : briefNow);
     // Notes for Designer, its own atomic write (as the table's), only when
     // changed.
     if (creativeId) {
@@ -1836,12 +1893,20 @@ export function CreativeModal(props: CreativeModalProps) {
       }
       setSavedFields(next);
     }
+    await saveRestIfChanged();
+    return true;
+  }
+
+  // What saves apart from the brief, each only if changed: the project's
+  // own fields, the Live Date and the two links. Then the footer's "Saved".
+  async function saveRestIfChanged() {
     await saveCxIfChanged();
     await saveLiveIfChanged();
-    if (updatedNoteTimeout.current) clearTimeout(updatedNoteTimeout.current);
-    setShowUpdatedNote(true);
-    updatedNoteTimeout.current = setTimeout(() => setShowUpdatedNote(false), 3000);
-    return true;
+    await saveAssetIfChanged();
+    if (isVideo) await saveThumbLinkIfChanged();
+    if (savedNoteTimeout.current) clearTimeout(savedNoteTimeout.current);
+    setShowSaved(true);
+    savedNoteTimeout.current = setTimeout(() => setShowSaved(false), 3000);
   }
 
   async function confirmFormatChange() {
@@ -1865,7 +1930,6 @@ export function CreativeModal(props: CreativeModalProps) {
   // Their changes into the boxes, the rest of yours kept, and this window
   // now starts from their version: only what they changed is taken.
   function keepTheirs(c: PostChangedError) {
-    if (isCreate) return;
     const t = c.theirs;
     const o = opened;
     if (!o) return;
@@ -1877,7 +1941,7 @@ export function CreativeModal(props: CreativeModalProps) {
     if (!same(o.reference_urls ?? [], t.referenceUrls)) setReferenceUrls(t.referenceUrls.length ? t.referenceUrls : [""]);
     if ((o.slide_count ?? null) !== t.slideCount && t.slideCount) setSlideCountChoice(t.slideCount);
     if (!same(o.sizes ?? {}, t.sizes)) setSizes(t.sizes);
-    if ((o.scheduled_at ?? null) !== t.scheduledAt) {
+    if (!sameMoment(o.scheduled_at, t.scheduledAt)) {
       setDate(isoToDateInput(t.scheduledAt));
       setTime(isoToTimeInput(t.scheduledAt));
     }
@@ -1888,6 +1952,18 @@ export function CreativeModal(props: CreativeModalProps) {
     knowBrief(t);
     setConflict(null);
     updateBrief.reset();
+    setSavedBrief({ formats: t.formats, slideCount: t.slideCount });
+    setSavedConcept(t.concept.trim());
+    setSavedRefs(t.referenceUrls);
+    setSavedSnap(
+      briefSnap({
+        ...t,
+        date: isoToDateInput(t.scheduledAt),
+        time: isoToTimeInput(t.scheduledAt),
+        dueOn: t.dueOn ?? "",
+        publishOn: t.publishOn ?? "",
+      }),
+    );
   }
 
   // ---- Content tab state ---------------------------------------
@@ -2041,11 +2117,9 @@ export function CreativeModal(props: CreativeModalProps) {
     if (noteVersions && !knownNotes) setKnownNotes(knownFrom(latestNotes));
   }, [noteVersions, latestNotes, knownNotes]);
   // Which version is in view (null: the latest), whether the notes are
-  // being typed in (else shown with their headings, NotesText), and Update
-  // asking for them to be saved first.
+  // being typed in (else shown with their headings, NotesText).
   const [viewingNotesNo, setViewingNotesNo] = useState<number | null>(null);
   const [notesEditing, setNotesEditing] = useState(false);
-  const [notesAsk, setNotesAsk] = useState(false);
   const [notesSaveNote, setNotesSaveNote] = useState<string | null>(null);
   const designerNotes = overallDraft ?? savedNotes?.overall ?? "";
   const slideNotes = slideNotesDraft ?? savedNotes?.slides ?? [];
@@ -2068,6 +2142,7 @@ export function CreativeModal(props: CreativeModalProps) {
   const uploadCarousel = useUploadCarouselVersion(creativeId ?? "", agencyId ?? "", latestCreativeVersionNo, setUploadProgress);
   const savingLabel = "Saving…";
   const [carouselPending, setCarouselPending] = useState(false);
+  const [thumbnailPending, setThumbnailPending] = useState(false);
   // What's under the versions' row (VersionStrip): a version clicked, a
   // carousel's new slots (its default), or nothing.
   const [pickedCreative, setShownCreative] = useState<ShownVersion>(null);
@@ -2219,8 +2294,12 @@ export function CreativeModal(props: CreativeModalProps) {
     }
   }
   // Someone else's newer version, into the editor.
-  function showTheirs(field: ProductionField) {
-    const v = latestProd(field);
+  async function showTheirs(field: ProductionField) {
+    // Fetched, not what's to hand: pressed quickly, theirs hadn't arrived
+    // yet and the box was emptied instead.
+    const { data } = await refetchProd();
+    if (!data) return;
+    const v = data[field][0] ?? null;
     if (field === "voiceover") {
       setVoiceover(v?.body ?? "");
       setSavedVoiceover((v?.body ?? "").trim());
@@ -2263,7 +2342,7 @@ export function CreativeModal(props: CreativeModalProps) {
         {err instanceof ProductionChangedError ? (
           <p className="autherr">
             {err.message}.{" "}
-            <button type="button" className="linkbtn" onClick={() => showTheirs(field)}>
+            <button type="button" className="linkbtn" onClick={() => void showTheirs(field)}>
               Show Theirs
             </button>
           </p>
@@ -2408,7 +2487,6 @@ export function CreativeModal(props: CreativeModalProps) {
       <p className="unused-note">For Meta ads, 1 to 10 of each. Add one in Format to write them.</p>
     </div>
   );
-  const uploadSaving = uploadCarousel.isPending || saveCopy.isPending;
 
   // Whether Copy/Creative each have something a save would actually
   // persist right now — Copy's own dedicated Save button and Creative's
@@ -2443,7 +2521,6 @@ export function CreativeModal(props: CreativeModalProps) {
     setNotesSaveNote(null);
     try {
       setKnownNotes(await saveNotes.mutateAsync({ creativeId, notes: draftNotes, known: knownNotesNow, mode }));
-      setNotesAsk(false);
       setViewingNotesNo(null);
       // Saved: shown with its headings again.
       setNotesEditing(false);
@@ -2459,7 +2536,12 @@ export function CreativeModal(props: CreativeModalProps) {
   // else what's written, unsaved included.
   const voCheckTexts = slideCount ? slideFields(slideText, slideCount) : draftSlideText;
   const pendingVoChange = isVideo && voiceover.trim() !== savedVoiceover;
-  const pendingCreativeChange = carouselPending;
+  const pendingCreativeChange = carouselPending && !textPost && formats.length > 0;
+  const pendingThumbnail = thumbnailPending && isVideo;
+  // Words with their own field on Production, only where it's shown.
+  const pendingSlideWords = pendingSlideChange && !textPost && !review;
+  const pendingVoWords = pendingVoChange && !review;
+  const pendingThumbWords = pendingThumbText && isVideo && !review;
 
   // A new post with something in it, not created yet (direct instruction:
   // clicking out of the window lost it without a word).
@@ -2477,17 +2559,84 @@ export function CreativeModal(props: CreativeModalProps) {
       !!designerNotes.trim() ||
       !!voiceover.trim() ||
       hasAnyCopyContent);
-  // Once it's there, the sections with changes not saved yet, in words.
-  const unsavedParts = creativeId
+  // Kept as versions, each saved with its own button, never by the footer
+  // (decided directly, 26 Dec 2026): any not saved yet, with where it is.
+  const versionParts: { label: string; tab: Tab; selector: string; show?: () => void }[] = creativeId
     ? [
-        pendingCopyChange && "the copy",
-        pendingSlideChange && "the Text on Image",
-        pendingNotesChange && "the Notes for Designer",
-        pendingRefsChange && "the References",
-        pendingVoChange && "the voiceover",
+        pendingNotesChange && {
+          label: "the Notes for Designer",
+          tab: "brief" as const,
+          selector: "#nbNotes",
+          show: () => {
+            openFold("design");
+            setViewingNotesNo(null);
+          },
+        },
+        pendingThumbWords && {
+          label: "the Thumbnail Text on Image",
+          tab: "production" as const,
+          selector: "#nbThumbText",
+          show: () => setViewProd((v) => ({ ...v, thumbnail_text: undefined })),
+        },
+        pendingVoWords && {
+          label: "the VO",
+          tab: "production" as const,
+          selector: "#nbVo",
+          show: () => setViewProd((v) => ({ ...v, voiceover: undefined })),
+        },
+        pendingSlideWords && {
+          label: "the Text on Image",
+          tab: "production" as const,
+          selector: '[data-focus="imageOnText"]',
+          show: () => setViewProd((v) => ({ ...v, slide_text: undefined })),
+        },
+        pendingCreativeChange && { label: "the artwork", tab: "upload" as const, selector: '[data-focus="creative"]' },
+        pendingThumbnail && {
+          label: "the thumbnail",
+          tab: "upload" as const,
+          selector: '[aria-label="Replace the thumbnail"], [aria-label="Add the thumbnail"]',
+        },
+        pendingCopyChange && {
+          label: "the copy",
+          tab: "upload" as const,
+          selector: '[data-focus="copy"]',
+          show: () => {
+            openFold("copy");
+            setViewingCopyVersionNo(latestCopyVersion?.version_no ?? 0);
+          },
+        },
+      ].filter((p) => !!p)
+    : [];
+  // Everything else, saved by the footer's Save from any tab. The slide
+  // count waits for artwork dropped in with its own (holdSlides).
+  const holdSlides = pendingCreativeChange && !!savedSnap && savedSnap.formats === briefNow.formats;
+  const changed = (k: keyof BriefSnap) => !!creativeId && !!savedSnap && savedSnap[k] !== briefNow[k];
+  const briefParts = creativeId
+    ? [
+        changed("name") && `the ${nameLabel}`,
+        changed("formats") && "the Format",
+        changed("slides") && !changed("formats") && !holdSlides && `the number of ${frameNoun.toLowerCase().replace(/y$/, "ie")}s`,
+        changed("sizes") && !changed("formats") && "the size",
+        changed("planned") && "the Planned Date",
+        changed("due") && "the Due Date",
+        changed("publish") && "the Planned Date",
+        changed("team") && "the Team",
         concept.trim() !== (savedConcept ?? "") && "the Concept",
+        pendingRefsChange && "the References",
+        delivery === "continuous" && principles.trim() !== savedFields.principles && "the Principles",
       ].filter((p): p is string => !!p)
     : [];
+  const quickParts = creativeId
+    ? [
+        ...briefParts,
+        ...(customColumns ?? []).filter((c) => cxText(cx[c.key]) !== cxText(savedCx[c.key])).map((c) => `the ${c.label}`),
+        liveEdit !== null && liveEdit !== savedLive && liveRow?.source !== "instagram" && "the Live Date",
+        pendingAsset && "the Final Asset",
+        pendingThumbLink && isVideo && "the Final Thumbnail",
+      ].filter((p): p is string => !!p)
+    : [];
+  // For Cancel: all of it, in words.
+  const unsavedParts = [...quickParts, ...versionParts.map((p) => p.label)];
 
   // What Check WIIFM/Check Brand actually check — the fields as they
   // stand right now in the editable draft, not the last saved version.
@@ -2529,29 +2678,62 @@ export function CreativeModal(props: CreativeModalProps) {
     return true;
   }
 
-  // The Creative and Copy sections each have their own dedicated Save
-  // button now (below) — this is the footer's own, and since both of
-  // those are the only things that actually create a new version, it's
-  // disabled whenever either has something pending (pendingCopyChange /
-  // pendingCreativeChange), so by the time it's clickable there's nothing
-  // left for it to do but close. Artwork isn't required: a post can be
-  // copy only, creative only, or both.
-  async function handleSaveUpload() {
-    if (runProofread.isPending) {
-      setCloseAsk("proofreading");
-      return;
+  // The footer is the same on every tab (decided directly, 26 Dec 2026;
+  // it was Update on the Brief and Save and Close elsewhere, and what was
+  // changed on another tab was lost without a word): Save saves every
+  // simple field, whichever tab it's on, and stays open; Save and Close
+  // then closes. What's kept as versions is never saved by either: it has
+  // its own button, and is named and shown instead.
+  const [footerSaving, setFooterSaving] = useState<"save" | "close" | null>(null);
+  const [footerError, setFooterError] = useState<string | null>(null);
+  // Whether to say what's still to be saved with its own button.
+  const [sayVersions, setSayVersions] = useState(false);
+  if (sayVersions && !versionParts.length) setSayVersions(false);
+  const versionSaving =
+    saveCopy.isPending || updateCopy.isPending || saveNotes.isPending || saveConcept.isPending || prodSaving !== null;
+
+  function showPart(tab: Tab, selector: string, show?: () => void) {
+    setActiveTab(tab);
+    show?.();
+    // Once its tab is there.
+    window.setTimeout(() => document.querySelector<HTMLElement>(selector)?.scrollIntoView({ block: "center" }), 60);
+  }
+
+  async function saveQuick(): Promise<boolean> {
+    setFooterError(null);
+    if (!name.trim()) showPart("brief", "#nbName");
+    else if (pendingAsset && !assetValid) {
+      showPart("upload", "#assetLink");
+      return false;
+    } else if (isVideo && pendingThumbLink && !thumbLinkValid) {
+      showPart("upload", "#thumbLink");
+      return false;
     }
-    // The project's fields placed on Production or Content (phase206).
-    await saveCxIfChanged();
-    const savedCopy = await saveCopyIfChanged();
-    await saveAssetIfChanged();
-    await saveThumbLinkIfChanged();
+    try {
+      if (briefParts.length || !name.trim()) return await handleSaveBrief({ holdSlides });
+      await saveRestIfChanged();
+      return true;
+    } catch (e) {
+      setFooterError(errorMessage(e, "Couldn't save"));
+      return false;
+    }
+  }
+
+  async function handleFooterSave(then: "save" | "close") {
+    setFooterSaving(then);
+    const saved = await saveQuick();
+    setFooterSaving(null);
+    if (!saved) return;
+    setSayVersions(versionParts.length > 0);
+    if (then === "save") return;
+    if (uploadCarousel.isPending) return setCloseAsk("saving");
+    if (versionParts.length) {
+      const first = versionParts.find((p) => p.tab === activeTab) ?? versionParts[0];
+      return showPart(first.tab, first.selector, first.show);
+    }
     // New copy is proofread straight away: the window stays open for it
     // (direct instruction), saying why.
-    if (savedCopy) {
-      setCloseAsk("proofreading");
-      return;
-    }
+    if (runProofread.isPending) return setCloseAsk("proofreading");
     onClose();
   }
 
@@ -2564,7 +2746,7 @@ export function CreativeModal(props: CreativeModalProps) {
   function requestClose() {
     if (runProofread.isPending) setCloseAsk("proofreading");
     else if (uploadCarousel.isPending) setCloseAsk("saving");
-    else if (carouselPending) setCloseAsk("unsaved");
+    else if (pendingCreativeChange && unsavedParts.length === 1) setCloseAsk("unsaved");
     else if (newPostStarted) setCloseAsk("draft");
     else if (unsavedParts.length) setCloseAsk("parts");
     else onClose();
@@ -2703,12 +2885,29 @@ export function CreativeModal(props: CreativeModalProps) {
       ariaLabel={titleAriaLabel}
       hideCloseButton
       onClose={requestClose}
-      footer={
-        activeTab === "brief" ? (
+      footerNote={
+        sayVersions || footerError || briefError ? (
           <>
-            {/* Design with Frank (phase110) in the Brief's footer, as Draft
-                with Frank is in Content's (direct instruction), with no note
-                beside or under it (direct instruction). */}
+            {(footerError || briefError) && (
+              <p className="autherr">{footerError ?? errorMessage(briefError, `Couldn't save the ${word.lower}`)}</p>
+            )}
+            {sayVersions && versionParts.length > 0 && (
+              <p role="status">
+                {capitalised(listInWords(versionParts.map((p) => p.label)))}{" "}
+                {versionParts.length > 1 || versionParts[0].label.endsWith("Notes for Designer")
+                  ? `aren\u2019t saved yet. ${versionParts.length > 1 ? "Each has its" : "They have their"} own Save button.`
+                  : "isn\u2019t saved yet. It has its own Save button."}
+              </p>
+            )}
+          </>
+        ) : undefined
+      }
+      footer={
+        <>
+          {/* Design with Frank (phase110) on the Brief, Draft with Frank on
+              Production and Content (direct instruction), with no note
+              beside or under it (direct instruction). */}
+          {activeTab === "brief" && (
             <button
               type="button"
               className="btn primary btn-frank"
@@ -2722,53 +2921,38 @@ export function CreativeModal(props: CreativeModalProps) {
               </svg>
               Design with Frank
             </button>
-            <div className="grow" />
-            {showUpdatedNote && <span className="bsaved">{word.one} updated.</span>}
-            <button type="button" className="btn" onClick={requestClose}>
-              Cancel
+          )}
+          {activeTab === "upload" && creativeId && writeWithClaude("copy")}
+          {activeTab === "production" && creativeId && writeWithClaude("production")}
+          <div className="grow" />
+          <button type="button" className="btn" onClick={requestClose}>
+            Cancel
+          </button>
+          {creativeId ? (
+            <>
+              <button
+                type="button"
+                className={`btn savebtn${showSaved && !footerSaving ? " saved" : ""}`}
+                disabled={!!footerSaving || versionSaving}
+                onClick={() => void handleFooterSave("save")}
+              >
+                {footerSaving === "save" ? "Saving…" : showSaved && !footerSaving ? "Saved" : "Save"}
+              </button>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={!!footerSaving || versionSaving}
+                onClick={() => void handleFooterSave("close")}
+              >
+                {footerSaving === "close" ? "Saving…" : "Save and Close"}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn primary" disabled={briefSaving} onClick={() => handleSaveBrief()}>
+              {briefSaving ? "Saving…" : `Create ${word.one}`}
             </button>
-            <button
-              type="button"
-              className="btn primary"
-              disabled={briefSaving}
-              onClick={() => handleSaveBrief()}
-            >
-              {briefSaving ? "Saving…" : isCreate && !creativeId ? `Create ${word.one}` : "Update"}
-            </button>
-          </>
-        ) : (
-          <>
-            {activeTab === "upload" && creativeId && writeWithClaude("copy")}
-            {activeTab === "production" && creativeId && writeWithClaude("production")}
-            <div className="grow" />
-            <button type="button" className="btn" onClick={requestClose}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn primary"
-              disabled={
-                uploadSaving ||
-                !creativeId ||
-                pendingCopyChange ||
-                pendingCreativeChange ||
-                pendingSlideChange ||
-                pendingVoChange ||
-                pendingThumbText ||
-                (pendingAsset && !assetValid) ||
-                (pendingThumbLink && !thumbLinkValid)
-              }
-              title={
-                pendingCopyChange || pendingCreativeChange || pendingSlideChange || pendingVoChange || pendingThumbText
-                  ? "Save the copy, VO, Text on Image or creative changes first"
-                  : undefined
-              }
-              onClick={handleSaveUpload}
-            >
-              {uploadSaving ? "Saving…" : "Save and Close"}
-            </button>
-          </>
-        )
+          )}
+        </>
       }
     >
       {/* Someone else on the team has this post open to edit too (phase82):
@@ -3238,9 +3422,6 @@ export function CreativeModal(props: CreativeModalProps) {
                 </button>
                 {notesSaveNote && !pendingNotesChange && <span className="bsaved">{notesSaveNote}</span>}
               </div>
-              {notesAsk && pendingNotesChange && (
-                <p className="hint">Save the Notes for Designer first, as a version, then Update.</p>
-              )}
             </div>
           )}
           {saveNotes.error instanceof DesignerNotesChangedError ? (
@@ -3358,7 +3539,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {(delivery === "continuous" || otherFields.length > 0) && (
             <>
               <div className="msection-h">Other Fields</div>
-              <p className="msection-d">Saved with Update.</p>
+              <p className="msection-d">Saved with Save, or Save and Close.</p>
             </>
           )}
           {/* Other Content's Principles, here now no cell is edited in
@@ -3393,7 +3574,6 @@ export function CreativeModal(props: CreativeModalProps) {
             </div>
           )}
 
-          {briefError && <p className="autherr">{errorMessage(briefError, "Couldn't save the brief")}</p>}
         </div>
       )}
 
@@ -3567,7 +3747,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {fieldsIn("production").length > 0 && (
             <>
               <div className="msection-h">Project Fields</div>
-              <p className="msection-d">Saved with Save and Close.</p>
+              <p className="msection-d">Saved with Save, or Save and Close.</p>
               {cxFields(fieldsIn("production"))}
             </>
           )}
@@ -3596,8 +3776,10 @@ export function CreativeModal(props: CreativeModalProps) {
           </div>
         </div>
       )}
-      {activeTab === "upload" && creativeId && !!formats.length && (
-        <div className="mtabbody">
+      {/* Kept while another tab's open if there's a file in it not saved
+          yet: it was dropped, without a word, on changing tab. */}
+      {(activeTab === "upload" || pendingCreativeChange || pendingThumbnail) && creativeId && !!formats.length && (
+        <div className="mtabbody" hidden={activeTab !== "upload"}>
           {/* A words-only post has no artwork to upload: its place here,
               greyed (direct instruction, 9 Dec 2026). */}
           {textPost && (
@@ -3610,7 +3792,7 @@ export function CreativeModal(props: CreativeModalProps) {
           <>
           <div className="msection-h">Creative</div>
           <p className="msection-d">The artwork or video for this {word.lower}.</p>
-          <div className="field">
+          <div className="field" data-focus="creative">
             {/* Every version in a row, Add New Version first, then the
                 newest to the oldest (direct instruction). */}
             <VersionStrip
@@ -3693,6 +3875,7 @@ export function CreativeModal(props: CreativeModalProps) {
               // first video, to take a frame from.
               videoKey={versionSlides(creativeVersions[0]).find((sl) => sl.asset.mime_type.startsWith("video/"))?.asset.storage_key ?? null}
               videoRatio={formatRatio(format, keptSizes)}
+              onPendingChange={setThumbnailPending}
             />
           )}
 
@@ -3922,7 +4105,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {fieldsIn("content").length > 0 && (
             <>
               <div className="msection-h">Project Fields</div>
-              <p className="msection-d">Saved with Save and Close.</p>
+              <p className="msection-d">Saved with Save, or Save and Close.</p>
               {cxFields(fieldsIn("content"))}
             </>
           )}
@@ -4100,7 +4283,7 @@ export function CreativeModal(props: CreativeModalProps) {
       />
     )}
     {/* Someone else saved this post while it was open (phase82). */}
-    {conflict && !isCreate && (
+    {conflict && (
       <Modal
         hideCloseButton
         size="sm"
@@ -4290,8 +4473,8 @@ export function CreativeModal(props: CreativeModalProps) {
         copy={copyFieldSpecs.map((f) => ({ label: f.label, text: draftFields[f.key] ?? "" })).filter((c) => c.text.trim())}
         notesHome={
           slideCount
-            ? `Notes for Designer, overall and by ${frameNoun.toLowerCase()}, saved when you Update`
-            : "Notes for Designer, saved when you Update"
+            ? `Notes for Designer, overall and by ${frameNoun.toLowerCase()}, saved with their own button`
+            : "Notes for Designer, saved with their own button"
         }
         onUse={(d: DesignDirectionOption | null, guardrails?: DesignDirectionBody["guardrails"]) => {
           if (!d) {
@@ -4420,6 +4603,8 @@ function VersionTab({
     </span>
   );
 }
+
+const capitalised = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // "the copy", "the copy and the Concept", "the copy, the References and
 // the Concept".

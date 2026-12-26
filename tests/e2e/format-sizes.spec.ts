@@ -42,7 +42,7 @@ test("a format's size is chosen under Format, and the post is drawn at it", asyn
   await page.getByLabel("LinkedIn Single Image size").selectOption("custom");
   await page.getByLabel("LinkedIn Single Image width").fill("1200");
   await page.getByLabel("LinkedIn Single Image height").fill("900");
-  await page.getByRole("button", { name: "Update", exact: true }).click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(() => sizesOf(frank.creativeId), { timeout: 10_000 }).toEqual({ ig_feed: { w: 1080, h: 1080 }, li_image: { w: 1200, h: 900 } });
   await page.keyboard.press("Escape");
   await expect.poll(shape).toContain("1080 / 1080");
@@ -50,7 +50,7 @@ test("a format's size is chosen under Format, and the post is drawn at it", asyn
   // Back to the default: nothing kept for it.
   await open();
   await page.getByLabel("Instagram Post size").selectOption({ label: "1080 × 1440 · 3:4 (default)" });
-  await page.getByRole("button", { name: "Update", exact: true }).click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(() => sizesOf(frank.creativeId), { timeout: 10_000 }).toEqual({ li_image: { w: 1200, h: 900 } });
   await page.keyboard.press("Escape");
 

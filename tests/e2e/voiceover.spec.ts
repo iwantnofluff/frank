@@ -34,13 +34,14 @@ test("a video post has a VO on Production, saved on the post and shown on the ta
 
   const vo = modal.getByLabel("VO", { exact: true });
   await vo.fill("Nobody misses on purpose.");
-  // Unsaved, the window won't close on it.
-  await expect(modal.getByRole("button", { name: "Save and Close" })).toBeDisabled();
+  // Unsaved, the window won't close on it: it says which.
+  await modal.getByRole("button", { name: "Save and Close" }).click();
+  await expect(modal.getByText("The VO isn’t saved yet. It has its own Save button.")).toBeVisible();
   // As V1 (phase120); then Save to V1 or Save as V2, greyed with no change.
   await modal.getByRole("button", { name: "Save VO V1" }).click();
   await expect(modal.getByText("Saved as V1.")).toBeVisible({ timeout: 15_000 });
   await expect(modal.getByRole("button", { name: "Save to V1" })).toBeDisabled();
-  await expect(modal.getByRole("button", { name: "Save and Close" })).toBeEnabled();
+  await expect(modal.getByText(/isn’t saved yet/)).toHaveCount(0);
 
   // On the post itself, not a copy version; the log names it.
   const { data: c } = await admin.from("creatives").select("voiceover").eq("id", frank.creativeId).single();

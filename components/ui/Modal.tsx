@@ -10,6 +10,7 @@ export function Modal({
   onClose,
   children,
   footer,
+  footerNote,
   size,
   hideCloseButton = false,
 }: {
@@ -21,6 +22,8 @@ export function Modal({
   onClose: () => void;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  // A line of its own over the footer's buttons (an error, what's left).
+  footerNote?: React.ReactNode;
   // Matches the prototype's .modal.sm (max-width:420px) — the default
   // width is meant for content-heavy forms like New Brief.
   // lg: the Project and Client Profile windows (phase46).
@@ -102,6 +105,7 @@ export function Modal({
           )}
         </div>
         <div className="modal-b">{children}</div>
+        {footerNote && <div className="modal-fnote">{footerNote}</div>}
         {footer && <div className="modal-f">{footer}</div>}
       </div>
     </div>

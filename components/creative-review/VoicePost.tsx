@@ -176,7 +176,7 @@ export function VoicePost({
             {phase === "thinking"
               ? `“${heard}”`
               : phase === "done"
-                ? `Filled in from what you said. Check each field, then ${current ? "Update" : `Create ${itemWord(delivery).one}`}.`
+                ? `Filled in from what you said. Check each field, then ${current ? "Save" : `Create ${itemWord(delivery).one}`}.`
                 : current
                   ? `Change this ${itemWord(delivery).lower} by speaking: one of your monthly AI requests.`
                   : `Make this ${itemWord(delivery).lower} by speaking: one of your monthly AI requests.`}

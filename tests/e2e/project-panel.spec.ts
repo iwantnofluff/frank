@@ -350,7 +350,7 @@ test("a post's Team holds several people, picked in its window and listed in the
     await add.click();
     await list.getByRole("option", { name: "E2E Staff" }).click();
     await expect(page.locator(".tchip")).toHaveText([/^Raj Second/, /^E2E Staff/]);
-    await page.getByRole("button", { name: "Update", exact: true }).click();
+    await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
     await expect
       .poll(async () => (await admin.from("creatives").select("team_user_ids, lead_user_id").eq("id", frank.creativeId).single()).data)
       .toEqual({ team_user_ids: [second.id, staffId], lead_user_id: second.id });
@@ -362,7 +362,7 @@ test("a post's Team holds several people, picked in its window and listed in the
     // Taken off: the next one leads.
     await openBrief();
     await page.getByRole("button", { name: "Take Raj Second off this post" }).click();
-    await page.getByRole("button", { name: "Update", exact: true }).click();
+    await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
     await expect
       .poll(async () => (await admin.from("creatives").select("team_user_ids, lead_user_id").eq("id", frank.creativeId).single()).data)
       .toEqual({ team_user_ids: [staffId], lead_user_id: staffId });

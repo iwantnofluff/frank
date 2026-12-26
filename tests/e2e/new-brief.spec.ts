@@ -84,8 +84,8 @@ test("a post saved with no planned date is made as an Idea", async ({ page, fran
   const pop = page.getByRole("dialog", { name: "Formats" });
   await pop.getByRole("checkbox", { name: "Instagram Post" }).click();
   await pop.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: "Update", exact: true }).click();
-  await expect(page.getByText("Post updated.")).toBeVisible({ timeout: 15_000 });
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator(".modal-f").getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15_000 });
   await page.keyboard.press("Escape");
   await expect(row.getByRole("button", { name: "Add Format" })).toHaveCount(0);
   await expect(row).toContainText("Instagram");

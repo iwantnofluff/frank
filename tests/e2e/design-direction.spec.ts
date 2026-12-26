@@ -129,13 +129,13 @@ test("Save Concept and Save References: on a new post the Concept is locked in f
   await page.getByRole("button", { name: "Design with Frank" }).click();
   await expect(page.getByRole("button", { name: "Rework My Notes" })).toBeEnabled();
   await page.getByRole("button", { name: "Close" }).last().click();
-  // Update asks for the notes to be saved first; then saves the rest.
-  await page.getByRole("button", { name: "Update" }).click();
-  await expect(page.getByText("Save the Notes for Designer first")).toBeVisible();
+  // Save saves the rest, and says the notes have a button of their own.
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("The Notes for Designer aren’t saved yet. They have their own Save button.")).toBeVisible();
   await page.getByRole("button", { name: "Save Notes V1" }).click();
   await expect(page.getByText("Saved as V1.")).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Update" }).click();
-  await expect(page.getByText("Post updated.")).toBeVisible({ timeout: 15_000 });
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator(".modal-f").getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15_000 });
   expect((await admin.from("creatives").select("name").eq("id", frank.creativeId).single()).data?.name).toBe("Renamed Later");
   expect((await admin.from("designer_note_versions").select("version_no, overall").eq("creative_id", frank.creativeId)).data).toEqual([
     { version_no: 1, overall: "Pumpkin top left" },

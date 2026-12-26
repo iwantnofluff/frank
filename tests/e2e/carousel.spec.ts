@@ -162,13 +162,13 @@ test("a multi-image post takes Notes for Designer for each image, on its Brief",
   await page.selectOption("#nbSlides", "4");
   await expect(notes).toHaveCount(4);
   await notes.nth(1).fill("Brighter crop, badge top right");
-  // Update asks for the notes to be saved first, as a version (phase117).
-  await page.getByRole("button", { name: "Update" }).click();
-  await expect(page.getByText("Save the Notes for Designer first")).toBeVisible();
+  // Save saves the rest, and says the notes have a button of their own.
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("The Notes for Designer aren’t saved yet. They have their own Save button.")).toBeVisible();
   await page.getByRole("button", { name: "Save Notes V1" }).click();
   await expect(page.getByText("Saved as V1.")).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Update" }).click();
-  await expect(page.getByText("Post updated.")).toBeVisible();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator(".modal-f").getByRole("button", { name: "Saved", exact: true })).toBeVisible();
   // The team's own (phase112), off the post a Client can read.
   await expect
     .poll(async () => (await admin.from("designer_note_versions").select("version_no, slides").eq("creative_id", frank.creativeId).maybeSingle()).data)
@@ -494,8 +494,8 @@ test("a format change the artwork no longer fits warns, and confirming removes a
 
   // A change that still fits saves without asking: more slides.
   await page.selectOption("#nbSlides", "4");
-  await page.getByRole("button", { name: "Update", exact: true }).click();
-  await expect(page.getByText("Post updated.")).toBeVisible();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator(".modal-f").getByRole("button", { name: "Saved", exact: true })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Remove uploaded creatives?" })).toHaveCount(0);
 
   // Carousel to Reel.
@@ -504,7 +504,7 @@ test("a format change the artwork no longer fits warns, and confirming removes a
   await pop.getByRole("checkbox", { name: "Instagram Reel" }).click();
   await pop.getByRole("checkbox", { name: "Instagram Carousel" }).click();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Update", exact: true }).click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   const warning = page.getByRole("dialog", { name: "Remove uploaded creatives?" });
   await expect(warning).toContainText("E2E, changing the format will remove all uploaded creatives");
   await expect(warning).toContainText("Instagram Carousel is a carousel and Instagram Reel is a single piece.");
@@ -518,11 +518,11 @@ test("a format change the artwork no longer fits warns, and confirming removes a
   expect((await admin.from("creative_versions").select("id").eq("creative_id", frank.creativeId)).data).toHaveLength(1);
 
   // Confirm removes the artwork, then saves the format.
-  await page.getByRole("button", { name: "Update", exact: true }).click();
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await warning.getByRole("button", { name: "Change Format and Remove" }).click();
   // Removing every file takes a moment on a slow connection.
   await expect(warning).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.getByText("Post updated.")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".modal-f").getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15_000 });
   await expect
     .poll(async () => (await admin.from("creatives").select("formats").eq("id", frank.creativeId).single()).data!.formats)
     .toEqual(["ig_reel"]);

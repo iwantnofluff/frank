@@ -9496,6 +9496,27 @@ textarea.cxin {
   align-items: center;
   gap: 8px;
 }
+/* A line over the footer's buttons: an error, or what still has to be
+   saved with its own button. */
+.modal-fnote {
+  padding: 12px 28px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.2px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.modal-fnote + .modal-f {
+  border-top: 0;
+  padding-top: 12px;
+}
+/* Save, Saving… and Saved in the same width. */
+.modal-f .btn.savebtn {
+  min-width: 82px;
+  justify-content: center;
+}
+.modal-f .btn.saved {
+  color: var(--green);
+}
 .modal-f .grow {
   flex: 1;
   font-size: 13.2px;
