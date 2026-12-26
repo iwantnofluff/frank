@@ -2,4 +2,4 @@
 // (lib/releases.ts), on its own because every page shows it and the whole
 // list is 240 KB. The two are checked against each other
 // (current-release.test.ts).
-export const CURRENT = { version: "1.175.1", date: "2026-12-26" };
+export const CURRENT = { version: "1.175.2", date: "2026-12-26" };

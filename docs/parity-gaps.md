@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Brief at the table's text size (1.175.2)
+
+Asked directly: the Brief's text the same size as the table's, and the post's name in bold as there. It was 12.7px; it now follows the table's own size (13.2px, 14.2px in Comfortable), team pills included. On a review link's Brief too. A phone keeps its own, larger size.
+
+**Verified**: measured on the post's page against the project's table in both densities: the same size, and the name the same weight. At 390px the review link's size is unchanged.
+
 ## The Brief starts under the corners' links (1.175.1)
 
 Asked directly: a post's Brief to start about 50px lower, as it covered the link back to the table and the buttons on the right on a smaller window. Measured: it crossed the link from 1280px down. It starts 50px lower, or below the buttons where more of them stack (they reach past 50px at 900px). The scrolling area moved, not only the Brief, so it doesn't pass under them when scrolled.

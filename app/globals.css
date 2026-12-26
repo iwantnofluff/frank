@@ -9310,6 +9310,18 @@ textarea.cxin {
      (direct instruction): an earlier copy version, the brief, the checks. */
   white-space: pre-wrap;
 }
+/* The Brief reads at the table's text size, following its density, with
+   the post's name in bold as there (direct instruction, 26 Dec 2026). A
+   phone keeps its own, larger. */
+.brief-name {
+  font-weight: 600;
+}
+@media (min-width: 900px) {
+  .briefsheet .fd-d,
+  .briefsheet .tchip.plain {
+    font-size: var(--d-fs);
+  }
+}
 
 /* Generic modal — .scrim matches frank-prototype.html's own name for this
    (the prototype toggles it with .scrim.on; this app mounts/unmounts the

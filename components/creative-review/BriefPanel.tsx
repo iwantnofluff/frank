@@ -96,11 +96,11 @@ export function BriefFields({
   const categories = [...new Set(formats.map((id) => formatById(id)?.category).filter(Boolean))];
 
   return (
-    <div className="brief open reviewpanel">
+    <div className="brief open reviewpanel briefsheet">
       <div className="bf-b" style={{ display: "block" }}>
       <div className="bsec">
         <div className="bl">What Is It Called?</div>
-        <p className="fd-d">{name}</p>
+        <p className="fd-d brief-name">{name}</p>
       </div>
 
       <div className="bsec">
