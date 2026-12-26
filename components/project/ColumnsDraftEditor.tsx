@@ -5,7 +5,7 @@ import { ColumnEditor } from "@/components/project/ColumnEditor";
 import { TOGGLABLE_COLUMNS as SCHEDULED_COLUMNS } from "@/components/project/ProjectCalendarTable";
 import { TOGGLABLE_COLUMNS as CONTINUOUS_COLUMNS } from "@/components/project/ContinuousCalendarTable";
 import { columnTypeLabel, customTypeLabel } from "@/lib/column-types";
-import type { ColumnsDraft, DraftColumn, TypeColumns } from "@/lib/project-type-columns";
+import { columnsWithoutField, type ColumnsDraft, type DraftColumn, type TypeColumns } from "@/lib/project-type-columns";
 
 type Delivery = "scheduled" | "continuous";
 
@@ -54,6 +54,9 @@ function useShared<T extends Shared>(delivery: Delivery, draft: T, onChange: (ne
 // and take out any, Frank's included, which can be added back.
 export function TypeColumnsEditor({ delivery, draft, onChange }: { delivery: Delivery; draft: TypeColumns; onChange: (next: TypeColumns) => void }) {
   const { builtInLabels, columns, rename, addOwn, withoutOwn } = useShared(delivery, draft, onChange);
+  // One its posts have no field for isn't offered back.
+  const fieldless = columnsWithoutField(draft);
+  const back = draft.removed.filter((k) => !fieldless.has(k));
   return (
     <>
       <ColumnEditor
@@ -72,10 +75,10 @@ export function TypeColumnsEditor({ delivery, draft, onChange }: { delivery: Del
             : onChange({ ...draft, order: draft.order.filter((k) => k !== key), removed: [...draft.removed, key] })
         }
       />
-      {draft.removed.length > 0 && (
+      {back.length > 0 && (
         <div className="coled-back" role="group" aria-label="Taken out">
           <span>Add back:</span>
-          {draft.removed.map((key) => (
+          {back.map((key) => (
             <button
               key={key}
               type="button"

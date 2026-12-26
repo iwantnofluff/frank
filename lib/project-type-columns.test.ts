@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allColumns, columnHint, hiddenWithOptIn, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories, typeWorkflow } from "./project-type-columns.ts";
+import { allColumns, columnHint, columnsWithoutField, withFieldsOnly, hiddenWithOptIn, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories, typeWorkflow } from "./project-type-columns.ts";
 
 const BUILT_IN = ["time", "language", "creative", "type", "status", "postCopy", "lead"];
 
@@ -122,4 +122,17 @@ test("a column a project hasn't chosen is hidden until it's in its saved order",
   assert.deepEqual(hiddenWithOptIn([], ["artwork", "finalAsset"], keys), ["finalThumbnail"]);
   // Ones the table hasn't got don't come into it (Live Date in a Project).
   assert.equal(hiddenWithOptIn([], [], keys).includes("liveDate"), false);
+});
+
+test("a Review type isn't offered a column its posts have no field for; a Create type is offered them all", () => {
+  const web = { workflow: "review", formatCategories: ["Web and print", "General"] };
+  assert.deepEqual([...columnsWithoutField(web)].sort(), ["altText", "finalThumbnail", "imageOnText", "slides", "thumbnailText", "voiceover"]);
+  // A post already in a format with one brings it back.
+  assert.equal(columnsWithoutField(web, ["ig_carousel"]).has("slides"), false);
+  assert.equal(columnsWithoutField(web, ["ig_feed"]).has("altText"), false);
+  assert.equal(columnsWithoutField({ formatCategories: ["Amazon"] }).size, 0);
+  assert.equal(columnsWithoutField(null).size, 0);
+  const t = withFieldsOnly({ order: ["creative", "imageOnText", "status"], labels: {}, added: {}, removed: ["copy"], workflow: "review" });
+  assert.deepEqual(t.order, ["creative", "status"]);
+  assert.deepEqual(t.removed, ["copy", "imageOnText"]);
 });

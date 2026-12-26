@@ -8076,6 +8076,19 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Only columns with a field, and one way to write optional (1.176.2)
+
+Raised directly: why hide a column with nowhere to add its content; should it go from these projects? It should. A Review type's window (Web, Email, Print and Events) has no Production tab, and its formats take no alt text, slides or video, yet its table still offered those columns.
+- **The rule** (`columnsWithoutField`): on a Review type, VO, Text on Image and Thumbnail Text are never columns. Slides, Alt Text, Copy and Final Thumbnail are only if one of its formats, or a format its posts are already in, takes them. It holds in the table and its Columns list, a new project's Columns step, Column Management's Add back, and the window's greyed places. Changing the type to Create brings them back.
+- **Kept,** as each has a field in the window: Concept and Notes for Designer (folded), Copy (folded), WIIFM Direction (Checks) and Principles.
+- **Print and Events** loses Text on Image and Slides from its defaults of 19 Dec: made a Review type the same day, it had no field for either.
+- **A project's own column placed in Production** had no place in a Review type's window either; it shows under Other Fields.
+- **No migration:** nothing is deleted. On live, no Project had anything in these fields. A Create type (Amazon, Other) keeps them all, its window saying in grey which formats each is for.
+
+Asked directly too: "Optional" beside Concept and Design sat higher than the name, and was written differently from elsewhere. It's "(optional)" everywhere now, 12px in italics on the name's baseline (`.opt`): fields, folded sections, and those with more in the brackets, such as a character count.
+
+**Verified**: unit tests cover the rule. `web-link` checks the Columns list offers none of the six and still offers the five kept; `default-columns` checks Print and Events' 11. Looked at the Columns list and the folded sections, whose baselines were measured level.
+
 ## Web's columns, tidied (phase250, 1.176.1)
 
 Asked directly: Link and Final Asset to swap places, and Concept and Notes for Designer hidden by default. Asked too whether a website needs Alt Text: no. An item is a whole page, its images' alt text belongs in the site itself, and no web format takes any; the window's greyed field was only there because the column showed. Hidden with the others, so the field goes too.

@@ -57,7 +57,7 @@ export function ProfileFields({
   const tidy = (key: "first_name" | "last_name" | "designation") => () =>
     onChange({ ...values, [key]: titleCase(values[key]) });
 
-  const Wrap = ({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) =>
+  const Wrap = ({ label, htmlFor, children }: { label: React.ReactNode; htmlFor: string; children: React.ReactNode }) =>
     variant === "auth" ? (
       <label className="authfield">
         <span>{label}</span>
@@ -121,7 +121,11 @@ export function ProfileFields({
           children: <TeamRoleSelect id="pfTeamRole" value={values.team_role} onChange={(v) => onChange({ ...values, team_role: v })} />,
         })}
       {Wrap({
-        label: `Short bio (optional, ${values.bio.length}/${BIO_MAX})`,
+        label: (
+          <>
+            Short bio <span className="hint opt">(optional, {values.bio.length}/{BIO_MAX})</span>
+          </>
+        ),
         htmlFor: "pfBio",
         children: (
           <textarea

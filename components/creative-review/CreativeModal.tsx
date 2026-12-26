@@ -28,7 +28,7 @@ import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
 import { usePostLiveDate, useSetPostLiveDate } from "@/hooks/use-post-live-date";
-import { columnHint, typeFormatCategories, typeWorkflow } from "@/lib/project-type-columns";
+import { columnHint, columnsWithoutField, typeFormatCategories, typeWorkflow } from "@/lib/project-type-columns";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
 import {
@@ -1571,7 +1571,8 @@ export function CreativeModal(props: CreativeModalProps) {
   // greyed place in the window when the format has no such field (direct
   // instruction, 9 Dec 2026), and only then (19 Dec 2026: none for a web
   // page's window, whose table has no such column).
-  const tableShows = (key: string) => tableOrder.includes(key) && !(projectRow?.default_hidden_columns ?? []).includes(key);
+  const fieldless = columnsWithoutField(projectType?.columns, formats);
+  const tableShows = (key: string) => !fieldless.has(key) && tableOrder.includes(key) && !(projectRow?.default_hidden_columns ?? []).includes(key);
   // How many captions and headlines (phase224): for a Meta ad, and from
   // the start in a planner with Caption and Headline columns (a Paid
   // Campaign's), before a format's picked (reported directly, 17 Dec 2026:
@@ -1589,6 +1590,8 @@ export function CreativeModal(props: CreativeModalProps) {
   // Other Fields.
   const placedIn = (c: (typeof inTableOrder)[number]) => {
     const section = fieldSectionOf(c, projectType?.columns?.added);
+    // A Review type has no Production tab: one placed there goes here too.
+    if (review && section === "production") return "other";
     return !creativeId && fieldSectionTab(section) !== "brief" ? "other" : section;
   };
   const fieldsIn = (section: FieldSection) => inTableOrder.filter((c) => placedIn(c) === section);
@@ -2863,7 +2866,7 @@ export function CreativeModal(props: CreativeModalProps) {
 
           <div className="field">
             <label htmlFor="nbFmt">
-              Format <span className="hint">(optional for now: tick every format this goes out as)</span>
+              Format <span className="hint opt">(optional for now: tick every format this goes out as)</span>
             </label>
             <FormatPicker
               id="nbFmt"
@@ -3126,7 +3129,7 @@ export function CreativeModal(props: CreativeModalProps) {
               directly). Design with Frank's Use This fills them. */}
           <div className="field">
             <label htmlFor="nbNotes">
-              Notes for Designer <span className="hint">(optional)</span>
+              Notes for Designer <span className="hint opt">(optional)</span>
             </label>
             {noteVersions && noteVersions.length > 1 && (
               <div className="viewbar" style={{ marginBottom: 10 }}>
@@ -3188,7 +3191,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {!!slideCount && !viewedOldNotes && (
             <div className="field" data-focus="slideNotes">
               <label>
-                Notes for Designer, by {frameNoun.toLowerCase()} <span className="hint">(optional)</span>
+                Notes for Designer, by {frameNoun.toLowerCase()} <span className="hint opt">(optional)</span>
               </label>
               <ListEditor
                 itemLabel={(i) => `${frameNoun} ${i + 1}`}
@@ -3275,7 +3278,7 @@ export function CreativeModal(props: CreativeModalProps) {
             }}
           >
             <label htmlFor="nbRef">
-              References, Assets, Links <span className="hint">(optional)</span>
+              References, Assets, Links <span className="hint opt">(optional)</span>
             </label>
             {referenceUrls.map((url, i) => {
               const href = linkHref(url);
@@ -3363,7 +3366,7 @@ export function CreativeModal(props: CreativeModalProps) {
           {delivery === "continuous" && (
             <div className="field">
               <label htmlFor="nbPrinciples">
-                Principles <span className="hint">(optional)</span>
+                Principles <span className="hint opt">(optional)</span>
               </label>
               <input
                 id="nbPrinciples"
@@ -4379,7 +4382,7 @@ function FoldHead({ label, foldable, folded, onToggle }: { label: string; foldab
         <path d="M9 6l6 6-6 6" />
       </svg>
       {label}
-      {folded && <span className="msection-fold-n">Optional</span>}
+      {folded && <span className="opt">(optional)</span>}
     </button>
   );
 }

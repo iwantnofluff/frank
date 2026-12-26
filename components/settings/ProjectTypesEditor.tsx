@@ -15,7 +15,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
 import { TypeColumnsEditor, builtInColumns } from "@/components/project/ColumnsDraftEditor";
-import { typeColumns, type TypeColumns } from "@/lib/project-type-columns";
+import { typeColumns, withFieldsOnly, type TypeColumns } from "@/lib/project-type-columns";
 import { errorMessage } from "@/lib/errors";
 
 const KINDS: { delivery: Delivery; label: string; example: string }[] = [
@@ -65,7 +65,7 @@ function TypeName({ type, onRename, invalid = false }: { type: ProjectType; onRe
 
 // What a type's columns come to, in a few words.
 function summary(type: ProjectType): string {
-  const t = typeColumns(builtInColumns(type.delivery).keys, type.columns);
+  const t = withFieldsOnly(typeColumns(builtInColumns(type.delivery).keys, type.columns));
   const own = Object.keys(t.added).length;
   return `${t.order.length} columns${own ? `, ${own} of its own` : ""}`;
 }
@@ -235,7 +235,7 @@ export function ProjectTypesEditor({ agencyId, canManage }: { agencyId: string |
 // 7 Dec 2026). Projects already made keep their own.
 function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () => void }) {
   const b = builtInColumns(type.delivery);
-  const [draft, setDraft] = useState<TypeColumns>(() => typeColumns(b.keys, type.columns));
+  const [draft, setDraft] = useState<TypeColumns>(() => withFieldsOnly(typeColumns(b.keys, type.columns)));
   const save = useSetProjectTypeColumns();
   return (
     <Modal
@@ -281,7 +281,7 @@ function TypeColumnsModal({ type, onClose }: { type: ProjectType; onClose: () =>
             >
               Create
             </button>
-            <button type="button" aria-pressed={draft.workflow === "review"} onClick={() => setDraft({ ...draft, workflow: "review" })}>
+            <button type="button" aria-pressed={draft.workflow === "review"} onClick={() => setDraft(withFieldsOnly({ ...draft, workflow: "review" }))}>
               Review
             </button>
           </div>

@@ -64,10 +64,15 @@ test("a Web project has Links, live or staging, that open from the table", async
   const at = (name: string) => heads.findIndex((h) => h.startsWith(name));
   expect(at("Link")).toBe(at("Creative") + 1);
   expect(at("Final Asset")).toBe(at("Team") + 1);
-  // Hidden to begin with (phase250), there to tick.
-  for (const name of ["Concept", "Notes for Designer", "Alt Text"]) expect(at(name)).toBe(-1);
+  // Hidden to begin with (phase250), there to tick; and none offered that
+  // the window has no field for (26 Dec 2026).
+  for (const name of ["Concept", "Notes for Designer"]) expect(at(name)).toBe(-1);
   await page.getByRole("button", { name: /^Columns/ }).click();
-  for (const name of ["Concept", "Notes for Designer", "Alt Text"]) await expect(page.getByRole("checkbox", { name: new RegExp(`^Show ${name}`) })).toBeVisible();
+  const offered = await page
+    .locator(".colpop .coled-row")
+    .evaluateAll((rows) => rows.map((r) => ((r.querySelector("input[aria-label^='Name of']") as HTMLInputElement | null)?.value ?? r.querySelector(".coled-name")?.textContent ?? "").trim()));
+  for (const name of ["Concept", "Notes for Designer", "Copy", "WIIFM Direction", "Principles"]) expect(offered).toContain(name);
+  for (const name of ["Alt Text", "Text on Image", "Thumbnail Text", "VO", "Slides", "Final Thumbnail"]) expect(offered).not.toContain(name);
   await page.keyboard.press("Escape");
   await row.getByRole("button", { name: "Update Asset Name" }).click();
   await page.locator(".modal .mtabs").getByRole("tab", { name: "Content" }).click();

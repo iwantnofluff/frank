@@ -150,13 +150,13 @@ function LeverForm({ lever, onSave, onCancel }: { lever?: Lever; onSave: (l: Lev
       </div>
       <div className="field">
         <label htmlFor="lvApp">
-          How Marketing Uses It <span className="hint">(optional)</span>
+          How Marketing Uses It <span className="hint opt">(optional)</span>
         </label>
         <textarea id="lvApp" className="bin" rows={2} value={applications} onChange={(e) => setApplications(e.target.value)} />
       </div>
       <div className="field">
         <label htmlFor="lvEx">
-          Examples <span className="hint">(optional)</span>
+          Examples <span className="hint opt">(optional)</span>
         </label>
         <textarea id="lvEx" className="bin" rows={2} value={examples} onChange={(e) => setExamples(e.target.value)} />
       </div>

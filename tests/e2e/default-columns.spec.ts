@@ -97,8 +97,8 @@ test("Other Content leads with Due Date and Planned Date, and the Planned Date c
 
 // Each Project type starts with the columns its work needs (phase227,
 // decided directly 19 Dec 2026): a Web project has Go-Live Date, no Copy
-// (phase229), Text on Image, Thumbnail Text or VO; Print and Events has Text on
-// Image and no Copy.
+// (phase229), Text on Image, Thumbnail Text or VO; Print and Events no Copy, and no
+// column its window has no field for (26 Dec 2026).
 test("a Web or Print and Events project starts with its own columns", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${frank.clientId}`);
@@ -123,8 +123,9 @@ test("a Web or Print and Events project starts with its own columns", async ({ p
   await page.getByRole("button", { name: "Back" }).click();
   await page.locator("#newType").selectOption({ label: "Print and Events" });
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(step).toContainText("13 of 13 columns shown");
+  await expect(step).toContainText("11 of 11 columns shown");
   const print = await names();
-  for (const name of ["Print or Event Date", "Text on Image", "Slides"]) expect(print).toContain(name);
-  for (const name of ["Copy", "Caption/Copy", "Thumbnail Text", "VO"]) expect(print).not.toContain(name);
+  expect(print).toContain("Print or Event Date");
+  // Nor any its window has no field for (26 Dec 2026).
+  for (const name of ["Copy", "Caption/Copy", "Text on Image", "Slides", "Thumbnail Text", "VO"]) expect(print).not.toContain(name);
 });

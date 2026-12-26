@@ -11079,10 +11079,10 @@ a.inlink {
 }
 /* On a Review type, Concept and Design fold away (decided directly, 19
    Dec 2026): the heading a full-width button, its arrow turning as it
-   opens, "Optional" after it while folded. */
+   opens, "(optional)" after it while folded. */
 .msection-fold {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   width: 100%;
   padding-left: 0;
@@ -11099,6 +11099,7 @@ a.inlink {
   cursor: pointer;
 }
 .msection-fold svg {
+  align-self: center;
   width: 16px;
   height: 16px;
   fill: none;
@@ -11111,10 +11112,18 @@ a.inlink {
 .msection-fold[aria-expanded="true"] svg {
   transform: rotate(90deg);
 }
-.msection-fold-n {
-  font-size: 12.7px;
-  font-weight: 500;
+/* "(optional)" after a field's or section's name, the same everywhere
+   (direct instruction, 26 Dec 2026): a little smaller, in italics, on the
+   name's own baseline. */
+.opt,
+.field .hint.opt {
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 400;
   color: var(--muted);
+}
+.msection-fold .opt {
+  margin-left: -1px;
 }
 /* A type's Workflow, above its columns in Column Management. */
 .typeflow {

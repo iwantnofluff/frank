@@ -8,7 +8,7 @@ import { errorMessage } from "@/lib/errors";
 import { useSetProjectColumns } from "@/hooks/use-set-project-columns";
 import { useProjectTypes, type ProjectType } from "@/hooks/use-project-types";
 import { ColumnsDraftEditor, builtInColumns } from "@/components/project/ColumnsDraftEditor";
-import { projectColumns, projectStart, typeColumns, type ColumnsDraft } from "@/lib/project-type-columns";
+import { projectColumns, projectStart, typeColumns, withFieldsOnly, type ColumnsDraft } from "@/lib/project-type-columns";
 
 type Delivery = "scheduled" | "continuous";
 
@@ -69,7 +69,7 @@ export function NewProjectModal({
       return;
     }
     setNameError(null);
-    if (!draft) setDraft(projectStart(typeColumns(builtIn.keys, type?.columns ?? null)));
+    if (!draft) setDraft(projectStart(withFieldsOnly(typeColumns(builtIn.keys, type?.columns ?? null))));
     setStep("columns");
   }
 
@@ -83,7 +83,7 @@ export function NewProjectModal({
     });
     // Frank's columns the type took out, kept unticked for its table's
     // Columns picker.
-    const saved = projectColumns(draft, typeColumns(builtIn.keys, type?.columns ?? null).removed);
+    const saved = projectColumns(draft, withFieldsOnly(typeColumns(builtIn.keys, type?.columns ?? null)).removed);
     await setColumns.mutateAsync({
       projectId: project.id,
       order: saved.order,

@@ -424,7 +424,7 @@ function NewIdeas({
         </div>
         <div className="field">
           <label htmlFor="cIdea">
-            A Rough Idea <span className="hint">(optional: Frank builds every idea around it)</span>
+            A Rough Idea <span className="hint opt">(optional: Frank builds every idea around it)</span>
           </label>
           <textarea
             id="cIdea"
@@ -438,7 +438,7 @@ function NewIdeas({
         </div>
         <div className="field">
           <label htmlFor="cFiles">
-            Something to Build On <span className="hint">(optional: a product shot, key visual, moodboard, past ad or brand deck)</span>
+            Something to Build On <span className="hint opt">(optional: a product shot, key visual, moodboard, past ad or brand deck)</span>
           </label>
           <label
             className={`ref-drop${uploading ? " busy" : ""}`}

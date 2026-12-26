@@ -1,3 +1,5 @@
+import { copyFieldsFor, frameLimits, formatsFor, hasVideoFormat } from "./formats.ts";
+
 // A project type's columns (phase196, decided directly 6 and 7 Dec 2026):
 // set in Workspace Settings → Project Types as names only, no ticks: which
 // columns the type has, in order, renamed or not, with its own added and any
@@ -164,4 +166,32 @@ export function typeColumnFor(columnKey: string, typeAdded: Record<string, Draft
 // project's own.
 export function columnHint(columnKey: string, typeAdded: Record<string, DraftColumn> | undefined): string {
   return typeColumnFor(columnKey, typeAdded)?.hint ?? "";
+}
+
+// Frank's columns a Review type's posts have no field for (direct
+// instruction, 26 Dec 2026: a column with nowhere to fill it in isn't
+// offered): Production's, as its window has no Production tab, and any that
+// none of its formats take. `alsoIn` is formats its posts are already in.
+// A Create type offers them all, its window saying what each is for.
+export function columnsWithoutField(stored: unknown, alsoIn: string[] = []): Set<string> {
+  if (typeWorkflow(stored) !== "review") return new Set();
+  const cats = typeFormatCategories(stored);
+  const formats = [...formatsFor("continuous").filter((f) => !cats || cats.includes(f.category)).map((f) => f.id), ...alsoIn];
+  const copy = copyFieldsFor(formats);
+  return new Set([
+    "voiceover",
+    "imageOnText",
+    "thumbnailText",
+    ...(hasVideoFormat(formats) ? [] : ["finalThumbnail"]),
+    ...(formats.some((f) => frameLimits([f])) ? [] : ["slides"]),
+    ...(copy.includes("alt") ? [] : ["altText"]),
+    ...(copy.length ? [] : ["copy"]),
+  ]);
+}
+
+// A type's columns, those with no field taken out of what it starts with.
+export function withFieldsOnly(type: TypeColumns): TypeColumns {
+  const none = columnsWithoutField(type);
+  const gone = type.order.filter((k) => none.has(k));
+  return gone.length ? { ...type, order: type.order.filter((k) => !none.has(k)), removed: [...type.removed, ...gone] } : type;
 }

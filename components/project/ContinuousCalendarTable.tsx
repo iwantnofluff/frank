@@ -17,7 +17,7 @@ import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
 import { useProject } from "@/hooks/use-project";
 import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
-import { columnHint, hiddenWithOptIn } from "@/lib/project-type-columns";
+import { columnHint, columnsWithoutField, hiddenWithOptIn } from "@/lib/project-type-columns";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ALL_STATUSES, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type PostFilter, type PostsShown, type StatusKey, type TypeFilter } from "@/lib/post-filters";
@@ -372,7 +372,8 @@ export function ContinuousCalendarTable({
   // Its type's own columns, whose place in a post's window reaches this
   // project unless placed here (phase206).
   const { data: projectTypes } = useProjectTypes();
-  const typeAdded = projectTypes?.find((t) => t.delivery === thisProject?.delivery && t.name === thisProject?.type)?.columns?.added;
+  const projectType = projectTypes?.find((t) => t.delivery === thisProject?.delivery && t.name === thisProject?.type);
+  const typeAdded = projectType?.columns?.added;
   const setColumnSection = useSetColumnSection(projectId);
   const today = useMemo(() => new Date(), []);
   const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : today));
@@ -956,7 +957,9 @@ export function ContinuousCalendarTable({
 
   // VO is the team's (phase88, direct instruction: not shown to clients).
   // Renamed for the project (phase96), the rest as they come.
-  const shownColumns = TOGGLABLE_COLUMNS.filter(
+  // One its type's posts have no field for isn't a column here at all.
+  const fieldless = columnsWithoutField(projectType?.columns, creatives.flatMap((c) => postFormats(c)));
+  const shownColumns = TOGGLABLE_COLUMNS.filter((c) => !fieldless.has(c.key)).filter(
     (c) => isStaff || (c.key !== "voiceover" && c.key !== "notes" && c.key !== "finalAsset" && c.key !== "finalThumbnail" && c.key !== "internalFeedback"),
   ).map((c) => ({
     ...c,

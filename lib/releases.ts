@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.176.2",
+    date: "2026-12-26",
+    title: "Only the columns you can fill in",
+    changes: [
+      "Web, Email, and Print and Events projects no longer offer columns with nowhere to fill them in, such as Alt Text, VO, Text on Image and Slides.",
+      "\"(optional)\" looks the same everywhere: a little smaller, in italics, level with the name beside it.",
+    ],
+  },
+  {
     version: "1.176.1",
     date: "2026-12-26",
     title: "A simpler table for Web projects",
