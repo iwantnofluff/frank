@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import type { TypeColumns } from "@/lib/project-type-columns";
 
@@ -21,8 +21,8 @@ export interface ProjectType {
 // Types, the New Project window's Type, and where a post window places a
 // type's own fields. Anyone in the workspace reads them; Owners and Admins
 // change them.
-export function useProjectTypes(enabled = true) {
-  return useQuery({
+export function projectTypesQuery(enabled = true) {
+  return queryOptions({
     queryKey: ["project-types"],
     enabled,
     queryFn: async (): Promise<ProjectType[]> => {
@@ -35,6 +35,10 @@ export function useProjectTypes(enabled = true) {
       return (data ?? []) as ProjectType[];
     },
   });
+}
+
+export function useProjectTypes(enabled = true) {
+  return useQuery(projectTypesQuery(enabled));
 }
 
 const DENIED = "Only Owners and Admins can change the project types.";

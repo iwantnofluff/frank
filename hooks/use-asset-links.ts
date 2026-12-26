@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 
@@ -27,8 +27,8 @@ export function useAssetLink(creativeId: string | undefined, enabled = true, kin
 }
 
 // A table's posts' links, by post.
-export function useAssetLinksByCreative(creativeIds: string[], enabled = true, kind: LinkKind = "asset") {
-  return useQuery({
+export function assetLinksByCreativeQuery(creativeIds: string[], enabled = true, kind: LinkKind = "asset") {
+  return queryOptions({
     queryKey: [`${kind}-links`, [...creativeIds].sort()],
     queryFn: async (): Promise<Record<string, string>> => {
       const { data, error } = await createClient().from(TABLE[kind]).select("creative_id, url").in("creative_id", creativeIds);
@@ -37,6 +37,10 @@ export function useAssetLinksByCreative(creativeIds: string[], enabled = true, k
     },
     enabled: enabled && creativeIds.length > 0,
   });
+}
+
+export function useAssetLinksByCreative(creativeIds: string[], enabled = true, kind: LinkKind = "asset") {
+  return useQuery({ ...assetLinksByCreativeQuery(creativeIds, enabled, kind), placeholderData: keepPreviousData });
 }
 
 // Saved, replaced, or with nothing, removed.

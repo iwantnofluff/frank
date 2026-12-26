@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchAgencySettings } from "@/lib/page-data";
 import type { Theme } from "@/lib/theme";
 
 export interface AgencySettingsRow {
@@ -27,17 +28,7 @@ export type BoardWidth = "compact" | "default" | "comfortable";
 export function useAgencySettings(agencyId: string | undefined) {
   return useQuery({
     queryKey: ["agency-settings", agencyId],
-    queryFn: async (): Promise<AgencySettingsRow | null> => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("agency_settings")
-        .select("agency_id, theme, logo_asset_id, custom_presets, notification_keep_days, review_approved_days, house_style, board_width")
-        .eq("agency_id", agencyId!)
-        .maybeSingle();
-
-      if (error) throw error;
-      return data as AgencySettingsRow | null;
-    },
+    queryFn: () => fetchAgencySettings(createClient(), agencyId!),
     enabled: !!agencyId,
   });
 }

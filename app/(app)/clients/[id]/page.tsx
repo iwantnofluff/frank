@@ -3,6 +3,8 @@
 import { use, useMemo, useState } from "react";
 import { SampleBanner } from "@/components/clients/SampleBanner";
 import Link from "next/link";
+import Loading from "./loading";
+import { useStarted } from "@/hooks/use-started";
 import { useClientDetail } from "@/hooks/use-client";
 import { useProjects, type ProjectListRow } from "@/hooks/use-projects";
 import { useProjectCreativeStats } from "@/hooks/use-project-creative-stats";
@@ -59,8 +61,12 @@ export default function ClientWorkspacePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  useWarmUp(WINDOWS);
   const { id } = use(params);
+  return useStarted() ? <StartedPage id={id} /> : <Loading />;
+}
+
+function StartedPage({ id }: { id: string }) {
+  useWarmUp(WINDOWS);
   const {
     data: client,
     isLoading: clientLoading,
@@ -184,6 +190,7 @@ export default function ClientWorkspacePage({
     return (
       <Link
         href={`/projects/${p.id}`}
+        prefetch
         className={`crow${canDrag ? " pdrag" : ""}${dragging?.id === p.id ? " dragging" : ""}`}
         style={{ gridTemplateColumns: rowColumns }}
         key={p.id}

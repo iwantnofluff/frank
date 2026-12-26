@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 export interface PostArtwork {
@@ -18,9 +18,9 @@ export interface PostArtwork {
 // file — batched for the whole project in one query, same shape as
 // useLatestFeedbackByCreative. A post with no version, or whose latest
 // version has no readable file, is left out.
-export function useArtworkByCreative(creativeIds: string[]) {
+export function artworkByCreativeQuery(creativeIds: string[]) {
   const key = [...creativeIds].sort().join(",");
-  return useQuery({
+  return queryOptions({
     queryKey: ["artwork-by-creative", key],
     queryFn: async (): Promise<Record<string, PostArtwork>> => {
       if (creativeIds.length === 0) return {};
@@ -63,4 +63,8 @@ export function useArtworkByCreative(creativeIds: string[]) {
     },
     enabled: creativeIds.length > 0,
   });
+}
+
+export function useArtworkByCreative(creativeIds: string[]) {
+  return useQuery({ ...artworkByCreativeQuery(creativeIds), placeholderData: keepPreviousData });
 }

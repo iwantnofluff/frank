@@ -8076,6 +8076,25 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Pages almost at once: got ready before the click, kept after, and sent with their data (phase247, 1.175.0)
+
+Asked directly: a speed check on the whole app, pages "super fast and almost instant". Measured first, read-only on live and on a production build with 150ms added to every request (about what India to Tokyo costs). Four causes, each fixed:
+
+- **The loading screen itself.** React keeps a loading screen up for 300ms once it shows, however soon the page is ready, and every click showed one. The main links now fetch the whole page ahead (`prefetch`), not only its loading screen, and `WarmLinks` does the same, with the page's own data (`lib/warm-page.ts`), once the pointer rests on a link for 65ms, a finger lands on it or the keyboard reaches it.
+- **Asking again for what was just on screen.** A page opened is kept for five minutes (`staleTimes`) and its data for half an hour, so going back draws it whole; anything over 30 seconds old is read again behind it. Signing out clears it all, as before. A post's page got ready early is shown and then read again (`SeedQueries`), so an edit made meanwhile isn't hidden.
+- **Trips on a fresh load.** The app's layout reads what the dashboard, a client's page, a project's or its Report opens with (`lib/page-seed.ts`) beside the database, through the person's own session, and sends it with the page. It's put in place after the browser's first draw (`SeedOnStart`, `useStarted`), so the two always match. The post page is sent who's looking, which it held its artwork back for; that also ends a mismatch between the server's drawing and the browser's there.
+- **The database working the same thing out for every row.** The four functions listing the clients and projects a person sees asked "are they an admin?" once per client and project, and 38 tables' read rules called a function per row. Both are now worked out once per query (phase247). The lists take a quarter of the time (projects 13ms to 3ms, posts 25ms to 6ms, on live).
+
+Also: every page downloaded the whole release history (240 KB) to show the version, and all of Help. The version is in `lib/current-release.ts` now (a unit test keeps it equal to the newest release, so **both change with each release**), and Help and the tour load after the page. The sample client's clock made every load read the clients twice more; it's asked only where a sample hasn't begun. A project's saved views and statuses are read side by side rather than in turn. Adding a post no longer blanks the table's cells while they're read again.
+
+Not done:
+- A project's cells (copy, artwork, feedback) aren't sent with a fresh load; they follow a moment after the posts.
+- A project opened with no pause on its link first (a quick click, a tap) still waits for its posts, about as long as before.
+- Settings, Analytics and Calendar aren't sent with their data; they gain from the database change and from being kept.
+- Moving to Mumbai is still the largest gain left for people in India.
+
+**Verified**: old and new rules compared on live, read-only, for all 59 people on two kinds of address (118 runs over 38 tables), with no difference. Timed in the production build before and after, the pointer resting a quarter of a second: a client 810 to 45ms, a project 816 to 361ms or less, a post 395 to 120ms, back to a client 389 to 64ms, back to a project 832 to 90ms; fresh loads: dashboard 402 to 245ms, client 993 to 237ms, project 1005 to 302ms (630ms in one run). Page downloads: dashboard 266 to 158 KB, project 355 to 247 KB. Watched for page faults with the browser in another time zone. The full suite: 593 passed, 14 failed, each looked at: eight on the known list, `settings-team` the known flake, `dashboard` only its date, `review-link-pins` and `video-review` under load (both pass rerun), and two tests put right (`project-panel`'s Team test read the names before the role types arrived; the new `page-speed`, which found the sample clock's re-reads). phase247 is on staging and live.
+
 ## A post matched to Instagram by hand; engagement split by month (1.174.0)
 
 Decided directly: engagement in Month by Month is now Likes, Comments and Total engagement (saves and shares join once there are any). A month where only some posts have figures says "Figures from 1 of 3 posts" under its name, as its average read as all of theirs.

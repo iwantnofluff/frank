@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useWarmRoute } from "@/hooks/use-warm-route";
 import { creativeQuery } from "@/hooks/use-creative";
 import { creativeVersionsQuery } from "@/hooks/use-creative-versions";
 import { copyVersionsQuery } from "@/hooks/use-copy-versions";
@@ -18,13 +18,13 @@ const FRESH_MS = 30_000;
 
 export function usePrefetchPost() {
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const warmRoute = useWarmRoute();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function start(creativeId: string) {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      router.prefetch(`/creatives/${creativeId}`);
+      warmRoute(`/creatives/${creativeId}`);
       // A failed warm-up is no matter: opening it fetches it again
       // (prefetchQuery never throws).
       void queryClient.prefetchQuery({ ...creativeQuery(creativeId), staleTime: FRESH_MS });

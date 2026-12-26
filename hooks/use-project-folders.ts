@@ -1,7 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchProjectFolders } from "@/lib/page-data";
 
 export interface ProjectFolderRow {
   id: string;
@@ -10,20 +11,14 @@ export interface ProjectFolderRow {
   position: number;
 }
 
-export function useProjectFolders(clientId: string) {
-  return useQuery({
+export function projectFoldersQuery(clientId: string) {
+  return queryOptions({
     queryKey: ["project-folders", clientId],
-    queryFn: async (): Promise<ProjectFolderRow[]> => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("project_folders")
-        .select("id, client_id, name, position")
-        .eq("client_id", clientId)
-        .order("position");
-
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => fetchProjectFolders(createClient(), clientId),
     enabled: !!clientId,
   });
+}
+
+export function useProjectFolders(clientId: string) {
+  return useQuery(projectFoldersQuery(clientId));
 }

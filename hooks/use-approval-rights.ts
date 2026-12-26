@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 // Approval rights per person, per project (phase232, decided directly 22
@@ -10,8 +10,8 @@ import { createClient } from "@/lib/supabase/client";
 // hide the buttons, and the switches in Project Settings → People.
 
 // Mine on a project. Unknown (still loading) counts as no.
-export function useICanApprove(projectId: string | null | undefined) {
-  return useQuery({
+export function iCanApproveQuery(projectId: string | null | undefined) {
+  return queryOptions({
     queryKey: ["i-can-approve", projectId],
     enabled: !!projectId,
     queryFn: async (): Promise<boolean> => {
@@ -20,6 +20,10 @@ export function useICanApprove(projectId: string | null | undefined) {
       return data === true;
     },
   });
+}
+
+export function useICanApprove(projectId: string | null | undefined) {
+  return useQuery(iCanApproveQuery(projectId));
 }
 
 // Where someone's right on a project comes from (phase234): set on this

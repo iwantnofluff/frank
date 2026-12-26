@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchMyProfile, PROFILE_COLUMNS } from "@/lib/page-data";
 import { useCurrentUser } from "./use-current-user";
 import { uploadAvatar } from "@/lib/upload-avatar";
 
@@ -26,22 +27,11 @@ export interface MyProfile {
   team_role: string | null;
 }
 
-const PROFILE_COLUMNS =
-  "id, email, name, first_name, last_name, designation, bio, avatar_asset_id, releases_seen, tips_every_hours, tips_seen, tips_last_at, tour_seen_at, team_role";
 
 export function myProfileQuery(userId: string | undefined) {
   return {
     queryKey: ["my-profile", userId],
-    queryFn: async (): Promise<MyProfile> => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("users")
-        .select(PROFILE_COLUMNS)
-        .eq("id", userId!)
-        .single();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => fetchMyProfile(createClient(), userId!),
     staleTime: 5 * 60_000,
   };
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchHiddenStatuses } from "@/lib/page-data";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 
 // The statuses within each stage (phase151, was each project's, phase123):
@@ -44,28 +45,31 @@ export function useStatusList(list: StatusList | undefined, enabled = true) {
 }
 
 // The list a project's posts use: its client's own, or the agency's.
-export function useProjectStatuses(projectId: string | undefined, enabled = true) {
-  return useQuery({
+export function projectStatusesQuery(projectId: string | undefined, enabled = true) {
+  return queryOptions({
     queryKey: ["stage-statuses", "project", projectId],
     queryFn: async (): Promise<StageStatus[]> => {
       const supabase = createClient();
-      const { data: project, error: projectError } = await supabase
-        .from("projects")
-        .select("client_id, clients(own_statuses)")
-        .eq("id", projectId!)
-        .single();
+      // Side by side: every list this person sees is a few dozen rows, less
+      // than waiting to learn which one before asking for it.
+      const [{ data: project, error: projectError }, { data, error }] = await Promise.all([
+        supabase.from("projects").select("client_id, clients(own_statuses)").eq("id", projectId!).single(),
+        supabase.from("stage_statuses").select(`${COLUMNS}, client_id`).order("stage").order("position").order("created_at"),
+      ]);
       if (projectError) throw projectError;
-      const own = (project.clients as unknown as { own_statuses: boolean } | null)?.own_statuses;
-      const query = supabase.from("stage_statuses").select(COLUMNS);
-      const { data, error } = await (own ? query.eq("client_id", project.client_id) : query.is("client_id", null))
-        .order("stage")
-        .order("position")
-        .order("created_at");
       if (error) throw error;
-      return data as StageStatus[];
+      const own = (project.clients as unknown as { own_statuses: boolean } | null)?.own_statuses;
+      const list = own ? (project.client_id as string) : null;
+      return (data as (StageStatus & { client_id: string | null })[])
+        .filter((s) => s.client_id === list)
+        .map(({ id, stage, label, position, hides_post }) => ({ id, stage, label, position, hides_post }));
     },
     enabled: !!projectId && enabled,
   });
+}
+
+export function useProjectStatuses(projectId: string | undefined, enabled = true) {
+  return useQuery(projectStatusesQuery(projectId, enabled));
 }
 
 // Whether a client uses its own list.
@@ -136,16 +140,16 @@ export function useSetStatusHides() {
 // lists: the lists, the feed grid and the counts leave those posts out.
 // The team's only: a client reads no statuses, and never sees a post in the
 // stages that can hide them.
-export function useHiddenStatusIds() {
-  return useQuery({
+export function hiddenStatusIdsQuery() {
+  return queryOptions({
     queryKey: ["hidden-statuses"],
-    queryFn: async (): Promise<Set<string>> => {
-      const { data, error } = await createClient().from("stage_statuses").select("id").eq("hides_post", true);
-      if (error) throw error;
-      return new Set((data ?? []).map((r) => r.id as string));
-    },
+    queryFn: () => fetchHiddenStatuses(createClient()),
     staleTime: 60_000,
   });
+}
+
+export function useHiddenStatusIds() {
+  return useQuery(hiddenStatusIdsQuery());
 }
 
 // Whether a post is hidden by its status.

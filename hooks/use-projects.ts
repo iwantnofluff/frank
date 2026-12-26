@@ -1,7 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchProjects } from "@/lib/page-data";
 
 export interface ProjectListRow {
   id: string;
@@ -20,26 +21,16 @@ export interface ProjectListRow {
   created_at: string;
 }
 
-export function useProjects(clientId: string) {
-  return useQuery({
+export function projectsQuery(clientId: string) {
+  return queryOptions({
     queryKey: ["projects", clientId],
-    queryFn: async (): Promise<ProjectListRow[]> => {
-      const supabase = createClient();
-      // Fetches archived projects too, filtered client-side by the page —
-      // same shape as use-clients.ts, so the client workspace page can
-      // offer its own Active/Archived toggle rather than archiving being
-      // a one-way door with nothing to see or undo it.
-      const { data, error } = await supabase
-        .from("projects")
-        .select("id, name, type, delivery, accent_colour, due_on, archived_at, folder_id, description, icon, created_at")
-        .eq("client_id", clientId)
-        .order("position");
-
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => fetchProjects(createClient(), clientId),
     enabled: !!clientId,
   });
+}
+
+export function useProjects(clientId: string) {
+  return useQuery(projectsQuery(clientId));
 }
 
 export interface ClientProjectRow {

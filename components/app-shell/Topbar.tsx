@@ -8,7 +8,8 @@ import { useCreative } from "@/hooks/use-creative";
 import { useNotifications, type NotificationRow } from "@/hooks/use-notifications";
 import { BellIcon, HelpIcon, MenuIcon } from "./icons";
 import { GlobalSearch } from "./GlobalSearch";
-import { ASK_FRANK_EVENT, HELP_OPEN_EVENT, HelpPanel, type PanelGo } from "./HelpPanel";
+import { ASK_FRANK_EVENT, HELP_OPEN_EVENT, type PanelGo } from "./help-events";
+import { HelpPanel } from "./lazy-panels";
 import { BRAND } from "@/lib/brand";
 import { NotificationsPanel } from "./NotificationsPanel";
 import { HeaderBrand } from "./HeaderBrand";
@@ -55,7 +56,7 @@ function ClientCrumb({
         <>
           <button
             type="button"
-            onClick={() => router.push(`/clients/${clientId}`)}
+            data-warm={`/clients/${clientId}`} onClick={() => router.push(`/clients/${clientId}`)}
           >
             {client?.name ?? "—"}
           </button>
@@ -81,7 +82,7 @@ function ProjectCrumb({ projectId, page }: { projectId: string; page?: string })
         <button
           title={project.clients?.name ?? "—"}
           type="button"
-          onClick={() => router.push(`/clients/${project.client_id}`)}
+          data-warm={`/clients/${project.client_id}`} onClick={() => router.push(`/clients/${project.client_id}`)}
         >
           {project.clients?.name ?? "—"}
         </button>
@@ -93,7 +94,7 @@ function ProjectCrumb({ projectId, page }: { projectId: string; page?: string })
           the project, then it. */}
       {page ? (
         <>
-          <button title={project?.name ?? "—"} type="button" onClick={() => router.push(`/projects/${projectId}`)}>
+          <button title={project?.name ?? "—"} type="button" data-warm={`/projects/${projectId}`} onClick={() => router.push(`/projects/${projectId}`)}>
             {project?.name ?? "—"}
           </button>
           <span className="sep">/</span>
@@ -119,7 +120,7 @@ function CreativeCrumb({ creativeId }: { creativeId: string }) {
         <button
           title={project.clients?.name ?? "—"}
           type="button"
-          onClick={() => router.push(`/clients/${project.client_id}`)}
+          data-warm={`/clients/${project.client_id}`} onClick={() => router.push(`/clients/${project.client_id}`)}
         >
           {project.clients?.name ?? "—"}
         </button>
@@ -131,7 +132,7 @@ function CreativeCrumb({ creativeId }: { creativeId: string }) {
         <button
           title={project.name}
           type="button"
-          onClick={() => router.push(`/projects/${project.id}`)}
+          data-warm={`/projects/${project.id}`} onClick={() => router.push(`/projects/${project.id}`)}
         >
           {project.name}
         </button>
@@ -163,7 +164,7 @@ function ClientSettingsCrumb({ clientId }: { clientId: string }) {
     <>
       <AllClientsCrumbLink />
       <span className="sep">/</span>
-      <button title={client?.name ?? "—"} type="button" onClick={() => router.push(`/clients/${clientId}`)}>
+      <button title={client?.name ?? "—"} type="button" data-warm={`/clients/${clientId}`} onClick={() => router.push(`/clients/${clientId}`)}>
         {client?.name ?? "—"}
       </button>
       <span className="sep">/</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CURRENT_RELEASE } from "@/lib/releases";
+import { CURRENT } from "@/lib/current-release";
 import { displayVersion } from "@/lib/release-version";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
@@ -200,7 +200,7 @@ export function AccountMenu({
             {/* The version you're on, and when it came out (decided directly,
                 6 Dec 2026). */}
             <p className="acct-version">
-              Frank {displayVersion(CURRENT_RELEASE.version)} · {versionDate(CURRENT_RELEASE.date)}
+              Frank {displayVersion(CURRENT.version)} · {versionDate(CURRENT.date)}
             </p>
           </div>
         </div>

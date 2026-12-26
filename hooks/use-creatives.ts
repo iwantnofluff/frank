@@ -1,7 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchCreatives } from "@/lib/page-data";
 import type { FormatSizes } from "@/lib/formats";
 
 export interface CreativeListRow {
@@ -52,50 +53,14 @@ export interface CreativeListRow {
   team: { id: string; name: string }[];
 }
 
-export function useCreatives(projectId: string) {
-  return useQuery({
+export function creativesQuery(projectId: string) {
+  return queryOptions({
     queryKey: ["creatives", projectId],
-    queryFn: async (): Promise<CreativeListRow[]> => {
-      const supabase = createClient();
-
-      // Plain select plus a second query for lead names, merged client-side
-      // — same reasoning as hooks/use-comments.ts's author resolution:
-      // lead_user_id is nullable, and this avoids depending on an embedded
-      // join's row-dropping behaviour for that case.
-      // Fetches archived creatives too, filtered client-side by the page —
-      // same shape as use-projects.ts, so a project's own Active/Archived
-      // toggle can offer them back rather than deleting being a one-way
-      // door. FeedPreviewGrid/ShareModal (the two other callers) filter
-      // archived ones back out themselves, same convention.
-      const { data: rows, error } = await supabase
-        .from("creatives")
-        .select(
-          "id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, thumbnail_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, caption_count, headline_count, archived_at",
-        )
-        .eq("project_id", projectId)
-        .order("position");
-
-      if (error) throw error;
-
-      const leadIds = [
-        ...new Set(rows.flatMap((r) => [r.lead_user_id, ...((r.team_user_ids as string[] | null) ?? [])]).filter((id): id is string => !!id)),
-      ];
-      let namesById = new Map<string, string>();
-      if (leadIds.length > 0) {
-        const { data: users, error: usersError } = await supabase
-          .from("users")
-          .select("id, name")
-          .in("id", leadIds);
-        if (usersError) throw usersError;
-        namesById = new Map(users.map((u) => [u.id, u.name]));
-      }
-
-      return rows.map((r) => ({
-        ...r,
-        lead: r.lead_user_id ? { name: namesById.get(r.lead_user_id) ?? "" } : null,
-        team: ((r.team_user_ids as string[] | null) ?? []).map((id) => ({ id, name: namesById.get(id) ?? "" })),
-      })) as unknown as CreativeListRow[];
-    },
+    queryFn: () => fetchCreatives(createClient(), projectId),
     enabled: !!projectId,
   });
+}
+
+export function useCreatives(projectId: string) {
+  return useQuery(creativesQuery(projectId));
 }

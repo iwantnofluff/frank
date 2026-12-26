@@ -6,7 +6,7 @@ import { useIsStaff } from "@/hooks/use-is-staff";
 import { useMarkTipShown, useMyTips, useTipTargets } from "@/hooks/use-tips";
 import { usePresence } from "@/hooks/use-presence";
 import { nextTip, tipDue, type Tip } from "@/lib/tips";
-import { openHelpArticle } from "./HelpPanel";
+import { openHelpArticle } from "./help-events";
 import { TIP_SPOT_EVENT } from "./TipSpotlight";
 import { useTouring } from "@/lib/use-touring";
 

@@ -355,9 +355,9 @@ test("a post's Team holds several people, picked in its window and listed in the
       .poll(async () => (await admin.from("creatives").select("team_user_ids, lead_user_id").eq("id", frank.creativeId).single()).data)
       .toEqual({ team_user_ids: [second.id, staffId], lead_user_id: second.id });
 
-    // The table: both, one a line.
+    // The table: both, one a line, each with their role type (phase205).
     await page.goto(`${APP_URL}/projects/${frank.projectId}`);
-    await expect(page.locator("tr[data-row] .teamcell .lead")).toHaveText(["Raj Second", "E2E Staff"], { timeout: 20_000 });
+    await expect(page.locator("tr[data-row] .teamcell .lead")).toHaveText(["Raj Second(Content)", "E2E Staff(Content)"], { timeout: 20_000 });
 
     // Taken off: the next one leads.
     await openBrief();

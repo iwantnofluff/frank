@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
   // The test app (npm run test:local) builds into its own folder, so it
   // runs beside the dev server without either touching the other's files.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // A page already opened is kept for five minutes, so going back to it is
+  // instant rather than a loading screen and a trip to the server. Pages
+  // carry no data of their own (it's read and kept fresh by the hooks), bar
+  // a post's first artwork, which SeedQueries treats as old.
+  experimental: { staleTimes: { dynamic: 300, static: 300 } },
   // The sample client's artwork (lib/sample/seed.ts), read from disk by
   // the routes that make the sample: sign-up, Add and Reset in Preferences,
   // and getting it ready for the tour.

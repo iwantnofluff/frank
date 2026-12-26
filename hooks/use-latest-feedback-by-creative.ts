@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { viaText } from "@/lib/comment-for-client";
 
@@ -32,9 +32,9 @@ export interface PostFeedback {
 // From the team instead (direct instruction: the Internal Feedback column):
 // the latest open comment by someone on the team, private or public. The
 // team only, so a client's session never asks.
-export function useLatestFeedbackByCreative(creativeIds: string[], from: "client" | "team" = "client", enabled = true) {
+export function latestFeedbackByCreativeQuery(creativeIds: string[], from: "client" | "team" = "client", enabled = true) {
   const key = [...creativeIds].sort().join(",");
-  return useQuery({
+  return queryOptions({
     queryKey: ["latest-feedback-by-creative", key, from],
     queryFn: async (): Promise<Record<string, PostFeedback>> => {
       if (creativeIds.length === 0) return {};
@@ -96,4 +96,8 @@ export function useLatestFeedbackByCreative(creativeIds: string[], from: "client
     },
     enabled: enabled && creativeIds.length > 0,
   });
+}
+
+export function useLatestFeedbackByCreative(creativeIds: string[], from: "client" | "team" = "client", enabled = true) {
+  return useQuery({ ...latestFeedbackByCreativeQuery(creativeIds, from, enabled), placeholderData: keepPreviousData });
 }

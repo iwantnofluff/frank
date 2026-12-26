@@ -1,7 +1,7 @@
 "use client";
 
 import { detectLanguage } from "@/lib/ai/detect-language-client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 // The Production tab's words in versions (phase120, direct instruction):
@@ -67,8 +67,8 @@ export function useProductionVersions(creativeId: string | null | undefined) {
 
 // The table's: each post's VO and Text on Image versions, newest first,
 // for their V label and earlier ones on hover.
-export function useProjectProductionVersions(projectId: string, creativeIds: string[], enabled: boolean) {
-  return useQuery({
+export function projectProductionVersionsQuery(projectId: string, creativeIds: string[], enabled: boolean) {
+  return queryOptions({
     queryKey: ["production-versions-project", projectId, creativeIds.join(",")],
     queryFn: async (): Promise<Record<string, ProductionVersions>> => {
       if (!creativeIds.length) return {};
@@ -89,6 +89,10 @@ export function useProjectProductionVersions(projectId: string, creativeIds: str
     },
     enabled,
   });
+}
+
+export function useProjectProductionVersions(projectId: string, creativeIds: string[], enabled: boolean) {
+  return useQuery({ ...projectProductionVersionsQuery(projectId, creativeIds, enabled), placeholderData: keepPreviousData });
 }
 
 export const noProductionVersions = EMPTY;

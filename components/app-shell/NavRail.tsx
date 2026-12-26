@@ -31,7 +31,7 @@ function RailLink({
   mark?: React.ReactNode;
 }) {
   return (
-    <Link href={href} className="rbtn" aria-current={current} title={label} id={id}>
+    <Link href={href} prefetch className="rbtn" aria-current={current} title={label} id={id}>
       <span className="ric">
         <Icon />
         {mark}

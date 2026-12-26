@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.175.0",
+    date: "2026-12-26",
+    title: "Faster everywhere",
+    changes: [
+      "Clients, projects and posts open almost at once: Frank gets a page ready as you point at its link.",
+      "Going back to a page you had open shows it straight away, then brings it up to date.",
+      "Opening Frank, or a link to a project, shows the page with its content in place.",
+      "Frank asks the database for much less work each time, and each page is a smaller download.",
+    ],
+  },
+  {
     version: "1.174.0",
     date: "2026-12-26",
     title: "Find a post on Instagram yourself",

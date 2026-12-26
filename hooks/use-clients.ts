@@ -1,7 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchClients } from "@/lib/page-data";
 
 export interface ClientRow {
   id: string;
@@ -19,21 +20,13 @@ export interface ClientRow {
   created_at?: string;
 }
 
-export function useClients() {
-  return useQuery({
+export function clientsQuery() {
+  return queryOptions({
     queryKey: ["clients"],
-    queryFn: async (): Promise<ClientRow[]> => {
-      const supabase = createClient();
-      // RLS scopes this to the caller's agency (and, for a client-side
-      // membership, to that one client) — no agency_id filter is added
-      // here, the database enforces it regardless of what this query says.
-      const { data, error } = await supabase
-        .from("clients")
-        .select("id, name, industry, accent_colour, archived_at, logo_asset_id, description, is_sample, sample_expires_at, created_at")
-        .order("name");
-
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => fetchClients(createClient()),
   });
+}
+
+export function useClients() {
+  return useQuery(clientsQuery());
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { bandOf } from "@/lib/stage-labels";
 import { STAGE_COUNT } from "@/lib/stage-labels";
@@ -43,8 +43,8 @@ export interface ProjectCreativeStats {
 // row. RLS scopes both queries to the caller's tenant already; no
 // client_id/agency_id filter added beyond what identifies which project
 // rows this screen is even asking about.
-export function useProjectCreativeStats(clientId: string) {
-  return useQuery({
+export function projectCreativeStatsQuery(clientId: string) {
+  return queryOptions({
     queryKey: ["project-creative-stats", clientId],
     queryFn: async (): Promise<Record<string, ProjectCreativeStats>> => {
       const supabase = createClient();
@@ -114,4 +114,8 @@ export function useProjectCreativeStats(clientId: string) {
     },
     enabled: !!clientId,
   });
+}
+
+export function useProjectCreativeStats(clientId: string) {
+  return useQuery(projectCreativeStatsQuery(clientId));
 }

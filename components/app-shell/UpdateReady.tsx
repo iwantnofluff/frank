@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useDeployedVersion } from "@/hooks/use-deployed-version";
-import { CURRENT_RELEASE } from "@/lib/releases";
+import { CURRENT } from "@/lib/current-release";
 import { compareVersions, displayVersion } from "@/lib/release-version";
 
 // A newer version of Frank has gone live while this tab was open (direct
@@ -13,7 +13,7 @@ import { compareVersions, displayVersion } from "@/lib/release-version";
 export function UpdateReady({ onLink = false }: { onLink?: boolean }) {
   const { data: deployed } = useDeployedVersion();
   const [later, setLater] = useState(false);
-  if (!deployed || later || compareVersions(deployed, CURRENT_RELEASE.version) >= 0) return null;
+  if (!deployed || later || compareVersions(deployed, CURRENT.version) >= 0) return null;
   return (
     <div className={onLink ? "updready on-link" : "updready"} role="status">
       <span>

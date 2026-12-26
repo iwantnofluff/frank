@@ -239,6 +239,8 @@ test("the VO shows under the Text on Image for the team, never for a client", as
   await admin.from("creatives").update({ voiceover: long }).eq("id", frank.creativeId);
   await page.reload();
   await expect(top.locator(".noart-vo")).toContainText("Line 30", { timeout: 20_000 });
+  // The words come with the page now, before it's on screen to be measured.
+  await expect(top.locator(".noart-vo")).toBeVisible();
   const size = await page.locator(".ig-noart.has-top").evaluate((el) => {
     const inner = el.querySelector(".noart-top")!;
     return { w: el.clientWidth, h: el.clientHeight, inner: inner.clientHeight, content: inner.scrollHeight };

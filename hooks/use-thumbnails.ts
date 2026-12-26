@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 import { uploadAsset } from "@/hooks/use-upload-creative-version";
@@ -51,9 +51,9 @@ export function useThumbnailVersions(creativeId: string | null | undefined) {
 
 // The table's: each post's latest thumbnail with a file, for its Creative
 // column.
-export function useThumbnailsByCreative(creativeIds: string[]) {
+export function thumbnailsByCreativeQuery(creativeIds: string[]) {
   const key = [...creativeIds].sort().join(",");
-  return useQuery({
+  return queryOptions({
     queryKey: ["thumbnails-by-creative", key],
     queryFn: async (): Promise<Record<string, ThumbnailAsset>> => {
       if (!creativeIds.length) return {};
@@ -72,6 +72,10 @@ export function useThumbnailsByCreative(creativeIds: string[]) {
     },
     enabled: creativeIds.length > 0,
   });
+}
+
+export function useThumbnailsByCreative(creativeIds: string[]) {
+  return useQuery({ ...thumbnailsByCreativeQuery(creativeIds), placeholderData: keepPreviousData });
 }
 
 // Final Thumbnail with no link saved (decided directly, 7 Dec 2026): the

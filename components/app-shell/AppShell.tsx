@@ -10,10 +10,11 @@ import { MentionPop } from "./MentionPop";
 import { AnnouncementPop } from "./AnnouncementPop";
 import { TipCard } from "./TipCard";
 import { TipSpotlight } from "./TipSpotlight";
-import { FrankTour } from "./FrankTour";
+import { FrankTour } from "./lazy-panels";
 import { RoleTypePrompt } from "./RoleTypePrompt";
 import { SampleClock } from "./SampleClock";
 import { SettingsReturn } from "./SettingsReturn";
+import { WarmLinks } from "./WarmLinks";
 import { BRAND } from "@/lib/brand";
 import type { RailSeed } from "@/lib/rail-seed";
 
@@ -34,9 +35,10 @@ export function AppShell({
   return (
     <div className="app">
       <AgencyTheme />
+      <WarmLinks />
       {/* Frank's logo in the top left corner (direct instruction), over the
           rail's top and into the header; it goes to the clients list. */}
-      <Link href="/dashboard" className="corner-logo" aria-label="Frank" title="Go to all clients">
+      <Link href="/dashboard" prefetch className="corner-logo" aria-label="Frank" title="Go to all clients">
         {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
         <img className="logo-rev" src={BRAND.headerReversed} alt="" />
         {/* On a light rail (the Paper preset, or any light colour), the

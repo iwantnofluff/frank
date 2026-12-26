@@ -1,14 +1,14 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 
 // The view I've pinned on a project's table (phase216, decided directly 12
 // Dec 2026): mine alone, one per project; first in its tabs, and where the
 // project opens. Null when none is.
-export function usePinnedView(projectId: string, enabled = true) {
-  return useQuery({
+export function pinnedViewQuery(projectId: string, enabled = true) {
+  return queryOptions({
     queryKey: ["pinned-view", projectId],
     enabled: enabled && !!projectId,
     queryFn: async (): Promise<string | null> => {
@@ -18,6 +18,10 @@ export function usePinnedView(projectId: string, enabled = true) {
       return (data?.view_id as string | undefined) ?? null;
     },
   });
+}
+
+export function usePinnedView(projectId: string, enabled = true) {
+  return useQuery(pinnedViewQuery(projectId, enabled));
 }
 
 // Pin a view on a project, in place of any pinned there; or unpin (null).

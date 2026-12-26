@@ -7,6 +7,7 @@ import { itemWord } from "@/lib/item-word";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCreative } from "@/hooks/use-creative";
+import { useStarted } from "@/hooks/use-started";
 import { VersionsMenu } from "@/components/creative-review/VersionsMenu";
 import { useCreativeVersions, versionSlides } from "@/hooks/use-creative-versions";
 import { dayMonth, ARTWORK_KEEP_DAYS } from "@/lib/artwork-removal";
@@ -106,9 +107,12 @@ export function CreativeReviewPage({ id }: { id: string }) {
   const igFirst = igPages?.pages[0];
   const igProfile = igFirst?.status === "ok" ? igFirst.feed.profile : null;
   const { data: copyVersions } = useCopyVersions(id);
-  const { data: membership, isLoading: membershipLoading } = useMyMembership(
-    creative?.agency_id,
-  );
+  // Known once the page has started: the app's bars can know it sooner, and
+  // the page has to begin as the server drew it.
+  const started = useStarted();
+  const mine = useMyMembership(creative?.agency_id);
+  const membership = started ? mine.data : undefined;
+  const membershipLoading = !started || mine.isLoading;
   const { data: teamMembers } = useTeamMembers(creative?.agency_id);
   const isStaff = membership ? membership.client_id === null : false;
   // Its status within its stage (phase123, every stage since phase151),

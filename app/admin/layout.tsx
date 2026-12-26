@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { SignOutButton } from "./SignOutButton";
 import { AdminNav } from "./AdminNav";
-import { CURRENT_RELEASE } from "@/lib/releases";
+import { CURRENT } from "@/lib/current-release";
 import { displayVersion } from "@/lib/release-version";
 
 // admin.beingfrank.app (phase37): only for accounts on platform_admins,
@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             admin.beingfrank.app, the same build as live, so a push can be
             seen to have landed. */}
         <span className="adminbar-v" title="The version of Frank this site is running">
-          {displayVersion(CURRENT_RELEASE.version)}
+          {displayVersion(CURRENT.version)}
         </span>
         <span className="grow" />
         <span className="sub adminbar-email">{user!.email}</span>

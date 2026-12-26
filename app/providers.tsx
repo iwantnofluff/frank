@@ -10,7 +10,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   // Saves refresh what they change straight away (each mutation's
   // invalidation), and open projects and posts update live (useLiveUpdates),
   // so this only spaces out re-reads nobody asked for.
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }));
+  // It's kept for half an hour after its screen has gone (five minutes was
+  // the default), so going back to a screen draws it whole at once, and
+  // anything older than the 30 seconds is read again behind it. Signing out
+  // clears it all.
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, gcTime: typeof window === "undefined" ? undefined : 30 * 60_000 } } }));
   useButtonSwipe();
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { teamRoleLabel } from "@/lib/team-roles";
 
@@ -15,8 +15,8 @@ export interface ProjectRoles {
   types: Record<string, string>;
 }
 
-export function useProjectRoleParts(projectId: string) {
-  return useQuery({
+export function projectRolePartsQuery(projectId: string) {
+  return queryOptions({
     queryKey: ["project-roles", projectId],
     enabled: !!projectId,
     queryFn: async (): Promise<ProjectRoles> => {
@@ -38,6 +38,10 @@ export function useProjectRoleParts(projectId: string) {
       };
     },
   });
+}
+
+export function useProjectRoleParts(projectId: string) {
+  return useQuery(projectRolePartsQuery(projectId));
 }
 
 // What shows after each name in the Team column: the role set on the

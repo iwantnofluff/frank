@@ -1,7 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchClient } from "@/lib/page-data";
 
 export interface ClientDetailRow {
   id: string;
@@ -19,22 +20,16 @@ export interface ClientDetailRow {
   starred_languages: string[];
 }
 
-export function useClientDetail(clientId: string) {
-  return useQuery({
+export function clientDetailQuery(clientId: string) {
+  return queryOptions({
     queryKey: ["client", clientId],
-    queryFn: async (): Promise<ClientDetailRow> => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("clients")
-        .select("id, name, industry, accent_colour, archived_at, logo_asset_id, description, is_sample, sample_expires_at, starred_languages")
-        .eq("id", clientId)
-        .single();
-
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => fetchClient(createClient(), clientId),
     enabled: !!clientId,
   });
+}
+
+export function useClientDetail(clientId: string) {
+  return useQuery(clientDetailQuery(clientId));
 }
 
 // Starring a language for a client, or taking its star off (phase191):

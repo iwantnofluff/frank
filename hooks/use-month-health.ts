@@ -8,7 +8,7 @@ import type { HealthSeed } from "@/lib/health-seed";
 
 // The workspace's posts planned in a month, for a project's health: one
 // read, shared by every project shown for that month.
-const monthHealthQuery = (month: Date) =>
+export const monthHealthQuery = (month: Date) =>
   queryOptions({
     queryKey: ["month-health", monthKey(month)],
     staleTime: 60_000,

@@ -4,6 +4,8 @@ import { useClientSortStore, LIST_SORTS, type ListSort } from "@/store/project-s
 import { useMemo, useState } from "react";
 import { useTouring } from "@/lib/use-touring";
 import Link from "next/link";
+import Loading from "./loading";
+import { useStarted } from "@/hooks/use-started";
 import { useClients } from "@/hooks/use-clients";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
@@ -49,6 +51,10 @@ function formatDate(value: string | null) {
 }
 
 export default function DashboardPage() {
+  return useStarted() ? <StartedPage /> : <Loading />;
+}
+
+function StartedPage() {
   const { data: clients, isLoading, isError, error } = useClients();
   const { data: agency } = useMyAgency();
   // isPending: true the whole time there's no data yet, so the stats never
@@ -226,6 +232,7 @@ export default function DashboardPage() {
             return (
             <Link
               href={`/clients/${c.id}`}
+              prefetch
               className="crow"
               style={{ gridTemplateColumns: rowColumns }}
               key={c.id}

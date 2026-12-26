@@ -15,6 +15,7 @@ import {
   type HelpArticle,
   type HelpBlock,
 } from "@/lib/help-content";
+import type { PanelGo } from "./help-events";
 import { BRAND } from "@/lib/brand";
 import { GUIDES, startTour } from "@/lib/tour";
 import { useTouring } from "@/lib/use-touring";
@@ -51,13 +52,6 @@ const TEAM_TRIES = [
 ];
 const CLIENT_TRIES = ["How do I approve a post?", "How do I comment on one part of an image?", "Do I need an account to review posts?"];
 
-// Opened at Help or at Ask Frank, from the header's two buttons or Search's
-// "Ask Frank: …" (a question to ask at once); `at` makes asking again count.
-export interface PanelGo {
-  to: "help" | "ask";
-  at: number;
-  question?: string;
-}
 
 function Chevron({ d }: { d: string }) {
   return (
@@ -340,18 +334,6 @@ function ArticleRow({ a, onOpen }: { a: HelpArticle; onOpen: () => void }) {
 // need, and the categories at its foot; a category lists its articles, an
 // article reads like Slack's, with Back to where you came from. It slides
 // in and out with the menus' motion (hooks/use-presence.ts).
-// Opens Help at one article from anywhere (a tip's Read More): the header
-// listens for it.
-export const HELP_OPEN_EVENT = "frank:open-help";
-// Search's "Ask Frank: …" (direct instruction, 8 Dec 2026): asks at once.
-export const ASK_FRANK_EVENT = "frank:ask";
-export function askFrank(question: string) {
-  window.dispatchEvent(new CustomEvent(ASK_FRANK_EVENT, { detail: { question } }));
-}
-export function openHelpArticle(id: string) {
-  window.dispatchEvent(new CustomEvent(HELP_OPEN_EVENT, { detail: { id } }));
-}
-
 export function HelpPanel({
   open,
   onClose,

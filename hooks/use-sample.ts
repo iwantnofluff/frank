@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { useClients } from "@/hooks/use-clients";
 
 // Hide or show the sample client (phase146: it's never deleted). Hidden is
 // archived, which every list, count and search leaves out; Frank Tour and
@@ -98,8 +99,12 @@ export function useKeepSample() {
 export function useStartSampleClock(enabled: boolean) {
   const queryClient = useQueryClient();
   const asked = useRef(false);
+  // Only where there's a sample whose days haven't begun: asking on every
+  // load read the clients again each time, for nothing.
+  const { data: clients } = useClients();
+  const waiting = !!clients?.some((c) => c.is_sample && !c.sample_expires_at);
   useEffect(() => {
-    if (!enabled || asked.current) return;
+    if (!enabled || !waiting || asked.current) return;
     asked.current = true;
     void createClient()
       .rpc("start_sample_clock")
@@ -109,5 +114,5 @@ export function useStartSampleClock(enabled: boolean) {
           void queryClient.invalidateQueries({ queryKey: ["client"] });
         }
       });
-  }, [enabled, queryClient]);
+  }, [enabled, waiting, queryClient]);
 }

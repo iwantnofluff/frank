@@ -2,10 +2,11 @@
 
 import { ProjectHealth } from "@/components/project/ProjectHealth";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Loading from "./loading";
 import { SampleBanner } from "@/components/clients/SampleBanner";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useStarted } from "@/hooks/use-started";
 import { useProject } from "@/hooks/use-project";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useDiscussionUnread } from "@/hooks/use-project-discussion";
@@ -45,14 +46,12 @@ const ShareTableModal = lazyWindow(() => import("@/components/project/ShareTable
 const WINDOWS = [CreativeModal.preload];
 
 
-const never = () => () => {};
-
 // `health`: its score, on its way from the server (./page.tsx).
 export function ProjectPage(props: { id: string; health: Promise<HealthSeed | null> }) {
   // The server doesn't have the project; the rail may have read it before
   // this part of the page starts in the browser. So it starts as the server
   // drew it, or the two don't match and the page is drawn again.
-  const started = useSyncExternalStore(never, () => true, () => false);
+  const started = useStarted();
   return started ? <StartedPage {...props} /> : <Loading />;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 
@@ -87,8 +87,8 @@ export interface PostNotes extends DesignerNotes {
 // A project table's notes, by post, for its Notes for Designer column: the
 // latest version, and the ones before it. Keyed by the project, so a save
 // anywhere refreshes the table.
-export function useProjectDesignerNotes(projectId: string, creativeIds: string[], enabled: boolean) {
-  return useQuery({
+export function projectDesignerNotesQuery(projectId: string, creativeIds: string[], enabled: boolean) {
+  return queryOptions({
     queryKey: ["designer-notes-project", projectId, creativeIds.join(",")],
     queryFn: async (): Promise<Record<string, PostNotes>> => {
       if (!creativeIds.length) return {};
@@ -109,6 +109,10 @@ export function useProjectDesignerNotes(projectId: string, creativeIds: string[]
     },
     enabled,
   });
+}
+
+export function useProjectDesignerNotes(projectId: string, creativeIds: string[], enabled: boolean) {
+  return useQuery({ ...projectDesignerNotesQuery(projectId, creativeIds, enabled), placeholderData: keepPreviousData });
 }
 
 // Someone else saved the notes while this window had them open: who, and

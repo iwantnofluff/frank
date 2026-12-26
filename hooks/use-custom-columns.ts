@@ -1,7 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchCustomColumns } from "@/lib/page-data";
 
 export interface CustomColumnOption {
   value: string;
@@ -62,23 +63,16 @@ export interface CustomColumnRow {
   modal_section: string | null;
 }
 
-export function useCustomColumns(projectId: string) {
-  return useQuery({
+export function customColumnsQuery(projectId: string) {
+  return queryOptions({
     queryKey: ["custom-columns", projectId],
-    queryFn: async (): Promise<CustomColumnRow[]> => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("custom_columns")
-        .select("id, key, label, type, options, position, modal_section")
-        .eq("project_id", projectId)
-        .is("archived_at", null)
-        .order("position");
-
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => fetchCustomColumns(createClient(), projectId),
     enabled: !!projectId,
   });
+}
+
+export function useCustomColumns(projectId: string) {
+  return useQuery(customColumnsQuery(projectId));
 }
 
 // Where one of the project's columns shows in a post's window (phase206):

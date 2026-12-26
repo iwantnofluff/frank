@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 export interface CopyVersionSummary {
@@ -18,9 +18,9 @@ export interface CopyVersionSummary {
 // rows that ordering still holds regardless of how other creatives'
 // rows are interleaved, so each creative's array comes out newest-first
 // without a second client-side sort.
-export function useCopyVersionsByCreative(creativeIds: string[]) {
+export function copyVersionsByCreativeQuery(creativeIds: string[]) {
   const key = [...creativeIds].sort().join(",");
-  return useQuery({
+  return queryOptions({
     queryKey: ["copy-versions-by-creative", key],
     queryFn: async (): Promise<Record<string, CopyVersionSummary[]>> => {
       if (creativeIds.length === 0) return {};
@@ -45,4 +45,8 @@ export function useCopyVersionsByCreative(creativeIds: string[]) {
     },
     enabled: creativeIds.length > 0,
   });
+}
+
+export function useCopyVersionsByCreative(creativeIds: string[]) {
+  return useQuery({ ...copyVersionsByCreativeQuery(creativeIds), placeholderData: keepPreviousData });
 }

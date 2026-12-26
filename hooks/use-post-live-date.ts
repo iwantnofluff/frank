@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 export interface PostLiveDate {
@@ -50,9 +50,9 @@ export function usePostLiveSources(creativeIds: string[]) {
 
 // Each of these posts' live dates, for a table's Live Date column
 // (phase208). The team's only (RLS); a post with none is left out.
-export function usePostLiveDates(creativeIds: string[]) {
+export function postLiveDatesQuery(creativeIds: string[]) {
   const key = [...creativeIds].sort();
-  return useQuery({
+  return queryOptions({
     queryKey: ["post-live-dates", key],
     queryFn: async (): Promise<Map<string, PostLiveDate>> => {
       const { data, error } = await createClient()
@@ -64,6 +64,10 @@ export function usePostLiveDates(creativeIds: string[]) {
     },
     enabled: key.length > 0,
   });
+}
+
+export function usePostLiveDates(creativeIds: string[]) {
+  return useQuery({ ...postLiveDatesQuery(creativeIds), placeholderData: keepPreviousData });
 }
 
 // The team enters a post's Live Date, or clears it (phase208): its one

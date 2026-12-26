@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 
@@ -47,28 +47,32 @@ type ViewRowWithLinks = Omit<CalendarViewRow, "project_ids"> & { calendar_view_p
 const withProjectIds = (rows: ViewRowWithLinks[]): CalendarViewRow[] =>
   rows.map(({ calendar_view_projects, ...v }) => ({ ...v, project_ids: (calendar_view_projects ?? []).map((l) => l.project_id) }));
 
-export function useCalendarViews(tableType: CalendarViewTableType, projectId: string) {
-  return useQuery({
+export function calendarViewsQuery(tableType: CalendarViewTableType, projectId: string) {
+  return queryOptions({
     queryKey: ["calendar-views", tableType, projectId],
     queryFn: async (): Promise<CalendarViewRow[]> => {
       const supabase = createClient();
-      const { data: links, error: linkError } = await supabase.from("calendar_view_projects").select("view_id, position").eq("project_id", projectId);
+      // Side by side: the views this person sees are few, less than waiting
+      // to learn which are this project's before asking for them.
+      const [{ data: links, error: linkError }, { data, error }] = await Promise.all([
+        supabase.from("calendar_view_projects").select("view_id, position").eq("project_id", projectId),
+        supabase.from("calendar_views").select(VIEW_SELECT).eq("table_type", tableType).order("name"),
+      ]);
       if (linkError) throw linkError;
-      const ids = (links ?? []).map((l) => l.view_id as string);
+      if (error) throw error;
       // The team's order for this project (phase231); by name until dragged,
       // and one added since after those placed.
       const place = new Map((links ?? []).map((l) => [l.view_id as string, l.position as number | null]));
-      const { data, error } = await supabase
-        .from("calendar_views")
-        .select(VIEW_SELECT)
-        .eq("table_type", tableType)
-        .or(ids.length ? `project_id.is.null,id.in.(${ids.join(",")})` : "project_id.is.null")
-        .order("name");
-      if (error) throw error;
       const at = (id: string) => place.get(id) ?? Number.MAX_SAFE_INTEGER;
-      return withProjectIds(data as unknown as ViewRowWithLinks[]).sort((a, b) => at(a.id) - at(b.id));
+      return withProjectIds(data as unknown as ViewRowWithLinks[])
+        .filter((v) => v.project_id === null || place.has(v.id))
+        .sort((a, b) => at(a.id) - at(b.id));
     },
   });
+}
+
+export function useCalendarViews(tableType: CalendarViewTableType, projectId: string) {
+  return useQuery(calendarViewsQuery(tableType, projectId));
 }
 
 // Dragging a project's view tabs (phase231, decided directly 21 Dec 2026):

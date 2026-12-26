@@ -23,5 +23,19 @@ export function SeedQueries({ state, children }: { state: DehydratedState; child
   useEffect(() => {
     committed = true;
   }, []);
-  return <HydrationBoundary state={state}>{children}</HydrationBoundary>;
+  // Moving between pages, the page may have been got ready earlier, or kept
+  // from last time (next.config.ts), and the post changed since. So what the
+  // browser already has stays, and what it lacks is shown and then read
+  // again. A link to a file doesn't change, so it's kept as sent.
+  const [seed] = useState(() =>
+    committed
+      ? {
+          ...state,
+          queries: state.queries
+            .filter((q) => client.getQueryData(q.queryKey) === undefined)
+            .map((q) => (q.queryKey[0] === "artwork-url" ? q : { ...q, state: { ...q.state, dataUpdatedAt: 1 } })),
+        }
+      : state,
+  );
+  return <HydrationBoundary state={seed}>{children}</HydrationBoundary>;
 }

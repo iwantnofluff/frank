@@ -12,7 +12,7 @@ import { clientSettingsSections } from "@/lib/client-settings-nav";
 import { SearchIcon } from "./icons";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { isComputerOnly } from "@/lib/computer-only";
-import { askFrank } from "./HelpPanel";
+import { askFrank } from "./help-events";
 
 type Hit = { kind: "page" | "client" | "project" | "post" | "ask"; id: string; name: string; detail?: string; href: string };
 
