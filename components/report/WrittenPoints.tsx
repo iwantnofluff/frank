@@ -8,6 +8,11 @@ import { errorMessage } from "@/lib/errors";
 // Frank's words on a report, which the team can change but never has to
 // write (decided directly: nothing on the Report is typed in). Words before
 // a colon show as a heading.
+// A blank line between points while they're edited (direct instruction),
+// and none once they're kept.
+const linesOf = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+const spaced = (text: string) => linesOf(text).join("\n\n");
+
 export function WrittenPoints({
   label,
   text,
@@ -34,7 +39,7 @@ export function WrittenPoints({
     setSaving(true);
     setError(null);
     try {
-      await save(editing!.trim());
+      await save(linesOf(editing!).join("\n"));
       setEditing(null);
     } catch (e) {
       setError(errorMessage(e, "Couldn't save that"));
@@ -47,7 +52,7 @@ export function WrittenPoints({
     return (
       <div className="rp-notes rp-drafting">
         <FitTextarea aria-label={label} rows={5} maxLength={max} value={editing} onChange={(e) => setEditing(e.target.value)} />
-        <p className="an-note">{prose ? "Each line is a paragraph." : "One point on each line. Words before a colon show as its heading."}</p>
+        <p className="an-note">{prose ? "Start each paragraph on a new line." : "Start each point on a new line. Words before a colon show as its heading."}</p>
         {error && <p className="autherr">{error}</p>}
         <div className="rp-acts">
           <button type="button" className="btn sm primary" disabled={saving || !editing.trim()} onClick={keep}>
@@ -65,7 +70,7 @@ export function WrittenPoints({
       {lines.length ? (
         <>
           {prose ? (
-            text.split("\n").filter((l) => l.trim()).map((l, i) => (
+            linesOf(text).map((l, i) => (
               <p className="rp-para" key={i}>
                 {l}
               </p>
@@ -81,7 +86,7 @@ export function WrittenPoints({
             </ul>
           )}
           <div className="rp-acts">
-            <button type="button" className="btn sm" onClick={() => setEditing(text)} aria-label={`Edit: ${label}`}>
+            <button type="button" className="btn sm" onClick={() => setEditing(spaced(text))} aria-label={`Edit: ${label}`}>
               Edit
             </button>
           </div>

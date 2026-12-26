@@ -138,6 +138,17 @@ test("last month is generated once, all of it on one press, and stays as it was"
   await expect(section("What Worked")).toContainText("The hour.");
   await expect(section("What’s Next")).toContainText("Own the sun");
 
+  // Edited with a blank line between, and kept without.
+  const summary = section("Executive Summary");
+  await summary.getByRole("button", { name: "Edit: Summary" }).click();
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/edit.png` });
+  await expect(summary.getByLabel("Summary", { exact: true })).toHaveValue("November in short.\n\nIt went well.");
+  await summary.getByLabel("Summary", { exact: true }).fill("November in short.\n\n\nIt went very well.\n");
+  await summary.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(summary.locator("p.rp-para")).toHaveText(["November in short.", "It went very well."]);
+  const { data: saved } = await admin.from("client_reports").select("story").eq("client_id", frank.clientId).single();
+  expect((saved!.story as { summary: string }).summary).toBe("November in short.\nIt went very well.");
+
   // One Frank couldn't write: finished later, and only that.
   await expect(article("Morning Shine")).toContainText("Frank hasn't analysed this post.");
   await expect(card).toContainText("Finishing it uses 1 AI request.");

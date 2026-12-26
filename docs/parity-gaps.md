@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Space between points while editing a Report (1.172.1)
+
+Asked directly: the Report's edit boxes ran every point together. Edit now puts a blank line between points, or paragraphs, in every part Frank writes. Blank lines aren't kept, so the page and the PDF look as they did.
+
+**Verified**: `client-report-saved` checks the box, the page and what's kept; looked at on the local test app. The other `client-report` specs, unit tests, type check, lint and production build pass.
+
 ## A monthly report to send to the client (1.172.0)
 
 Asked directly, with the agency's own July report as the model: a complete account for the client of what was done, the strategy, the findings and the data. Decided directly: the client's copy is a download of the Report as seen in Frank, not a separate page or link.
