@@ -2082,6 +2082,14 @@ body.lightrail .search input::placeholder {
 .tchip-role {
   color: var(--muted);
 }
+/* Only shown, with nothing to take off (the Brief). */
+.tchip.plain {
+  padding: 3px 10px;
+  font-size: 12.7px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .tchip button {
   display: grid;
   place-items: center;
@@ -5018,6 +5026,13 @@ select.sort:hover {
   display: flex;
   justify-content: center;
   padding: 22px 20px;
+}
+/* The Brief starts under the corners' links (direct instruction, 26 Dec
+   2026: they crossed on a narrower window), further down where more buttons
+   stack on the right. The scrolling area itself, so it never passes under
+   them. */
+.canvas:has(> div > .brief) {
+  margin-top: max(50px, var(--corner-b, 0px));
 }
 /* The previous and next post either side of the phone on a post's page
    (direct instruction): an arrow that steps to it, and its date, title

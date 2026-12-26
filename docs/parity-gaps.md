@@ -8076,6 +8076,16 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Brief starts under the corners' links (1.175.1)
+
+Asked directly: a post's Brief to start about 50px lower, as it covered the link back to the table and the buttons on the right on a smaller window. Measured: it crossed the link from 1280px down. It starts 50px lower, or below the buttons where more of them stack (they reach past 50px at 900px). The scrolling area moved, not only the Brief, so it doesn't pass under them when scrolled.
+
+**Verified**: measured at 1728, 1440, 1280, 1100, 1000 and 900px, the Brief and the area it scrolls in: both start below both corners at each. Looked at 1440 and 900px.
+
+Asked directly after: what's a pill elsewhere is one in the Brief. Format uses the tables' coloured pills and Team the Edit window's, on the post's page and a review link. No other field in the Brief is a pill anywhere in Frank.
+
+**Verified**: looked at on the post's page and on a review link at 390px, with two formats and four people: whole pills move to the next line, no pill's words break.
+
 ## Pages almost at once: got ready before the click, kept after, and sent with their data (phase247, 1.175.0)
 
 Asked directly: a speed check on the whole app, pages "super fast and almost instant". Measured first, read-only on live and on a production build with 150ms added to every request (about what India to Tokyo costs). Four causes, each fixed:

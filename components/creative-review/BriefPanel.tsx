@@ -1,7 +1,8 @@
 "use client";
 
 import type { CreativeRow } from "@/hooks/use-creative";
-import { formatById, formatsLabel, postFormats } from "@/lib/formats";
+import { formatById, postFormats } from "@/lib/formats";
+import { FormatChips } from "@/components/project/FormatChips";
 import { ReferenceLinks } from "@/components/project/ReferenceLinks";
 import { useDesignerNotes } from "@/hooks/use-designer-notes";
 import { NotesText } from "@/components/creative-review/NotesText";
@@ -109,7 +110,8 @@ export function BriefFields({
 
       <div className="bsec">
         <div className="bl">Format</div>
-        <p className="fd-d">{formatsLabel(formats)}</p>
+        {/* As pills, as in the tables (direct instruction). */}
+        {formats.length ? <FormatChips ids={formats} /> : <p className="fd-d">—</p>}
       </div>
 
       {delivery === "scheduled" ? (
@@ -144,7 +146,18 @@ export function BriefFields({
 
       <div className="bsec">
         <div className="bl">Team</div>
-        <p className="fd-d">{teamNames.length ? teamNames.join(", ") : "Nobody yet"}</p>
+        {/* As in the Edit window (direct instruction). */}
+        {teamNames.length ? (
+          <div className="teampick">
+            {teamNames.map((name, i) => (
+              <span className="tchip plain" key={i}>
+                {name}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="fd-d">Nobody yet</p>
+        )}
       </div>
 
       <div className="bsec">

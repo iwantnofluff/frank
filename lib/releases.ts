@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.175.1",
+    date: "2026-12-26",
+    title: "The Brief clear of the links beside it",
+    changes: ["A post's Brief starts lower, so on a smaller window it no longer covers the link back to the table or the buttons on the right.", "The Brief shows formats and the team as pills, as the tables and the Edit window do."],
+  },
+  {
     version: "1.175.0",
     date: "2026-12-26",
     title: "Faster everywhere",

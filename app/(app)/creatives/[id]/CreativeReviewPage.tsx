@@ -582,6 +582,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
         wrap.querySelector<HTMLElement>(":scope > .vselbar")?.offsetWidth ?? 0,
         wrap.querySelector<HTMLElement>(":scope > .revback")?.offsetWidth ?? 0,
       );
+      // How far down the right corner's buttons reach, for the Brief.
+      const corner = wrap.querySelector<HTMLElement>(":scope > .vselbar");
+      wrap.style.setProperty("--corner-b", `${corner?.offsetHeight ? corner.offsetTop + corner.offsetHeight : 0}px`);
       wrap.style.setProperty("--title-max", `${Math.max(120, wrap.clientWidth - 2 * (side + 16))}px`);
     };
     fit();
