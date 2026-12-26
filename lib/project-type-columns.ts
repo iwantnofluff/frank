@@ -6,7 +6,7 @@
 // of them ticked, choosing there which it shows. Pure, so it's tested on
 // its own.
 
-export type DraftColumnType = "text" | "long_text" | "number" | "date" | "dropdown" | "multi_select" | "checkbox" | "status";
+export type DraftColumnType = "text" | "long_text" | "number" | "date" | "dropdown" | "multi_select" | "checkbox" | "status" | "links";
 
 export interface DraftColumn {
   label: string;
@@ -14,6 +14,9 @@ export interface DraftColumn {
   options: { value: string; label: string; colour?: string; group?: string }[] | null;
   // Where it shows in a post's window (phase206); unset, Details.
   section?: string;
+  // The few words under its name (direct instruction, 26 Dec 2026: Web's
+  // Link, "Live or Staging"), as Frank's own columns have.
+  hint?: string;
 }
 
 // A type's columns: Frank's by key and its own as "new:<n>" in `added`, in
@@ -50,7 +53,16 @@ export const OPT_IN_COLUMNS = [
   "liveDate",
   // A Meta ad's variants (decided directly, 11 Dec 2026), Paid Campaign's.
   "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE",
+  // Where the finished work is (direct instruction, 26 Dec 2026): Web's
+  // Final Asset. Elsewhere they're buttons under Creative till ticked.
+  "finalAsset", "finalThumbnail",
 ];
+
+// What a table hides: what's saved, and any of those columns its saved
+// order hasn't got, never having chosen it.
+export function hiddenWithOptIn(hidden: string[], order: string[] | null | undefined, builtInKeys: string[]): string[] {
+  return [...new Set([...hidden, ...OPT_IN_COLUMNS.filter((k) => builtInKeys.includes(k) && !(order ?? []).includes(k))])];
+}
 
 // Every one of Frank's columns, as a type with none saved starts.
 export function allColumns(builtInKeys: string[]): TypeColumns {
@@ -74,6 +86,7 @@ export function typeColumns(builtInKeys: string[], stored: unknown): TypeColumns
         type: col.type,
         options: Array.isArray(col.options) ? col.options : null,
         ...(typeof col.section === "string" ? { section: col.section } : {}),
+        ...(typeof col.hint === "string" && col.hint.trim() ? { hint: col.hint.trim() } : {}),
       };
     }
   }
@@ -145,4 +158,10 @@ export function typeColumnFor(columnKey: string, typeAdded: Record<string, Draft
   if (!typeAdded) return undefined;
   const base = columnKey.replace(/_[a-z0-9]+$/, "");
   return Object.values(typeAdded).find((c) => slug(c.label) === base);
+}
+
+// The words under a project's column's name, from its type; none for the
+// project's own.
+export function columnHint(columnKey: string, typeAdded: Record<string, DraftColumn> | undefined): string {
+  return typeColumnFor(columnKey, typeAdded)?.hint ?? "";
 }

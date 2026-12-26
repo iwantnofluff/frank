@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allColumns, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories, typeWorkflow } from "./project-type-columns.ts";
+import { allColumns, columnHint, hiddenWithOptIn, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories, typeWorkflow } from "./project-type-columns.ts";
 
 const BUILT_IN = ["time", "language", "creative", "type", "status", "postCopy", "lead"];
 
@@ -106,4 +106,20 @@ test("typeWorkflow — review when saved so, create otherwise, kept by typeColum
   assert.equal(typeWorkflow({ workflow: "nonsense" }), "create");
   assert.equal(typeColumns(BUILT_IN, { order: BUILT_IN, workflow: "review" }).workflow, "review");
   assert.equal("workflow" in typeColumns(BUILT_IN, { order: BUILT_IN, workflow: "create" }), false);
+});
+
+test("a type's column keeps the words under its name, and its projects' columns show them", () => {
+  const t = typeColumns(BUILT_IN, { order: ["new:link"], added: { "new:link": { label: "Link", type: "text", options: null, hint: " Live or Staging " } } });
+  assert.equal(t.added["new:link"].hint, "Live or Staging");
+  assert.equal(columnHint("link_1a2b3c4d", t.added), "Live or Staging");
+  assert.equal(columnHint("product_1a2b3c4d", t.added), "");
+  assert.equal(columnHint("link_1a2b3c4d", undefined), "");
+});
+
+test("a column a project hasn't chosen is hidden until it's in its saved order", () => {
+  const keys = ["artwork", "finalAsset", "finalThumbnail"];
+  assert.deepEqual(hiddenWithOptIn(["artwork"], null, keys), ["artwork", "finalAsset", "finalThumbnail"]);
+  assert.deepEqual(hiddenWithOptIn([], ["artwork", "finalAsset"], keys), ["finalThumbnail"]);
+  // Ones the table hasn't got don't come into it (Live Date in a Project).
+  assert.equal(hiddenWithOptIn([], [], keys).includes("liveDate"), false);
 });

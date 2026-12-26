@@ -116,5 +116,8 @@ test("a Review type's page has no copy prompt or stand-in lines; a Create type's
   await expect(page.locator(".web-more")).toHaveCount(0);
 
   await page.goto(`${APP_URL}/creatives/${listing}`);
+  // Still in Concept with nothing made, it opens on its Brief.
+  await expect(page.locator(".brief").first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("navigation", { name: "Review sections" }).getByRole("button", { name: "Content" }).click();
   await expect(page.getByText("No copy yet.")).toBeVisible({ timeout: 20_000 });
 });

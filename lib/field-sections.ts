@@ -55,6 +55,8 @@ export const BUILT_IN_PLACES: Record<string, string> = {
   imageOnText: "Production",
   thumbnailText: "Production",
   artwork: "Content",
+  finalAsset: "Content",
+  finalThumbnail: "Content",
   postCopy: "Content",
   captionA: "Content",
   captionB: "Content",

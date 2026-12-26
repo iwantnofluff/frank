@@ -4,7 +4,7 @@ import { SortMenu } from "@/components/project/SortMenu";
 import { DEFAULT_SORT, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
 import { useProjectTypes } from "@/hooks/use-project-types";
 import { usePostLiveDates } from "@/hooks/use-post-live-date";
-import { OPT_IN_COLUMNS } from "@/lib/project-type-columns";
+import { columnHint, hiddenWithOptIn } from "@/lib/project-type-columns";
 import { useSetColumnSection } from "@/hooks/use-custom-columns";
 import { fieldSectionOf } from "@/lib/field-sections";
 
@@ -73,7 +73,7 @@ import { FeedbackCell } from "@/components/project/FeedbackCell";
 import { useProjectProductionVersions } from "@/hooks/use-production-versions";
 import { useHiddenStatusIds, useProjectStatuses } from "@/hooks/use-stage-statuses";
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
-import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
+import { FinalLinkCell, FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
 import { ProjectBoard } from "@/components/project/ProjectBoard";
 import { StagePillMenu } from "@/components/project/StagePillMenu";
 import { useQueryClient } from "@tanstack/react-query";
@@ -128,6 +128,8 @@ const ADD_LABELS: Partial<Record<FocusTarget, string>> = {
   voiceover: "VO",
   artwork: "Creative",
   thumbnail: "Thumbnail",
+  finalAsset: "Final Asset",
+  finalThumbnail: "Final Thumbnail",
   imageOnText: "Text on Image",
   thumbnailText: "Thumbnail Text",
   copy: "Caption",
@@ -225,6 +227,11 @@ export const TOGGLABLE_COLUMNS = [
   // The latest creative version's file name, with its preview on hover
   // (direct instruction; the preview moved here off Post Name).
   { key: "artwork", label: "Creative", sub: "Latest post visual", width: 200 },
+  // Where the finished work is (direct instruction, 26 Dec 2026: every
+  // field in the post's window has its column); the team's only. Unticked
+  // till chosen (OPT_IN_COLUMNS), when it's a button under Creative.
+  { key: "finalAsset", label: "Final Asset", sub: "Link to the finished work", width: 200 },
+  { key: "finalThumbnail", label: "Final Thumbnail", sub: "Link to a video's thumbnail", width: 200 },
   { key: "concept", label: "Concept", sub: "Directions for creative and copy", width: 236 },
   // One column each, not three (1/2/3) — the cell shows the latest
   // copy_versions row; older ones show on hover instead of their own
@@ -257,6 +264,8 @@ const SORTABLE: Record<string, SortKey | undefined> = { date: "date", creative: 
 export const DEFAULT_HIDDEN_COLUMNS: string[] = ["slides", "altText", "lead"];
 
 const CUSTOM_COLUMN_WIDTH = 140;
+// Room for an address, as the Final Asset column has.
+const LINKS_COLUMN_WIDTH = 200;
 const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key);
 
 // Each variant column's copy field, Caption A–J and Headline A–J.
@@ -496,8 +505,9 @@ export function ProjectCalendarTable({
   const [addedColumns, setAddedColumns] = useState<string[]>([]);
   // A column only some projects have (Live Date) is hidden until this one
   // has chosen it: it's in its saved order once it has.
-  const withOptIn = (hidden: string[]) => [...new Set([...hidden, ...OPT_IN_COLUMNS.filter((k) => !(defaultOrder ?? []).includes(k))])];
-  const defaultHidden = withOptIn(savedHidden);
+  // A saved view's own order says it for the view.
+  const withOptIn = (hidden: string[], order: string[] | null | undefined) => hiddenWithOptIn(hidden, order, DEFAULT_COLUMN_ORDER);
+  const defaultHidden = withOptIn(savedHidden, defaultOrder);
   // The Main Table starts from the project's own defaults (phase96).
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(defaultHidden.map((k) => [k, false])),
@@ -597,7 +607,7 @@ export function ProjectCalendarTable({
 
   const activeView = activeViewId ? (savedViews?.find((v) => v.id === activeViewId) ?? null) : null;
   const baselineOrder = activeView?.column_order ?? projectOrder;
-  const baselineHidden = activeView ? withOptIn(activeView.hidden_columns) : defaultHidden;
+  const baselineHidden = activeView ? withOptIn(activeView.hidden_columns, activeView.column_order) : defaultHidden;
   const baselineWidths = activeView?.column_widths ?? {};
   const currentHidden = hiddenListFromVisibility(columnVisibility);
 
@@ -638,7 +648,7 @@ export function ProjectCalendarTable({
       setSort(f.sort);
     }
     setColumnOrder(view ? view.column_order : projectOrder);
-    setColumnVisibility(Object.fromEntries((view ? withOptIn(view.hidden_columns) : defaultHidden).map((k) => [k, false])));
+    setColumnVisibility(Object.fromEntries((view ? withOptIn(view.hidden_columns, view.column_order) : defaultHidden).map((k) => [k, false])));
     setColumnWidths(view ? view.column_widths : {});
     setViewMenuAnchor(null);
   }
@@ -1021,7 +1031,7 @@ export function ProjectCalendarTable({
   // VO is the team's (phase88, direct instruction: not shown to clients).
   // Renamed for the project (phase96), the rest as they come.
   const shownColumns = TOGGLABLE_COLUMNS.filter(
-    (c) => isStaff || (c.key !== "voiceover" && c.key !== "notes" && c.key !== "internalFeedback"),
+    (c) => isStaff || (c.key !== "voiceover" && c.key !== "notes" && c.key !== "finalAsset" && c.key !== "finalThumbnail" && c.key !== "internalFeedback"),
   ).map((c) => ({
     ...c,
     label: columnLabels[c.key] ?? c.label,
@@ -1034,7 +1044,7 @@ export function ProjectCalendarTable({
   );
   const toggleableColumns: ToggleableColumn[] = [
     ...shownColumns,
-    ...customColumns.map((c) => ({ key: `cx:${c.id}`, label: c.label, sub: "" })),
+    ...customColumns.map((c) => ({ key: `cx:${c.id}`, label: c.label, sub: columnHint(c.key, typeAdded) })),
   ];
   // One lookup for every reorderable/hideable column's static shape (label,
   // sub, default width), keyed the same way the picker/order/widths state
@@ -1042,7 +1052,7 @@ export function ProjectCalendarTable({
   const allColumnDefs: Record<string, { label: string; sub: string; width: number }> = {};
   for (const c of shownColumns) allColumnDefs[c.key] = { label: c.label, sub: c.sub, width: c.width };
   for (const c of customColumns) {
-    allColumnDefs[`cx:${c.id}`] = { label: c.label, sub: "", width: customWidths[c.label] ?? CUSTOM_COLUMN_WIDTH };
+    allColumnDefs[`cx:${c.id}`] = { label: c.label, sub: columnHint(c.key, typeAdded), width: Math.max(customWidths[c.label] ?? CUSTOM_COLUMN_WIDTH, c.type === "links" ? LINKS_COLUMN_WIDTH : 0) };
   }
   const allColumnKeys = Object.keys(allColumnDefs);
   const resolvedOrder = resolveOrder(columnOrder, allColumnKeys);
@@ -1070,6 +1080,7 @@ export function ProjectCalendarTable({
     copyFilter !== filtersOf(activeView).copy ||
     !sameSort(sort, filtersOf(activeView).sort);
   const visibleOrderedKeys = resolvedOrder.filter((k) => columnVisibility[k] !== false);
+  const columnShown = (key: string) => visibleOrderedKeys.includes(key);
   // As many caption and headline columns as the project's ads have
   // (phase224): Caption D… and Headline F… after the last of their kind
   // shown, while one is shown at all.
@@ -2061,14 +2072,15 @@ export function ProjectCalendarTable({
                                   <MissingContent expected {...fill(c, "thumbnail")} />
                                 ) : null;
                               // Its final asset's link, once added (phase126): Open
-                              // Asset, for the team.
-                              const asset = isStaff && assetLinks?.[c.id] ? <OpenAsset url={assetLinks[c.id]} /> : null;
+                              // Asset, for the team; in its own column while
+                              // that shows, as its thumbnail's is.
+                              const asset = isStaff && !columnShown("finalAsset") && assetLinks?.[c.id] ? <OpenAsset url={assetLinks[c.id]} /> : null;
                               // And its final thumbnail's (phase198): the two
                               // stacked after Update (decided directly, 7 Dec 2026).
                               // With no link, Frank's own latest thumbnail to
                               // download (decided directly, 7 Dec 2026).
                               const thumbLink =
-                                isStaff && (thumbLinks?.[c.id] || (hasVideoFormat(postFormats(c)) && thumbnailsByCreative?.[c.id])) ? (
+                                isStaff && !columnShown("finalThumbnail") && (thumbLinks?.[c.id] || (hasVideoFormat(postFormats(c)) && thumbnailsByCreative?.[c.id])) ? (
                                   <FinalThumbnail url={thumbLinks?.[c.id]} asset={thumbnailsByCreative?.[c.id]} />
                                 ) : null;
                               const finals =
@@ -2120,6 +2132,26 @@ export function ProjectCalendarTable({
                                       </span>
                                     )
                                   )}
+                                </td>
+                              );
+                            }
+                            case "finalAsset":
+                              return (
+                                <td key={key} className="cellw">
+                                  <FinalLinkCell url={assetLinks?.[c.id]} label="Final Asset" onFill={fill(c, "finalAsset").onFill} />
+                                </td>
+                              );
+                            case "finalThumbnail": {
+                              const video = hasVideoFormat(postFormats(c));
+                              return (
+                                <td key={key} className="cellw">
+                                  <FinalLinkCell
+                                    url={thumbLinks?.[c.id]}
+                                    label="Final Thumbnail"
+                                    onFill={fill(c, "finalThumbnail").onFill}
+                                    expected={video}
+                                    asset={video ? thumbnailsByCreative?.[c.id] : null}
+                                  />
                                 </td>
                               );
                             }

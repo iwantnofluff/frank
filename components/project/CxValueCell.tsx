@@ -3,6 +3,7 @@
 import { optionText, type CustomColumnRow } from "@/hooks/use-custom-columns";
 import { ClampText } from "@/components/project/ClampText";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
+import { ReferenceLinks } from "@/components/project/ReferenceLinks";
 
 // A project field's value in a table cell, never edited in place (direct
 // instruction): the value, then Edit with its arrow for the team, which
@@ -54,6 +55,17 @@ export function CxValueCell({
     return onFill ? <MissingContent expected onFill={onFill} addLabel={addLabel ?? column.label} /> : <span className="tdim">—</span>;
   }
   const selected = column.type === "status" ? (column.options ?? []).find((o) => o.value === value) : undefined;
+  // Links: each on its own line, opening in a new tab, as references do.
+  if (column.type === "links" && shown) {
+    return (
+      <span className="copyc">
+        <ReferenceLinks urls={Array.isArray(value) ? value : [shown]} preview />
+        <span className="cc-after">
+          <EditContent onFill={onFill} label={column.label} />
+        </span>
+      </span>
+    );
+  }
   return (
     <span className="copyc">
       {shown && (

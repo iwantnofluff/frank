@@ -110,8 +110,11 @@ test("a Web or Print and Events project starts with its own columns", async ({ p
   const names = () => step.locator("input[type=text], input:not([type])").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
   await page.locator("#newType").selectOption({ label: "Web" });
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(step).toContainText("12 of 12 columns shown");
+  await expect(step).toContainText("14 of 14 columns shown");
   const web = await names();
+  // Link, the page's addresses, after Team, and Final Asset after Creative (phase249).
+  expect(web[web.indexOf("Team") + 1]).toBe("Link");
+  expect(web[web.indexOf("Creative") + 1]).toBe("Final Asset");
   // The feedback columns too, last (direct instruction, 21 Dec 2026).
   for (const name of ["Go-Live Date", "Asset Name", "Alt Text", "Concept", "Internal Feedback", "Client Feedback"]) expect(web).toContain(name);
   expect(web.slice(-2)).toEqual(["Internal Feedback", "Client Feedback"]);

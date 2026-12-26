@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 
 // Frank's columns only some projects have (OPT_IN_COLUMNS): Live Date and
 // a Meta ad's variants, saved unticked at the end of any other.
-const OPT_IN = ["liveDate", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE"];
+const OPT_IN = ["liveDate", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE", "finalAsset", "finalThumbnail"];
 
 test("creates a scheduled project end to end and lands on its page", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
@@ -126,7 +126,7 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   // What was unticked.
   // Live Date, only some projects' (phase208), saved unticked too.
   expect(proj!.default_hidden_columns.sort()).toEqual(
-    ["liveDate", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE", "time", `cx:${shoot.id}`].sort(),
+    ["liveDate", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE", "finalAsset", "finalThumbnail", "time", `cx:${shoot.id}`].sort(),
   );
   expect(proj!.column_labels).toEqual({ postCopy: "Caption" });
   const order = proj!.default_column_order as string[];
@@ -134,7 +134,7 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   // Its own columns last, before Live Date and the variants, saved
   // unticked at the end (phase208, phase209).
   const ownOrder = proj!.default_column_order.filter((k: string) => !OPT_IN.includes(k));
-  expect(proj!.default_column_order.slice(-9)).toEqual(OPT_IN);
+  expect(proj!.default_column_order.slice(-OPT_IN.length)).toEqual(OPT_IN);
   expect(ownOrder.slice(-2)).toEqual(cols!.map((c) => `cx:${c.id}`));
   // The table starts as set: Caption renamed, VO above it; Time hidden.
   await page.waitForSelector(".tbl, .empty");
@@ -162,7 +162,7 @@ test("a new project's columns: untick defaults, add its own, fill them in on a p
   const popRows = pop.locator(".coled-row");
   // Live Date and the variants, saved unticked at the end (phase208,
   // phase209), left aside here.
-  const optInNames = ["Live Date", "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E"];
+  const optInNames = ["Live Date", "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E", "Final Asset", "Final Thumbnail"];
   const names = async () =>
     (await popRows.locator(".coled-name").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value || e.textContent))).filter((n) => !optInNames.includes(n ?? ""));
   await expect.poll(async () => (await names()).slice(-3)).toEqual(["Cover Text", "Shoot Date", "Long Notes"]);

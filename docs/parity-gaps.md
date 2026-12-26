@@ -8076,6 +8076,38 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Links on Web projects, and Final Asset as a column (phase248, 249, 1.176.0)
+
+Asked directly: Website projects to have a default field, Link, with "Live or Staging" under it. Then: it should work as reference links do, more than one and each clickable in the table, after Team. And Final Asset, in the window's Content tab, had no column, against the rule of 9 Dec 2026 that every field in the window has one and the other way round.
+
+**Link:**
+- **A Links column type** (`links`, phase248), any number, kept as a list. In the window, a box each with Open and remove, and + Add Link, as References has. In the tables, each on its own line, opening in a new tab with the references' preview card. It's offered for any project's own column.
+- **Web's Link** (phase249) is a column of the Web type's own after Team, so an agency can rename, move or remove it.
+- **The words under its name** are kept with it on its type (`hint` in `project_types.columns`). They show under the table's heading and beside the field's name in the window.
+- **Clients** see it and can open the links.
+
+**Final Asset and Final Thumbnail:**
+- **Why they were missed:** the guard test (`window-table-sync`) counted them as shown by the Creative column, where they're buttons. Final Thumbnail had the same gap, so both have a column now, in both kinds of project, for the team only.
+- **The cell:** the link, with Update; Add when there's none. A thumbnail with no link is Frank's own to download, as before.
+- **Unticked until chosen,** as Live Date is (`OPT_IN_COLUMNS`), so no planner's table grew by itself. Web projects show Final Asset, after Creative. While a column shows, its button under Creative goes.
+- **A saved view** now goes by its own order for such columns. It went by the project's, so Live Date ticked in a view alone came back hidden.
+
+**Who has it:** new workspaces, each workspace's Web type still on Frank's default, and Web projects already made (Link empty).
+
+**Fields that share another's column,** as decided before: References under Notes for Designer; a size under Format; a video's Thumbnail under Creative; Headline, Description and Call to Action with the copy.
+
+**Not built:** a box in Column Management to write the words under an agency's own column, and Link on the post's own page or a review link.
+
+**Tests put right:**
+- **`window-table-sync`:** failing since 1.168.53. It now shows every column first, as the window keeps a greyed place only for fields the table shows. All five pass, so the rule is guarded again.
+- **`review-workflow`:** its copy prompt test failed about one run in eight. A post in Concept opens on its Brief once its versions are known, and the test caught "No copy yet." just before. It now opens Content first. That moment of Content before the Brief on a fresh load is still there.
+
+**Verified**:
+- **Database:** both applied on staging: all 17 Web types and the one Web project have it. Rehearsed on live with a rollback: all 6 types and 3 projects. Live waits for the push. The local test database was rebuilt.
+- **`web-link` (new):** a Web project made through the window has Link after Team and Final Asset after Creative. Three links are added, one removed and two saved; both open from the table, and a client sees them with no Update button.
+- **`final-asset`, a new test:** both columns ticked, the link and Add buttons in them, no second button under Creative, Add opening the window at its field, and neither offered to a client.
+- **Specs:** the column, project type, new project, calendar, Live Date, field section, review workflow, client and share table specs pass. `project-calendar.png` was regenerated after its diff showed only the column count.
+
 ## The Brief at the table's text size (1.175.2)
 
 Asked directly: the Brief's text the same size as the table's, and the post's name in bold as there. It was 12.7px; it now follows the table's own size (13.2px, 14.2px in Comfortable), team pills included. On a review link's Brief too. A phone keeps its own, larger size.

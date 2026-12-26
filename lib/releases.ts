@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.176.0",
+    date: "2026-12-26",
+    title: "Links on Web projects, and Final Asset as a column",
+    changes: [
+      "Web projects have a Link column, after Team, for a page's live and staging addresses. Add as many as you need in the Edit window; each opens from the table.",
+      "Final Asset and Final Thumbnail have columns of their own, for your team only. Web projects show Final Asset; tick either in Columns anywhere else.",
+      "Links is a new kind of column you can add to any project.",
+    ],
+  },
+  {
     version: "1.175.2",
     date: "2026-12-26",
     title: "The Brief reads like the table",

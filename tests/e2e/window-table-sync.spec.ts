@@ -41,10 +41,12 @@ const IN_TABLE: Record<string, string | string[]> = {
   "Text on Image": "Text on Image",
   // Content
   Creative: "Creative",
-  "Final Asset": "Creative",
+  // Their own columns (direct instruction, 26 Dec 2026).
+  "Final Asset": "Final Asset",
   Thumbnail: "Creative",
-  "Final Thumbnail": "Creative",
-  Link: "Creative",
+  "Final Thumbnail": "Final Thumbnail",
+  // The box in each of those two.
+  Link: "",
   Copy: "Caption/Copy",
   Caption: "Caption/Copy",
   "Primary Text": "Caption/Copy",
@@ -76,6 +78,14 @@ const IN_TABLE: Record<string, string | string[]> = {
 // Table columns with no place in the window: its pill, and the comments.
 const NOT_IN_WINDOW = new Set(["Status", "Internal Feedback", "Client Feedback"]);
 
+// Every one of the planner's columns, shown.
+const EVERY_COLUMN = [
+  "liveDate", "time", "language", "creative", "type", "slides", "status", "postCopy",
+  "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE",
+  "imageOnText", "thumbnailText", "artwork", "finalAsset", "finalThumbnail", "concept", "voiceover", "notes",
+  "approach", "internalFeedback", "clientFeedback", "altText", "lead",
+];
+
 // Each kind of post: a Reel that's also a Carousel (every field in use), a
 // Meta Feed Ad, an Instagram Post and a LinkedIn Text Post (fields their
 // formats don't use are
@@ -85,6 +95,14 @@ for (const formats of [["ig_reel", "ig_carousel"], ["meta_feed"], ["ig_feed"], [
   test(`the post's window and the table match: ${formats.join(" + ")}`, async ({ page, frank }) => {
     test.setTimeout(90_000);
     await admin.from("creatives").update({ format: formats[0], formats }).eq("id", frank.creativeId);
+    // Every column shown: the window keeps a greyed place for a field its
+    // formats don't use only while the table shows it (19 Dec 2026).
+    const { data: shown } = await admin
+      .from("projects")
+      .update({ default_column_order: EVERY_COLUMN, default_hidden_columns: [] })
+      .eq("id", frank.projectId)
+      .select("id");
+    expect(shown).toHaveLength(1);
     await page.setViewportSize({ width: 1600, height: 1000 });
     await frank.loginAsStaff(page);
     await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);

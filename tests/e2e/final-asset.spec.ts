@@ -253,3 +253,48 @@ test("a video's Creative cards show its thumbnail, and Final Thumbnail follows t
   const order = (await page.locator(".mtabbody > .msection-h").allTextContents()).filter((t) => ["Creative", "Final Asset", "Thumbnail", "Final Thumbnail"].includes(t));
   expect(order).toEqual(["Creative", "Final Asset", "Thumbnail", "Final Thumbnail"]);
 });
+
+// Final Asset and Final Thumbnail as columns (direct instruction, 26 Dec
+// 2026: every field in the post's window has its column): unticked till
+// chosen, then the link itself, with Add and Update, and no button under
+// Creative as well. The team's only.
+test("Final Asset and Final Thumbnail have columns of their own", async ({ page, browser, frank }) => {
+  test.setTimeout(90_000);
+  await admin
+    .from("creatives")
+    .update({ scheduled_at: new Date().toISOString(), format: "ig_reel", formats: ["ig_reel"] })
+    .eq("id", frank.creativeId);
+  const { error } = await admin.from("creative_asset_links").insert({ creative_id: frank.creativeId, url: LINK });
+  if (error) throw error;
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const row = page.locator("tr[data-row]").first();
+  await expect(row.getByRole("link", { name: "Final Asset" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".tbl th", { hasText: "Final Asset" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Columns/ }).click();
+  await page.getByRole("checkbox", { name: /^Show Final Asset/ }).click();
+  await page.getByRole("checkbox", { name: /^Show Final Thumbnail/ }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".tbl th", { hasText: "Final Asset" })).toBeVisible();
+  const link = row.getByRole("link", { name: LINK });
+  await expect(link).toHaveAttribute("href", LINK);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(row.getByRole("button", { name: "Update Final Asset" })).toBeVisible();
+  await expect(row.getByRole("link", { name: "Final Asset", exact: true })).toHaveCount(0);
+  // Add opens the window at its field.
+  await row.getByRole("button", { name: "Add Final Thumbnail" }).click();
+  await expect(page.locator("#thumbLink")).toBeFocused();
+
+  // A client has neither column, chosen or not.
+  const ctx = await browser.newContext();
+  const client = await ctx.newPage();
+  await frank.loginAsClient(client);
+  await client.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await expect(client.locator("tr[data-row]").first()).toBeVisible({ timeout: 20_000 });
+  await client.getByRole("button", { name: /^Columns/ }).click();
+  await expect(client.locator(".colpop")).toBeVisible();
+  await expect(client.locator(".colpop")).not.toContainText("Final Asset");
+  await ctx.close();
+});

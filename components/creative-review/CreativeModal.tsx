@@ -28,7 +28,7 @@ import { useProject } from "@/hooks/use-project";
 import { TeamPicker } from "@/components/ui/TeamPicker";
 import { DateField, TimeField } from "@/components/ui/DateField";
 import { usePostLiveDate, useSetPostLiveDate } from "@/hooks/use-post-live-date";
-import { typeFormatCategories, typeWorkflow } from "@/lib/project-type-columns";
+import { columnHint, typeFormatCategories, typeWorkflow } from "@/lib/project-type-columns";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCustomColumns } from "@/hooks/use-custom-columns";
 import {
@@ -146,6 +146,9 @@ export type FocusTarget =
   | "artwork"
   // A video's Thumbnail slot (phase118), from the table's Add Thumbnail.
   | "thumbnail"
+  // Where the finished work is, from its own columns.
+  | "finalAsset"
+  | "finalThumbnail"
   | "imageOnText"
   // A video's Thumbnail Text on Image (direct instruction, 9 Dec 2026).
   | "thumbnailText"
@@ -175,6 +178,8 @@ const FOCUS: Record<Exclude<FocusTarget, `cx:${string}` | `copy:${string}`>, { t
   voiceover: { tab: "production", selector: "#nbVo" },
   artwork: { tab: "upload", selector: ".mtabbody .cslot-add" },
   thumbnail: { tab: "upload", selector: '[aria-label="Add the thumbnail"], [aria-label="Replace the thumbnail"]' },
+  finalAsset: { tab: "upload", selector: "#assetLink" },
+  finalThumbnail: { tab: "upload", selector: "#thumbLink" },
   imageOnText: { tab: "production", selector: '[data-focus="imageOnText"] textarea' },
   thumbnailText: { tab: "production", selector: "#nbThumbText" },
   copy: { tab: "upload", selector: '[data-focus="copy"] textarea, [data-focus="copy"] input' },
@@ -1618,7 +1623,11 @@ export function CreativeModal(props: CreativeModalProps) {
   const cxFields = (cols: typeof inTableOrder) =>
     cols.map((col) => (
       <div className="field" key={col.id} data-cx={col.key}>
-        <label>{col.label}</label>
+        <label>
+          {col.label}
+          {columnHint(col.key, projectType?.columns?.added) && " "}
+          {columnHint(col.key, projectType?.columns?.added) && <span className="hint">({columnHint(col.key, projectType?.columns?.added)})</span>}
+        </label>
         <CxCell column={col} value={cx[col.key] ?? null} onSave={(value) => setCx((prev) => ({ ...prev, [col.key]: value }))} />
       </div>
     ));
@@ -3726,6 +3735,13 @@ export function CreativeModal(props: CreativeModalProps) {
                 {thumbLinkNote && <span className="bsaved">{thumbLinkNote}</span>}
               </div>
               {saveThumbLink.error && <p className="autherr">{errorMessage(saveThumbLink.error, "Couldn't save the link")}</p>}
+            </>
+          )}
+          {/* Its column's place here, greyed, for any other post. */}
+          {!isVideo && tableShows("finalThumbnail") && (
+            <>
+              <div className="msection-h unused">Final Thumbnail</div>
+              <p className="unused-note">For video formats. Add one in Format to set it.</p>
             </>
           )}
 

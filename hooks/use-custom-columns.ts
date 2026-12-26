@@ -26,6 +26,8 @@ export type CustomColumnType =
   // Several of its options ticked at once (decided directly, 11 Dec 2026:
   // Paid Campaign's Principles), kept as a list.
   | "multi_select"
+  // Any number of links, kept as a list (direct instruction, 26 Dec 2026).
+  | "links"
   | "status"
   | "checkbox"
   | "number"
@@ -41,6 +43,7 @@ export const COLUMN_TYPE_OPTIONS: { value: CustomColumnType; label: string }[] =
   { value: "dropdown", label: "Dropdown" },
   { value: "multi_select", label: "Multiple Choice" },
   { value: "checkbox", label: "Checkbox" },
+  { value: "links", label: "Links" },
 ];
 
 // A project field's value: a Multiple Choice's is the options ticked.

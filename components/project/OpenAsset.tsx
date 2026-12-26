@@ -1,5 +1,7 @@
 "use client";
 
+import { EditContent, MissingContent } from "@/components/project/MissingContent";
+import { ReferenceLinks } from "@/components/project/ReferenceLinks";
 import { useDownloadThumbnail, type ThumbnailAsset } from "@/hooks/use-thumbnails";
 
 // A post's final asset (phase126, direct instruction): Frank's green pill,
@@ -48,5 +50,34 @@ export function FinalThumbnail({ url, asset, className = "" }: { url: string | n
         <path d="M12 5v12M7 12l5 5 5-5M5 20h14" />
       </svg>
     </button>
+  );
+}
+
+// The Final Asset and Final Thumbnail columns (direct instruction, 26 Dec
+// 2026: every field in the post's window has its column): the saved link,
+// opening in a new tab, then Update; none yet, Add. A thumbnail with no
+// link is Frank's own to download, as under Creative; a post with no video
+// has none (`expected`).
+export function FinalLinkCell({
+  url,
+  label,
+  onFill,
+  expected = true,
+  asset,
+}: {
+  url: string | null | undefined;
+  label: string;
+  onFill?: () => void;
+  expected?: boolean;
+  asset?: ThumbnailAsset | null;
+}) {
+  if (!url && !asset) return <MissingContent expected={expected} onFill={onFill} addLabel={label} />;
+  return (
+    <span className="copyc">
+      {url ? <ReferenceLinks urls={[url]} preview /> : <FinalThumbnail url={null} asset={asset} />}
+      <span className="cc-after">
+        <EditContent onFill={onFill} label={label} />
+      </span>
+    </span>
   );
 }

@@ -32,6 +32,8 @@ const BUILT_IN_TYPES: Record<string, string> = {
   clientFeedback: "Comments",
   notes: "Large Text",
   principles: "Single Line Text",
+  finalAsset: "Link",
+  finalThumbnail: "Link",
 };
 
 const CUSTOM_TYPES: Record<CustomColumnType, string> = {
@@ -43,6 +45,7 @@ const CUSTOM_TYPES: Record<CustomColumnType, string> = {
   multi_select: "Multiple Choice",
   checkbox: "Checkbox",
   status: "Status",
+  links: "Links",
 };
 
 export function customTypeLabel(type: CustomColumnType): string {

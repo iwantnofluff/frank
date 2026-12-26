@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { optionText, type CustomColumnOption, type CustomColumnRow } from "@/hooks/use-custom-columns";
 import { DateField } from "@/components/ui/DateField";
+import { linkHref, tidyReferences } from "@/lib/links";
 
 export function CxCell({
   column,
@@ -53,6 +54,10 @@ export function CxCell({
       </div>
     );
   }
+
+  // Links: a box each, with Open and remove, as a post's references are
+  // (direct instruction, 26 Dec 2026).
+  if (column.type === "links") return <LinksField label={column.label} value={value} onSave={onSave} readOnly={readOnly} />;
 
   // Date: Frank's own date dropdown, kept as YYYY-MM-DD (phase96).
   if (column.type === "date") {
@@ -169,6 +174,64 @@ export function CxCell({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => onSave(draft || null)}
       />
+    </div>
+  );
+}
+
+function LinksField({
+  label,
+  value,
+  onSave,
+  readOnly,
+}: {
+  label: string;
+  value: string | number | boolean | string[] | null;
+  onSave: (value: string[] | null) => void;
+  readOnly: boolean;
+}) {
+  // As typed, a box waiting to be filled included; only links are saved.
+  const [links, setLinks] = useState<string[]>(() => {
+    const saved = Array.isArray(value) ? value : value ? [String(value)] : [];
+    return saved.length ? saved : [""];
+  });
+  const change = (next: string[]) => {
+    setLinks(next);
+    const kept = tidyReferences(next);
+    onSave(kept.length ? kept : null);
+  };
+  return (
+    <div onClick={(e) => e.stopPropagation()}>
+      {links.map((link, i) => {
+        const href = linkHref(link);
+        return (
+          <div className="refrow" key={i}>
+            <input
+              className="bin one"
+              inputMode="url"
+              aria-label={`${label} ${i + 1}`}
+              placeholder="https://"
+              value={link}
+              disabled={readOnly}
+              onChange={(e) => change(links.map((l, k) => (k === i ? e.target.value : l)))}
+            />
+            {href && (
+              <a className="btn sm" href={href} target="_blank" rel="noreferrer" aria-label={`Open ${label} ${i + 1}`}>
+                Open
+              </a>
+            )}
+            {!readOnly && links.length > 1 && (
+              <button type="button" className="refx" aria-label={`Remove ${label} ${i + 1}`} onClick={() => change(links.filter((_, k) => k !== i))}>
+                ×
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {!readOnly && (
+        <button type="button" className="badd" onClick={() => setLinks([...links, ""])}>
+          + Add {label}
+        </button>
+      )}
     </div>
   );
 }
