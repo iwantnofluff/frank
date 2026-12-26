@@ -6,7 +6,7 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 });
 
 // A Web project's Link (phase249, direct instruction 26 Dec 2026): any
-// number of links after Team, "Live or Staging" under its name, filled in the post's
+// number of links after Creative, "Live or Staging" under its name, filled in the post's
 // window and opened from the table, as references are.
 test("a Web project has Links, live or staging, that open from the table", async ({ page, frank }) => {
   test.setTimeout(120_000);
@@ -26,7 +26,7 @@ test("a Web project has Links, live or staging, that open from the table", async
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const { data: post, error } = await admin
     .from("creatives")
-    .insert({ project_id: project!.id, name: "Home Page", due_on: new Date().toISOString().slice(0, 10), created_by: staffId })
+    .insert({ project_id: project!.id, name: "Home Page", format: "lp", formats: ["lp"], due_on: new Date().toISOString().slice(0, 10), created_by: staffId })
     .select("id")
     .single();
   expect(error).toBeNull();
@@ -59,11 +59,21 @@ test("a Web project has Links, live or staging, that open from the table", async
   await expect(link).toHaveAttribute("href", "https://staging.example.com/home");
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(row.getByRole("link", { name: "https://example.com/home" })).toBeVisible();
-  // After Team, and Final Asset has its column, after Creative.
+  // After Creative, and Final Asset has its column, after Team.
   const heads = await page.locator(".tbl thead tr").first().locator("th").evaluateAll((ths) => ths.map((t) => (t.textContent ?? "").trim()));
   const at = (name: string) => heads.findIndex((h) => h.startsWith(name));
-  expect(at("Link")).toBe(at("Team") + 1);
-  expect(at("Final Asset")).toBe(at("Creative") + 1);
+  expect(at("Link")).toBe(at("Creative") + 1);
+  expect(at("Final Asset")).toBe(at("Team") + 1);
+  // Hidden to begin with (phase250), there to tick.
+  for (const name of ["Concept", "Notes for Designer", "Alt Text"]) expect(at(name)).toBe(-1);
+  await page.getByRole("button", { name: /^Columns/ }).click();
+  for (const name of ["Concept", "Notes for Designer", "Alt Text"]) await expect(page.getByRole("checkbox", { name: new RegExp(`^Show ${name}`) })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await row.getByRole("button", { name: "Update Asset Name" }).click();
+  await page.locator(".modal .mtabs").getByRole("tab", { name: "Content" }).click();
+  await page.locator(".modal").getByText("Final Asset", { exact: true }).waitFor();
+  for (const fold of await page.locator(".modal .msection-fold[aria-expanded=false]").all()) await fold.click();
+  await expect(page.locator(".modal").getByText("Alt Text", { exact: true })).toHaveCount(0);
 
   // The client sees it, its words and the link, with nothing to edit.
   const other = await page.context().browser()!.newContext();

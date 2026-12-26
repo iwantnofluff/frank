@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.176.1",
+    date: "2026-12-26",
+    title: "A simpler table for Web projects",
+    changes: ["Web projects show Link after Creative and Final Asset after Team. Concept, Notes for Designer and Alt Text are hidden to begin with; tick them in Columns if you need them."],
+  },
+  {
     version: "1.176.0",
     date: "2026-12-26",
     title: "Links on Web projects, and Final Asset as a column",

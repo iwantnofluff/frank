@@ -8076,6 +8076,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Web's columns, tidied (phase250, 1.176.1)
+
+Asked directly: Link and Final Asset to swap places, and Concept and Notes for Designer hidden by default. Asked too whether a website needs Alt Text: no. An item is a whole page, its images' alt text belongs in the site itself, and no web format takes any; the window's greyed field was only there because the column showed. Hidden with the others, so the field goes too.
+- **The order:** Creative, Link, Status, Team, Final Asset.
+- **Who has it:** Frank's default, every workspace's Web type still on it, and Web projects already made. The three can be ticked again in a table's Columns, and what's written in them stays (the concepts in the sample Launch Assets projects). Concept and Notes for Designer are still in the window, folded as Optional.
+
+**Verified**: `phase250` rehearsed with a rollback on staging and live, then applied on staging; the local test database rebuilt. `web-link` checks the order, the three hidden but offered in Columns, and no Alt Text in the window's Content tab; `default-columns` checks a new Web project's 11 columns. Looked at the table.
+
 ## Links on Web projects, and Final Asset as a column (phase248, 249, 1.176.0)
 
 Asked directly: Website projects to have a default field, Link, with "Live or Staging" under it. Then: it should work as reference links do, more than one and each clickable in the table, after Team. And Final Asset, in the window's Content tab, had no column, against the rule of 9 Dec 2026 that every field in the window has one and the other way round.
