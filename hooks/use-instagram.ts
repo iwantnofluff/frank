@@ -95,6 +95,23 @@ export function useDisconnectInstagram() {
   });
 }
 
+// Which Instagram post one of Frank's is, or none (null).
+export function useMatchInstagramPost(clientId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { creativeId: string; mediaId: string | null }) => {
+      const res = await fetch("/api/creatives/instagram-match", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "That couldn't be saved");
+    },
+    onSuccess: async () => {
+      // How it went live shows on its page, the tables and the Feed too.
+      for (const key of ["post-live-date", "post-live-dates", "post-live-sources", "creatives", "creative"]) void queryClient.invalidateQueries({ queryKey: [key] });
+      await queryClient.invalidateQueries({ queryKey: ["client-report", clientId], refetchType: "all" });
+    },
+  });
+}
+
 export function useCreateConnectLink() {
   return useMutation({
     mutationFn: async (clientId: string): Promise<string> => {

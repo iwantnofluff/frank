@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Item, TrendRow, TypeRow } from "@/lib/client-report";
-import { baselineFor, figuresOf, interactions, type DatedPost, type Totals } from "@/lib/post-results";
+import { baselineFor, figuresOf, interactions, type DatedPost, type FigureKey, type Totals } from "@/lib/post-results";
 import { formatById } from "@/lib/formats";
 
 // The Report's tables (phase246), after the agency's own monthly report.
@@ -12,14 +12,17 @@ const num = (n: number) => n.toLocaleString("en-GB");
 const one = (n: number) => (Math.round(n * 10) / 10).toLocaleString("en-GB");
 const label = (f: string | null) => (f ? (formatById(f)?.label ?? f) : "Other");
 
-// Views and reach have a column once there are any.
-const extra = (rows: Totals[]) => (["views", "reach"] as const).filter((k) => rows.some((t) => t.figures[k] !== undefined));
-const EXTRA = { views: "Views", reach: "Reach" };
+// A figure has a column once there are any: views and reach before the
+// engagement, what makes that up beside it (direct instruction, 26 Dec 2026).
+const known = <K extends FigureKey>(rows: Totals[], keys: readonly K[]) => keys.filter((k) => rows.some((t) => t.figures[k] !== undefined));
+const extra = (rows: Totals[]) => known(rows, ["views", "reach"] as const);
+const EXTRA = { views: "Views", reach: "Reach", likes: "Likes", comments: "Comments", saves: "Saves", shares: "Shares" };
 const cell = (n: number | null | undefined) => (n === null || n === undefined ? "–" : num(n));
 
 export function MonthByMonth({ rows }: { rows: TrendRow[] }) {
   if (rows.filter((r) => r.totals.interactions !== null).length < 2) return null;
-  const more = extra(rows.map((r) => r.totals));
+  const totals = rows.map((r) => r.totals);
+  const more = [...extra(totals), ...known(totals, ["likes", "comments", "saves", "shares"] as const)];
   return (
     <section className="rp-sec">
       <div className="rp-sec-h">
@@ -36,7 +39,7 @@ export function MonthByMonth({ rows }: { rows: TrendRow[] }) {
                   {EXTRA[k]}
                 </th>
               ))}
-              <th className="n">Engagement</th>
+              <th className="n">Total engagement</th>
               <th className="n">Average per post</th>
               <th>Best post</th>
             </tr>
@@ -44,7 +47,15 @@ export function MonthByMonth({ rows }: { rows: TrendRow[] }) {
           <tbody>
             {rows.map((r) => (
               <tr key={r.since.getTime()}>
-                <th scope="row">{r.since.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</th>
+                <th scope="row">
+                  {r.since.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
+                  {/* Said where some have none, or an average reads as all of theirs. */}
+                  {r.totals.posts > 0 && r.totals.posts < r.posts && (
+                    <small>
+                      Figures from {num(r.totals.posts)} of {num(r.posts)} posts
+                    </small>
+                  )}
+                </th>
                 <td className="n">{num(r.posts)}</td>
                 {more.map((k) => (
                   <td className="n" key={k}>

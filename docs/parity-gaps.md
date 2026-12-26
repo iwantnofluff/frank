@@ -8076,6 +8076,16 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A post matched to Instagram by hand; engagement split by month (1.174.0)
+
+Decided directly: engagement in Month by Month is now Likes, Comments and Total engagement (saves and shares join once there are any). A month where only some posts have figures says "Figures from 1 of 3 posts" under its name, as its average read as all of theirs.
+
+Decided directly, closing 1.173.0's gap: a post Frank couldn't find on the client's connected Instagram has Find on Instagram on its card in the Report. It lists the account's posts, nearest the post's date first, and one already matched to another post can't be picked. The server asks Instagram for the one picked, so its time, link and figures are Instagram's and it must be that account's. It's kept as one Frank found (`post_live_dates`, source instagram), with no migration: the nightly figures, the Feed and Meta's deletion requests treat it the same. It becomes Live on Instagram's date, so it can move to another month. Change picks another, or Unmatch takes it off, back to Live by hand on its planned day. Anyone on the team who can see the post can do it; a client can't.
+
+**Gaps:** taking off a post Frank found by its caption lasts only until the night's run finds it again. A report already generated keeps its figures. There's no record of who picked a match.
+
+**Verified**: `instagram-match`, against a stand-in Instagram the local test app now uses (port 3198): the order, a taken post refused on the page and by the server, another account's post refused, a client and someone signed out refused, the figures and date coming in, the split columns and their note, and Unmatch on a phone with no button cut short. Looked at at 1280 and 390px. Not tried against the real Instagram. `client-report`, `live-dates`, `instagram-connections`, `feed-preview-live`, unit tests, type check, lint and production build pass.
+
 ## Cancelled posts, post previews in the Report, and Health with the page (1.173.0)
 
 Reported directly: a post on "6d. Cancel" was under What We Delivered. A workspace can keep a Cancel in Live, and the Report went by the stage alone. Both the page and Generate Report now leave out every post on a status that hides its posts, or whose name starts with Cancel, in any stage. That covers delivered, coming up, waiting and the averages. Reports already generated keep the figures they were made with.
@@ -8092,7 +8102,7 @@ Reported directly: the Health pill still filled in after the page. Scoring one p
 
 Asked directly: other metrics in the chart, with a way to switch. Followers stays a daily line. Engagement, Likes and Comments are bars, one for each day something went out, as Instagram gives Frank a post's total and not what it gained each day. Only figures some post has are there to pick, so views, reach, saves and shares join by themselves. With no two days of followers to compare, it opens on Engagement. The PDF has the one picked.
 
-**Gap:** a post Frank couldn't match to Instagram has no figures anywhere on the Report. Matching needs a caption 97% the same, so one edited while posting is missed and stays Live by hand: 24 across the connected clients in the last 60 days, 5 of them No Fluff's. There's no way yet to pick the right Instagram post by hand.
+**Gap:** a post Frank couldn't match to Instagram has no figures anywhere on the Report. Matching needs a caption 97% the same, so one edited while posting is missed and stays Live by hand: 24 across the connected clients in the last 60 days, 5 of them No Fluff's. Picking one by hand came with 1.174.0.
 
 **Verified**: `client-report` checks the switch, the bars and the arrow keys; looked at on the local test app at 1440 and 390px and in the PDF. The other `client-report` specs, unit tests, type check, lint and production build pass.
 

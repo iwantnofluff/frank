@@ -9,6 +9,7 @@ import { useCopyVersionsByCreative } from "@/hooks/use-copy-versions-by-creative
 import { baselineFor, engagementRate, FIGURES, figuresOf, interactions, type DatedPost } from "@/lib/post-results";
 import type { Item } from "@/lib/client-report";
 import { formatById } from "@/lib/formats";
+import { MatchPost } from "./MatchPost";
 import { WrittenPoints } from "./WrittenPoints";
 
 // What We Delivered: a month's posts one by one (phase239, decided directly, after the
@@ -38,6 +39,7 @@ export function PostByPost({
   kept,
   printing,
   pictures,
+  match,
   children,
 }: {
   items: Item[];
@@ -50,11 +52,15 @@ export function PostByPost({
   printing: boolean;
   // Instagram's own picture of a post, by its link.
   pictures: Map<string, string>;
+  // The client whose Instagram a post can be found on by hand, and which of
+  // its posts already are; none on a kept report, or with none connected.
+  match?: { clientId: string; taken: Map<string, string> };
   // Work with no figures, under the posts.
   children?: ReactNode;
 }) {
   const [order, setOrder] = useState<"new" | "best">("new");
   const [every, setEvery] = useState(false);
+  const [matching, setMatching] = useState<Item | null>(null);
   const sorted = useMemo(() => {
     if (order === "new" || printing) return items;
     const score = (i: Item) => interactions(figuresOf(i.post)) ?? -1;
@@ -114,6 +120,14 @@ export function PostByPost({
                         <a href={i.post.permalink} target="_blank" rel="noreferrer">
                           See on Instagram
                         </a>
+                        {match && (
+                          <>
+                            {"\u00a0· "}
+                            <button type="button" className="rp-rematch" onClick={() => setMatching(i)}>
+                              Change
+                            </button>
+                          </>
+                        )}
                       </>
                     )}
                   </span>
@@ -144,7 +158,19 @@ export function PostByPost({
                     </div>
                   )}
                 </dl>
-                {!Object.keys(f).length && <p className="rp-none rp-nofigs">No figures from Instagram for this post{kept ? "" : " yet"}.</p>}
+                {!Object.keys(f).length &&
+                  (match && i.post.forInstagram && !i.post.found ? (
+                    <div className="rp-nofigs">
+                      <p className="rp-none">Frank couldn&rsquo;t find this post on Instagram, so it has no figures.</p>
+                      <button type="button" className="btn sm" onClick={() => setMatching(i)}>
+                        Find on Instagram
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="rp-none rp-nofigs">
+                      {i.post.forInstagram === false ? "Not an Instagram post, so it has no figures here." : `No figures from Instagram for this post${kept ? "" : " yet"}.`}
+                    </p>
+                  ))}
               </div>
               {kept && (kept.monthly || kept.analyses[i.post.id]) && (
                 <div className="rp-post-a">
@@ -167,6 +193,7 @@ export function PostByPost({
         </button>
       )}
       {children}
+      {match && matching && <MatchPost item={matching} clientId={match.clientId} taken={match.taken} onClose={() => setMatching(null)} />}
     </section>
   );
 }

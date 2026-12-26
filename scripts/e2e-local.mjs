@@ -102,7 +102,9 @@ if (!(await up())) {
   const log = openSync(LOG_FILE, "w");
   const child = spawn("npx", ["next", "dev", "-p", PORT], {
     cwd: ROOT,
-    env: { ...process.env, ...dbEnv, NEXT_DIST_DIR: DIST },
+    // Instagram: a stand-in the tests that need one run on port 3198
+    // (tests/e2e/instagram-match.spec.ts); nothing here reaches the real one.
+    env: { ...process.env, ...dbEnv, INSTAGRAM_GRAPH_BASE: "http://localhost:3198", NEXT_DIST_DIR: DIST },
     detached: true,
     stdio: ["ignore", log, log],
   });
@@ -129,7 +131,7 @@ sh("docker", [
 say(`Running the tests against the local database (app on ${PORT})`);
 const run = spawn("npx", ["playwright", "test", ...args], {
   cwd: ROOT,
-  env: { ...process.env, ...dbEnv, E2E_PORT: PORT },
+  env: { ...process.env, ...dbEnv, E2E_PORT: PORT, E2E_INSTAGRAM_PORT: "3198" },
   stdio: "inherit",
 });
 run.on("exit", (code) => {

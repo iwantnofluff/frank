@@ -391,6 +391,11 @@ function Drawing({
   const types = byType(livePosts.map((d) => d.post));
   const best = bestPosts(livePosts);
   const pictures = useInstagramPictures(clientId, livePosts);
+  const connected = !kept && !!account && !account.needs_reconnect_at;
+  const match = useMemo(
+    () => (connected ? { clientId, taken: new Map(drawn.posts.flatMap((p) => (p.permalink ? [[p.permalink, p.name] as const] : []))) } : undefined),
+    [connected, clientId, drawn.posts],
+  );
   const aim = next.filter((f) => f.label === "Objective" || f.label === "Themes and campaigns");
   return (
     <>
@@ -507,7 +512,7 @@ function Drawing({
       {/* Posts with how they did, then the work that has no figures: each
           thing delivered is here once (direct instruction). */}
       {livePosts.length > 0 ? (
-        <PostByPost items={livePosts} all={view.out} formats={formats} showProject={allWork} kept={kept?.posts} printing={printing} pictures={pictures}>
+        <PostByPost items={livePosts} all={view.out} formats={formats} showProject={allWork} kept={kept?.posts} printing={printing} pictures={pictures} match={match}>
           {otherWork.length > 0 && (
             <>
               <h3 className="rp-also">Other Work</h3>

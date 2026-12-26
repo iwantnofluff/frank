@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.174.0",
+    date: "2026-12-26",
+    title: "Find a post on Instagram yourself",
+    changes: [
+      "When Frank can't find a post on a client's Instagram, often because its caption was edited while posting, choose Find on Instagram on its card in the Report and pick it. Its likes and comments come in at once.",
+      "Month by Month in a Report shows likes and comments as well as the total, and says when a month's figures come from only some of its posts.",
+    ],
+  },
+  {
     version: "1.173.0",
     date: "2026-12-26",
     title: "More to see in a client's Report",

@@ -27,6 +27,10 @@ export interface RPost {
   dueOn: string | null;
   liveAt: string | null;
   permalink: string | null;
+  // Whether it's for Instagram's grid (its Stories can't be read), and is
+  // matched to a post there. Neither on reports kept from before.
+  forInstagram?: boolean;
+  found?: boolean;
   // How it did (phase239): Instagram's figures, and when they were read.
   read: Figures;
   readAt: string | null;
@@ -34,7 +38,7 @@ export interface RPost {
 
 // A post as the Report reads it, on the page and on the server alike.
 export const REPORT_POST_SELECT =
-  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at), status:stage_statuses(label, hides_post)";
+  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, instagram_media_id, figures, figures_at), status:stage_statuses(label, hides_post)";
 
 // Called off, by its status: one that hides its posts (phase143), or a
 // Cancel in any stage. A workspace can have one in Live, and a post on it
@@ -48,7 +52,7 @@ export const toReportPosts = (rows: Record<string, unknown>[]): RPost[] =>
 
 function toReportPost(c: Record<string, unknown>): RPost {
   // One a post, so the database gives it on its own, not in a list.
-  const live = c.post_live_dates as { live_at: string; permalink: string | null; figures: unknown; figures_at: string | null } | null;
+  const live = c.post_live_dates as { live_at: string; permalink: string | null; instagram_media_id: string | null; figures: unknown; figures_at: string | null } | null;
   return {
     id: c.id as string,
     name: c.name as string,
@@ -61,6 +65,8 @@ function toReportPost(c: Record<string, unknown>): RPost {
     dueOn: c.due_on as string | null,
     liveAt: live?.live_at ?? null,
     permalink: live?.permalink ?? null,
+    forInstagram: ((c.formats as string[] | null) ?? [c.format as string]).some((f) => ["ig_feed", "ig_carousel", "ig_reel"].includes(f)),
+    found: !!live?.instagram_media_id,
     read: cleanFigures(live?.figures),
     readAt: live?.figures_at ?? null,
   };
@@ -422,7 +428,7 @@ export function withoutInstagram(s: Snapshot, analyses: Record<string, string>):
     ...s,
     username: null,
     followers: [],
-    posts: s.posts.map((p) => (read.has(p.id) ? { ...p, read: {}, readAt: null, liveAt: null, permalink: null } : p)),
+    posts: s.posts.map((p) => (read.has(p.id) ? { ...p, read: {}, readAt: null, liveAt: null, permalink: null, found: false } : p)),
   };
   return { snapshot, analyses: Object.fromEntries(Object.entries(analyses).filter(([id]) => !read.has(id))) };
 }

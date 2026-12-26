@@ -3,6 +3,10 @@
 // Reading only (instagram_business_basic); publishing is not part of this.
 // Endpoints as Meta documents them for Business Login for Instagram.
 
+// Instagram itself; the local tests' stand-in for it where that's set
+// (scripts/e2e-local.mjs).
+const GRAPH = process.env.INSTAGRAM_GRAPH_BASE ?? "https://graph.instagram.com";
+
 export class InstagramError extends Error {
   // Instagram's own code: 190 means the token no longer works.
   code: number | undefined;
@@ -69,7 +73,7 @@ export async function exchangeCode(code: string, redirectUri: string): Promise<{
   const shortToken = short.data?.[0]?.access_token ?? short.access_token;
   if (!shortToken) throw new InstagramError("Instagram didn't return a token");
   const long = await call<{ access_token: string; expires_in: number }>(
-    `https://graph.instagram.com/access_token?${new URLSearchParams({
+    `${GRAPH}/access_token?${new URLSearchParams({
       grant_type: "ig_exchange_token",
       client_secret: secret,
       access_token: shortToken,
@@ -81,7 +85,7 @@ export async function exchangeCode(code: string, redirectUri: string): Promise<{
 // A fresh 60 days. Only works on a token at least a day old.
 export async function refreshToken(token: string): Promise<{ token: string; expiresAt: Date }> {
   const r = await call<{ access_token: string; expires_in: number }>(
-    `https://graph.instagram.com/refresh_access_token?${new URLSearchParams({
+    `${GRAPH}/refresh_access_token?${new URLSearchParams({
       grant_type: "ig_refresh_token",
       access_token: token,
     })}`,
@@ -106,7 +110,7 @@ export interface InstagramProfile {
 
 export function fetchProfile(token: string): Promise<InstagramProfile> {
   return call<InstagramProfile>(
-    `https://graph.instagram.com/me?${new URLSearchParams({
+    `${GRAPH}/me?${new URLSearchParams({
       fields:
         "id,user_id,username,name,profile_picture_url,followers_count,follows_count,media_count,biography,website,account_type",
       access_token: token,
@@ -129,6 +133,13 @@ export interface InstagramMedia {
   comments_count?: number;
 }
 
+const MEDIA_FIELDS = "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count";
+
+// One of the account's own posts; Instagram refuses anyone else's.
+export function fetchOneMedia(token: string, mediaId: string): Promise<InstagramMedia> {
+  return call<InstagramMedia>(`${GRAPH}/${encodeURIComponent(mediaId)}?${new URLSearchParams({ fields: MEDIA_FIELDS, access_token: token })}`);
+}
+
 // One page of posts, newest first, and the cursor for the next (null at
 // the account's first post).
 export async function fetchMedia(
@@ -137,13 +148,13 @@ export async function fetchMedia(
   after?: string | null,
 ): Promise<{ media: InstagramMedia[]; next: string | null }> {
   const q = new URLSearchParams({
-    fields: "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count",
+    fields: MEDIA_FIELDS,
     limit: String(limit),
     access_token: token,
   });
   if (after) q.set("after", after);
   const r = await call<{ data: InstagramMedia[]; paging?: { next?: string; cursors?: { after?: string } } }>(
-    `https://graph.instagram.com/me/media?${q}`,
+    `${GRAPH}/me/media?${q}`,
   );
   return { media: r.data, next: r.paging?.next && r.paging.cursors?.after ? r.paging.cursors.after : null };
 }
@@ -158,7 +169,7 @@ export interface InstagramChild {
 // A carousel's slides, in order.
 export async function fetchChildren(token: string, mediaId: string): Promise<InstagramChild[]> {
   const r = await call<{ data: InstagramChild[] }>(
-    `https://graph.instagram.com/${encodeURIComponent(mediaId)}/children?${new URLSearchParams({
+    `${GRAPH}/${encodeURIComponent(mediaId)}/children?${new URLSearchParams({
       fields: "id,media_type,media_url,thumbnail_url",
       access_token: token,
     })}`,
