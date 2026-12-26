@@ -19,7 +19,7 @@ import {
   REPORT_POST_SELECT,
   reportFacts,
   reportOf,
-  toReportPost,
+  toReportPosts,
   toWrite,
   workFor,
   type DailyCount,
@@ -385,7 +385,7 @@ async function clientWork(supabase: SupabaseClient, clientId: string): Promise<{
       .order("id")
       .range(from, from + PAGE - 1);
     if (postError) return null;
-    posts.push(...(data ?? []).map((row) => toReportPost(row as Record<string, unknown>)));
+    posts.push(...toReportPosts((data ?? []) as Record<string, unknown>[]));
     if (!data || data.length < PAGE) return { projects, posts };
   }
 }

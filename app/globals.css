@@ -16786,6 +16786,23 @@ button.hbrand-add:hover {
   font-size: 11.7px;
   color: var(--muted);
 }
+.rp-bar {
+  position: absolute;
+  bottom: 0;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--action);
+  transform: translateX(-50%);
+}
+.rp-bar.off {
+  opacity: 0.35;
+}
+/* Which figure the chart shows; more than a phone's width slides. */
+.rp-kpis {
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 .rp-cross {
   position: absolute;
   top: 0;
@@ -22871,7 +22888,7 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   .pad.report > :not(.rp-close) {
     max-width: none;
   }
-  .report :is(.rp-close, .rp-head, .rp-kept, .rp-acts, .rp-more, .an-pick, .rp-days, .autherr, .note, .rp-nofigs, .artmini-none),
+  .report :is(.rp-close, .rp-head, .rp-kept, .rp-acts, .rp-more, .an-pick, .rp-kpis, .rp-days, .autherr, .note, .rp-nofigs, .artmini-none),
   .rp-sec > .rp-none,
   .rp-sec:has(> .rp-none, > .rp-points > .rp-none, > .note):not(:has(> .rp-plan)),
   .rp-post-a:has(.rp-none) {

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   axisTicks, bestPosts, buildReport, byType, ownStory, trendOf, growthIn, isMonthId, lastMonth, monthLabel, NOTHING_WRITTEN, outPosts, periodOf, reportFacts, reportOf, showsInstagram, thisMonth, toWrite, withoutInstagram, workFor,
-  type Report, type RPost, type RProject,
+  toReportPosts, type Report, type RPost, type RProject,
 } from "./client-report.ts";
 import { baselineFor, type DatedPost } from "./post-results.ts";
 
@@ -170,4 +170,16 @@ test("types, best posts and the months before are added up from the posts' own f
   // October had nothing go out.
   assert.deepEqual(trendOf([planner], posts, month, NOW).map((t) => [t.since.getMonth() + 1, t.posts, t.totals.interactions, t.best?.id]), [[11, 1, 7, "nov"], [12, 5, 50, "a"]]);
   assert.deepEqual(ownStory({ summary: "26 likes", worked: "x", plan: [{ label: "Objective", value: "Ours" }] }), { plan: [{ label: "Objective", value: "Ours" }] });
+});
+
+test("nothing cancelled is in a Report, whichever stage its Cancel is in", () => {
+  const row = (id: string, status: { label: string; hides_post: boolean } | null) => ({ id, name: id, project_id: "p", format: "ig_feed", formats: ["ig_feed"], stage: 6, scheduled_at: at(5), post_live_dates: null, status });
+  const rows = [
+    row("live", { label: "Live", hides_post: false }),
+    row("cancelled-in-live", { label: "Cancel", hides_post: false }),
+    row("called-off", { label: "Cancelled by client", hides_post: false }),
+    row("hidden", { label: "Dropped", hides_post: true }),
+    row("no-status", null),
+  ];
+  assert.deepEqual(toReportPosts(rows).map((p) => p.id), ["live", "no-status"]);
 });

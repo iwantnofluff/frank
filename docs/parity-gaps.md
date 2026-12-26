@@ -8076,6 +8076,26 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Cancelled posts, post previews in the Report, and Health with the page (1.173.0)
+
+Reported directly: a post on "6d. Cancel" was under What We Delivered. A workspace can keep a Cancel in Live, and the Report went by the stage alone. Both the page and Generate Report now leave out every post on a status that hides its posts, or whose name starts with Cancel, in any stage. That covers delivered, coming up, waiting and the averages. Reports already generated keep the figures they were made with.
+
+Asked directly: What's Next posts open the table's preview on hover. So do Waiting for Approval and Other Work, which are the same list. It's the Notifications panel's preview, their timing now shared (`hooks/use-post-hover.ts`).
+
+Reported directly: the Health pill still filled in after the page. Scoring one project takes every post planned in the workspace that month, about 550 KB on live, which the browser had to be sent first. The server now works it out as the page is asked for and sends only the score (`lib/health-seed.ts`), without holding the page up. It uses the reader's time zone, from Vercel, so its month is theirs. The browser reads the month itself only when that fails, for another month, or once a minute has passed. The client's page, with every project's score, still reads it in the browser.
+
+**Gap:** a cancelled post still counts in Project Health, in Analytics and in the table's own post count. Only the Report was asked about.
+
+**Verified**: `client-report` checks a post cancelled in Live and one cancelled before it, neither anywhere on the page, and the hover opening, holding and closing; looked at on the local test app. `project-health` checks the score is there with the table while the browser's own reading is held for four seconds, and that both agree. Timed on the local test app with 250 posts in the month: the score came at or before the table on three reloads and on coming from the client's page (330 against 809ms, 504 against 504, 286 against 764). Not timed on live, where the database takes about 550ms over it. With the page now coming from the server, the browser's first drawing sometimes differed from it (the rail had read the project by then) and was thrown away: it now starts as the server drew it, 16 runs under load had none, and `project-health` watches for it. Every spec that opens a project page was run (66 files): 255 pass, and the six that fail (`window-table-sync`, `mobile-shell`, `voiceover`) fail the same on 1.172.1, as recorded on 22 Dec. Unit tests, type check, lint and production build pass.
+
+## More figures in the Instagram Growth chart (1.173.0)
+
+Asked directly: other metrics in the chart, with a way to switch. Followers stays a daily line. Engagement, Likes and Comments are bars, one for each day something went out, as Instagram gives Frank a post's total and not what it gained each day. Only figures some post has are there to pick, so views, reach, saves and shares join by themselves. With no two days of followers to compare, it opens on Engagement. The PDF has the one picked.
+
+**Gap:** a post Frank couldn't match to Instagram has no figures anywhere on the Report. Matching needs a caption 97% the same, so one edited while posting is missed and stays Live by hand: 24 across the connected clients in the last 60 days, 5 of them No Fluff's. There's no way yet to pick the right Instagram post by hand.
+
+**Verified**: `client-report` checks the switch, the bars and the arrow keys; looked at on the local test app at 1440 and 390px and in the PDF. The other `client-report` specs, unit tests, type check, lint and production build pass.
+
 ## Space between points while editing a Report (1.172.1)
 
 Asked directly: the Report's edit boxes ran every point together. Edit now puts a blank line between points, or paragraphs, in every part Frank writes. Blank lines aren't kept, so the page and the PDF look as they did.

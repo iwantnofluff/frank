@@ -1,9 +1,10 @@
 "use client";
 
 import { itemWord } from "@/lib/item-word";
-import { useMemo, type ReactNode } from "react";
-import { useMonthHealth } from "@/hooks/use-month-health";
-import { projectHealth, type HealthPart } from "@/lib/project-health";
+import type { ReactNode } from "react";
+import { useProjectHealth } from "@/hooks/use-month-health";
+import type { HealthSeed } from "@/lib/health-seed";
+import type { HealthPart } from "@/lib/project-health";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -31,6 +32,7 @@ export function ProjectHealth({
   empty = null,
   expected = false,
   delivery = "scheduled",
+  sent,
 }: {
   projectId: string;
   projectName: string;
@@ -42,25 +44,11 @@ export function ProjectHealth({
   expected?: boolean;
   // What its pieces are called: posts, or a Project's assets.
   delivery?: "scheduled" | "continuous";
+  // Its score, sent with its page (lib/health-seed.ts).
+  sent?: Promise<HealthSeed | null>;
 }) {
   const word = itemWord(delivery);
-  const { data, dataUpdatedAt, isPending } = useMonthHealth(month);
-  const health = useMemo(() => {
-    if (!data) return null;
-    const start = new Date(month.getFullYear(), month.getMonth(), 1);
-    const end = new Date(month.getFullYear(), month.getMonth() + 1, 1);
-    return projectHealth(
-      projectId,
-      data.posts,
-      data.events,
-      data.versions,
-      data.comments,
-      start,
-      end,
-      new Date(dataUpdatedAt),
-      (c) => data.leadDays[c] ?? 28,
-    );
-  }, [data, dataUpdatedAt, projectId, month]);
+  const { data: health, isPending } = useProjectHealth(projectId, month, sent);
 
   const monthName = `${MONTHS[month.getMonth()]} ${month.getFullYear()}`;
   if (isPending && expected) {

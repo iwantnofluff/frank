@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AComment, AEvent, APost, AVersion } from "./analytics.ts";
+import { projectHealth, type ProjectHealth } from "./project-health.ts";
 
 // What a month's health is scored from: the posts planned in that month,
 // with their stage moves, versions and comments. It used to be the whole
@@ -55,14 +56,22 @@ const PAGE = 1000;
 const two = (n: number) => String(n).padStart(2, "0");
 
 export const monthKey = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}`;
+const monthSpan = (d: Date) => ({ start: new Date(d.getFullYear(), d.getMonth(), 1), end: new Date(d.getFullYear(), d.getMonth() + 1, 1) });
 
-export async function fetchMonthHealth(s: SupabaseClient, month: Date): Promise<MonthHealth> {
-  const start = new Date(month.getFullYear(), month.getMonth(), 1);
-  const end = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+// One project's score from it.
+export function healthIn(data: MonthHealth, projectId: string, month: Date, now: Date, within?: { start: Date; end: Date }): ProjectHealth {
+  const { start, end } = within ?? monthSpan(month);
+  return projectHealth(projectId, data.posts, data.events, data.versions, data.comments, start, end, now, (c) => data.leadDays[c] ?? 28);
+}
+
+// `within`: when the month starts and ends, where that isn't this machine's
+// own time (the server's, lib/health-seed.ts).
+export async function fetchMonthHealth(s: SupabaseClient, month: Date, within?: { start: Date; end: Date }): Promise<MonthHealth> {
+  const { start, end } = within ?? monthSpan(month);
   const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   // By its planned date, else (a Project's) its due date, as dueAt reads it.
   const planned = `and(scheduled_at.gte.${start.toISOString()},scheduled_at.lt.${end.toISOString()})`;
-  const due = `and(scheduled_at.is.null,due_on.gte.${monthKey(start)}-01,due_on.lte.${monthKey(start)}-${two(lastDay)})`;
+  const due = `and(scheduled_at.is.null,due_on.gte.${monthKey(month)}-01,due_on.lte.${monthKey(month)}-${two(lastDay)})`;
 
   const readPosts = async () => {
     const rows: Row[] = [];

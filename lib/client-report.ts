@@ -34,9 +34,19 @@ export interface RPost {
 
 // A post as the Report reads it, on the page and on the server alike.
 export const REPORT_POST_SELECT =
-  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at)";
+  "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, figures, figures_at), status:stage_statuses(label, hides_post)";
 
-export function toReportPost(c: Record<string, unknown>): RPost {
+// Called off, by its status: one that hides its posts (phase143), or a
+// Cancel in any stage. A workspace can have one in Live, and a post on it
+// was counted as delivered (reported directly, 26 Dec 2026).
+export const isCancelled = (status: { label: string; hides_post: boolean } | null | undefined): boolean =>
+  !!status && (status.hides_post || /^\s*cancel/i.test(status.label));
+
+// The posts a Report is made from: nothing cancelled is in it anywhere.
+export const toReportPosts = (rows: Record<string, unknown>[]): RPost[] =>
+  rows.filter((r) => !isCancelled(r.status as { label: string; hides_post: boolean } | null)).map(toReportPost);
+
+function toReportPost(c: Record<string, unknown>): RPost {
   // One a post, so the database gives it on its own, not in a list.
   const live = c.post_live_dates as { live_at: string; permalink: string | null; figures: unknown; figures_at: string | null } | null;
   return {

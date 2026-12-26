@@ -12,13 +12,17 @@ import { useInstagramConnections } from "@/hooks/use-instagram";
 import type { NotificationRow } from "@/hooks/use-notifications";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 
-export type NotifiedPost = NonNullable<NotificationRow["creative"]>;
+export type NotifiedPost = Pick<
+  NonNullable<NotificationRow["creative"]>,
+  "id" | "name" | "format" | "formats" | "sizes" | "artwork_removed_at" | "published_at" | "project"
+>;
 
 // Enough for the first few screens of the list; one further down asks for
 // itself as it's hovered.
 const READY = 30;
 
-// The posts' previews on hover, got ready while the panel is open (reported
+// A list's previews on hover, the Notifications panel's and the Report's,
+// got ready while the list is open (reported
 // directly, 25 Dec 2026: they showed late): every listed post's artwork,
 // thumbnail and copy in one request each, as the project's table does, and
 // their small pictures loaded, so a hover opens on them. The sharp picture

@@ -33,8 +33,9 @@ export interface ProjectHealth {
 
 // When a post is due: its planned date, else (Other Content) its due date,
 // at the end of that day.
-export function dueAt(p: Pick<APost, "scheduledAt" | "dueOn">): string | null {
+export function dueAt(p: Pick<APost, "scheduledAt" | "dueOn" | "dueBy">): string | null {
   if (p.scheduledAt) return p.scheduledAt;
+  if (p.dueBy) return p.dueBy;
   if (p.dueOn) return new Date(`${p.dueOn}T23:59:59`).toISOString();
   return null;
 }
@@ -66,7 +67,7 @@ export function toneOf(score: number | null): HealthTone | null {
 
 // Whether it's planned (or due) in the month from `start` up to `end`. As
 // times, not text: a post at midnight on the 1st was put in the month before.
-export function plannedIn(p: Pick<APost, "scheduledAt" | "dueOn">, start: Date, end: Date): boolean {
+export function plannedIn(p: Pick<APost, "scheduledAt" | "dueOn" | "dueBy">, start: Date, end: Date): boolean {
   const at = dueAt(p);
   if (at === null) return false;
   const t = new Date(at).getTime();

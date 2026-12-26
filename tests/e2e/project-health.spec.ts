@@ -144,7 +144,8 @@ test("each project's health on the client's page", async ({ page, browser, frank
 
 // Loading (reported directly, 25 Dec 2026): the header's Active dropdown
 // showed for a moment before the table took it, and the score came in late,
-// moving what's beside it. Its place is held now, and it's read by month.
+// moving what's beside it. It still came after the table (reported
+// directly, 26 Dec 2026): the server now sends it with the page.
 test("nothing in the project's header flashes or moves while it loads", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
@@ -168,18 +169,28 @@ test("nothing in the project's header flashes or moves while it loads", async ({
     };
     look();
   });
+  // The server's page and the browser's first agree.
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
   await frank.loginAsStaff(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(page.locator(".projpage table").first()).toBeVisible({ timeout: 20_000 });
-  // The table's here and the score isn't: its pill is, without a number.
+  // The table's here, and so is the score, though the browser's own reading
+  // of the workspace's posts would take four seconds.
   const pill = page.locator(".health-pill");
-  await expect(page.locator(".health")).toHaveAttribute("aria-label", /loading$/);
+  expect(await pill.textContent()).toMatch(/^Health \d+$/);
   const tray = page.locator(".hdr-acts .tray");
   const before = (await tray.boundingBox())!;
-  await expect(pill).toHaveText(/^Health \d+$/, { timeout: 15_000 });
-  expect(Math.abs((await tray.boundingBox())!.x - before.x)).toBeLessThanOrEqual(3);
+  const sent = await pill.textContent();
   expect(await page.evaluate(() => (window as unknown as { __seen: boolean }).__seen)).toBe(false);
-  // The months either side are read ahead.
-  await expect.poll(() => scored).toBe(3);
+  expect(errors).toEqual([]);
+  // Only the months either side are read by the browser, ahead.
+  await expect.poll(() => scored).toBe(2);
+  // The browser's own scoring, back on this month, agrees with it.
+  await page.waitForTimeout(4500);
+  expect(Math.abs((await tray.boundingBox())!.x - before.x)).toBeLessThanOrEqual(3);
+  await page.unroute(/\/rest\/v1\/creatives\?/);
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  await expect(page.locator(".crow", { hasText: "E2E Test Project" }).locator(".health-pill")).toHaveText(sent!.replace("Health ", ""), { timeout: 20_000 });
 });

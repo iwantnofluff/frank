@@ -22,6 +22,9 @@ export interface APost {
   // Other Content's due date, where it has no planned one (a project's
   // health, lib/project-health.ts).
   dueOn?: string | null;
+  // The end of that day, where it's been worked out for the reader's own
+  // time zone (lib/health-seed.ts); this machine's otherwise.
+  dueBy?: string;
 }
 export interface AEvent {
   creativeId: string;

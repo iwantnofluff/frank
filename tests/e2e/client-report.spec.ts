@@ -39,6 +39,19 @@ async function seed(frank: Frank) {
     const { error } = await admin.from("creatives").insert({ created_by: staffId, ...r });
     expect(error).toBeNull();
   }
+  // Called off, on a Cancel of the workspace's own in Live and one planned.
+  const { data: client } = await admin.from("clients").select("agency_id").eq("id", frank.clientId).single();
+  for (const [stage, scheduled_at] of [[6, thisMonthAt], [3, from(4)]] as const) {
+    const { data: cancel, error } = await admin.from("stage_statuses").insert({ agency_id: client!.agency_id, stage, label: `Cancel ${stage}`, position: 9 }).select("id").single();
+    expect(error).toBeNull();
+    const { data: off } = await admin
+      .from("creatives")
+      .insert({ created_by: staffId, project_id: frank.projectId, name: `Called Off ${stage}`, format: "ig_feed", formats: ["ig_feed"], stage, scheduled_at, approved_at: stage === 6 ? from(-32) : null })
+      .select("id")
+      .single();
+    const { data: set } = await admin.from("creatives").update({ status_id: cancel!.id }).eq("id", off!.id).select("status_id").single();
+    expect(set!.status_id).toBe(cancel!.id);
+  }
   const late = (await admin.from("creatives").select("id").eq("name", "Out This Month").eq("project_id", frank.projectId).single()).data!.id;
   await admin.from("post_live_dates").upsert({ creative_id: late, live_at: thisMonthAt, scheduled_at: thisMonthAt, source: "instagram", instagram_media_id: `m-${late}`, permalink: "https://www.instagram.com/p/REPORT/" });
 }
@@ -80,6 +93,23 @@ test("the Report opens beside Settings and says what's done, waiting and next, b
   // Sent back is the team's, and said as the client would hear it.
   await expect(section(page, "What’s Next").locator("li").filter({ hasText: "Sent Back" })).toContainText("In progress");
   await expect(section(page, "What’s Next").locator("li").filter({ hasText: "Ready To Go" })).toContainText("Approved");
+  // Cancelled: neither delivered nor still to come (reported directly).
+  await expect(page.locator(".report")).not.toContainText("Called Off");
+  // Pointing at one shows the post, as the table does; away from it, gone.
+  const next = section(page, "What’s Next").locator("li").filter({ hasText: "Ready To Go" });
+  const preview = page.locator(".evpop.phonepop");
+  await next.hover();
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("e2e_report");
+  if (process.env.SHOT_DIR) {
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${process.env.SHOT_DIR}/hover.png` });
+  }
+  await preview.hover();
+  await page.waitForTimeout(400);
+  await expect(preview).toBeVisible();
+  await page.mouse.move(2, 2);
+  await expect(preview).toHaveCount(0);
 
   // The chart's figures, by the arrow keys.
   if (growth) {

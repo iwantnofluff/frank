@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useClientReport, useEditSavedReport, useGenerateReport, useSavedReport, useSavedReports, type SavedReportRow } from "@/hooks/use-client-report";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useClientInstagramFeed, useInstagramConnections } from "@/hooks/use-instagram";
+import { usePhoneScreen } from "@/hooks/use-phone-screen";
+import { usePostHover } from "@/hooks/use-post-hover";
+import { usePreviewPosts } from "@/hooks/use-preview-posts";
 import { useMonthlyStrategies } from "@/hooks/use-monthly-strategy";
 import { ComputerLink } from "@/components/ui/ComputerLink";
 import { AiErrorText } from "@/components/ai/AiErrorText";
-import { FollowersChart } from "./FollowersChart";
+import type { NotifiedPost } from "@/components/app-shell/NotificationPreview";
+import { GrowthChart } from "./GrowthChart";
 import { PostByPost, type KeptPosts } from "./PostByPost";
 import { WrittenPoints } from "./WrittenPoints";
 import { ReportCover, useDownload } from "./ReportDownload";
@@ -51,7 +56,6 @@ import { errorMessage } from "@/lib/errors";
 // Report (decided directly), once a month is over, and each is kept.
 const SHOWN = 8;
 const num = (n: number) => n.toLocaleString("en-GB");
-const signed = (n: number) => (n > 0 ? `+${num(n)}` : n < 0 ? `−${num(-n)}` : "0");
 const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 // "December": a month is always named, never "this month" (direct instruction).
 const monthName = (d: Date) => d.toLocaleDateString("en-GB", { month: "long" });
@@ -446,24 +450,20 @@ function Drawing({
                   </span>
                 </p>
               )}
-              {view.growth ? (
-                <>
-                  <p className="rp-line-t">
-                    <b>{signed(view.growth.change)} followers</b>: {num(view.growth.from.followers)} on {readingDay(view.growth.from.on)}, {num(view.growth.to.followers)} on{" "}
-                    {readingDay(view.growth.to.on)}.
-                  </p>
-                  <FollowersChart readings={view.growth.readings} />
-                </>
-              ) : (
-                (kept || account) && (
-                  <p className="rp-none">
-                    {kept
+              {(kept || account) && (
+                <GrowthChart
+                  growth={view.growth}
+                  items={livePosts}
+                  period={period}
+                  now={now}
+                  noGrowth={
+                    kept
                       ? "There weren't two days of followers to compare that month."
                       : view.savedFrom
                       ? `Followers are saved once a day, from ${readingDay(view.savedFrom)}. Growth shows once ${name ?? "it"} has two days to compare.`
-                      : "Followers are saved once a day. Growth shows once there are two days to compare."}
-                  </p>
-                )
+                      : "Followers are saved once a day. Growth shows once there are two days to compare."
+                  }
+                />
               )}
             </>
           )}
@@ -629,15 +629,30 @@ function Section({ title, sub, children }: { title: string; sub?: string; childr
   );
 }
 
-// The first few, and the rest on asking.
+// It brings every platform's post with it.
+const PostPreview = dynamic(() => import("@/components/app-shell/NotificationPreview").then((m) => m.NotificationPreview), { ssr: false });
+
+// The first few, and the rest on asking. Pointing at one shows the post, as
+// the table does (direct instruction, 26 Dec 2026); a phone has no hover.
 function List({ items, project, side, printing }: { items: Item[]; project: boolean; printing: boolean; side: (i: Item) => ReactNode }) {
   const [every, setEvery] = useState(false);
   const shown = every || printing ? items : items.slice(0, SHOWN);
+  const phone = usePhoneScreen();
+  const { data: posts } = usePreviewPosts(phone ? [] : shown.map((i) => i.post.id));
+  const { hover, pointed, hold, enter, leave, close } = usePostHover<NotifiedPost>();
   return (
     <div>
       <ul className="an-list rp-list">
         {shown.map((i) => (
-          <li key={i.post.id}>
+          <li
+            key={i.post.id}
+            onMouseEnter={(e) => {
+              const post = posts?.get(i.post.id);
+              if (post) enter(post, e.currentTarget.querySelector<HTMLElement>("a")!);
+            }}
+            onMouseLeave={leave}
+            onClick={close}
+          >
             <span className="rp-name">
               <Link href={`/creatives/${i.post.id}`}>{i.post.name}</Link>
               <small>{[formatLabel(i.post.format), project ? i.project.name : null].filter(Boolean).join(" · ")}</small>
@@ -646,6 +661,9 @@ function List({ items, project, side, printing }: { items: Item[]; project: bool
           </li>
         ))}
       </ul>
+      {!phone && !printing && posts && (
+        <PostPreview posts={[...posts.values()]} pointed={pointed} hover={hover} onMouseEnter={hold} onMouseLeave={leave} />
+      )}
       {items.length > SHOWN && (
         <button type="button" className="btn sm rp-more" onClick={() => setEvery((v) => !v)}>
           {every ? "Show Fewer" : `Show All ${items.length}`}

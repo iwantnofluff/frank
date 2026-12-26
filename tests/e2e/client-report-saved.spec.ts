@@ -149,6 +149,28 @@ test("last month is generated once, all of it on one press, and stays as it was"
   const { data: saved } = await admin.from("client_reports").select("story").eq("client_id", frank.clientId).single();
   expect((saved!.story as { summary: string }).summary).toBe("November in short.\nIt went very well.");
 
+  // The chart, one figure at a time (direct instruction): followers a line,
+  // the posts' figures a bar for each day something went out.
+  const chart = section("Instagram Growth");
+  const kpis = chart.getByRole("group", { name: "Show in the chart" });
+  await expect(kpis.getByRole("button")).toHaveText(["Followers", "Engagement", "Likes", "Comments"]);
+  await expect(chart).toContainText("+100 followers");
+  await kpis.getByRole("button", { name: "Likes" }).click();
+  await expect(kpis.getByRole("button", { name: "Likes" })).toHaveAttribute("aria-pressed", "true");
+  await expect(chart).toContainText("38 likes on 2 posts");
+  await expect(chart.locator(".rp-bar")).toHaveCount(2);
+  await chart.locator(".rp-plot").focus();
+  await expect(chart.locator(".rp-tip")).toContainText("Morning Shine");
+  await chart.locator(".rp-plot").press("ArrowLeft");
+  await expect(chart.locator(".rp-tip b")).toHaveText("17");
+  if (process.env.SHOT_DIR) {
+    await chart.screenshot({ path: `${process.env.SHOT_DIR}/chart.png` });
+    await page.setViewportSize(PHONE_VIEWPORT);
+    await page.waitForTimeout(800); // the side menu slides away
+    await chart.screenshot({ path: `${process.env.SHOT_DIR}/chart-phone.png` });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+
   // One Frank couldn't write: finished later, and only that.
   await expect(article("Morning Shine")).toContainText("Frank hasn't analysed this post.");
   await expect(card).toContainText("Finishing it uses 1 AI request.");
@@ -307,6 +329,7 @@ test("Download PDF prints the report alone, all of it, with nothing to press", a
   await page.goto(`${APP_URL}/projects/${frank.projectId}/report?saved=${kept!.id}`);
   await expect(page.locator(".rp-post")).toHaveCount(5);
   await expect(page.locator(".rp-cover")).toBeHidden();
+  await page.getByRole("button", { name: "Engagement", exact: true }).click();
   await page.getByRole("button", { name: "Download PDF" }).click();
   // The file's name.
   await expect.poll(() => page.evaluate(() => (window as unknown as { printed?: string }).printed)).toBe(`E2E Test Client ${LABEL} Report`);

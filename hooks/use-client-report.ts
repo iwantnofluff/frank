@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { all } from "@/hooks/use-analytics";
-import { REPORT_POST_SELECT, toReportPost, type DailyCount, type Period, type RPost, type RProject, type Snapshot, type Story, type Written } from "@/lib/client-report";
+import { REPORT_POST_SELECT, toReportPosts, type DailyCount, type Period, type RPost, type RProject, type Snapshot, type Story, type Written } from "@/lib/client-report";
 
 export interface ClientReportData {
   projects: RProject[];
@@ -48,7 +48,7 @@ export function useClientReport(clientId: string | null | undefined) {
           archived: !!p.archived_at,
         })),
         followers: followers.map((f) => ({ on: f.on_date as string, followers: f.followers_count as number })),
-        posts: posts.map(toReportPost),
+        posts: toReportPosts(posts),
       };
     },
   });

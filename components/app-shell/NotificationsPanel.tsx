@@ -7,6 +7,7 @@ import { useDeleteNotifications, useMarkNotificationsRead, type NotificationRow 
 import { errorMessage } from "@/lib/errors";
 import dynamic from "next/dynamic";
 import type { NotifiedPost } from "@/components/app-shell/NotificationPreview";
+import { usePostHover } from "@/hooks/use-post-hover";
 import { WhoFrom } from "@/components/ui/WhoFrom";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
@@ -27,10 +28,6 @@ function ago(iso: string): string {
 // Fetched when the panel first opens: the bell is on every page, and the
 // preview brings every platform's post with it.
 const NotificationPreview = dynamic(() => import("@/components/app-shell/NotificationPreview").then((m) => m.NotificationPreview), { ssr: false });
-
-// A moment's rest on a notification opens its preview, so passing over the
-// list on the way elsewhere doesn't.
-const HOVER_MS = 80;
 
 // Which client a notification is about, for the computer's filter.
 function clientOf(n: NotificationRow): string {
@@ -145,24 +142,10 @@ export function NotificationsPanel({
   // A post's preview on hover, as the table's (direct instruction, 25 Dec
   // 2026): beside the panel, held while the pointer is on it. A computer's
   // only: a phone has no hover.
-  const [hover, setHover] = useState<{ post: NotifiedPost; rect: DOMRect } | null>(null);
-  const [pointed, setPointed] = useState<string | null>(null);
-  const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  if (!open && hover) setHover(null);
-  const cancelHide = () => {
-    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-  };
-  const scheduleHide = () => {
-    cancelHide();
-    hoverTimeout.current = setTimeout(() => setHover(null), 200);
-  };
+  const { hover, pointed, hold, enter, leave, close } = usePostHover<NotifiedPost>();
+  if (!open && hover) close();
   const preview = (n: NotificationRow, target: HTMLElement) => {
-    const post = n.creative;
-    if (phone || !post) return;
-    cancelHide();
-    setPointed(post.id);
-    const rect = target.getBoundingClientRect();
-    hoverTimeout.current = setTimeout(() => setHover({ post, rect }), HOVER_MS);
+    if (!phone && n.creative) enter(n.creative, target);
   };
   const stopSelecting = () => {
     setSelecting(false);
@@ -178,10 +161,9 @@ export function NotificationsPanel({
         type="button"
         className={`nrow${n.read_at ? "" : " unread"}`}
         onMouseEnter={(e) => preview(n, e.currentTarget)}
-        onMouseLeave={scheduleHide}
+        onMouseLeave={leave}
         onClick={() => {
-          cancelHide();
-          setHover(null);
+          close();
           if (!n.read_at) markRead.mutate([n.id]);
           onOpenItem(n);
         }}
@@ -389,8 +371,8 @@ export function NotificationsPanel({
           posts={[...listUnread, ...listRead].flatMap((n) => (n.creative ? [n.creative] : []))}
           pointed={pointed}
           hover={hover}
-          onMouseEnter={cancelHide}
-          onMouseLeave={scheduleHide}
+          onMouseEnter={hold}
+          onMouseLeave={leave}
         />
       )}
     </div>

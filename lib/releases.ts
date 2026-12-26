@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.173.0",
+    date: "2026-12-26",
+    title: "More to see in a client's Report",
+    changes: [
+      "The Instagram Growth chart in a client's Report switches between Followers, Engagement, Likes and Comments. All but Followers show each post on the day it went out.",
+      "Views, reach, saves and shares join it once Instagram lets Frank read them.",
+      "Point at a post in What's Next, or in the Report's other lists, to see it, as in the table.",
+      "Cancelled posts are left out of a Report. One cancelled after it was marked Live was counted as delivered.",
+      "A project's Health score now comes with the page instead of after it.",
+    ],
+  },
+  {
     version: "1.172.1",
     date: "2026-12-26",
     title: "Easier editing in a Report",
