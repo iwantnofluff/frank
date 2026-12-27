@@ -127,24 +127,38 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await expect(attention.locator("li", { hasText: "Bare Post" })).toContainText("No artwork or copy yet");
   await expect(attention.locator("li", { hasText: "Written Post" })).toContainText("No artwork yet");
 
-  // Pointed at, a post's preview opens clear of every title in its list,
-  // on either side of the page (direct instruction, 27 Dec 2026).
+  // Pointed at, a post's preview opens clear of its whole list, on either
+  // side of the page (reported directly, 27 Dec 2026): even the widest, an
+  // email's iPad.
+  expect((await admin.from("creatives").update({ format: "em_full", formats: ["em_full"] }).eq("id", id("Bare Post"))).error).toBeNull();
+  await page.reload();
+  await expect(attention.locator("li")).toHaveCount(2, { timeout: 15_000 });
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const name of ["Needs Attention", "Client Feedback"]) {
     const list = page.getByRole("region", { name });
     await list.locator("li a").first().hover();
     const card = page.locator(".phonepop");
     await expect(card).toBeVisible();
+    if (name === "Needs Attention") await expect(card).toHaveClass(/tabletpop/);
     await expect
       .poll(async () => {
         const c = (await card.boundingBox())!;
-        const words = await list.locator(".home-what > b, .home-said").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
-        return words.length > 0 && words.every((w) => w.right <= c.x || w.left >= c.x + c.width);
+        const l = (await list.boundingBox())!;
+        return l.x + l.width <= c.x || l.x >= c.x + c.width;
       })
       .toBe(true);
     await page.mouse.move(5, 5);
     await expect(card).toHaveCount(0);
   }
+  // No room beside it: the pointer goes through to the rows it covers.
+  await page.setViewportSize({ width: 1000, height: 1000 });
+  await attention.locator("li a").first().hover();
+  await expect(page.locator(".phonepop.through")).toBeVisible();
+  await attention.locator("li .home-side").last().hover();
+  // Its caption: Written Post's.
+  await expect(page.locator(".phonepop")).toContainText("Hello");
+  await page.mouse.move(5, 5);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   // Side by side, the same width.
   const [left, right] = await Promise.all(["Needs Attention", "Client Feedback"].map((name) => page.getByRole("region", { name }).boundingBox()));
   expect(Math.abs(left!.width - right!.width)).toBeLessThan(1);

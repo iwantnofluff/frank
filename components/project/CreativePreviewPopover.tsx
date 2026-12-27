@@ -49,6 +49,7 @@ export function CreativePreviewPopover({
   projectId: givenProjectId,
   client,
   anchorRect,
+  through = false,
   onMouseEnter,
   onMouseLeave,
   hint,
@@ -59,6 +60,8 @@ export function CreativePreviewPopover({
   // Its client, when already known, so the post's account shows at once.
   client?: { id: string; name: string; logoUrl: string | null };
   anchorRect: DOMRect;
+  // The pointer goes through it, to what it covers.
+  through?: boolean;
   // What the table already has (direct instruction, 12 Dec 2026: the
   // preview showed late): the post's latest artwork, video thumbnail and
   // copy, so it opens on them rather than asking for them again. Its own
@@ -193,7 +196,7 @@ export function CreativePreviewPopover({
     // Preview's frame, the stage strip at the top of its screen.
     <div
       ref={ref}
-      className={`evpop on phonepop${story ? " story" : ""}${tablet ? " tabletpop" : ""}${portrait ? " portrait" : ""}`}
+      className={`evpop on phonepop${story ? " story" : ""}${tablet ? " tabletpop" : ""}${portrait ? " portrait" : ""}${through ? " through" : ""}`}
       // The iPad's width, from its screen's (and 10px of frame each side),
       // and the room a board's artwork is drawn whole in.
       style={

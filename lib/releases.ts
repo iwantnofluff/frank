@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.178.2",
+    date: "2026-12-27",
+    title: "Previews clear of the Dashboard's lists",
+    changes: ["Pointing at a post in a Dashboard list opens its preview beside the whole list, so you can move straight to the posts above and below it."],
+  },
+  {
     version: "1.178.1",
     date: "2026-12-27",
     title: "A tidier Dashboard",

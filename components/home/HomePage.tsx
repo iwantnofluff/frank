@@ -25,7 +25,7 @@ import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyFirstName, useMyProfile } from "@/hooks/use-my-profile";
 import { useMarkNotificationsRead, useNotifications, type NotificationRow } from "@/hooks/use-notifications";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
-import { usePostHover } from "@/hooks/use-post-hover";
+import { usePostHover, type Beside } from "@/hooks/use-post-hover";
 import { useStarredClients } from "@/hooks/use-starred-clients";
 import { useStarredProjects } from "@/hooks/use-starred-projects";
 import { useStarted } from "@/hooks/use-started";
@@ -306,23 +306,25 @@ function Block({ title, sub, side, boxRef, children }: { title: string; sub?: st
 }
 
 interface Hover {
-  enter: (p: HomePost, el: Pick<HTMLElement, "getBoundingClientRect">) => void;
+  enter: (p: HomePost, el: Beside) => void;
   leave: () => void;
   close: () => void;
 }
 
-// Where a row's preview opens beside: every title in its list, not only its
-// own, so it never covers one (direct instruction, 27 Dec 2026). A comment's
-// words count too.
-function besideTitles(row: HTMLElement) {
-  return {
-    getBoundingClientRect() {
-      const own = row.getBoundingClientRect();
-      const words = [...row.closest("ul")!.querySelectorAll(".home-what > b, .home-said, .home-on")].map((e) => e.getBoundingClientRect());
-      const left = Math.min(...words.map((w) => w.left));
-      return new DOMRect(left, own.top, Math.max(...words.map((w) => w.right)) - left, own.height);
-    },
-  };
+// The widest preview, an iPad on its side, with its gap and the window's edge.
+const PREVIEW_ROOM = 590;
+
+// Where a row's preview opens: beside its whole block, so the rows above and
+// below stay clear to point at (reported directly, 27 Dec 2026). With no
+// room for that (a narrow window), beside every title in the list, and the
+// pointer goes through it to the rows it's over.
+function besideList(row: HTMLElement): Beside {
+  const own = row.getBoundingClientRect();
+  const block = row.closest(".home-block")!.getBoundingClientRect();
+  const at = (left: number, right: number) => () => new DOMRect(left, own.top, right - left, own.height);
+  if (Math.max(block.left, window.innerWidth - block.right) >= PREVIEW_ROOM) return { getBoundingClientRect: at(block.left, block.right) };
+  const words = [...row.closest("ul")!.querySelectorAll(".home-what > b, .home-said, .home-on")].map((e) => e.getBoundingClientRect());
+  return { getBoundingClientRect: at(Math.min(...words.map((w) => w.left)), Math.max(...words.map((w) => w.right))), through: true };
 }
 
 // A post's status as the tables' pill says it: "2a. In Progress (Content)".
@@ -354,7 +356,7 @@ function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
             <Link
               href={`/creatives/${p.id}`}
               prefetch={false}
-              onMouseEnter={(e) => hover.enter(p, besideTitles(e.currentTarget))}
+              onMouseEnter={(e) => hover.enter(p, besideList(e.currentTarget))}
               onMouseLeave={hover.leave}
               onClick={hover.close}
             >
@@ -480,7 +482,7 @@ function Feedback({ list, hover }: { list: { post: HomePost; said: ClientFeedbac
                 <Link
                   href={`/creatives/${post.id}?comment=${said.commentId}`}
                   prefetch={false}
-                  onMouseEnter={(e) => hover.enter(post, besideTitles(e.currentTarget))}
+                  onMouseEnter={(e) => hover.enter(post, besideList(e.currentTarget))}
                   onMouseLeave={hover.leave}
                   onClick={hover.close}
                 >

@@ -37,7 +37,7 @@ export function NotificationPreview({
   posts: NotifiedPost[];
   // The post under the pointer, before its preview opens.
   pointed: string | null;
-  hover: { post: NotifiedPost; rect: DOMRect } | null;
+  hover: { post: NotifiedPost; rect: DOMRect; through?: boolean } | null;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
 }) {
@@ -71,6 +71,7 @@ export function NotificationPreview({
       projectId={post.project?.id}
       client={client ? { id: client.id, name: client.name, logoUrl: client.logo_asset_id ? (logos?.[client.logo_asset_id] ?? null) : null } : undefined}
       anchorRect={hover.rect}
+      through={hover.through}
       hint={
         artwork && thumbnails && ids.includes(post.id)
           ? { artwork: artwork[post.id], thumbnail: thumbnails[post.id], copyFields: copy?.[post.id]?.[0]?.fields }

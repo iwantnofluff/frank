@@ -184,7 +184,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Going Live: what's planned for today and the next 6 days, approved or not. Each day is a column of cards like the Board's, with the post's artwork, client, status, post type and comments. Scroll sideways for the later days, and click a card to open its post.",
         ],
       },
-      { kind: "p", text: "On a computer, point at a post to see it without opening it." },
+      { kind: "p", text: "On a computer, point at a post to see it without opening it. In a list, the preview opens beside the whole list, so you can move on to the next post." },
     ],
   },
   {

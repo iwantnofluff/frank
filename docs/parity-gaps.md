@@ -8076,6 +8076,15 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Previews clear of the Dashboard's lists (1.178.2)
+
+Reported directly, from a screenshot of live: an email's preview, the widest (an iPad on its side), covered the right half of the list, and as a preview stays open while the pointer is on it, the posts above and below couldn't be reached. 1.178.1 had it clear of the titles only.
+- **It opens beside the whole block**, in the block on the other side, so nothing in the list is covered.
+- **Where there's no room for that** (a narrow window, or blocks one under the other), it stays beside the titles and the pointer goes through it to the rows it covers. A long caption can't be scrolled in the preview there.
+- Going Live is unchanged: its preview is beside the card, as the Board's.
+
+**Verified**: `home` checks an email's preview is clear of its whole block on the left, a post's on the right, and at 1000px that a row under the preview can be pointed at. Looked at 1728 and 1000px, and measured at 1440 and 1240px (at 1240 the pointer goes through).
+
 ## The Dashboard, tidied (1.178.1)
 
 Direct instruction, from a screenshot of live:

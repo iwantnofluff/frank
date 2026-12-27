@@ -15323,6 +15323,9 @@ button.feedgrid-live {
   display: flex;
   flex-direction: column;
 }
+.evpop.phonepop.through {
+  pointer-events: none;
+}
 .phonepop-scroll {
   flex: 1;
   min-height: 0;
