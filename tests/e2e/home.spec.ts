@@ -43,6 +43,7 @@ test("Home shows what's due, waiting and going live, yours or everyone's", async
   const posts = page.getByRole("region", { name: "My Posts" });
   await expect(posts.locator(".home-list li")).toHaveCount(1, { timeout: 15_000 });
   await expect(posts).toContainText("Mine Overdue");
+  await expect(posts.locator(".home-list .fmtchip")).toHaveText(["Instagram Post"]);
   const stat = (name: string) => page.locator(".home-stats .stat", { hasText: name });
   await expect(stat("Overdue").locator(".n")).toHaveText("1");
   await expect(stat("Due Soon").locator(".n")).toHaveText("1");

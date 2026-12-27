@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.178.3",
+    date: "2026-12-27",
+    title: "Format pills on the Dashboard",
+    changes: ["The Dashboard's lists show each post's formats as the same coloured pills as the table."],
+  },
+  {
     version: "1.178.2",
     date: "2026-12-27",
     title: "Previews clear of the Dashboard's lists",

@@ -8,6 +8,7 @@ import { ClientIcon, ProjectIcon } from "@/components/app-shell/icons";
 import { hrefOf } from "@/components/app-shell/MentionPop";
 import type { NotifiedPost } from "@/components/app-shell/NotificationPreview";
 import { BoardCard } from "@/components/project/BoardCard";
+import { FormatChips } from "@/components/project/FormatChips";
 import { SortBy } from "@/components/project/SortMenu";
 import { ClientStarButton, StarButton } from "@/components/project/StarButton";
 import { WhoFrom } from "@/components/ui/WhoFrom";
@@ -30,7 +31,7 @@ import { useStarredClients } from "@/hooks/use-starred-clients";
 import { useStarredProjects } from "@/hooks/use-starred-projects";
 import { useStarted } from "@/hooks/use-started";
 import { errorMessage } from "@/lib/errors";
-import { formatsLabel, postFormats } from "@/lib/formats";
+import { postFormats } from "@/lib/formats";
 import { addressed, pickGreeting } from "@/lib/greetings";
 import {
   averageWait, dueOf, duePosts, FEEDBACK_SORT, FEEDBACK_SORTS, feedbackOn, finished, mine, missingContent, missingText, needsAttention, NEXT_DAYS, onTime, readyToCheck, waitingPosts, weekAhead,
@@ -362,7 +363,11 @@ function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
             >
               <span className="home-what">
                 <b>{p.name}</b>
-                <small>{[p.project.client.name, p.project.name, formatsLabel(postFormats(p))].filter(Boolean).join(" · ")}</small>
+                {/* Its formats as the tables' pills (direct instruction, 27 Dec 2026). */}
+                <span className="home-where">
+                  <small>{[p.project.client.name, p.project.name].filter(Boolean).join(" · ")}</small>
+                  <FormatChips ids={postFormats(p)} />
+                </span>
                 {note?.(p) && <small className="home-miss">{note(p)}</small>}
               </span>
               {!noStage && (

@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Format pills in the Dashboard's lists (1.178.3)
+
+Asked directly: where a list names a post's format, it's now the tables' pills (`FormatChips`) after its client and project, in My Posts, Needs Attention and In Review. When they don't fit beside, they go underneath, each pill whole. Going Live had them already; Client Feedback and Mentions don't name a format, so they have none.
+
+**Verified**: `home` checks a post's pill. Looked at 1440, 1200 and 390px with one, two and four formats and a long project name.
+
 ## Previews clear of the Dashboard's lists (1.178.2)
 
 Reported directly, from a screenshot of live: an email's preview, the widest (an iPad on its side), covered the right half of the list, and as a preview stays open while the pointer is on it, the posts above and below couldn't be reached. 1.178.1 had it clear of the titles only.

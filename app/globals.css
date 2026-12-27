@@ -23260,6 +23260,7 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
 }
 .home-what > b,
 .home-what > small,
+.home-where > small,
 .home-who {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -23272,9 +23273,21 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   font-size: 14.2px;
   font-weight: 600;
 }
-.home-what > small {
+.home-what > small,
+.home-where > small {
   font-size: 12.7px;
   color: var(--muted);
+}
+/* A post's client and project, then its formats: under them, whole, when
+   they don't fit beside. */
+.home-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+.home-where > small {
+  max-width: 100%;
 }
 /* Which it is, a client or a project, by the rail's icons: a column of its
    own beside the star (direct instruction), not part of either line. */
