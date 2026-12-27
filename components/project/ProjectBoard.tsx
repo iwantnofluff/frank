@@ -1,21 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useAgencySettings } from "@/hooks/use-agency-settings";
-import { createPortal } from "react-dom";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
-import { PostThumb } from "@/components/project/PostThumb";
-import { CommentCount } from "@/components/review/CommentCount";
+import { BoardCard } from "@/components/project/BoardCard";
+import { useScrollTip } from "@/hooks/use-scroll-tip";
 import { useCommentCounts } from "@/hooks/use-comment-counts";
 import { useStagePick } from "@/components/project/StagePillMenu";
-import { IDEA, STAGE_COUNT, exceptionLabel, isIdea, stageColor, stageInk, stageLabel } from "@/lib/stage-labels";
+import { IDEA, STAGE_COUNT, isIdea, stageColor, stageInk, stageLabel } from "@/lib/stage-labels";
 import { isOverdue, isPastDue } from "@/lib/post-live";
 import { statusOptions, type StatusLike } from "@/lib/project-statuses";
-import { postFormats } from "@/lib/formats";
-import { FormatChips } from "@/components/project/FormatChips";
 
 // A project's Board (decided directly, 12 Dec 2026): the posts the Table
 // shows for its month, Filters and view, in a column for each stage, Idea
@@ -62,26 +59,12 @@ export function ProjectBoard({
   const { data: agency } = useMyAgency();
   const { data: settings } = useAgencySettings(agency?.agencyId);
   const width = settings?.board_width ?? "default";
-  // "Scroll for more" by the pointer, as the post page's ScrollHint is
-  // (direct instruction, 13 Dec 2026): over a heading or the board's blank
-  // space, when there are columns off to a side; gone once it's scrolled,
-  // until the pointer comes back.
-  const tip = useRef<HTMLSpanElement>(null);
-  const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
-  const scrolled = useRef(false);
-  const pointer = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
-    const t = e.target as Element;
-    const want = !scrolled.current && !dragId && (t === el || !!t.closest(".board-h")) && el.scrollWidth > el.clientWidth + 1;
-    if (!want) {
-      if (tipAt) setTipAt(null);
-    } else if (!tipAt) setTipAt({ x: e.clientX, y: e.clientY });
-    else if (tip.current) tip.current.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 16}px)`;
-  };
   const { data: commentCounts } = useCommentCounts(items.map((i) => i.c.id));
   const [dragId, setDragId] = useState<string | null>(null);
   // Where a dragged card would land: a column ("3") or a status ("3:<id>").
   const [over, setOver] = useState<string | null>(null);
+  // Over a heading or the board's blank space, and not while dragging.
+  const tip = useScrollTip((t, el) => !dragId && (t === el || !!t.closest(".board-h")));
   const dragged = dragId ? items.find((i) => i.c.id === dragId)?.c : undefined;
 
   const ideas = items.filter((i) => isIdea(i.c));
@@ -113,7 +96,8 @@ export function ProjectBoard({
   const card = (item: Item, movable: boolean) => (
     <BoardCard
       key={item.c.id}
-      item={item}
+      post={item.c}
+      meta={item.dt ? item.dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "No date"}
       // Late, as the table's date is red (direct instruction, 13 Dec 2026):
       // a planner's post past its planned date and not live; Other
       // Content's past its due date and not approved.
@@ -144,15 +128,7 @@ export function ProjectBoard({
     <div
       className={`board w-${width}`}
       onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(null)}
-      onMouseMove={pointer}
-      onMouseLeave={() => {
-        scrolled.current = false;
-        setTipAt(null);
-      }}
-      onScroll={() => {
-        scrolled.current = true;
-        setTipAt(null);
-      }}
+      {...tip.area}
     >
       {!shown.length && <p className="board-none">No statuses shown. Choose some in Filters.</p>}
       {shown.includes("idea") && (
@@ -216,93 +192,8 @@ export function ProjectBoard({
       })}
       {pick.error && <p className="autherr board-err">{(pick.error as Error).message}</p>}
       {pick.dialog}
-      {tipAt &&
-        createPortal(
-          <span
-            ref={tip}
-            className="scrollhint-tip"
-            aria-hidden="true"
-            style={{ transform: `translate(${tipAt.x + 14}px, ${tipAt.y + 16}px)` }}
-          >
-            Scroll
-            <svg viewBox="0 0 24 24">
-              <path d="M5 12h14M9 8l-4 4 4 4M15 8l4 4-4 4" />
-            </svg>
-            for more
-          </span>,
-          document.body,
-        )}
+      {tip.label}
     </div>
-  );
-}
-
-function BoardCard({
-  item,
-  late,
-  artwork,
-  artworkKnown,
-  thumbnail,
-  comments,
-  dragging,
-  movable,
-  onDragStart,
-  onDragEnd,
-  onOpen,
-  onHover,
-  onHoverEnd,
-}: {
-  item: Item;
-  late: boolean;
-  artwork: PostArtwork | undefined;
-  artworkKnown: boolean;
-  thumbnail: ThumbnailAsset | undefined;
-  comments: number;
-  dragging: boolean;
-  movable: boolean;
-  onDragStart: () => void;
-  onDragEnd: () => void;
-  onOpen: () => void;
-  onHover: (target: HTMLElement) => void;
-  onHoverEnd: () => void;
-}) {
-  const { c, dt } = item;
-  const formats = postFormats(c);
-  return (
-    <button
-      type="button"
-      className={`board-card${dragging ? " dragging" : ""}${c.archived_at ? " archived" : ""}${late ? " late" : ""}`}
-      draggable={movable}
-      // Back from its post, found and lit as a table row is (useFocusRow;
-      // direct instruction, 13 Dec 2026).
-      data-post={c.id}
-      onDragStart={(e) => {
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", c.id);
-        onDragStart();
-      }}
-      onDragEnd={onDragEnd}
-      onClick={onOpen}
-      // Every card, with artwork or not, as the Calendar's (reported
-      // directly, 13 Dec 2026: one without showed nothing).
-      onMouseEnter={(e) => onHover(e.currentTarget)}
-      onMouseLeave={onHoverEnd}
-      title={movable ? "Open it, or drag it to another stage" : undefined}
-    >
-      <PostThumb className="board-art" artwork={artwork} thumbnail={thumbnail} emptyIcon={artworkKnown} format={c.format} sizes={c.sizes} removed={!!c.artwork_removed_at} />
-      <span className="board-t">
-        <b>{c.name}</b>
-        <span className="board-m">
-          <span className="board-date">{dt ? dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "No date"}</span>
-        </span>
-        {/* Its post types as their pills, as in the Table (direct
-            instruction, 13 Dec 2026). */}
-        {formats.length > 0 && <FormatChips ids={formats} wrap />}
-        {/* Its comments, under the post type (direct instruction, 13 Dec
-            2026); nothing when it has none. */}
-        <CommentCount n={comments} />
-        {c.exception && <span className="board-ex">{exceptionLabel(c.exception)}</span>}
-      </span>
-    </button>
   );
 }
 

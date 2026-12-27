@@ -50,11 +50,22 @@ test("Home shows what's due, waiting and going live, yours or everyone's", async
   await stat("Due Soon").click();
   await expect(posts).toContainText("Mine Next");
   await expect(posts).not.toContainText("Already Approved");
+  // The missed ones' tab names the month.
+  await expect(posts.getByRole("button", { name: /^Missed \([A-Z][a-z]{2}\)/ })).toBeVisible();
   // What goes out includes what's approved.
   const live = page.getByRole("region", { name: "Going Live" });
-  await expect(live.locator(".home-day")).toHaveCount(7);
+  // The Board's cards, a column a day, each with its status as a pill.
+  const week = live.locator(".home-week");
+  await expect(week.locator(".board-col")).toHaveCount(7);
+  await expect(week.locator(".board-card", { hasText: "Mine Next" }).locator(".stg")).toHaveText(/^2/);
   await expect(live).toContainText("Mine Next");
   await expect(live).toContainText("Already Approved");
+  // Scrolls sideways, and says so by the pointer until it has been.
+  expect(await week.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await week.locator(".board-h").first().hover();
+  await expect(page.locator(".scrollhint-tip")).toBeVisible();
+  await week.evaluate((el) => el.scrollBy({ left: 300 }));
+  await expect(page.locator(".scrollhint-tip")).toHaveCount(0);
 
   // Everyone's: the other overdue one, and the post with the client.
   await page.getByRole("button", { name: "Everyone’s" }).click();
@@ -116,8 +127,30 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await expect(attention.locator("li", { hasText: "Bare Post" })).toContainText("No artwork or copy yet");
   await expect(attention.locator("li", { hasText: "Written Post" })).toContainText("No artwork yet");
 
+  // Pointed at, a post's preview opens clear of every title in its list,
+  // on either side of the page (direct instruction, 27 Dec 2026).
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const name of ["Needs Attention", "Client Feedback"]) {
+    const list = page.getByRole("region", { name });
+    await list.locator("li a").first().hover();
+    const card = page.locator(".phonepop");
+    await expect(card).toBeVisible();
+    await expect
+      .poll(async () => {
+        const c = (await card.boundingBox())!;
+        const words = await list.locator(".home-what > b, .home-said").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+        return words.length > 0 && words.every((w) => w.right <= c.x || w.left >= c.x + c.width);
+      })
+      .toBe(true);
+    await page.mouse.move(5, 5);
+    await expect(card).toHaveCount(0);
+  }
+  // Side by side, the same width.
+  const [left, right] = await Promise.all(["Needs Attention", "Client Feedback"].map((name) => page.getByRole("region", { name }).boundingBox()));
+  expect(Math.abs(left!.width - right!.width)).toBeLessThan(1);
+
   const review = page.getByRole("region", { name: "In Review" });
-  await review.getByRole("button", { name: /^Ready to Check/ }).click();
+  await review.getByRole("button", { name: /^To Check/ }).click();
   await expect(review.locator("li", { hasText: "Written Post" })).toBeVisible();
   await expect(review.locator("li")).toHaveCount(1);
 
@@ -125,10 +158,20 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await expect(feedback.locator("li")).toHaveCount(1);
   await expect(feedback).toContainText("Please make the logo bigger");
   await expect(feedback).not.toContainText("Replied");
+  // The tables' Sort; a dot once it isn't the usual order.
+  const sort = feedback.getByRole("button", { name: /^Sort/ });
+  await expect(sort).toHaveAccessibleName("Sort");
+  await sort.click();
+  const orders = page.getByRole("dialog", { name: "Sort" });
+  await orders.getByRole("button", { name: "Date", exact: true }).click();
+  await orders.getByRole("button", { name: "Date, Newest first" }).click();
+  await page.keyboard.press("Escape");
   // The team's reply is said; resolving it takes it off.
   await say(staff, id("Talked About"), staffId, "On it", thread);
   await page.reload();
   await expect(feedback).toContainText("Replied", { timeout: 15_000 });
+  // The order picked is remembered.
+  await expect(sort).toHaveAccessibleName("Sort, some on");
   await feedback.getByRole("link").click();
   await page.waitForURL(`**/creatives/${id("Talked About")}*`);
   await expect(page.locator(".cmt.act", { hasText: "Please make the logo bigger" })).toBeVisible({ timeout: 20_000 });
@@ -160,6 +203,9 @@ test("clients and projects are starred into Favourites, each person's own", asyn
   await page.getByRole("button", { name: "Everyone’s" }).click();
   const places = page.getByRole("region", { name: "Clients & Projects" });
   await expect(places.locator("li")).toHaveCount(1, { timeout: 15_000 });
+  // Each tab says what it lists, and each row which kind it is.
+  await expect(places).toContainText("Your favourite clients and projects.");
+  await expect(places.locator('.home-kind[title="Client"]')).toHaveCount(1);
   await places.getByRole("button", { name: "Projects" }).click();
   await places.locator("li", { hasText: "E2E Test Project" }).hover();
   await places.getByRole("button", { name: "Star E2E Test Project" }).click();

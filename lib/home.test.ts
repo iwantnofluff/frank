@@ -7,7 +7,7 @@ const now = new Date(2027, 0, 15, 12, 0);
 const at = (d: number, h = 9) => new Date(2027, 0, d, h).toISOString();
 const post = (id: string, over: Partial<HomePost> = {}): HomePost => ({
   id, name: id, format: "ig_feed", formats: ["ig_feed"], sizes: {}, stage: 2, exception: null, team_user_ids: [],
-  scheduled_at: null, due_on: null, publish_on: null, published_at: null, approved_at: null, artwork_removed_at: null, status: null,
+  scheduled_at: null, due_on: null, publish_on: null, published_at: null, approved_at: null, artwork_removed_at: null, status_id: null, status: null,
   project: { id: "p", name: "P", delivery: "scheduled", client: { id: "c", name: "C", logo_asset_id: null } },
   ...over,
 });
@@ -117,4 +117,12 @@ test("the client's open comments: unanswered first, then the oldest", () => {
     [said("new", "a", 14), said("answered", "a", 2, true), said("old", "b", 9), said("not-mine", "z", 1), said("off", "off", 1)],
   );
   assert.deepEqual(list.map((f) => f.said.commentId), ["old", "new", "answered"]);
+  const zed = post("b", { project: { ...post("b").project, client: { id: "z", name: "Zed", logo_asset_id: null } } });
+  const by = (key: "reply" | "date" | "client", dir: "asc" | "desc") =>
+    feedbackOn([post("a"), zed], [said("new", "a", 14), said("answered", "a", 2, true), said("zed", "b", 9)], { key, dir }).map((f) => f.said.commentId);
+  assert.deepEqual(by("date", "asc"), ["answered", "zed", "new"]);
+  assert.deepEqual(by("date", "desc"), ["new", "zed", "answered"]);
+  assert.deepEqual(by("client", "asc"), ["answered", "new", "zed"]);
+  assert.deepEqual(by("client", "desc"), ["zed", "answered", "new"]);
+  assert.deepEqual(by("reply", "desc"), ["answered", "zed", "new"]);
 });

@@ -1,13 +1,10 @@
 "use client";
 
 import { FiltersMenu } from "./FiltersMenu";
-import { DEFAULT_SORT, directionLabels, directionNames, sameSort, type SortKey, type TableSort } from "@/lib/table-sort";
+import { DEFAULT_SORT, directionLabels, directionNames, type SortKey, type TableSort } from "@/lib/table-sort";
 
 // A project table's Sort, beside Filters (direct instruction, 15 Dec 2026):
 // its date (the default, earliest first), its post's name or its status.
-// Each row's two ways round sit side by side at its right, on hover, and
-// always on the row in use with its way round picked. A dot while it isn't
-// the default.
 export function SortMenu({
   sort,
   onChange,
@@ -21,16 +18,36 @@ export function SortMenu({
   dateLabel: string;
   nameLabel?: string;
 }) {
-  const keys: { key: SortKey; label: string }[] = [
-    { key: "date", label: dateLabel },
-    { key: "name", label: nameLabel },
-    { key: "status", label: "Status" },
-  ];
+  const row = (key: SortKey, label: string) => ({ key, label, short: directionLabels(key), names: directionNames(key) });
+  return <SortBy sort={sort} usual={DEFAULT_SORT} onChange={onChange} rows={[row("date", dateLabel), row("name", nameLabel), row("status", "Status")]} />;
+}
+
+interface Order<K extends string> {
+  key: K;
+  dir: "asc" | "desc";
+}
+
+// The button and its menu, for any list (the Dashboard's Client Feedback
+// too, direct instruction, 27 Dec 2026). Each row's two ways round sit side
+// by side at its right, on hover, and always on the row in use with its way
+// round picked. A dot while it isn't the usual one.
+export function SortBy<K extends string>({
+  sort,
+  usual,
+  onChange,
+  rows,
+}: {
+  sort: Order<K>;
+  usual: Order<K>;
+  onChange: (s: Order<K>) => void;
+  // Each way round's few letters, and its name in full.
+  rows: { key: K; label: string; short: [string, string]; names: [string, string] }[];
+}) {
   return (
     <FiltersMenu
       label="Sort"
       className="sortmenubtn"
-      active={!sameSort(sort, DEFAULT_SORT)}
+      active={sort.key !== usual.key || sort.dir !== usual.dir}
       icon={
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
@@ -38,19 +55,17 @@ export function SortMenu({
       }
     >
       <div className="sortpop" role="group" aria-label="Sort by">
-        {keys.map((k) => {
-          const on = sort.key === k.key;
-          const short = directionLabels(k.key);
-          const names = directionNames(k.key);
+        {rows.map((r) => {
+          const on = sort.key === r.key;
           return (
-            <div key={k.key} className={`sortpop-row${on ? " on" : ""}`}>
+            <div key={r.key} className={`sortpop-row${on ? " on" : ""}`}>
               <button
                 type="button"
                 className="sortpop-opt"
                 aria-pressed={on}
-                onClick={() => onChange({ key: k.key, dir: on ? sort.dir : "asc" })}
+                onClick={() => onChange({ key: r.key, dir: on ? sort.dir : "asc" })}
               >
-                {k.label}
+                {r.label}
               </button>
               <span className="sortpop-dir">
                 {(["asc", "desc"] as const).map((dir, i) => (
@@ -58,11 +73,11 @@ export function SortMenu({
                     key={dir}
                     type="button"
                     aria-pressed={on && sort.dir === dir}
-                    aria-label={`${k.label}, ${names[i]}`}
-                    title={names[i]}
-                    onClick={() => onChange({ key: k.key, dir })}
+                    aria-label={`${r.label}, ${r.names[i]}`}
+                    title={r.names[i]}
+                    onClick={() => onChange({ key: r.key, dir })}
                   >
-                    {short[i]}
+                    {r.short[i]}
                   </button>
                 ))}
               </span>

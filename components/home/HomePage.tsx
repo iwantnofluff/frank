@@ -4,10 +4,19 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Loading from "@/app/(app)/home/loading";
+import { ClientIcon, ProjectIcon } from "@/components/app-shell/icons";
 import { hrefOf } from "@/components/app-shell/MentionPop";
 import type { NotifiedPost } from "@/components/app-shell/NotificationPreview";
+import { BoardCard } from "@/components/project/BoardCard";
+import { SortBy } from "@/components/project/SortMenu";
 import { ClientStarButton, StarButton } from "@/components/project/StarButton";
 import { WhoFrom } from "@/components/ui/WhoFrom";
+import { useAgencySettings } from "@/hooks/use-agency-settings";
+import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
+import { useCommentCounts } from "@/hooks/use-comment-counts";
+import { useScrollTip } from "@/hooks/use-scroll-tip";
+import { useAllStatuses } from "@/hooks/use-stage-statuses";
+import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { useClients } from "@/hooks/use-clients";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -24,20 +33,22 @@ import { errorMessage } from "@/lib/errors";
 import { formatsLabel, postFormats } from "@/lib/formats";
 import { addressed, pickGreeting } from "@/lib/greetings";
 import {
-  averageWait, dueOf, duePosts, feedbackOn, finished, mine, missingContent, missingText, needsAttention, NEXT_DAYS, onTime, readyToCheck, waitingPosts, weekAhead,
+  averageWait, dueOf, duePosts, FEEDBACK_SORT, FEEDBACK_SORTS, feedbackOn, finished, mine, missingContent, missingText, needsAttention, NEXT_DAYS, onTime, readyToCheck, waitingPosts, weekAhead,
   type ClientFeedback, type HomePost,
 } from "@/lib/home";
 import { viaText } from "@/lib/comment-for-client";
 import { initials } from "@/lib/initials";
 import { seesAllClients } from "@/lib/roles";
-import { exceptionLabel, stageColor, stageLabel } from "@/lib/stage-labels";
+import { isOverdue } from "@/lib/post-live";
+import { postStatusIn } from "@/lib/project-statuses";
+import { stageColor } from "@/lib/stage-labels";
 import { useHomeStore } from "@/store/home-store";
 
 const PostPreview = dynamic(() => import("@/components/app-shell/NotificationPreview").then((m) => m.NotificationPreview), { ssr: false });
 
 // How many of a list show before Show All.
 const SHOWN = 6;
-const SHOWN_IN_DAY = 3;
+const SHOWN_IN_DAY = 4;
 // A comment is three or four lines, not two.
 const SHOWN_SAID = 4;
 
@@ -65,6 +76,7 @@ function StartedPage() {
 
   const picked = useHomeStore((s) => s.scope);
   const setScope = useHomeStore((s) => s.setScope);
+  const feedbackSort = useHomeStore((s) => s.feedbackOrder);
   const yours = useMemo(() => (posts && user ? mine(posts, user.id) : []), [posts, user]);
   const scope = picked ?? (yours.some((p) => !finished(p)) ? "mine" : "all");
 
@@ -78,14 +90,14 @@ function StartedPage() {
       now,
       due,
       attention: content ? needsAttention(due, content) : null,
-      feedback: feedback ? feedbackOn(list, feedback) : null,
+      feedback: feedback ? feedbackOn(list, feedback, feedbackSort) : null,
       check: readyToCheck(list),
       waiting: sentAt ? waitingPosts(list, sentAt, now) : null,
       thisMonth: onTime(list, now, now),
       lastMonth: onTime(list, new Date(now.getFullYear(), now.getMonth() - 1, 1), now),
       week: weekAhead(list, now),
     };
-  }, [posts, yours, scope, sentAt, content, feedback]);
+  }, [posts, yours, scope, sentAt, content, feedback, feedbackSort]);
 
   const [pickedDue, setPickedDue] = useState<Due | null>(null);
   const due: Due = pickedDue ?? (["overdue", "today", "next"] as const).find((k) => view?.due[k].length) ?? "next";
@@ -145,7 +157,7 @@ function StartedPage() {
         />
         <Stat
           n={view?.waiting?.length}
-          label="With the Client"
+          label="With Client"
           note={wait === null ? "Sent for their review" : wait === 0 ? "Under a day on average" : `${plural(wait, "day")} on average`}
           onClick={() => show(waitingBox)}
         />
@@ -168,7 +180,7 @@ function StartedPage() {
                   ["overdue", "Overdue"],
                   ["today", "Today"],
                   ["next", `Next ${NEXT_DAYS} Days`],
-                  ["missed", "Missed This Month"],
+                  ["missed", `Missed (${new Date().toLocaleDateString("en-US", { month: "short" })})`],
                 ] as const
               ).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={due === k} onClick={() => setPickedDue(k)}>
@@ -214,16 +226,16 @@ function StartedPage() {
 
         <Block
           title="In Review"
-          sub={review === "client" ? "Sent for the client’s review and not approved yet, longest wait first." : "In Internal Review, for your team to check, soonest due first."}
+          sub={review === "client" ? "Sent to the client, longest wait first." : "In Internal Review, soonest due first."}
           boxRef={waitingBox}
           side={
             <div className="tray" role="group" aria-label="Whose review">
               <button type="button" aria-pressed={review === "client"} onClick={() => setReview("client")}>
-                With the Client
+                With Client
                 {view?.waiting && <span className="home-n">{view.waiting.length}</span>}
               </button>
               <button type="button" aria-pressed={review === "check"} onClick={() => setReview("check")}>
-                Ready to Check
+                To Check
                 {view && <span className="home-n">{view.check.length}</span>}
               </button>
             </div>
@@ -257,11 +269,7 @@ function StartedPage() {
       </div>
 
       <Block title="Going Live" sub={`Today and the ${NEXT_DAYS - 1} days after.`}>
-        <div className="home-week">
-          {(view?.week ?? []).map(({ day, posts: onDay }, i) => (
-            <Day key={day.getTime()} day={day} today={i === 0} posts={onDay} hover={onHover} />
-          ))}
-        </div>
+        {view && <Week days={view.week} hover={onHover} />}
       </Block>
 
       {!phone && view && (
@@ -286,22 +294,42 @@ function Block({ title, sub, side, boxRef, children }: { title: string; sub?: st
   return (
     <section className="home-block" ref={boxRef} aria-label={title}>
       <div className="home-block-h">
-        <h2>{title}</h2>
+        <div>
+          <h2>{title}</h2>
+          {sub && <p className="sub">{sub}</p>}
+        </div>
         {side}
       </div>
-      {sub && <p className="sub">{sub}</p>}
       {children}
     </section>
   );
 }
 
 interface Hover {
-  enter: (p: HomePost, el: HTMLElement) => void;
+  enter: (p: HomePost, el: Pick<HTMLElement, "getBoundingClientRect">) => void;
   leave: () => void;
   close: () => void;
 }
 
-const stageOf = (p: HomePost) => (p.exception ? exceptionLabel(p.exception) : (p.status?.label ?? stageLabel(p.stage, p.project.delivery)));
+// Where a row's preview opens beside: every title in its list, not only its
+// own, so it never covers one (direct instruction, 27 Dec 2026). A comment's
+// words count too.
+function besideTitles(row: HTMLElement) {
+  return {
+    getBoundingClientRect() {
+      const own = row.getBoundingClientRect();
+      const words = [...row.closest("ul")!.querySelectorAll(".home-what > b, .home-said, .home-on")].map((e) => e.getBoundingClientRect());
+      const left = Math.min(...words.map((w) => w.left));
+      return new DOMRect(left, own.top, Math.max(...words.map((w) => w.right)) - left, own.height);
+    },
+  };
+}
+
+// A post's status as the tables' pill says it: "2a. In Progress (Content)".
+function useStageOf() {
+  const { data: statuses } = useAllStatuses();
+  return (p: HomePost) => postStatusIn(p, statuses, p.project.delivery);
+}
 
 interface PostListProps {
   posts: HomePost[] | undefined;
@@ -314,6 +342,7 @@ interface PostListProps {
 }
 
 function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
+  const stageOf = useStageOf();
   const [every, setEvery] = useState(false);
   if (!posts) return <p className="home-empty">…</p>;
   if (!posts.length) return <p className="home-empty">{empty}</p>;
@@ -325,7 +354,7 @@ function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
             <Link
               href={`/creatives/${p.id}`}
               prefetch={false}
-              onMouseEnter={(e) => hover.enter(p, e.currentTarget.querySelector<HTMLElement>("b")!)}
+              onMouseEnter={(e) => hover.enter(p, besideTitles(e.currentTarget))}
               onMouseLeave={hover.leave}
               onClick={hover.close}
             >
@@ -358,45 +387,87 @@ function More({ n, shown, every, onToggle }: { n: number; shown: number; every: 
   );
 }
 
-function Day({ day, today, posts, hover }: { day: Date; today: boolean; posts: HomePost[]; hover: Hover }) {
-  const [every, setEvery] = useState(false);
+// A column a day, each post as the Board's card, with its status as the
+// Table's pill (direct instruction, 27 Dec 2026): as wide as the Board's
+// columns, scrolling sideways with its "Scroll for more".
+function Week({ days, hover }: { days: { day: Date; posts: HomePost[] }[]; hover: Hover }) {
+  const { data: agency } = useMyAgency();
+  const { data: settings } = useAgencySettings(agency?.agencyId);
+  const ids = useMemo(() => days.flatMap((d) => d.posts.map((p) => p.id)), [days]);
+  const { data: artwork } = useArtworkByCreative(ids);
+  const { data: thumbnails } = useThumbnailsByCreative(ids);
+  const { data: comments } = useCommentCounts(ids);
+  const stageOf = useStageOf();
+  // Anywhere but on a post, which has its preview.
+  const tip = useScrollTip((t) => !t.closest(".board-card, button"));
+  const card = (p: HomePost) => (
+    <BoardCard
+      key={p.id}
+      href={`/creatives/${p.id}`}
+      post={{ ...p, archived_at: null }}
+      meta={p.project.client.name}
+      status={{ text: stageOf(p), color: stageColor(p.stage, p.exception) }}
+      late={isOverdue(p)}
+      artwork={artwork?.[p.id]}
+      artworkKnown={!!artwork}
+      thumbnail={thumbnails?.[p.id]}
+      comments={comments?.[p.id] ?? 0}
+      onOpen={hover.close}
+      onHover={(el) => hover.enter(p, el)}
+      onHoverEnd={hover.leave}
+    />
+  );
   return (
-    <div className={`home-day${today ? " today" : ""}`}>
-      <div className="home-day-h">
-        <b>{today ? "Today" : day.toLocaleDateString("en-GB", { weekday: "short" })}</b> {day.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-      </div>
-      {(every ? posts : posts.slice(0, SHOWN_IN_DAY)).map((p) => (
-        <Link
-          key={p.id}
-          href={`/creatives/${p.id}`}
-          prefetch={false}
-          className="home-chip"
-          style={{ borderLeftColor: stageColor(p.stage, p.exception) }}
-          title={stageOf(p)}
-          onMouseEnter={(e) => hover.enter(p, e.currentTarget)}
-          onMouseLeave={hover.leave}
-          onClick={hover.close}
-        >
-          <b>{p.name}</b>
-          <small>{p.project.client.name}</small>
-        </Link>
+    <div className={`board home-week w-${settings?.board_width ?? "default"}`} {...tip.area}>
+      {days.map(({ day, posts }, i) => (
+        <Day key={day.getTime()} day={day} today={i === 0} posts={posts} card={card} />
       ))}
-      {!posts.length && <p className="home-none">Nothing planned</p>}
-      {posts.length > SHOWN_IN_DAY && (
-        <button type="button" className="linkbtn" onClick={() => setEvery((v) => !v)}>
-          {every ? "Show fewer" : `${posts.length - SHOWN_IN_DAY} more`}
-        </button>
-      )}
+      {tip.label}
     </div>
   );
 }
 
-// The client's comments nobody has resolved yet: the ones still waiting for
-// an answer first. Opens the post at the comment, where it's resolved.
+function Day({ day, today, posts, card }: { day: Date; today: boolean; posts: HomePost[]; card: (p: HomePost) => ReactNode }) {
+  const [every, setEvery] = useState(false);
+  const name = today ? "Today" : day.toLocaleDateString("en-GB", { weekday: "short" });
+  const date = day.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return (
+    <section className={`board-col${today ? " today" : ""}`} aria-label={`${name} ${date}, ${posts.length}`}>
+      <header className="board-h">
+        <b>
+          {name} <small>{date}</small>
+        </b>
+        {posts.length > 0 && <span>{posts.length}</span>}
+      </header>
+      <div className="board-b">
+        {(every ? posts : posts.slice(0, SHOWN_IN_DAY)).map(card)}
+        {!posts.length && <p className="board-none">Nothing planned</p>}
+        {posts.length > SHOWN_IN_DAY && (
+          <button type="button" className="btn sm" onClick={() => setEvery((v) => !v)}>
+            {every ? "Show Fewer" : `Show All ${posts.length}`}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// The client's comments nobody has resolved yet, sorted as picked. Opens the post at the comment, where it's resolved.
 function Feedback({ list, hover }: { list: { post: HomePost; said: ClientFeedback }[] | null | undefined; hover: Hover }) {
   const [every, setEvery] = useState(false);
+  const sort = useHomeStore((s) => s.feedbackOrder);
+  const setSort = useHomeStore((s) => s.setFeedbackOrder);
   return (
-    <Block title="Client Feedback" sub="Comments not resolved yet, oldest first.">
+    <Block
+      title="Client Feedback"
+      sub="Comments not resolved yet."
+      side={
+        // The tables' own (direct instruction, 27 Dec 2026).
+        <div className="tray actions">
+          <SortBy sort={sort} usual={FEEDBACK_SORT} onChange={setSort} rows={FEEDBACK_SORTS} />
+        </div>
+      }
+    >
       {!list ? (
         <p className="home-empty">…</p>
       ) : !list.length ? (
@@ -409,7 +480,7 @@ function Feedback({ list, hover }: { list: { post: HomePost; said: ClientFeedbac
                 <Link
                   href={`/creatives/${post.id}?comment=${said.commentId}`}
                   prefetch={false}
-                  onMouseEnter={(e) => hover.enter(post, e.currentTarget.querySelector<HTMLElement>(".home-on")!)}
+                  onMouseEnter={(e) => hover.enter(post, besideTitles(e.currentTarget))}
                   onMouseLeave={hover.leave}
                   onClick={hover.close}
                 >
@@ -419,10 +490,11 @@ function Feedback({ list, hover }: { list: { post: HomePost; said: ClientFeedbac
                     </span>
                     <span className="home-said">{said.body}</span>
                     <small className="home-on">
-                      {post.name} · {dayMonth(new Date(said.at))}
+                      {post.name}
                       {said.replied && " · Replied"}
                     </small>
                   </span>
+                  <span className="home-side">{dayMonth(new Date(said.at))}</span>
                 </Link>
               </li>
             ))}
@@ -529,6 +601,14 @@ function Places({ yours, scope, unrestricted }: { yours: HomePost[]; scope: "min
   return (
     <Block
       title="Clients & Projects"
+      sub={
+        now === "stars"
+          ? "Your favourite clients and projects."
+          : // On Everyone's, someone who sees every client isn't added to them all.
+            scope === "all" && unrestricted
+            ? `Every ${now === "clients" ? "client" : "project"} in the workspace.`
+            : `${now === "clients" ? "Clients" : "Projects"} you are added in.`
+      }
       side={
         <div className="tray" role="group" aria-label="Which to show">
           {(
@@ -574,6 +654,9 @@ function Places({ yours, scope, unrestricted }: { yours: HomePost[]; scope: "min
                     <small>{p.detail}</small>
                   </span>
                   {p.open > 0 && <span className="home-side">{p.open} open</span>}
+                  <span className="home-kind" title={p.kind === "client" ? "Client" : "Project"}>
+                    {p.kind === "client" ? <ClientIcon line={14} /> : <ProjectIcon />}
+                  </span>
                 </Link>
                 {p.kind === "client" ? (
                   <ClientStarButton clientId={p.id} name={p.name} starred={p.starred} />

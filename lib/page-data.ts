@@ -14,6 +14,7 @@ import type { ProjectRow } from "@/hooks/use-project";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { CustomColumnRow } from "@/hooks/use-custom-columns";
 import { bandOf, type Exception } from "@/lib/stage-labels";
+import type { StatusLike } from "@/lib/project-statuses";
 import type { ClientFeedback, HomePost, HomeProject, PostContent } from "@/lib/home";
 
 // What the main pages open with, read the same way by the browser (each
@@ -318,7 +319,7 @@ export async function fetchHiddenStatuses(supabase: SupabaseClient): Promise<Set
 // Home's posts (lib/home.ts): every one not finished, and those planned
 // since about two months ago, for this month's and last month's on time.
 // The sample client isn't the agency's work: left out.
-const HOME_POST = `id, name, format, formats, sizes, stage, exception, team_user_ids, scheduled_at, due_on, publish_on, published_at, approved_at, artwork_removed_at,
+const HOME_POST = `id, name, format, formats, sizes, stage, exception, team_user_ids, scheduled_at, due_on, publish_on, published_at, approved_at, artwork_removed_at, status_id,
   status:stage_statuses(label, hides_post),
   project:projects!inner(id, name, delivery, client:clients!inner(id, name, logo_asset_id))`;
 const HOME_BACK_MS = 70 * 86_400_000;
@@ -351,6 +352,15 @@ export async function fetchReviewSentAt(supabase: SupabaseClient): Promise<Recor
   const { data, error } = await supabase.rpc("review_sent_at");
   if (error) throw error;
   return Object.fromEntries(((data ?? []) as { creative_id: string; sent_at: string | null }[]).map((r) => [r.creative_id, r.sent_at]));
+}
+
+// Every status list this person sees, each status with whose it is (null:
+// the agency's own), in order, to letter a post's pill as the tables do.
+export type ListedStatus = StatusLike & { client_id: string | null };
+export async function fetchAllStatuses(supabase: SupabaseClient): Promise<ListedStatus[]> {
+  const { data, error } = await supabase.from("stage_statuses").select("id, stage, label, client_id").order("stage").order("position").order("created_at");
+  if (error) throw error;
+  return data as ListedStatus[];
 }
 
 // What each unapproved post has so far, and the client's comments still

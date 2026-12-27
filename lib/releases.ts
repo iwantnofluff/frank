@@ -13,6 +13,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.178.1",
+    date: "2026-12-27",
+    title: "A tidier Dashboard",
+    changes: [
+      "The Dashboard's blocks are now the same width side by side.",
+      "Client Feedback has the tables' Sort: by reply, date or client, either way round. Its dates are on the right, as in Needs Attention.",
+      "Clients & Projects says what each tab lists, and marks each client with a building and each project with a suitcase.",
+      "My Posts names the month its missed posts are from, as in Missed (Dec). In Review's two tabs are now With Client and To Check.",
+      "Going Live shows each day's posts as the Board's cards, with the same status pill as the table. Scroll sideways for the later days.",
+      "Pointing at a post in a list opens its preview beside the titles, not over them.",
+    ],
+  },
+  {
     version: "1.178.0",
     date: "2026-12-27",
     title: "A Dashboard for your team",

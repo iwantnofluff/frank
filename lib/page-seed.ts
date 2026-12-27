@@ -10,6 +10,7 @@ import {
   fetchCreatives,
   fetchCustomColumns,
   fetchHiddenStatuses,
+  fetchAllStatuses,
   fetchClientFeedback,
   fetchHomePosts,
   fetchPostContent,
@@ -58,6 +59,7 @@ export async function pageSeed(supabase: SupabaseClient, userId: string, path: s
     reads.push(
       put(["home-posts"], fetchHomePosts(supabase)),
       put(["review-sent-at"], fetchReviewSentAt(supabase)),
+      put(["stage-statuses", "all"], fetchAllStatuses(supabase)),
       put(["home-post-content"], fetchPostContent(supabase)),
       put(["home-client-feedback"], fetchClientFeedback(supabase)),
       put(["home-projects"], fetchHomeProjects(supabase)),

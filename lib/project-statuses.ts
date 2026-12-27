@@ -27,6 +27,13 @@ export function statusOptions(statuses: StatusLike[] | undefined, stage: number)
     });
 }
 
+// The same from every list at once (the Dashboard's posts are many
+// clients'): lettered in the list its own status is in.
+export function postStatusIn(post: Parameters<typeof postStatusText>[0], all: (StatusLike & { client_id: string | null })[] | undefined, delivery: "scheduled" | "continuous"): string {
+  const own = post.status_id ? all?.find((s) => s.id === post.status_id) : undefined;
+  return postStatusText(post, own && all!.filter((s) => s.client_id === own.client_id), delivery);
+}
+
 // A post's status in words, as its pill says it: its stage's status
 // ("3b. Internal QC") where it has one, else the stage ("3. Internal
 // Review"), or Changes Requested / Rejected. On the calendar (direct

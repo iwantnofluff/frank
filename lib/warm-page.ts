@@ -14,7 +14,7 @@ import { clientListStatsQuery } from "@/hooks/use-client-list-stats";
 import { projectQuery } from "@/hooks/use-project";
 import { creativesQuery } from "@/hooks/use-creatives";
 import { customColumnsQuery } from "@/hooks/use-custom-columns";
-import { hiddenStatusIdsQuery, projectStatusesQuery } from "@/hooks/use-stage-statuses";
+import { allStatusesQuery, hiddenStatusIdsQuery, projectStatusesQuery } from "@/hooks/use-stage-statuses";
 import { projectRolePartsQuery } from "@/hooks/use-project-roles";
 import { projectTypesQuery } from "@/hooks/use-project-types";
 import { calendarViewsQuery } from "@/hooks/use-calendar-views";
@@ -41,6 +41,7 @@ export function warmPage(qc: QueryClient, path: string) {
   if (path === "/home") {
     void qc.prefetchQuery(homePostsQuery());
     void qc.prefetchQuery(reviewSentAtQuery());
+    void qc.prefetchQuery(allStatusesQuery());
     void qc.prefetchQuery(postContentQuery());
     void qc.prefetchQuery(clientFeedbackQuery());
     void qc.prefetchQuery(homeProjectsQuery());

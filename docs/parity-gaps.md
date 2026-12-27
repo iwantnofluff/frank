@@ -8076,6 +8076,19 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Dashboard, tidied (1.178.1)
+
+Direct instruction, from a screenshot of live:
+- **Blocks side by side are half each** (they were about 62 and 38), one under the other below 1180px as before. Each has its title and a line under it, nearer the title (about 2px) than the list (12px); titles without a line keep the same height, so lists start level.
+- **Clients & Projects says what a tab lists**, in the words given: "Your favourite clients and projects.", "Clients you are added in.", "Projects you are added in." On Everyone's, an Owner or Admin sees every client without being added to them, so there it reads "Every client in the workspace."
+- **The building or suitcase** has its own column on the right of each row, beside the star. It was first put before the line under the name, where it read as part of that line.
+- **Client Feedback**: the project tables' own Sort button and menu (first a pill, changed as asked), by Reply (needed first, to start with), Date or Client, either way round, remembered in the browser, and dates on the right.
+- **The preview on hover** opens beside the widest title in the list rather than the one pointed at, so it covers none of them; if it doesn't fit there, on the list's other side. It still covers the posts' status and dates, and in Going Live the next day's column, as the Board's own preview does. In a narrow window (1200px) it can reach a title or two in the block beside it; at 1440 and 1720px it covered none.
+- **Going Live is the Board's cards**, a column a day at the Board's own width (Settings), scrolling sideways with the same "Scroll for more" by the pointer, on a phone too. The colour down a post's side is gone; its status is the Table's pill, to read only, lettered from its client's list. A card has its client where the Board has its date (the column is the date), and can't be dragged. A day shows 4 posts, then a Show All button. The card and the tip are now shared by the Board and the Dashboard (`BoardCard`, `useScrollTip`). The other lists' pills now have the same letters.
+- **Shorter tab names**, as asked: Missed This Month is "Missed (Dec)", the current month; In Review's tabs are With Client and To Check. The count at the top that opens With Client has the same name.
+
+**Verified**: `project-board` still passes on the shared card. `home` checks seven columns, a post's pill, the sideways scroll and its tip coming and going. Going Live looked at 1440, 1000 and 390px with a day of six posts. `home` also checks the preview is clear of every title in a list on the left and one on the right, the two widths match, the sort is remembered, and a tab's line and icon. The sort has a unit test. Looked at 1440, 1200 and 390px: nothing cut off or running over.
+
 ## The Dashboard, the team's first page (1.178.0)
 
 Asked for directly: a first screen other than Clients, made of blocks. Ideas were listed first; decided: the team only, the first page after signing in with Clients staying its own page, one fixed layout to start with, and the suggested first version. The prototype has no such screen.

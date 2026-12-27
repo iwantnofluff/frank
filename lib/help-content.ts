@@ -166,7 +166,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         items: [
           "Overdue: past their planned or due date and not approved.",
           "Due Soon: later today and in the next 7 days, not approved yet.",
-          "With the Client: in Client Review, with how long they've waited on average.",
+          "With Client: in Client Review, with how long they've waited on average.",
           "Approved on Time: of this month's posts due so far, the share approved by their date, with last month's beside it.",
         ],
       },
@@ -175,13 +175,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
-          "My Posts (Posts, on Everyone's): Overdue, Today, Next 7 Days, and Missed This Month, which lists what wasn't approved by its date.",
-          "Clients & Projects: your Favourites, or your clients or projects, with how many of your unfinished posts each has. Point at one and click its star to add it to Favourites and to the left rail. You can star a client on [Clients](/dashboard) too, after its name.",
+          "My Posts (Posts, on Everyone's): Overdue, Today, Next 7 Days, and Missed, with the current month beside it, as in Missed (Dec), which lists what wasn't approved by its date this month.",
+          "Clients & Projects: your Favourites, or your clients or projects, with how many of your unfinished posts each has. On the right, a building marks a client and a suitcase a project. Point at one and click its star to add it to Favourites and to the left rail. You can star a client on [Clients](/dashboard) too, after its name.",
           "Needs Attention: posts due later today or in the next 7 days with no artwork or no copy yet, saying which. A website's or email's copy is optional, so it's never listed as missing, and its link counts as its artwork.",
-          "Client Feedback: your clients' comments that nobody has resolved, the ones nobody has replied to first, then the oldest. Click one to open the post at it; Resolve it there and it leaves the list. Approving a post clears what was said before.",
-          "In Review: With the Client is what's in Client Review, the longest wait first. Ready to Check is what's in Internal Review for your team to check, leaving out anything on Hold.",
+          "Client Feedback: your clients' comments that nobody has resolved. Sort, as in the tables, orders them by Reply (the ones nobody has answered first, to begin with), Date or Client, either way round. Click one to open the post at it; Resolve it there and it leaves the list. Approving a post clears what was said before.",
+          "In Review: With Client is what's in Client Review, the longest wait first. To Check is what's in Internal Review for your team to check, leaving out anything on Hold.",
           "Mentions: the comments and Discussion messages that mention you and you haven't read. Opening one marks it read, as from the bell.",
-          "Going Live: what's planned for today and the next 6 days, approved or not. The colour down its side is its stage.",
+          "Going Live: what's planned for today and the next 6 days, approved or not. Each day is a column of cards like the Board's, with the post's artwork, client, status, post type and comments. Scroll sideways for the later days, and click a card to open its post.",
         ],
       },
       { kind: "p", text: "On a computer, point at a post to see it without opening it." },

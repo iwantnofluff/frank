@@ -21,6 +21,7 @@ export interface HomePost {
   approved_at: string | null;
   artwork_removed_at: string | null;
   // Its status's name, and whether it hides the post.
+  status_id: string | null;
   status: { label: string; hides_post: boolean } | null;
   project: {
     id: string;
@@ -179,15 +180,35 @@ export interface ClientFeedback {
   replied: boolean;
 }
 
-// On these posts, the ones waiting for an answer first, the oldest first.
-export function feedbackOn(posts: HomePost[], feedback: ClientFeedback[]): { post: HomePost; said: ClientFeedback }[] {
+export type FeedbackSortKey = "reply" | "date" | "client";
+export interface FeedbackSort {
+  key: FeedbackSortKey;
+  dir: "asc" | "desc";
+}
+export const FEEDBACK_SORT: FeedbackSort = { key: "reply", dir: "asc" };
+// Sort's rows, as the tables': each way round, short and in full.
+export const FEEDBACK_SORTS: { key: FeedbackSortKey; label: string; short: [string, string]; names: [string, string] }[] = [
+  { key: "reply", label: "Reply", short: ["Needed", "Replied"], names: ["Needs a reply first", "Replied first"] },
+  { key: "date", label: "Date", short: ["Oldest", "Newest"], names: ["Oldest first", "Newest first"] },
+  { key: "client", label: "Client", short: ["A–Z", "Z–A"], names: ["A to Z", "Z to A"] },
+];
+
+// On these posts, by whether the team has answered, by when, or by client;
+// the oldest first within each.
+export function feedbackOn(posts: HomePost[], feedback: ClientFeedback[], { key, dir }: FeedbackSort = FEEDBACK_SORT): { post: HomePost; said: ClientFeedback }[] {
   const byId = new Map(posts.filter((p) => !calledOff(p)).map((p) => [p.id, p]));
+  const flip = dir === "asc" ? 1 : -1;
   return feedback
     .flatMap((said) => {
       const post = byId.get(said.postId);
       return post ? [{ post, said }] : [];
     })
-    .sort((a, b) => Number(a.said.replied) - Number(b.said.replied) || new Date(a.said.at).getTime() - new Date(b.said.at).getTime());
+    .sort((a, b) => {
+      const older = new Date(a.said.at).getTime() - new Date(b.said.at).getTime();
+      if (key === "date") return flip * older;
+      if (key === "client") return flip * a.post.project.client.name.localeCompare(b.post.project.client.name) || older;
+      return flip * (Number(a.said.replied) - Number(b.said.replied)) || older;
+    });
 }
 
 // A project, for the list of yours or everyone's.

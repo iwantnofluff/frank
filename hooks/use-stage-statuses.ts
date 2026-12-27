@@ -2,6 +2,7 @@
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchAllStatuses } from "@/lib/page-data";
 import { fetchHiddenStatuses } from "@/lib/page-data";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 
@@ -71,6 +72,10 @@ export function projectStatusesQuery(projectId: string | undefined, enabled = tr
 export function useProjectStatuses(projectId: string | undefined, enabled = true) {
   return useQuery(projectStatusesQuery(projectId, enabled));
 }
+
+// Every list at once, for the Dashboard, whose posts are many clients'.
+export const allStatusesQuery = () => queryOptions({ queryKey: ["stage-statuses", "all"], queryFn: () => fetchAllStatuses(createClient()) });
+export const useAllStatuses = () => useQuery(allStatusesQuery());
 
 // Whether a client uses its own list.
 export function useClientOwnStatuses(clientId: string | undefined) {

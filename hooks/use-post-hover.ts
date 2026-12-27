@@ -21,7 +21,7 @@ export function usePostHover<P extends { id: string }>() {
     hover,
     pointed,
     hold,
-    enter: (post: P, target: HTMLElement) => {
+    enter: (post: P, target: Pick<HTMLElement, "getBoundingClientRect">) => {
       hold();
       setPointed(post.id);
       const rect = target.getBoundingClientRect();
