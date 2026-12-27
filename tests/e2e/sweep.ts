@@ -136,6 +136,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["custom_columns", () => admin.from("custom_columns").delete().eq("agency_id", agencyId)],
     // References projects and memberships (phase46). Both cascade to it,
     // but swept by name so a failure here says so.
+    // A client starred (phase251), before its client.
+    ["starred_clients", () => admin.from("starred_clients").delete().eq("agency_id", agencyId)],
     ["starred_projects", () => admin.from("starred_projects").delete().eq("agency_id", agencyId)],
     // A view pinned on a project (phase216); projects and views cascade to it.
     ["project_approvers", () => admin.from("project_approvers").delete().eq("agency_id", agencyId)],
@@ -203,7 +205,7 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["instagram_daily_counts", () => admin.from("instagram_daily_counts").delete().eq("agency_id", agencyId)],
     ["instagram_connections", () => admin.from("instagram_connections").delete().eq("agency_id", agencyId)],
     // Before clients (phase70; it would also go with them, but said here).
-    ["client_reports", () => admin.from("client_report_recommendations").delete().eq("agency_id", agencyId)],
+    ["client_reports", () => admin.from("client_reports").delete().eq("agency_id", agencyId)],
     ["client_preferences", () => admin.from("client_preferences").delete().eq("agency_id", agencyId)],
     ["clients", () => admin.from("clients").delete().eq("agency_id", agencyId)],
     // After clients (clients.logo_asset_id references assets) and after

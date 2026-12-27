@@ -10,11 +10,16 @@ import {
   fetchCreatives,
   fetchCustomColumns,
   fetchHiddenStatuses,
+  fetchClientFeedback,
+  fetchHomePosts,
+  fetchPostContent,
+  fetchHomeProjects,
   fetchMyAgency,
   fetchMyProfile,
   fetchProject,
   fetchProjectFolders,
   fetchProjects,
+  fetchReviewSentAt,
 } from "@/lib/page-data";
 
 // What a page loaded afresh opens with, read on the server while the page
@@ -27,7 +32,7 @@ export async function pageSeed(supabase: SupabaseClient, userId: string, path: s
   const client = new QueryClient();
   // Only for the pages that wait to start (useStarted); any other would
   // start in the browser with more than the server drew it with.
-  if (!path || !/^\/(dashboard|clients\/[0-9a-f-]{36}|projects\/[0-9a-f-]{36}(\/report)?)$/.test(path)) return dehydrate(client);
+  if (!path || !/^\/(home|dashboard|clients\/[0-9a-f-]{36}|projects\/[0-9a-f-]{36}(\/report)?)$/.test(path)) return dehydrate(client);
   const put = async <T>(queryKey: QueryKey, read: Promise<T>): Promise<T | undefined> => {
     try {
       const data = await read;
@@ -49,7 +54,15 @@ export async function pageSeed(supabase: SupabaseClient, userId: string, path: s
     put(["clients"], fetchClients(supabase)),
   ];
   const [, kind, id] = path.match(/^\/(clients|projects)\/([0-9a-f-]{36})(?:\/|$)/) ?? [];
-  if (path === "/dashboard") {
+  if (path === "/home") {
+    reads.push(
+      put(["home-posts"], fetchHomePosts(supabase)),
+      put(["review-sent-at"], fetchReviewSentAt(supabase)),
+      put(["home-post-content"], fetchPostContent(supabase)),
+      put(["home-client-feedback"], fetchClientFeedback(supabase)),
+      put(["home-projects"], fetchHomeProjects(supabase)),
+    );
+  } else if (path === "/dashboard") {
     reads.push(put(["agency-creative-stats"], fetchAgencyCreativeStats(supabase)), put(["client-list-stats"], fetchClientListStats(supabase)));
   } else if (kind === "clients") {
     reads.push(

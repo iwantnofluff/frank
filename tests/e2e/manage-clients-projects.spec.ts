@@ -152,7 +152,9 @@ test("client rows have no arrow; the row opens the client, its Settings in the r
   await page.goto("/dashboard");
   const row = page.locator(".crow:not(.head)", { hasText: "E2E Test Client" });
   await expect(row).toBeVisible();
-  await expect(row.locator("button")).toHaveCount(0);
+  // Its one button is the star (Home's Favourites, 27 Dec 2026).
+  await expect(row.locator("button")).toHaveCount(1);
+  await expect(row.getByRole("button", { name: "Star E2E Test Client" })).toHaveCount(1);
   await row.click();
   await expect(page).toHaveURL(new RegExp(`/clients/${frank.clientId}$`));
   await page.getByRole("link", { name: "E2E Test Client Settings" }).click();

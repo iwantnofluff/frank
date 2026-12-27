@@ -138,7 +138,7 @@ export function AccountMenu({
                       </svg>
                     </div>
                   ) : (
-                    <a key={w.id} href={`${w.url}/dashboard`} role="menuitem" className="cpr ws-row">
+                    <a key={w.id} href={`${w.url}/home`} role="menuitem" className="cpr ws-row">
                       <WorkspaceMark name={w.name} logoUrl={w.logoUrl} />
                       <span className="cn">{w.name}</span>
                       {w.paused && <span className="ws-paused">Paused</span>}

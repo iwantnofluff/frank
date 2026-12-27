@@ -142,14 +142,49 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { kind: "p", text: "A post in Concept with no artwork or copy yet opens on its Brief." },
       { kind: "p", text: "Once a post is Live, the date it really went live shows in brackets after its planned date, above the phone: green if it went live that day or earlier, red if later. Posts planned before 14 Oct 2026 count as live on their planned day." },
       { kind: "h", text: "Getting around" },
-      { kind: "p", text: "The left rail follows where you are, and names the client: anywhere inside a client you'll see [Clients](/dashboard) and [the client's projects](client:) (Casa Carigar Projects, with a buildings icon, opening its page); in a project and on its posts, the project as well (Spring Launch Planner, or Spring Launch Project), with its client's name in small capitals above it. Star a project to keep it on the rail: point at it on [the client's page](client:) and a star shows after its name. Starred projects sit on the rail below a thin line, each with a small star in its icon's corner, wherever you are, until you unstar them there. Stars are yours alone; the project you're in shows above the line unless it's starred. Up to 8 show, then the starred list scrolls. [The client's Settings](client:/settings/details) are on [its page](client:), the settings icon (the cog) at the top right." },
-      { kind: "p", text: "Frank's logo in the top left corner takes you back to [Clients](/dashboard). Your picture at the top right holds [My Profile](/profile), What's New, [Settings for your whole workspace](/settings/general/account-name), Frank Tour and Sign out, with the version of Frank you're on and its date under Sign out." },
+      { kind: "p", text: "The left rail follows where you are, and names the client. For your team it starts with the [Dashboard](/home). Anywhere inside a client you'll see [Clients](/dashboard) and [the client's projects](client:) (Casa Carigar Projects, opening its page); in a project and on its posts, the project as well (Spring Launch Planner, or Spring Launch Project), with its client's name in small capitals above it. Clients have a building for their icon, and projects a suitcase. Star a client or project to keep it on the rail: point at a client on [Clients](/dashboard), or a project on [the client's page](client:), and a star shows after its name. What you've starred sits on the rail below a thin line, clients first, each with a small star in its icon's corner, wherever you are, until you unstar it there. Stars are yours alone; the client and project you're in show above the line unless they're starred. Up to 8 show, then the starred list scrolls. A client's own people can star projects, not clients. [The client's Settings](client:/settings/details) are on [its page](client:), the settings icon (the cog) at the top right." },
+      { kind: "p", text: "Frank's logo in the top left corner takes your team to the [Dashboard](/home), and a client's people to their [Clients](/dashboard) page. Your picture at the top right holds [My Profile](/profile), What's New, [Settings for your whole workspace](/settings/general/account-name), Frank Tour and Sign out, with the version of Frank you're on and its date under Sign out." },
       { kind: "p", text: "Now and then a tip slides in at the top right for your team, for 5 seconds (it waits while your pointer is on it), about something in Frank worth knowing. See it in Action takes you to it, and Read More opens its Help topic. Choose how often in [My Profile](/profile), under Notifications: once a day, the first time you open Frank, to begin with; every 1, 2, 3 or 4 hours; or off." },
       { kind: "p", text: "Every workspace has a sample client, [Lumen Skin](client:): a made-up skincare brand with a Content Planner of posts at every stage and a Project of launch assets, some with artwork, copy and client comments, to explore Frank with. It's marked Sample, doesn't count towards your plan's clients or storage, and nobody can be invited to it. Everyone on your team can see it. It's never deleted, because Frank Tour uses it: 7 days after your first visit it's hidden from your lists. In [Workspace Settings → General → Preferences](/settings/general/preferences), under Sample Client, Owners and Admins can keep it in the lists, hide it or show it again, and Reset it to how it started." },
       { kind: "p", text: "Frank Tour walks you through the basics, one thing at a time, with the rest of the page dimmed: Next and Back (or the arrow keys) to move, Skip Tour or Esc to stop. It starts by itself the first time you open Frank, on a computer, and you can replay it from your menu whenever you like. Owners and Admins see how to set up; the team, how to work on posts; clients, how to review them." },
       { kind: "p", text: "Help, the ? at the top, holds these topics and a search. Ask Frank, the button beside it with Frank's mark, is where you ask a question, and you can ask from any page's Search too: type it and pick Ask Frank, last in the list. Ask Frank has a box at its foot, Ask Frank anything, and a few things to try: pick one to put it in the box, then send it or change it first. Type a question about using Frank and Frank answers from these topics, with links to the pages and topics it means, and Show Me where there's a walkthrough. Anyone in the workspace can ask, and these questions don't count towards your [AI limit](/settings/ai/credit-usage). The agency's team can also ask about its own work, such as how many posts were added today, which posts have missed their deadline, or which client has the most waiting for approval. Frank answers from the clients, projects and posts they can see: who added and leads each post, its captions and comments word for word (for the posts a question names, or the most recently active), and, for Owners and Admins, Analytics' own figures. It links the ones it names, and each of these answers uses one of the workspace's AI requests, or two once the workspace has more than 500 posts, since Frank reads them all. It doesn't hold Instagram's likes or reach. Each conversation is saved to your account, under Your Conversations in Ask Frank, on your phone and computer alike: open one to carry on, or use its ••• to rename or delete it. New Conversation starts a fresh one, and Frank only reads the conversation you're in. They're yours alone: nobody else in the workspace, Owners included, can read them, and they're kept until you delete them. Frank can get things wrong, so check anything important." },
       { kind: "p", text: "Most topics in Ask Frank have a Show Me button under their text, and each category one under its name: a short walkthrough of just that, in Frank Tour's look, on your sample client. A category's runs its topics one after another. Each starts from Clients or your menu and shows every click on the way. Ask Frank steps out of sight while it runs and comes back where you were. Stop, or Esc, ends it. Show Me is for your team, on a computer." },
       { kind: "p", text: "If you belong to more than one workspace, it lists them too: pick one to switch, still signed in." },
+    ],
+  },
+  {
+    id: "home",
+    title: "Dashboard: What Needs You Today",
+    category: "start",
+    audience: "team",
+    summary: "Posts due and overdue, what's missing, client feedback, your mentions and your favourites.",
+    blocks: [
+      { kind: "p", text: "The [Dashboard](/home) is the first page your team sees after signing in. It's your team's only: a client's own people start on Clients. Mine shows the posts you're on the Team of; Everyone's shows every post you can see. It starts on Mine if you're on any unfinished post, and remembers what you pick." },
+      { kind: "h", text: "The four counts" },
+      {
+        kind: "list",
+        items: [
+          "Overdue: past their planned or due date and not approved.",
+          "Due Soon: later today and in the next 7 days, not approved yet.",
+          "With the Client: in Client Review, with how long they've waited on average.",
+          "Approved on Time: of this month's posts due so far, the share approved by their date, with last month's beside it.",
+        ],
+      },
+      { kind: "p", text: "Click a count to see the posts behind it. Cancelled posts are left out of all four." },
+      { kind: "h", text: "The blocks" },
+      {
+        kind: "list",
+        items: [
+          "My Posts (Posts, on Everyone's): Overdue, Today, Next 7 Days, and Missed This Month, which lists what wasn't approved by its date.",
+          "Clients & Projects: your Favourites, or your clients or projects, with how many of your unfinished posts each has. Point at one and click its star to add it to Favourites and to the left rail. You can star a client on [Clients](/dashboard) too, after its name.",
+          "Needs Attention: posts due later today or in the next 7 days with no artwork or no copy yet, saying which. A website's or email's copy is optional, so it's never listed as missing, and its link counts as its artwork.",
+          "Client Feedback: your clients' comments that nobody has resolved, the ones nobody has replied to first, then the oldest. Click one to open the post at it; Resolve it there and it leaves the list. Approving a post clears what was said before.",
+          "In Review: With the Client is what's in Client Review, the longest wait first. Ready to Check is what's in Internal Review for your team to check, leaving out anything on Hold.",
+          "Mentions: the comments and Discussion messages that mention you and you haven't read. Opening one marks it read, as from the bell.",
+          "Going Live: what's planned for today and the next 6 days, approved or not. The colour down its side is its stage.",
+        ],
+      },
+      { kind: "p", text: "On a computer, point at a post to see it without opening it." },
     ],
   },
   {
@@ -165,7 +200,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
-          "Type a page's name to open it: [Clients](/dashboard), a Settings page such as [Users](/settings/team/users) or [Reference Material](/settings/knowledge/reference-material), or a client's [Client Settings](client:/settings/details) pages such as [Discovery](client:/settings/knowledge).",
+          "Type a page's name to open it: [Dashboard](/home), [Clients](/dashboard), a Settings page such as [Users](/settings/team/users) or [Reference Material](/settings/knowledge/reference-material), or a client's [Client Settings](client:/settings/details) pages such as [Discovery](client:/settings/knowledge).",
           "Type planner to list every [Content Planner](project:).",
           "Press ⌘K (Ctrl K on Windows) to jump into search from anywhere.",
           "Use the arrow keys to move through the results and Enter to open one, or click it.",
@@ -183,11 +218,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     blocks: [
       {
         kind: "p",
-        text: "Along the foot of the screen, a bar takes you around: Clients (your clients, or a client's projects), Notifications (the same list as the bell on a computer, with a count of unread), Activity and Search (pages, clients, projects and posts). Activity is your team's: everything happening across the projects you're part of, newest first, a day at a time, each line naming its project. All shows every client; tap a client's pill to see just theirs. A client's own people have Clients, Notifications and Search.",
+        text: "Along the foot of the screen, a bar takes you around: Dashboard (what needs you today, for your team), Clients (your clients, or a client's projects), Notifications (the same list as the bell on a computer, with a count of unread), Activity and Search (pages, clients, projects and posts). Activity is your team's: everything happening across the projects you're part of, newest first, a day at a time, each line naming its project. All shows every client; tap a client's pill to see just theirs. A client's own people have Clients, Notifications and Search.",
       },
       {
         kind: "p",
-        text: "On a phone, the menu button at the top left slides out the links that sit down the left on a computer: Clients, and the client and project you're in. Tap beside it to close it. Your clients and a client's projects show as simple lists.",
+        text: "On a phone, the menu button at the top left slides out the links that sit down the left on a computer: Dashboard for your team, Clients, and the client and project you're in. Tap beside it to close it. Your clients and a client's projects show as simple lists.",
       },
       {
         kind: "p",
@@ -960,6 +995,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
+          "No [Dashboard](/home): they start on Clients, and can star projects but not clients.",
           "Only their own client, or clients, and of its projects only the ones they're on. Never your other clients.",
           "No Ideas, no archived posts and no posts on a hidden status (Show Hidden is your team's).",
           "No Workspace Settings in their menu. Search finds their clients, projects and the client's Knowledge, never Settings.",

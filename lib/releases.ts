@@ -13,6 +13,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.178.0",
+    date: "2026-12-27",
+    title: "A Dashboard for your team",
+    changes: [
+      "The Dashboard is the first page after signing in, and first on the left: posts overdue and due soon, what's waiting on clients, how many were approved on time, your unread mentions, and what goes live in the next 7 days.",
+      "Switch between Mine, the posts you're on, and Everyone's. Click a count to see its posts, and point at a post to preview it.",
+      "Needs Attention lists what's due in the next 7 days with no artwork or copy. Client Feedback lists clients' comments nobody has resolved. In Review shows what's with clients and what's ready for your team to check.",
+      "Star a client, on the Dashboard or on Clients, to keep it in Favourites and on the left, with your starred projects.",
+      "Clients now have a building for their icon, and projects a suitcase.",
+      "Frank's logo now opens the Dashboard, and it's on the phone's bar too. Clients stays its own page, and your clients' people don't see the Dashboard.",
+    ],
+  },
+  {
     version: "1.177.0",
     date: "2026-12-26",
     title: "The same Save buttons on every tab",

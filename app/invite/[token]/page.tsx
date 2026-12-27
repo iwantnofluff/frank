@@ -87,7 +87,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     try {
       const result = await accept.mutateAsync(invite.needsPassword ? { ...tidy, password } : {});
       if (!result.needsPassword) {
-        router.push("/login?redirect_to=/dashboard");
+        router.push("/login?redirect_to=/home");
         return;
       }
       const { error: signInError } = await createClient().auth.signInWithPassword({
@@ -104,7 +104,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
           return;
         }
       }
-      router.push("/dashboard");
+      router.push("/home");
       router.refresh();
     } catch (err) {
       setError(errorMessage(err, "Couldn't accept the invite"));
@@ -122,7 +122,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
           type="button"
           className="btn primary"
           onClick={() => {
-            router.push("/dashboard");
+            router.push("/home");
             router.refresh();
           }}
         >

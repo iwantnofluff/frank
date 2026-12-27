@@ -71,7 +71,8 @@ test("an agency's address shows only that agency's work, even to someone in two"
   const agencies = await twoAgencies(frank);
   try {
     await signIn(page, agencies.mine, frank.staffEmail, frank.staffPassword);
-    await page.waitForURL(at(agencies.mine, "/dashboard"), { timeout: 20_000 });
+    await page.waitForURL(at(agencies.mine, "/home"), { timeout: 20_000 });
+    await page.goto(at(agencies.mine, "/dashboard"));
     await expect(page.locator(".crow", { hasText: "E2E Test Client" })).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(".crow", { hasText: "Other Agency Client E2E" })).toHaveCount(0);
 
@@ -82,7 +83,8 @@ test("an agency's address shows only that agency's work, even to someone in two"
     const menu = page.getByRole("menu", { name: "Your account" });
     await expect(menu.locator('.ws-row[aria-current="true"]')).toContainText("E2E Test Agency", { timeout: 15_000 });
     await menu.getByRole("menuitem", { name: "E2E Other Agency" }).click();
-    await page.waitForURL(at(agencies.other, "/dashboard"), { timeout: 20_000 });
+    await page.waitForURL(at(agencies.other, "/home"), { timeout: 20_000 });
+    await page.goto(at(agencies.other, "/dashboard"));
     await expect(page.locator(".crow", { hasText: "Other Agency Client E2E" })).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(".crow", { hasText: "E2E Test Client" })).toHaveCount(0);
 

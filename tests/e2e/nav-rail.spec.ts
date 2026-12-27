@@ -24,6 +24,7 @@ test("the rail follows where you are inside a client", async ({ page, frank }) =
   // The client by name, with the buildings icon, on every page inside it
   // (direct instruction), as "<client> Projects" again.
   await expect.poll(() => railLinks(page)).toEqual([
+    "Dashboard -> /home",
     "Clients -> /dashboard",
     `E2E Test Client Projects -> /clients/${frank.clientId}`,
   ]);
@@ -33,6 +34,7 @@ test("the rail follows where you are inside a client", async ({ page, frank }) =
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(page.locator("#navClient")).toBeVisible();
   await expect.poll(() => railLinks(page)).toEqual([
+    "Dashboard -> /home",
     "Clients -> /dashboard",
     `E2E Test Client Projects -> /clients/${frank.clientId}`,
     `E2E Test Client E2E Test Project Planner -> /projects/${frank.projectId}`,
@@ -43,6 +45,7 @@ test("the rail follows where you are inside a client", async ({ page, frank }) =
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   await expect(page.getByRole("link", { name: "E2E Test Project Planner" })).toBeVisible();
   await expect.poll(() => railLinks(page)).toEqual([
+    "Dashboard -> /home",
     "Clients -> /dashboard",
     `E2E Test Client Projects -> /clients/${frank.clientId}`,
     `E2E Test Client E2E Test Project Planner -> /projects/${frank.projectId}`,
@@ -90,19 +93,19 @@ test("a client-side member gets the same rail, opening their Knowledge", async (
   await expect(page.getByRole("menuitem", { name: "Settings" })).toHaveCount(0);
 });
 
-test("outside a client the rail is just Clients, and Settings opens from your picture", async ({ page, frank }) => {
+test("outside a client the rail is Home and Clients, and Settings opens from your picture", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/dashboard`);
   await page.waitForSelector(".hbrand-agency");
-  await expect.poll(() => railLinks(page)).toEqual(["Clients -> /dashboard"]);
+  await expect.poll(() => railLinks(page)).toEqual(["Dashboard -> /home", "Clients -> /dashboard"]);
   await expect(page.locator('a[href="/calendar"], a[href="/analytics"], a[href="/visibility"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Your account" }).click();
   await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText(["My Profile", "What’s New", "Workspace Settings", "Frank Tour", "Sign out"]);
   await page.getByRole("menu").getByRole("menuitem", { name: "Settings" }).click();
   await page.waitForURL(/\/settings\//);
-  // Frank's logo goes back to the clients list.
+  // Frank's logo goes Home (27 Dec 2026).
   await page.locator(".corner-logo").click();
-  await page.waitForURL(`${APP_URL}/dashboard`);
+  await page.waitForURL(`${APP_URL}/home`);
 });
 
 test("a client-side member on their projects list gets Client Settings, top right, but no Settings", async ({ page, frank }) => {

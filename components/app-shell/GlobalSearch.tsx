@@ -24,8 +24,10 @@ const DELIVERY_LABEL = { scheduled: "Content Planner", continuous: "Project" } a
 
 // Pages anyone can open, and the words that find them.
 const APP_PAGES: { name: string; href: string; words: string[] }[] = [
-  { name: "Clients", href: "/dashboard", words: ["clients", "all clients", "dashboard", "home"] },
+  { name: "Clients", href: "/dashboard", words: ["clients", "all clients"] },
 ];
+// The team's only.
+const TEAM_PAGES: typeof APP_PAGES = [{ name: "Dashboard", href: "/home", words: ["dashboard", "home", "my posts", "overdue"] }];
 
 // The header's search (direct instruction): as you type, the pages, clients
 // and projects you can see whose names contain it, each marked Page,
@@ -63,7 +65,7 @@ export function GlobalSearch({ phoneOpen = false, onPhoneClose }: { phoneOpen?: 
     const names = new Map(live.map((c) => [c.id, c.name]));
 
     const pages: Hit[] = [
-      ...APP_PAGES.filter((p) => has(p.name) || p.words.some(has)).map((p) => ({
+      ...[...(staff ? TEAM_PAGES : []), ...APP_PAGES].filter((p) => has(p.name) || p.words.some(has)).map((p) => ({
         kind: "page" as const,
         id: p.href,
         name: p.name,

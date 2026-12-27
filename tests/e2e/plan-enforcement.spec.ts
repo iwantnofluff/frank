@@ -88,7 +88,7 @@ test("an agency signs itself up at beingfrank.app, confirms, works through its t
     // the account's password refusing sign-in, which no real person meets.
     const { data: link } = await admin.auth.admin.generateLink({ type: "signup", email, password });
     await page.goto(`${home}/confirm?token_hash=${encodeURIComponent(link.properties!.hashed_token)}`);
-    await page.waitForURL(`${home}/dashboard`, { timeout: 20_000 });
+    await page.waitForURL(/\/(home|dashboard)$/, { timeout: 20_000 });
     await expect(page.locator(".robanner")).toHaveCount(0);
 
     // Signing in later starts at beingfrank.app too: it asks for the address.

@@ -2,6 +2,8 @@
 
 import type { QueryClient } from "@tanstack/react-query";
 import type { MyAgency } from "@/hooks/use-my-agency";
+import { clientFeedbackQuery, homePostsQuery, homeProjectsQuery, reviewSentAtQuery, postContentQuery } from "@/hooks/use-home";
+import { starredClientsQuery } from "@/hooks/use-starred-clients";
 import { clientsQuery } from "@/hooks/use-clients";
 import { clientDetailQuery } from "@/hooks/use-client";
 import { projectsQuery, type ProjectListRow } from "@/hooks/use-projects";
@@ -36,6 +38,16 @@ import { copyVersionsQuery } from "@/hooks/use-copy-versions";
 // is. Nothing already fresh is asked for again (the 30 seconds in
 // app/providers.tsx), and a failure is no matter: the page asks itself.
 export function warmPage(qc: QueryClient, path: string) {
+  if (path === "/home") {
+    void qc.prefetchQuery(homePostsQuery());
+    void qc.prefetchQuery(reviewSentAtQuery());
+    void qc.prefetchQuery(postContentQuery());
+    void qc.prefetchQuery(clientFeedbackQuery());
+    void qc.prefetchQuery(homeProjectsQuery());
+    void qc.prefetchQuery(starredClientsQuery());
+    void qc.prefetchQuery(clientsQuery());
+    return;
+  }
   if (path === "/dashboard") {
     void qc.prefetchQuery(clientsQuery());
     void qc.prefetchQuery(agencyCreativeStatsQuery());

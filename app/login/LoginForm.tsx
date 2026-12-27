@@ -44,7 +44,7 @@ export function LoginForm({
       return;
     }
 
-    router.push(searchParams.get("redirect_to") || "/dashboard");
+    router.push(searchParams.get("redirect_to") || "/home");
     router.refresh();
   }
 

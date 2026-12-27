@@ -20,6 +20,8 @@ import { errorMessage } from "@/lib/errors";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useMyProfile, useMyFirstName } from "@/hooks/use-my-profile";
 import { addressed, pickGreeting } from "@/lib/greetings";
+import { ClientStarButton } from "@/components/project/StarButton";
+import { useStarredClients } from "@/hooks/use-starred-clients";
 import { useClientUsers } from "@/hooks/use-client-users";
 import { useNotifications } from "@/hooks/use-notifications";
 import { hrefOf, mentionClientId, showMentions } from "@/components/app-shell/MentionPop";
@@ -77,6 +79,8 @@ function StartedPage() {
   const { data: me } = useMyMembership(agency?.agencyId);
   const canAddClient = confirmedStaff && !!me && !me.client_id && seesAllClients(me.role);
   const { data: clientUsers, isPending: clientUsersPending } = useClientUsers(confirmedStaff);
+  // Starred, for the rail and the Dashboard's Favourites (phase251).
+  const { data: starred } = useStarredClients(confirmedStaff);
   const rowColumns = confirmedStaff ? CLIENT_ROW_COLUMNS_WITH_USERS : CLIENT_ROW_COLUMNS;
   // Your unread mentions on each client (direct instruction): its count
   // opens them at the bottom right again, dismissed ones included.
@@ -257,6 +261,7 @@ function StartedPage() {
                   <b>
                     {c.name}
                     {c.is_sample && <span className="tag amber sample-tag">Sample</span>}
+                    {confirmedStaff && starred && <ClientStarButton clientId={c.id} name={c.name} starred={starred.some((s) => s.id === c.id)} />}
                     {mentions.length > 0 && (
                       // In the row's link, so a span that acts as a button
                       // rather than a button inside it.

@@ -195,7 +195,8 @@ async function signInPage(page: Page, email: string, password: string) {
     pageSessions.delete(email);
     await page.context().clearCookies();
   }
-  await page.goto(`${APP_URL}/login`);
+  // On to Clients, where most specs begin (Home is first otherwise).
+  await page.goto(`${APP_URL}/login?redirect_to=/dashboard`);
   await page.fill('input[type="email"]', email);
   await page.fill('input[type="password"]', password);
   await page.click('button[type="submit"]');

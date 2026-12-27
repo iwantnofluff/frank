@@ -136,7 +136,7 @@ test("every Admin invites Users and Clients, never an Admin or an Owner — the 
     await ap.fill('input[type="email"]', second.email);
     await ap.fill('input[type="password"]', second.password);
     await ap.click('button[type="submit"]');
-    await ap.waitForURL(`${APP_URL}/dashboard`, { timeout: 20_000 });
+    await ap.waitForURL(`${APP_URL}/home`, { timeout: 20_000 });
     await ap.goto(`${APP_URL}/settings/team`);
     await ap.getByRole("button", { name: "Invite Member" }).click();
     const modal = ap.getByRole("dialog", { name: "Invite Team Member" });

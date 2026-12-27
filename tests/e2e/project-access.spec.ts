@@ -129,7 +129,7 @@ test("an Owner takes a User off a project from its profile, and the User no long
     await up.fill('input[type="email"]', user.email);
     await up.fill('input[type="password"]', user.password);
     await up.click('button[type="submit"]');
-    await up.waitForURL(`${APP_URL}/dashboard`, { timeout: 20_000 });
+    await up.waitForURL(/\/(home|dashboard)$/, { timeout: 20_000 });
     await up.goto(`${APP_URL}/clients/${frank.clientId}`);
     await expect(up.locator(".crow", { hasText: "E2E Continuous Project" })).toBeVisible();
     await expect(up.locator(".crow", { hasText: "E2E Test Project" })).toHaveCount(0);
@@ -216,7 +216,7 @@ test("a User sees a client's details read-only; nobody changes a project's deliv
     await up.fill('input[type="email"]', user.email);
     await up.fill('input[type="password"]', user.password);
     await up.click('button[type="submit"]');
-    await up.waitForURL(`${APP_URL}/dashboard`, { timeout: 20_000 });
+    await up.waitForURL(/\/(home|dashboard)$/, { timeout: 20_000 });
     await up.goto(`${APP_URL}/clients/${frank.clientId}/settings/details`);
     const profile = up.locator(".setmain");
     await expect(profile.locator(".profclient")).toBeVisible();

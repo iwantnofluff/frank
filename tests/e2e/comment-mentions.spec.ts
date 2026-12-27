@@ -29,7 +29,7 @@ async function teammate(browser: Browser, agencyId: string, name: string) {
       await page.fill('input[type="email"]', email);
       await page.fill('input[type="password"]', password);
       await page.click('button[type="submit"]');
-      await page.waitForURL("**/dashboard");
+      await page.waitForURL(/\/(home|dashboard)$/);
     },
     async remove() {
       await ctx.close();
@@ -88,6 +88,19 @@ test("a mention in a post's comment reaches the bell and opens the post at that 
     await row.click();
     await b.waitForURL(`**/creatives/${frank.creativeId}`);
     await expect(b.locator(".cmt.act", { hasText: "Logo needs a final check" })).toBeVisible({ timeout: 20_000 });
+
+    // Mira has it on Home too; opening it there reads it.
+    await mira.signIn();
+    const m = mira.page;
+    await m.goto(`${APP_URL}/home`);
+    const mentions = m.getByRole("region", { name: "Mentions" });
+    await expect(mentions.locator("li")).toHaveCount(1, { timeout: 15_000 });
+    await expect(mentions).toContainText("Logo needs a final check");
+    await mentions.getByRole("link").click();
+    await m.waitForURL(`**/creatives/${frank.creativeId}`);
+    await expect(m.locator(".cmt.act", { hasText: "Logo needs a final check" })).toBeVisible({ timeout: 20_000 });
+    await m.goto(`${APP_URL}/home`);
+    await expect(mentions).toContainText("No unread mentions.", { timeout: 15_000 });
   } finally {
     await raj.remove();
     await mira.remove();

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ActivityIcon, BellIcon, ClientsIcon, SearchIcon } from "./icons";
+import { ActivityIcon, BellIcon, ClientIcon, DashboardIcon, SearchIcon } from "./icons";
 
 // The phone's bar (decided directly, 5 Dec 2026), as a messaging app's:
-// Clients (it was Home), Notifications, Activity and Search along the foot
+// Dashboard (the team's, 27 Dec 2026), Clients, Notifications, Activity and Search along the foot
 // of the screen, the one you're on lit. Going to another closes an open
 // Notifications or Search (reported directly: only its own tab did). Activity is the team's (a client has none); the
 // bell and search leave the top bar for it (CSS, under 900px, the phone
@@ -29,12 +29,19 @@ export function PhoneTabBar({
 }) {
   const pathname = usePathname();
   const panel = notifOpen || searchOpen;
-  const home = !panel && (pathname.startsWith("/dashboard") || pathname.startsWith("/clients") || pathname.startsWith("/projects") || pathname.startsWith("/creatives"));
+  const clients = !panel && (pathname.startsWith("/dashboard") || pathname.startsWith("/clients") || pathname.startsWith("/projects") || pathname.startsWith("/creatives"));
   const activity = !panel && pathname.startsWith("/activity");
   return (
     <nav className="tabbar" aria-label="Phone">
-      <Link href="/dashboard" className="tab" aria-current={home ? "page" : undefined} onClick={onLeave}>
-        <ClientsIcon />
+      {team && (
+        <Link href="/home" className="tab" aria-current={!panel && pathname === "/home" ? "page" : undefined} onClick={onLeave}>
+          <DashboardIcon />
+          <span>Dashboard</span>
+        </Link>
+      )}
+      <Link href="/dashboard" className="tab" aria-current={clients ? "page" : undefined} onClick={onLeave}>
+        {/* Lighter than the rail's: it's drawn larger here. */}
+        <ClientIcon line={6} />
         <span>Clients</span>
       </Link>
       <button type="button" className="tab" aria-pressed={notifOpen} onClick={onNotifications}>

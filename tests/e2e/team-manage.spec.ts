@@ -108,7 +108,7 @@ test("deactivating blocks sign-in with a clear message, and reactivating restore
   await expect(row).toContainText("Active");
 
   const back = await signInAs(browser, member.email);
-  await back.page.waitForURL(`${APP_URL}/dashboard`, { timeout: 15000 });
+  await back.page.waitForURL(/\/(home|dashboard)$/, { timeout: 15000 });
   await back.context.close();
 });
 
@@ -120,7 +120,7 @@ test("someone already signed in is shown the message on their next page load", a
   await setStaffRole(frank, "owner");
   const member = await seedMember(frank, { role: "user", name: "Mid Session" });
   const session = await signInAs(browser, member.email);
-  await session.page.waitForURL(`${APP_URL}/dashboard`, { timeout: 15000 });
+  await session.page.waitForURL(/\/(home|dashboard)$/, { timeout: 15000 });
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/settings/team`);

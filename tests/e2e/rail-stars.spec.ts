@@ -35,7 +35,7 @@ test("a project is starred from its client's page, sits on the rail below the se
   // Starred: it stays shown, and doesn't open the project.
   await expect(projectRow.getByRole("button", { name: "Unstar E2E Test Project" })).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(new RegExp(`/clients/${frank.clientId}$`));
-  const starredList = rail.getByLabel("Starred projects");
+  const starredList = rail.getByLabel("Starred clients and projects");
   await expect(starredList.locator(".rail-proj")).toHaveCount(1);
   // Unnamed; its star in its icon's corner, inside the icon's square.
   await expect(rail.getByText("Starred", { exact: true })).toHaveCount(0);

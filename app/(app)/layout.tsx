@@ -7,7 +7,9 @@ import { AppShell } from "@/components/app-shell/AppShell";
 import { initials } from "@/lib/initials";
 import { pageSeed } from "@/lib/page-seed";
 import { SeedOnStart } from "@/components/ui/SeedOnStart";
+import { isStaffServer } from "@/lib/is-staff-server";
 import { railSeed } from "@/lib/rail-seed";
+import { fetchStarredClients, type StarredClient } from "@/lib/page-data";
 import { fetchStarredProjects, STARRED_PROJECTS_KEY, type StarredProject } from "@/lib/starred-projects";
 
 // The middleware already redirects unauthenticated requests to /login; this
@@ -61,14 +63,17 @@ export default async function AppLayout({
 
   // The page's client for the rail (x-frank-path, set by the proxy), read
   // alongside the profile so the first paint names it.
-  // And the starred projects, so the rail is drawn with them in place.
+  // And the starred clients and projects, so the rail is drawn with them in place.
   // Left to the browser if this fails, as before.
-  const [{ data: profile }, seed, starred, opening] = await Promise.all([
+  const [{ data: profile }, seed, starred, starredClients, opening, team] = await Promise.all([
     supabase.from("users").select("name").eq("id", user.id).maybeSingle(),
     railSeed(supabase, requestHeaders.get("x-frank-path")),
     fetchStarredProjects(supabase).catch((): StarredProject[] | null => null),
+    fetchStarredClients(supabase).catch((): StarredClient[] | null => null),
     // And what the page opens with.
     pageSeed(supabase, user.id, requestHeaders.get("x-frank-path")),
+    // Whether they're the team: the Dashboard, first on the rail, is theirs only.
+    isStaffServer(supabase),
   ]);
 
   const userInitials = initials(profile?.name, user.email ?? "?");
@@ -82,6 +87,7 @@ export default async function AppLayout({
   const queryClient = new QueryClient();
   queryClient.setQueryData(["current-user"], user);
   if (starred) queryClient.setQueryData(STARRED_PROJECTS_KEY, starred);
+  if (starredClients) queryClient.setQueryData(["starred-clients"], starredClients);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -91,6 +97,7 @@ export default async function AppLayout({
         userName={profile?.name ?? null}
         userEmail={user.email ?? ""}
         railSeed={seed}
+        team={team}
       >
         {children}
       </AppShell>

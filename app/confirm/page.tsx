@@ -25,7 +25,7 @@ function Confirm() {
       .auth.verifyOtp({ token_hash: tokenHash, type: "email" })
       .then(({ error }) => {
         if (error) setBad(true);
-        else router.replace("/dashboard");
+        else router.replace("/home");
       });
   }, [tokenHash, router]);
 

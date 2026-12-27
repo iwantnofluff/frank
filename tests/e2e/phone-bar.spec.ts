@@ -12,7 +12,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 // leave the top bar for it; no page titles there. Activity is everything
 // across the projects you're part of (phase194), All or one client's
 // (phase195); the team's only.
-test("the team's phone bar: Clients, Notifications, Activity and Search", async ({ browser, frank }) => {
+test("the team's phone bar: Home, Clients, Notifications, Activity and Search", async ({ browser, frank }) => {
   test.setTimeout(120_000);
   await frank.insertCommentAsStaff("Can we make the logo bigger?", "public");
   // A second client, with a project and a post.
@@ -29,7 +29,7 @@ test("the team's phone bar: Clients, Notifications, Activity and Search", async 
     await page.goto(`${APP_URL}/dashboard`);
     const bar = page.getByRole("navigation", { name: "Phone" });
     await expect(bar).toBeVisible({ timeout: 20_000 });
-    await expect(bar.locator(".tab")).toHaveText(["Clients", "Notifications", "Activity", "Search"]);
+    await expect(bar.locator(".tab")).toHaveText(["Dashboard", "Clients", "Notifications", "Activity", "Search"]);
     await expect(bar.getByRole("link", { name: "Clients" })).toHaveAttribute("aria-current", "page");
     // No title on a phone.
     await expect(page.getByRole("heading", { name: "Clients", level: 1 })).toBeHidden();

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { isComputerOnly } from "@/lib/computer-only";
-import { CalendarIcon, ClientsIcon } from "./icons";
+import { CalendarIcon, ClientIcon, DashboardIcon } from "./icons";
 import {
   HELP_ARTICLES,
   HELP_LINK,
@@ -67,7 +67,8 @@ function Chevron({ d }: { d: string }) {
 // Instagram has no icon elsewhere in Frank; its camera outline is drawn in
 // the same line style (docs/parity-gaps.md).
 const TOPIC_ICONS: Record<string, ReactNode> = {
-  "create-client": <ClientsIcon />,
+  home: <DashboardIcon />,
+  "create-client": <ClientIcon />,
   "plan-posts": <CalendarIcon />,
   "send-for-review": (
     <svg viewBox="0 0 24 24">

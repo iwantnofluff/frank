@@ -24,6 +24,7 @@ export function AppShell({
   userName,
   userEmail,
   railSeed,
+  team,
 }: {
   children: React.ReactNode;
   userInitials: string;
@@ -31,14 +32,17 @@ export function AppShell({
   userEmail: string;
   // The opened page's client, read on the server (lib/rail-seed.ts).
   railSeed?: RailSeed | null;
+  // The Dashboard is the team's only.
+  team: boolean;
 }) {
   return (
     <div className="app">
       <AgencyTheme />
       <WarmLinks />
       {/* Frank's logo in the top left corner (direct instruction), over the
-          rail's top and into the header; it goes to the clients list. */}
-      <Link href="/dashboard" prefetch className="corner-logo" aria-label="Frank" title="Go to all clients">
+          rail's top and into the header; it goes to the Dashboard, or for a client's
+          people, to the clients list. */}
+      <Link href={team ? "/home" : "/dashboard"} prefetch className="corner-logo" aria-label="Frank" title={team ? "Go to Dashboard" : "Go to all clients"}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
         <img className="logo-rev" src={BRAND.headerReversed} alt="" />
         {/* On a light rail (the Paper preset, or any light colour), the
@@ -46,7 +50,7 @@ export function AppShell({
         {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
         <img className="logo-ink" src={BRAND.headerStrapline} alt="" />
       </Link>
-      <NavRail seed={railSeed ?? null} />
+      <NavRail seed={railSeed ?? null} team={team} />
       <div className="main">
         <Topbar userInitials={userInitials} userName={userName} userEmail={userEmail} />
         <ReadOnlyBanner />

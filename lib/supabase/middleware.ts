@@ -256,7 +256,7 @@ export async function updateSession(request: NextRequest) {
   // one page, so it costs nothing elsewhere.
   if (user && pathname === "/login" && !(await supabase.auth.getUser()).error) {
     const url = request.nextUrl.clone();
-    url.pathname = tenant.kind === "admin" ? "/admin" : "/dashboard";
+    url.pathname = tenant.kind === "admin" ? "/admin" : "/home";
     url.search = "";
     return NextResponse.redirect(url);
   }

@@ -33,7 +33,7 @@ test("two people saving one post: the second is asked, and nothing is lost", asy
     await b.fill('input[type="email"]', email);
     await b.fill('input[type="password"]', password);
     await b.click('button[type="submit"]');
-    await b.waitForURL("**/dashboard");
+    await b.waitForURL(/\/(home|dashboard)$/);
     await openBrief(b);
     await b.locator("#nbConcept").fill("Raj's new concept");
     await b.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
@@ -105,7 +105,7 @@ test("the team sees who's on a project and post, and who's editing", async ({ pa
     await b.fill('input[type="email"]', email);
     await b.fill('input[type="password"]', password);
     await b.click('button[type="submit"]');
-    await b.waitForURL("**/dashboard");
+    await b.waitForURL(/\/(home|dashboard)$/);
     await b.goto(APP_URL + "/creatives/" + frank.creativeId);
     const av = page.locator(".presence .presence-p");
     await expect(av).toHaveCount(1, { timeout: 20_000 });

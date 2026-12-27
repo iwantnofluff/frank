@@ -59,6 +59,7 @@ function pages(): string {
     s.pages.map((p) => `- Client Settings → ${s.label} → ${p.label}: client:${p.href.replace("/clients/ID", "")}`),
   );
   return [
+    "- Dashboard (the team's own: posts due and overdue, waiting on the client, mentions, favourites; clients have none): /home",
     "- Clients (every client): /dashboard",
     "- A client's own page, with its projects: client:",
     "- A project's page and table: project: (a Content Planner), assets: (a Project)",

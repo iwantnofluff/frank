@@ -3,7 +3,9 @@ import { NAV_ICONS, NAV_ICON_VIEWBOX } from "@/lib/nav-icons";
 // and topbar (.rbtn, .search, .bell). Paths are copied as-is; only the
 // wrapper became a component.
 
-export function ClientsIcon() {
+// Four squares: the Dashboard (direct instruction, 27 Dec 2026), and Clients
+// before it.
+export function DashboardIcon() {
   return (
     <svg viewBox="0 0 24 24">
       <rect x="4" y="4" width="7" height="7" rx="1.6" />
@@ -94,14 +96,26 @@ export function HelpIcon() {
 }
 
 
-// A client, in the rail (direct instruction: the buildings icon, as Client
+// Clients, and a client, in the rail (direct instruction: the buildings icon, as Client
 // Settings' Profile uses, looking like the rail's own). The drawing is
 // filled shapes on a 1200 grid (lib/nav-icons.ts); filled and outlined so
 // its lines come out as thick as the rail's 1.25 strokes at this size.
-export function ClientIcon() {
+export function ClientIcon({ line = 30 }: { line?: number }) {
   return (
-    <svg viewBox={NAV_ICON_VIEWBOX.buildings} style={{ fill: "currentColor", strokeWidth: 30 }} aria-hidden="true">
+    <svg viewBox={NAV_ICON_VIEWBOX.buildings} style={{ fill: "currentColor", strokeWidth: line }} aria-hidden="true">
       {NAV_ICONS.buildings.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+// A project, of either type (direct instruction, 27 Dec 2026), its lines as
+// thick as the others'.
+export function ProjectIcon() {
+  return (
+    <svg viewBox={NAV_ICON_VIEWBOX.suitcase} style={{ fill: "currentColor", strokeWidth: 8 }} aria-hidden="true">
+      {NAV_ICONS.suitcase.map((d) => (
         <path key={d} d={d} />
       ))}
     </svg>

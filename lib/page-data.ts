@@ -14,6 +14,7 @@ import type { ProjectRow } from "@/hooks/use-project";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { CustomColumnRow } from "@/hooks/use-custom-columns";
 import { bandOf, type Exception } from "@/lib/stage-labels";
+import type { ClientFeedback, HomePost, HomeProject, PostContent } from "@/lib/home";
 
 // What the main pages open with, read the same way by the browser (each
 // hook's queryFn) and by the server, which sends it with a page loaded
@@ -312,4 +313,97 @@ export async function fetchHiddenStatuses(supabase: SupabaseClient): Promise<Set
   const { data, error } = await supabase.from("stage_statuses").select("id").eq("hides_post", true);
   if (error) throw error;
   return new Set((data ?? []).map((r) => r.id as string));
+}
+
+// Home's posts (lib/home.ts): every one not finished, and those planned
+// since about two months ago, for this month's and last month's on time.
+// The sample client isn't the agency's work: left out.
+const HOME_POST = `id, name, format, formats, sizes, stage, exception, team_user_ids, scheduled_at, due_on, publish_on, published_at, approved_at, artwork_removed_at,
+  status:stage_statuses(label, hides_post),
+  project:projects!inner(id, name, delivery, client:clients!inner(id, name, logo_asset_id))`;
+const HOME_BACK_MS = 70 * 86_400_000;
+
+export async function fetchHomePosts(supabase: SupabaseClient): Promise<HomePost[]> {
+  // Longer ago than either month could start, whatever the time zone.
+  const since = new Date(Date.now() - HOME_BACK_MS).toISOString();
+  const day = since.slice(0, 10);
+  const rows: HomePost[] = [];
+  const PAGE = 1000;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("creatives")
+      .select(HOME_POST)
+      .is("archived_at", null)
+      .is("project.archived_at", null)
+      .is("project.client.archived_at", null)
+      .eq("project.client.is_sample", false)
+      .or(`stage.lt.5,scheduled_at.gte.${since},due_on.gte.${day},publish_on.gte.${day}`)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    rows.push(...(data as unknown as HomePost[]).map((p) => ({ ...p, team_user_ids: p.team_user_ids ?? [], sizes: p.sizes ?? {} })));
+    if (data.length < PAGE) return rows;
+  }
+}
+
+// When each post now with its client was sent (review_sent_at, phase251).
+export async function fetchReviewSentAt(supabase: SupabaseClient): Promise<Record<string, string | null>> {
+  const { data, error } = await supabase.rpc("review_sent_at");
+  if (error) throw error;
+  return Object.fromEntries(((data ?? []) as { creative_id: string; sent_at: string | null }[]).map((r) => [r.creative_id, r.sent_at]));
+}
+
+// What each unapproved post has so far, and the client's comments still
+// open (phase252).
+export async function fetchPostContent(supabase: SupabaseClient): Promise<Record<string, PostContent>> {
+  const { data, error } = await supabase.rpc("dashboard_post_content");
+  if (error) throw error;
+  type Row = { creative_id: string; has_artwork: boolean; has_copy: boolean; copy_optional: boolean };
+  return Object.fromEntries(((data ?? []) as Row[]).map((r) => [r.creative_id, { artwork: r.has_artwork, copy: r.has_copy, copyOptional: r.copy_optional }]));
+}
+
+export async function fetchClientFeedback(supabase: SupabaseClient): Promise<ClientFeedback[]> {
+  const { data, error } = await supabase.rpc("open_client_feedback");
+  if (error) throw error;
+  type Row = { comment_id: string; creative_id: string; body: string; said_at: string; who: string | null; logged_by: string | null; client_source: string | null; replied: boolean };
+  return ((data ?? []) as Row[]).map((r) => ({
+    commentId: r.comment_id,
+    postId: r.creative_id,
+    body: r.body,
+    at: r.said_at,
+    who: r.who,
+    loggedBy: r.logged_by,
+    source: r.client_source,
+    replied: r.replied,
+  }));
+}
+
+export async function fetchHomeProjects(supabase: SupabaseClient): Promise<HomeProject[]> {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, delivery, client:clients!inner(id, name, logo_asset_id, accent_colour)")
+    .is("archived_at", null)
+    .is("client.archived_at", null)
+    .eq("client.is_sample", false)
+    .order("name");
+  if (error) throw error;
+  return data as unknown as HomeProject[];
+}
+
+// Clients starred (phase251), the person's own, in the order starred, for
+// the rail and the Dashboard's Favourites. One archived, or no longer
+// theirs to see, drops out.
+export interface StarredClient {
+  id: string;
+  name: string;
+}
+export async function fetchStarredClients(supabase: SupabaseClient): Promise<StarredClient[]> {
+  const { data: stars, error } = await supabase.from("starred_clients").select("client_id").order("created_at");
+  if (error) throw error;
+  const ids = (stars ?? []).map((r) => r.client_id as string);
+  if (!ids.length) return [];
+  const { data: clients, error: clientsError } = await supabase.from("clients").select("id, name").in("id", ids).is("archived_at", null);
+  if (clientsError) throw clientsError;
+  const byId = new Map((clients ?? []).map((c) => [c.id as string, c as StarredClient]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
 }

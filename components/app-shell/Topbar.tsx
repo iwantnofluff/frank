@@ -20,6 +20,7 @@ import { AnnouncementWindow } from "./AnnouncementPop";
 import { PhoneTabBar } from "./PhoneTabBar";
 
 const STATIC_CRUMBS: Record<string, string> = {
+  "/home": "Dashboard",
   "/dashboard": "All Clients",
   "/calendar": "Calendar",
   "/analytics": "Analytics",

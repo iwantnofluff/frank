@@ -199,7 +199,7 @@ test("accepting an invite collects a title-cased profile and photo, signs in, an
 
   await page.getByLabel("Password").fill("E2e-Invitee-1234!");
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.waitForURL(`${APP_URL}/dashboard`, { timeout: 15000 });
+  await page.waitForURL(/\/(home|dashboard)$/, { timeout: 15000 });
 
   const { data: m } = await admin
     .from("memberships")

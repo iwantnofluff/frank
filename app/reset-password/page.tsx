@@ -39,7 +39,7 @@ function ResetPassword() {
   if (state === "done") {
     return (
       <AuthPanel title="Password Changed" sub="You\u2019re signed in with your new password.">
-        <a className="btn primary" href="/dashboard">
+        <a className="btn primary" href="/home">
           Continue
         </a>
       </AuthPanel>
