@@ -44,6 +44,10 @@ test("Home shows what's due, waiting and going live, yours or everyone's", async
   await expect(posts.locator(".home-list li")).toHaveCount(1, { timeout: 15_000 });
   await expect(posts).toContainText("Mine Overdue");
   await expect(posts.locator(".home-list .fmtchip")).toHaveText(["Instagram Post"]);
+  // Its status under them, from the left.
+  const [title, pill] = await Promise.all([".home-what > b", ".stg"].map((s) => posts.locator(".home-list").locator(s).boundingBox()));
+  expect(Math.abs(title!.x - pill!.x)).toBeLessThan(1);
+  expect(pill!.y).toBeGreaterThan(title!.y + title!.height);
   const stat = (name: string) => page.locator(".home-stats .stat", { hasText: name });
   await expect(stat("Overdue").locator(".n")).toHaveText("1");
   await expect(stat("Due Soon").locator(".n")).toHaveText("1");
@@ -127,6 +131,7 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await expect(attention.locator("li")).toHaveCount(2, { timeout: 15_000 });
   await expect(attention.locator("li", { hasText: "Bare Post" })).toContainText("No artwork or copy yet");
   await expect(attention.locator("li", { hasText: "Written Post" })).toContainText("No artwork yet");
+  await expect(attention.locator("li", { hasText: "Written Post" }).locator(".stg")).toHaveText(/^3/);
 
   // Pointed at, a post's preview opens clear of its whole list, on either
   // side of the page (reported directly, 27 Dec 2026): even the widest, an
@@ -172,6 +177,7 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   const feedback = page.getByRole("region", { name: "Client Feedback" });
   await expect(feedback.locator("li")).toHaveCount(1);
   await expect(feedback).toContainText("Please make the logo bigger");
+  await expect(feedback.locator("li .stg")).toHaveText(/^4/);
   await expect(feedback).not.toContainText("Replied");
   // The tables' Sort; a dot once it isn't the usual order.
   const sort = feedback.getByRole("button", { name: /^Sort/ });

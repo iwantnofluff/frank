@@ -216,7 +216,6 @@ function StartedPage() {
             key={scope}
             posts={view?.attention ?? undefined}
             hover={onHover}
-            noStage
             note={(p) => missingText(missingContent(p, content?.[p.id]))}
             side={(p) => dayMonth(dueOf(p)!)}
             empty={`Everything due in the next ${NEXT_DAYS} days has its artwork and copy.`}
@@ -340,12 +339,21 @@ interface PostListProps {
   // Said in red, as Pending is, after its client and project: what it's missing.
   note?: (p: HomePost) => string | null;
   empty: string;
+  // Where the list is all one status, and says so.
   noStage?: boolean;
   hover: Hover;
 }
 
-function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
+function StatusPill({ post }: { post: HomePost }) {
   const stageOf = useStageOf();
+  return (
+    <span className="stg" style={{ background: stageColor(post.stage, post.exception) }}>
+      {stageOf(post)}
+    </span>
+  );
+}
+
+function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
   const [every, setEvery] = useState(false);
   if (!posts) return <p className="home-empty">…</p>;
   if (!posts.length) return <p className="home-empty">{empty}</p>;
@@ -368,13 +376,15 @@ function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
                   <small>{[p.project.client.name, p.project.name].filter(Boolean).join(" · ")}</small>
                   <FormatChips ids={postFormats(p)} />
                 </span>
-                {note?.(p) && <small className="home-miss">{note(p)}</small>}
+                {/* Its status on a line of its own (direct instruction, 27 Dec
+                    2026), and what it's missing. */}
+                {(!noStage || note?.(p)) && (
+                  <span className="home-state">
+                    {!noStage && <StatusPill post={p} />}
+                    {note?.(p) && <small className="home-miss">{note(p)}</small>}
+                  </span>
+                )}
               </span>
-              {!noStage && (
-                <span className="stg" style={{ background: stageColor(p.stage, p.exception) }}>
-                  {stageOf(p)}
-                </span>
-              )}
               <span className="home-side">{side(p)}</span>
             </Link>
           </li>
@@ -500,6 +510,9 @@ function Feedback({ list, hover }: { list: { post: HomePost; said: ClientFeedbac
                       {post.name}
                       {said.replied && " · Replied"}
                     </small>
+                    <span className="home-state">
+                      <StatusPill post={post} />
+                    </span>
                   </span>
                   <span className="home-side">{dayMonth(new Date(said.at))}</span>
                 </Link>

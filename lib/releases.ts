@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.178.4",
+    date: "2026-12-27",
+    title: "Status pills on the Dashboard's lists",
+    changes: ["On the Dashboard, a post's status pill is on its own line under its details, and is now in Needs Attention and Client Feedback too."],
+  },
+  {
     version: "1.178.3",
     date: "2026-12-27",
     title: "Format pills on the Dashboard",

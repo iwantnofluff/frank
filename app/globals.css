@@ -23301,7 +23301,15 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   height: 19px;
   stroke: currentColor;
 }
-.home-what > .home-miss {
+.home-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  margin-top: 4px;
+}
+.home-miss {
+  font-size: 12.7px;
   color: var(--rose);
 }
 .home-what > .home-on {
@@ -23415,16 +23423,6 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   }
   .home-places .starbtn {
     opacity: 1;
-  }
-  /* The stage under the name, which keeps the row's width. */
-  .home-list li > a:has(> .stg) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 5px 12px;
-  }
-  .home-list li > a > .stg {
-    grid-row: 2;
-    justify-self: start;
   }
   .home-side {
     min-width: 0;

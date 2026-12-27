@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Status pills on a line of their own (1.178.4)
+
+Asked directly: a post's status pill, on the right in My Posts, is now on a new line from the left, at every width, and Needs Attention and Client Feedback have it too (they had none). In Needs Attention what's missing follows it on that line. In Review's To Check has it; With Client doesn't, as every post there is in Client Review, which the tab says. Mentions has none, as it can be a Discussion.
+
+**Verified**: `home` checks the pill is under the title and lined up with it, and is in the three other lists. Looked at 1440 and 390px.
+
 ## Format pills in the Dashboard's lists (1.178.3)
 
 Asked directly: where a list names a post's format, it's now the tables' pills (`FormatChips`) after its client and project, in My Posts, Needs Attention and In Review. When they don't fit beside, they go underneath, each pill whole. Going Live had them already; Client Feedback and Mentions don't name a format, so they have none.
