@@ -327,6 +327,14 @@ function besideList(row: HTMLElement): Beside {
   return { getBoundingClientRect: at(Math.min(...words.map((w) => w.left)), Math.max(...words.map((w) => w.right))), through: true };
 }
 
+// A row's preview opens from its title or text only, not its pills, date or
+// blank space (direct instruction, 27 Dec 2026).
+const WORDS = "b, small, .home-who, .home-said";
+const overWords = (p: HomePost, hover: Hover) => (e: React.MouseEvent<HTMLElement>) => {
+  if ((e.target as Element).closest(WORDS)) hover.enter(p, besideList(e.currentTarget));
+  else hover.leave();
+};
+
 // A post's status as the tables' pill says it: "2a. In Progress (Content)".
 function useStageOf() {
   const { data: statuses } = useAllStatuses();
@@ -365,7 +373,7 @@ function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
             <Link
               href={`/creatives/${p.id}`}
               prefetch={false}
-              onMouseEnter={(e) => hover.enter(p, besideList(e.currentTarget))}
+              onMouseOver={overWords(p, hover)}
               onMouseLeave={hover.leave}
               onClick={hover.close}
             >
@@ -497,7 +505,7 @@ function Feedback({ list, hover }: { list: { post: HomePost; said: ClientFeedbac
                 <Link
                   href={`/creatives/${post.id}?comment=${said.commentId}`}
                   prefetch={false}
-                  onMouseEnter={(e) => hover.enter(post, besideList(e.currentTarget))}
+                  onMouseOver={overWords(post, hover)}
                   onMouseLeave={hover.leave}
                   onClick={hover.close}
                 >

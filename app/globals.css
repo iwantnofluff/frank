@@ -23319,6 +23319,9 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
 .home-who,
 .home-said {
   font-size: 13.7px;
+  /* No wider than its words: they're what opens the preview. */
+  align-self: flex-start;
+  max-width: 100%;
 }
 .home-said {
   display: -webkit-box;

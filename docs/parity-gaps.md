@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Previews open from a post's words (1.178.5)
+
+Asked directly: in the Dashboard's lists a preview opens from a post's title or text (its client and project, what's missing, a client's comment), not its pills, date or the row's blank space, and closes on leaving them. The whole row still opens the post on a click. The preview is across the page from the words, so it usually closes before the pointer reaches it: a long caption is read by opening the post. Going Live's cards still open theirs from anywhere on the card, as the Board's do.
+
+**Verified**: `home` checks, in a list on each side, that pointing at the date and the pill opens nothing and the title does.
+
 ## Status pills on a line of their own (1.178.4)
 
 Asked directly: a post's status pill, on the right in My Posts, is now on a new line from the left, at every width, and Needs Attention and Client Feedback have it too (they had none). In Needs Attention what's missing follows it on that line. In Review's To Check has it; With Client doesn't, as every post there is in Client Review, which the tab says. Mentions has none, as it can be a Discussion.

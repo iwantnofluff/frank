@@ -185,7 +185,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
       },
       { kind: "p", text: "Each post shows its client, project and formats, with its status on the line below, as the table's pills. With Client, in In Review, has no status pill, as every post there is in Client Review. Client Feedback shows the comment, its post and the post's status." },
-      { kind: "p", text: "On a computer, point at a post to see it without opening it. In a list, the preview opens beside the whole list, so you can move on to the next post." },
+      { kind: "p", text: "On a computer, point at a post to see it without opening it. In a list, point at its title or text; the preview opens beside the whole list, so you can move on to the next post." },
     ],
   },
   {

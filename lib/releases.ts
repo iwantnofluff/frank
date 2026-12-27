@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.178.5",
+    date: "2026-12-27",
+    title: "Previews open from a post's words",
+    changes: ["In the Dashboard's lists, a post's preview opens only when you point at its title or text, not anywhere on its row."],
+  },
+  {
     version: "1.178.4",
     date: "2026-12-27",
     title: "Status pills on the Dashboard's lists",

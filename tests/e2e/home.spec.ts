@@ -142,7 +142,13 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const name of ["Needs Attention", "Client Feedback"]) {
     const list = page.getByRole("region", { name });
-    await list.locator("li a").first().hover();
+    // Its date and its pill don't open it; its words do.
+    await list.locator("li .home-side").first().hover();
+    await page.waitForTimeout(400);
+    await list.locator("li .stg").first().hover();
+    await page.waitForTimeout(400);
+    await expect(page.locator(".phonepop")).toHaveCount(0);
+    await list.locator("li b").first().hover();
     const card = page.locator(".phonepop");
     await expect(card).toBeVisible();
     if (name === "Needs Attention") await expect(card).toHaveClass(/tabletpop/);
@@ -158,9 +164,9 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   }
   // No room beside it: the pointer goes through to the rows it covers.
   await page.setViewportSize({ width: 1000, height: 1000 });
-  await attention.locator("li a").first().hover();
+  await attention.locator("li b").first().hover();
   await expect(page.locator(".phonepop.through")).toBeVisible();
-  await attention.locator("li .home-side").last().hover();
+  await attention.locator("li .home-where small").last().hover();
   // Its caption: Written Post's.
   await expect(page.locator(".phonepop")).toContainText("Hello");
   await page.mouse.move(5, 5);
