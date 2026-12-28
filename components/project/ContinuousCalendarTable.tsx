@@ -51,7 +51,7 @@ import { ColumnsPopover, type ToggleableColumn } from "@/components/project/Colu
 import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopover";
 import { SaveViewModal } from "@/components/project/SaveViewModal";
 import { PermanentDeleteConfirm } from "@/components/project/PermanentDeleteConfirm";
-import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
+import { stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
 import { getMonthWeeks, isoWeekNumber, dateKey } from "@/lib/calendar-weeks";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -1630,10 +1630,8 @@ export function ContinuousCalendarTable({
                     </tr>
                   )}
                   {items.map(({ c, dt }) => {
-                    const band = bandOf(c.stage, c.exception);
                     const color = stageColor(c.stage, c.exception);
                     const rowClasses = [
-                      band === "approved" ? "done" : "",
                       dt && dateKey(dt) === todayKey ? "istoday" : "",
                       // Marked among the active, with All showing.
                       archiveMode === "all" && c.archived_at ? "is-archived" : "",

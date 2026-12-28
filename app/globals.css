@@ -1884,10 +1884,10 @@ body.lightrail .search input::placeholder {
 .tbl tbody tr[data-row] {
   cursor: pointer;
 }
+/* Every row white, whatever its stage; the one pointed at in a slight
+   shade, the same all the way across, its sticky columns too (direct
+   instruction, 28 Dec 2026). */
 .tbl tbody tr[data-row]:hover td {
-  background: #f7f9fb;
-}
-.tbl tr.done td {
   background: #f4f8f5;
 }
 .tbl tr.wkband td {
@@ -2199,23 +2199,11 @@ body.lightrail .search input::placeholder {
   z-index: 2;
   background: var(--surface);
 }
-.tbl tr.done td.sk1,
-.tbl tr.done td.sk2,
-.tbl tr.done td.sk3,
-.tbl tr.done td.skchk {
-  background: #f4f8f5;
-}
 .tbl tbody tr[data-row]:hover td.sk1,
 .tbl tbody tr[data-row]:hover td.sk2,
 .tbl tbody tr[data-row]:hover td.sk3,
 .tbl tbody tr[data-row]:hover td.skchk {
-  background: #f7f9fb;
-}
-.tbl tbody tr[data-row].done:hover td.sk1,
-.tbl tbody tr[data-row].done:hover td.sk2,
-.tbl tbody tr[data-row].done:hover td.sk3,
-.tbl tbody tr[data-row].done:hover td.skchk {
-  background: #edf4ef;
+  background: #f4f8f5;
 }
 .tbl th.sk1,
 .tbl th.sk2,

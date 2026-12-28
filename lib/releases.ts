@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.180.2",
+    date: "2026-12-28",
+    title: "Cleaner table rows",
+    changes: ["In the tables every row is white, and the one you point at takes a slight shade, the same across the whole row."],
+  },
+  {
     version: "1.180.1",
     date: "2026-12-28",
     title: "Done and Closed comments are easier to tell apart",

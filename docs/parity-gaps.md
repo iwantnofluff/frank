@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Table rows white, one hover shade (1.180.2)
+
+Asked directly: Approved and Live rows sat in a pale green, with a darker one on hover over the sticky columns alone. Every row is white now, and the one pointed at takes that pale green right across. The stage is told by its pill, no longer by the row.
+
+**Verified**: `table-hover` reads every cell's colour in both tables, at rest and pointed at.
+
 ## Done in green, Closed in red (1.180.1)
 
 Asked directly: a slight hint of each. The first try kept Closed as deep as its grey and read as dark, so both are now clean, light tints. A Done comment also says "Done by … , 28 Dec" where a closed one says who closed it; older ones too, from the `resolved_by` they've always kept. The review link still marks only closed ones.

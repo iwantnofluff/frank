@@ -50,7 +50,7 @@ import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopo
 import { CopyVersionHistoryPopover } from "@/components/project/CopyVersionHistoryPopover";
 import { SaveViewModal } from "@/components/project/SaveViewModal";
 import { PermanentDeleteConfirm } from "@/components/project/PermanentDeleteConfirm";
-import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
+import { stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
 import { artworkNoun, copyNoun, copySummary, expectedContent, postFormats, hasVideoFormat, hasCopyVariants, CAPTION_VARIANTS, HEADLINE_VARIANTS, VARIANT_LETTERS, variantCountsOf } from "@/lib/formats";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
@@ -1744,10 +1744,8 @@ export function ProjectCalendarTable({
                     </tr>
                   )}
                   {items.map(({ c, dt }) => {
-                    const band = bandOf(c.stage, c.exception);
                     const color = stageColor(c.stage, c.exception);
                     const rowClasses = [
-                      band === "approved" ? "done" : "",
                       dt && dateKey(dt) === todayKey ? "istoday" : "",
                       // Marked among the active, with All showing.
                       archiveMode === "all" && c.archived_at ? "is-archived" : "",
