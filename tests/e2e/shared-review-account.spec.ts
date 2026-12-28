@@ -245,8 +245,9 @@ test("a Client with no account yet is on the link's list, and People says so", a
   await staff.goto(`/clients/${frank.clientId}/settings/people`);
   const row = staff.locator(".profperson", { hasText: "Nora Noaccount" });
   await expect(row.locator(".tag")).toHaveText("No account yet");
-  await expect(staff.locator(".msection-d").first()).toContainText(
-    "Every Client here can pick their name on review links to comment, account or not. Approves lets a Client approve",
+  await staff.getByRole("button", { name: /^About who's on/ }).hover();
+  await expect(staff.getByRole("tooltip")).toContainText(
+    "Every Client here can pick their name on review links to comment, account or not.",
   );
   await staff.close();
 });
