@@ -32,6 +32,16 @@ test("a tip shows once due, is recorded as seen, and Read More opens its article
   await expect(page.locator(".tipcard")).toHaveCount(0);
 });
 
+test("a client gets no tips, though one would be due", async ({ page, frank }) => {
+  const id = await staffId(frank.clientEmail);
+  await admin.from("users").update({ tips_every_hours: 24, tips_seen: [], tips_last_at: null }).eq("id", id);
+  await frank.loginAsClient(page);
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(2500);
+  await expect(page.locator(".tipcard")).toHaveCount(0);
+  expect((await admin.from("users").select("tips_seen").eq("id", id).single()).data!.tips_seen).toEqual([]);
+});
+
 test("See it in Action opens a new post and lights up Design with Frank", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const id = await staffId(frank.staffEmail);

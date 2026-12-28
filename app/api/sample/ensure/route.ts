@@ -14,6 +14,8 @@ export async function POST(request: Request) {
   try {
     return NextResponse.json(await ensureSample(createServiceRoleClient(), agencyId, caller.userId));
   } catch (e) {
+    // The database's own errors aren't Errors: kept here, not lost.
+    console.error("The sample client couldn't be got ready", agencyId, e);
     return NextResponse.json({ error: e instanceof Error ? e.message : "Couldn't get the sample client ready" }, { status: 500 });
   }
 }

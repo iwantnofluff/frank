@@ -237,7 +237,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       {
         kind: "p",
-        text: "On a phone, the menu button at the top left slides out the links that sit down the left on a computer: Dashboard for your team, Clients, and the client and project you're in. Tap beside it to close it. Your clients and a client's projects show as simple lists.",
+        text: "On a phone, the menu button at the top left slides out the links that sit down the left on a computer: Dashboard for your team, Clients, and the client and project you're in. Tap beside it to close it. Your clients and a client's projects show as simple lists; adding a client, project or folder is done on a computer.",
       },
       {
         kind: "p",

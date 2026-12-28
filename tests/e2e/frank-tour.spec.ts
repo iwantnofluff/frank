@@ -66,6 +66,36 @@ test("Frank Tour in the menu starts it; Skip Tour or Esc ends it, and the dimmed
   }
 });
 
+test("Frank Tour picked before its code has loaded starts once it has", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await frank.loginAsClient(page);
+  // The tour's own code held back until it's been asked for.
+  let release = () => {};
+  const asked = new Promise<void>((r) => (release = r));
+  let held = 0;
+  await page.route("**/_next/static/**", async (route) => {
+    const res = await route.fetch();
+    if ((await res.text()).includes("tour-card") && route.request().resourceType() === "script") {
+      held++;
+      await asked;
+    }
+    await route.fulfill({ response: res });
+  });
+  await page.reload({ waitUntil: "commit" });
+  await expect.poll(() => held, { timeout: 30_000 }).toBeGreaterThan(0);
+  // The header may still be starting: clicked again if the menu didn't open.
+  const item = page.getByRole("menuitem", { name: "Frank Tour" });
+  await expect(async () => {
+    if (!(await item.isVisible())) await page.getByRole("button", { name: "Your account" }).click();
+    await expect(item).toBeVisible({ timeout: 1_500 });
+  }).toPass({ timeout: 30_000 });
+  await item.click();
+  await expect(page.locator(".tour-card")).toHaveCount(0);
+  release();
+  await expect(page.locator(".tour-card h2")).toHaveText("Welcome to Frank", { timeout: 15_000 });
+});
+
 test("a client gets the reviewer's tour", async ({ page, frank }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -95,6 +125,21 @@ test("on a phone there's no Frank Tour", async ({ page, frank }) => {
 // Help's Show Me (phase147, direct instruction): under a topic's text and
 // on a category, the team's walkthrough of it on the sample client, Help
 // out of the way while it runs, any window it opened closed after.
+test("asked for again while the sample client's still being made, both get the same finished one", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await frank.loginAsStaff(page);
+  const ensure = () => page.request.post(`${APP_URL}/api/sample/ensure`, { data: { agencyId: frank.agencyId } });
+  const first = ensure();
+  // Once it's there but not yet filled.
+  await expect
+    .poll(async () => (await admin.from("clients").select("id").eq("agency_id", frank.agencyId).eq("is_sample", true)).data!.length, { intervals: [20] })
+    .toBe(1);
+  const second = await ensure();
+  expect((await first).status()).toBe(200);
+  expect(second.status()).toBe(200);
+  expect((await second.json()).clientId).toBe((await (await first).json()).clientId);
+});
+
 test("Show Me under a Help topic walks from Clients to it on the sample client, and Help comes back where it was", async ({ page, frank }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });

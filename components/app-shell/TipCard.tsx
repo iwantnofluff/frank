@@ -41,7 +41,9 @@ export function TipCard() {
   const [shownAt, setShownAt] = useState<string | null>(null);
 
   const lastAt = [tips?.lastAt, shownAt].filter((x): x is string => !!x).sort().pop() ?? null;
-  const due = !!tips && !current && tipDue(tips.everyHours, lastAt, now) ? nextTip(tips.seen) : null;
+  // Enabled asked again: the tips are read with the rest of the person's
+  // profile, so they're there for a client too.
+  const due = enabled && !!tips && !current && tipDue(tips.everyHours, lastAt, now) ? nextTip(tips.seen) : null;
   if (due) {
     setCurrent(due);
     setOpen(true);

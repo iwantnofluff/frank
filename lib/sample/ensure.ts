@@ -22,12 +22,17 @@ interface Found {
   id: string;
   archived_at: string | null;
   sample_expires_at: string | null;
+  created_at: string;
 }
+
+// How long a new sample is given to be filled before it counts as missing
+// something: a few seconds' work, and longer when it's slow.
+const MAKING_MS = 20_000;
 
 export async function ensureSample(admin: SupabaseClient, agencyId: string, actorId: string, force = false): Promise<SampleTargets> {
   const { data: rows, error } = await admin
     .from("clients")
-    .select("id, archived_at, sample_expires_at")
+    .select("id, archived_at, sample_expires_at, created_at")
     .eq("agency_id", agencyId)
     .eq("is_sample", true)
     .limit(1);
@@ -35,8 +40,16 @@ export async function ensureSample(admin: SupabaseClient, agencyId: string, acto
   const sample = (rows?.[0] ?? null) as Found | null;
 
   if (sample && !force) {
-    const targets = await find(admin, sample.id);
-    if (targets) return targets;
+    // Only just made, it may still be being filled (the tour started, the
+    // page reloaded and started again): waited for, as a reset would delete
+    // it from under whoever's making it.
+    const until = new Date(sample.created_at).getTime() + MAKING_MS;
+    for (;;) {
+      const targets = await find(admin, sample.id);
+      if (targets) return targets;
+      if (Date.now() > until) break;
+      await new Promise((r) => setTimeout(r, 500));
+    }
   }
   if (sample) {
     // Reset: everything it had, then made again in the same state.

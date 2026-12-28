@@ -238,7 +238,17 @@ export interface TourStart {
   category?: string;
 }
 
+// A start asked for before the tour's code has loaded (it comes a moment
+// after the page), kept for it to pick up; answered ones are cleared.
+let waiting: { start?: TourStart } | null = null;
+export function takeWaitingTour() {
+  const was = waiting;
+  waiting = null;
+  return was;
+}
+
 export function startTour(start?: TourStart) {
+  waiting = { start };
   window.dispatchEvent(new CustomEvent(TOUR_START_EVENT, { detail: start }));
 }
 

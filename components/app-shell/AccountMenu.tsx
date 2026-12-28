@@ -17,7 +17,7 @@ import { useFrankAdminLink } from "@/hooks/use-frank-admin-link";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
-import { TOUR_START_EVENT, tourKind } from "@/lib/tour";
+import { startTour, tourKind } from "@/lib/tour";
 
 // Your picture at the top right of the header (direct instruction, moved
 // from the foot of the rail): My Profile, Settings for the agency's team
@@ -176,7 +176,7 @@ export function AccountMenu({
                 className="cpr"
                 onClick={() => {
                   setAnchor(null);
-                  window.dispatchEvent(new Event(TOUR_START_EVENT));
+                  startTour();
                 }}
               >
                 <span className="cn">Frank Tour</span>

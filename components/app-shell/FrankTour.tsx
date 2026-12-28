@@ -16,6 +16,8 @@ import {
   TOUR_AUTO_OFF_KEY,
   TOUR_START_EVENT,
   setTouring,
+  startTour,
+  takeWaitingTour,
   tourKind,
   type TourPlace,
   type TourStart,
@@ -155,6 +157,7 @@ export function FrankTour() {
   // From the menu, any time.
   useEffect(() => {
     function onStart(e: Event) {
+      takeWaitingTour();
       const detail = (e as CustomEvent<TourStart | undefined>).detail;
       setShow(detail?.guide || detail?.category ? detail : null);
       setIndex(0);
@@ -162,6 +165,9 @@ export function FrankTour() {
       setRunning(true);
     }
     window.addEventListener(TOUR_START_EVENT, onStart);
+    // Asked for while this was still loading: started now.
+    const asked = takeWaitingTour();
+    if (asked) startTour(asked.start);
     return () => window.removeEventListener(TOUR_START_EVENT, onStart);
   }, []);
 

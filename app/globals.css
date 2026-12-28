@@ -20684,6 +20684,7 @@ tr.rowflash > td + td {
     row-gap: 8px;
   }
   .secthead .filters > .btn,
+  .secthead .filters > .tray.actions,
   .secthead .filters > .toolsep {
     display: none;
   }

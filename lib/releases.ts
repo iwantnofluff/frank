@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.179.3",
+    date: "2026-12-28",
+    title: "Frank Tour starts every time",
+    changes: [
+      "Frank Tour starts even if you pick it from your menu while the page is still opening. Before, a quick click did nothing.",
+      "Frank Tour and Show Me wait if the sample client is still being made, instead of saying it couldn't be got ready.",
+      "Clients no longer see the tips meant for your team.",
+      "On a phone, a client's projects no longer show Add Folder and New Project, which are made for a computer.",
+    ],
+  },
+  {
     version: "1.179.2",
     date: "2026-12-28",
     title: "Levers read in full",

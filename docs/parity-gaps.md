@@ -8076,6 +8076,16 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Frank Tour's lost click, team tips shown to clients, and adding on a phone (1.179.3)
+
+Found by running down the full suite's failures. Since the speed pass (1.175.0) the tour's code arrives a moment after the page, and Frank Tour picked before then did nothing; the request is now kept until the code is there. The same pass moved the tips into the one read of a person's profile, which is there for everyone, so the tip card's team-only switch no longer held and clients were shown tips about Concepts and Notes for Designer; the card checks it again itself. The button trays (1.168.47) had undone the rule that hides Add Folder and New Project on a phone.
+
+A tour started while the workspace's sample client was still being filled (a reload, then again) took it for a broken one and tried to remove it, which failed as "Couldn't get the sample client ready"; one under 20 seconds old is now waited for. The route also logs the database's own reason, which it used to drop.
+
+The other failures were the tests': the local database lacked phase169's storage rule for a person's own photo (staging and live both have it, checked); the voiceover test's project had no saved column order, as every real one has; the admin's workspace filter met other tests' workspaces of the same name; the Clients picture had today's date in it, now masked, so `dashboard.png` no longer changes with the date.
+
+**Verified**: new tests hold the tour's code back until it's been asked for, and sign a client in with a tip due; both failed without the fixes and pass with them. Looked at a client's projects at 390px and 1280px. The full suite was run again on the finished code.
+
 ## Levers read in full (1.179.2)
 
 Found while answering whether a Behavioural Biases guide in Reference Material makes the Levers section redundant (it doesn't: Reference Material is read by Draft with Frank, Notes for Designer and the WIIFM check, Levers by the Concept Generator alone). The generator read a lever's name and the first 200 characters of what it is; How Marketing Uses It and Examples, which the form asks for, were never sent. Planning now reads every active lever's definition and uses; writing up also gets the chosen levers in full with their examples, told not to copy them, take facts from them or name the lever to the reader.
