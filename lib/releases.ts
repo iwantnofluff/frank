@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.183.1",
+    date: "2026-12-28",
+    title: "Every platform and format in Filters",
+    changes: [
+      "Platform and Format, in a planner's Filters, list everything, whether or not the project has a post in it yet. They showed only what its posts used.",
+      "Four more in Format: YouTube Video, YouTube Thumbnail, Ad and Other. Two more in Platform: Google and Other. Every post is now under one of each.",
+    ],
+  },
+  {
     version: "1.183.0",
     date: "2026-12-28",
     title: "Filter by Post, Carousel, Reel or Story",

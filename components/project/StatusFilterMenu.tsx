@@ -78,7 +78,7 @@ export function StatusFilterMenu({
         {showHidden ? " + Hidden" : ""}
       </button>
       {pop.shown && (
-        <div className={`colpop on fmtpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Statuses" style={{ width: 240 }}>
+        <div className={`colpop on fmtpop tickpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Statuses" style={{ width: 240 }}>
           <div className="cp-b">
             <button type="button" className="cpr" role="checkbox" aria-checked={all} onClick={() => onChange(all ? [] : ALL_STATUSES)}>
               {tick(all)}

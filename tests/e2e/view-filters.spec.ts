@@ -120,8 +120,8 @@ test("Show, Creatives and Copy filter the table; a mixed selection archives or r
   expect(await archivedAt(bare)).toBeNull();
 });
 
-// Direct instruction, 28 Dec 2026: what a post goes out as, only those the
-// project uses, together with the platform and media on the same format.
+// Direct instruction, 28 Dec 2026: what a post goes out as, every one
+// listed, together with the platform and media on the same format.
 test("Format filters by Post, Carousel, Reel or Story, with the other filters", async ({ page, browser, frank }) => {
   test.setTimeout(120_000);
   const at = new Date(Date.now() + 3_600_000).toISOString();
@@ -141,24 +141,31 @@ test("Format filters by Post, Carousel, Reel or Story, with the other filters", 
   const menu = await openFilters(page);
   const button = (name: string) => menu.getByRole("button", { name, exact: true });
   await expect(menu.locator(".filters-k")).toHaveText(["Status", "Language", "Platform", "Format", "Media", "Show", "Creatives", "Copy"]);
-  // No Carousel or Reel: nothing here is one.
+  // All of them, though nothing here is a Carousel or Reel.
   await button("Format").click();
   const formats = page.getByRole("dialog", { name: "Formats", exact: true });
-  await expect(formats.getByRole("checkbox")).toHaveText(["All Formats", "Post", "Story"]);
+  await expect(formats.getByRole("checkbox")).toHaveText(["All Formats", "Post", "Carousel", "Reel", "Story", "YouTube Video", "YouTube Thumbnail", "Ad", "Other"]);
+  // None out of sight: the list isn't scrolling.
+  const cut = (pop: typeof formats) => pop.locator(".cp-b").evaluate((el) => el.scrollHeight - el.clientHeight);
+  expect(await cut(formats)).toBeLessThanOrEqual(1);
   if (process.env.SHOT_DIR) {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${process.env.SHOT_DIR}/format-filter.png` });
   }
   // One unticked, then ticked again: All, the email back too.
   await formats.getByRole("checkbox", { name: "Post" }).click();
-  await expect(button("Format")).toHaveText("Story");
-  await expect.poll(names).toEqual(["Feed And Story", "Story Film", "Story Still"]);
+  await expect(button("Format")).toHaveText("7 Formats");
+  await expect.poll(names).toEqual(["Email", "Feed And Story", "Story Film", "Story Still"]);
   await formats.getByRole("checkbox", { name: "Post" }).click();
   await expect(button("Format")).toHaveText("All Formats");
   await expect.poll(names).toEqual(["Email", "Feed", "Feed And Story", "Story Film", "Story Still"]);
   await formats.getByRole("button", { name: "Done" }).click();
 
-  // Two platforms of the three.
+  await pickOnly(page, "Format", ["Other"]);
+  await expect.poll(names).toEqual(["Email"]);
+  await pickOnly(page, "Format", "all");
+
+  // Two platforms.
   await pickOnly(page, "Platform", ["Facebook", "LinkedIn"]);
   await expect(button("Platform")).toHaveText("2 Platforms");
   await expect.poll(names).toEqual(["Feed And Story", "Story Film"]);
@@ -177,8 +184,9 @@ test("Format filters by Post, Carousel, Reel or Story, with the other filters", 
   await phone.getByRole("button", { name: /Filters/ }).click();
   await pickOnly(phone, "Format", ["Story"]);
   await expect(phone.locator("[data-post]")).toHaveCount(3);
+  await phone.getByRole("dialog", { name: "Filters" }).getByRole("button", { name: "Platform", exact: true }).click();
+  expect(await cut(phone.getByRole("dialog", { name: "Platforms", exact: true }))).toBeLessThanOrEqual(1);
   if (process.env.SHOT_DIR) {
-    await phone.getByRole("dialog", { name: "Filters" }).getByRole("button", { name: "Platform", exact: true }).click();
     await phone.waitForTimeout(600);
     await phone.screenshot({ path: `${process.env.SHOT_DIR}/format-phone.png` });
   }

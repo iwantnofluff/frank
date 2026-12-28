@@ -4284,6 +4284,17 @@ a.fd-ref:hover {
   gap: 10px;
   padding: 12px;
 }
+/* A filter's own ticks, opened from it: closer together than its rows, and
+   Status, Platform and Format at full height, so none is out of sight below
+   the scroll (direct instruction, 28 Dec 2026: they cover everything). In a
+   window too short for that they still scroll. */
+.filterspop .fmtpop .cp-b {
+  gap: 2px;
+  padding: 8px;
+}
+.filterspop .fmtpop.tickpop .cp-b {
+  max-height: none;
+}
 /* A project table's Sort (direct instruction, 15 Dec 2026): its three
    orders as rows, each with its two ways round side by side at its right,
    shown on hover and always on the row in use; the sorting headings'

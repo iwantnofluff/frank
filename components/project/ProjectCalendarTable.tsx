@@ -21,7 +21,7 @@ import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, platformOptions, samePicked, savedPlatforms, savedShapes, shapeOptions, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
+import { ALL_STATUSES, PLATFORM_OPTIONS, samePicked, savedPlatforms, savedShapes, SHAPE_OPTIONS, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -441,8 +441,6 @@ export function ProjectCalendarTable({
   // Video or Static (direct instruction, 3 Dec 2026).
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [formatFilter, setFormatFilter] = useState<ShapeKey[] | null>(null);
-  const platformChoices = useMemo(() => platformOptions(creatives, platformFilter), [creatives, platformFilter]);
-  const formatChoices = useMemo(() => shapeOptions(creatives, formatFilter), [creatives, formatFilter]);
   // With or without artwork, and copy (direct instruction, 3 Dec 2026).
   const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
   const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
@@ -1365,18 +1363,14 @@ export function ProjectCalendarTable({
               <span className="filters-k">Language</span>
               <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={thisProject?.client_id} />
             </div>
-            {platformChoices.length > 0 && (
-              <div className="filters-row">
-                <span className="filters-k">Platform</span>
-                <TickFilterMenu name="Platform" options={platformChoices} value={platformFilter} onChange={setPlatformFilter} />
-              </div>
-            )}
-            {formatChoices.length > 0 && (
-              <div className="filters-row">
-                <span className="filters-k">Format</span>
-                <TickFilterMenu name="Format" options={formatChoices} value={formatFilter} onChange={setFormatFilter} />
-              </div>
-            )}
+            <div className="filters-row">
+              <span className="filters-k">Platform</span>
+              <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platformFilter} onChange={setPlatformFilter} />
+            </div>
+            <div className="filters-row">
+              <span className="filters-k">Format</span>
+              <TickFilterMenu name="Format" options={SHAPE_OPTIONS} value={formatFilter} onChange={setFormatFilter} />
+            </div>
             <div className="filters-row">
               <span className="filters-k">Media</span>
               <select className="sort" value={typeFilter} aria-label="Media" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>

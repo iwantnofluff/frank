@@ -7,7 +7,7 @@ import { pickedLabel, togglePicked } from "@/lib/post-filters";
 
 // Platform and Format in a table's Filters (direct instruction, 28 Dec
 // 2026: any number at once, working as Status and Language do): All at the
-// top, then those the project uses. Null is All.
+// top, then every one there is, used here or not. Null is All.
 export function TickFilterMenu<K extends string>({
   name,
   options,
@@ -71,7 +71,7 @@ export function TickFilterMenu<K extends string>({
         {pickedLabel(name, options, value)}
       </button>
       {pop.shown && (
-        <div className={`colpop on fmtpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label={`${name}s`} style={{ width: 220 }}>
+        <div className={`colpop on fmtpop tickpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label={`${name}s`} style={{ width: 220 }}>
           <div className="cp-b">
             {row(<b>All {name}s</b>, value === null, () => onChange(value === null ? [] : null))}
             {options.map((o) => row(o.label, value === null || value.includes(o.value), () => onChange(togglePicked(options, value, o.value)), o.value))}

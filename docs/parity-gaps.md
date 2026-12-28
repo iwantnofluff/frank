@@ -8076,6 +8076,18 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Platform and Format list everything (1.183.1)
+
+Reported directly, on a planner with no Pinterest, LinkedIn or Stories yet: selections are missing, the dropdowns need to cover everything. This replaces 1.183.0's rule of listing only what a project's posts use.
+
+- **Always the full lists on a Content Planner**, table, Board, Calendar and phone: `PLATFORM_OPTIONS` and `SHAPE_OPTIONS`.
+- **Nothing left out of them:** a planner also offers YouTube videos and thumbnails, ads and Other Creative, which were under no Format. Now YouTube Video, YouTube Thumbnail, Ad (Meta, Google, LinkedIn) and Other; and Platform has Google and Other. A post with no format yet is Other in both.
+- **A Project (web, email, print)** keeps no Platform, and has Format only if a piece is something other than Other. The phone follows its table (it showed Platform for a WhatsApp Broadcast).
+
+- **None below a scroll:** Platform, Format and Status opened 330px tall, which cut off the last rows (Status's 7. Cancel and Show Hidden too). They now open at full height with the ticks closer together, and scroll only when the window is too short.
+
+**Verified**: unit tests that every format a planner offers has a platform and a format, with only Other Creative under Other, and that every choice has a format behind it. `view-filters` and `project-calendar` read both full lists on a project using few of them, check that neither list scrolls on a laptop-size window or a phone, and find an email by Other. Looked at on both.
+
 ## A Format filter: Post, Carousel, Reel, Story (1.183.0)
 
 Asked: what to call a filter for Story or Post, and whether the current ones need revisiting. Decided directly: a new Format filter, named as the table's column, with two renames so they don't clash: Type is Media (All Media, Video, Static), and Posts (Assets on a Project) is Show.

@@ -8,13 +8,13 @@ import { languageKey, type LanguageKey } from "./languages.ts";
 // date yet, any combination of them at once; and platform by the formats
 // a post goes out as.
 export type StatusKey = "idea" | "1" | "2" | "3" | "4" | "5" | "6" | "7";
-export type PlatformKey = "instagram" | "facebook" | "linkedin" | "pinterest" | "youtube" | "whatsapp";
+export type PlatformKey = "instagram" | "facebook" | "linkedin" | "pinterest" | "youtube" | "whatsapp" | "google" | "other";
 // Video or Static (direct instruction, 3 Dec 2026): a Story, which can be
 // either, shows under both.
 export type TypeFilter = "all" | "video" | "static";
 // What a post goes out as (direct instruction, 28 Dec 2026), as its Format
 // column names it.
-export type ShapeKey = "post" | "carousel" | "reel" | "story";
+export type ShapeKey = "post" | "carousel" | "reel" | "story" | "video" | "thumbnail" | "ad" | "other";
 // Whether a post has artwork, or copy (direct instruction, 3 Dec 2026).
 export type HasFilter = "all" | "yes" | "no";
 // Which posts the table holds (direct instruction, 3 Dec 2026: All added
@@ -82,6 +82,8 @@ export const PLATFORM_OPTIONS: { value: PlatformKey; label: string }[] = [
   { value: "pinterest", label: "Pinterest" },
   { value: "youtube", label: "YouTube" },
   { value: "whatsapp", label: "WhatsApp" },
+  { value: "google", label: "Google" },
+  { value: "other", label: "Other" },
 ];
 
 // Called Media on screen (direct instruction, 28 Dec 2026): Type is the
@@ -97,6 +99,10 @@ export const SHAPE_OPTIONS: { value: ShapeKey; label: string }[] = [
   { value: "carousel", label: "Carousel" },
   { value: "reel", label: "Reel" },
   { value: "story", label: "Story" },
+  { value: "video", label: "YouTube Video" },
+  { value: "thumbnail", label: "YouTube Thumbnail" },
+  { value: "ad", label: "Ad" },
+  { value: "other", label: "Other" },
 ];
 
 export const HAS_FILTERS: { value: HasFilter; label: string }[] = [
@@ -112,8 +118,7 @@ export const POSTS_SHOWN: { value: PostsShown; label: string }[] = [
 ];
 
 // Which platforms a format goes out on: a Meta ad, Instagram and Facebook.
-// Anything else (ads elsewhere, email, print…) is on none of them, so shows
-// only with All Platforms.
+// Anything else (email, print, Other Creative…) is Other.
 export function platformsOf(formatId: string): PlatformKey[] {
   if (formatId.startsWith("ig_")) return ["instagram"];
   if (formatId.startsWith("fb_")) return ["facebook"];
@@ -122,34 +127,33 @@ export function platformsOf(formatId: string): PlatformKey[] {
   if (formatId.startsWith("li_")) return ["linkedin"];
   if (formatId === "pin" || formatId.startsWith("pin_")) return ["pinterest"];
   if (formatId.startsWith("yt_")) return ["youtube"];
-  return [];
+  if (formatId.startsWith("g_")) return ["google"];
+  return ["other"];
 }
 
 // Which of them a format is, whatever its platform. A Series is a run of
-// Stories; a Short is YouTube's Reel. YouTube videos, ads, email, web and
-// the rest are none, so show only with All Formats.
-export function shapeOf(formatId: string): ShapeKey | null {
+// Stories; a Short is YouTube's Reel. Every format is one of them (direct
+// instruction, 28 Dec 2026: the lists cover everything), email, web and
+// Other Creative being Other.
+export function shapeOf(formatId: string): ShapeKey {
   if (/^(ig|fb)_(story|series)/.test(formatId) || formatId === "wa_status") return "story";
   if (["ig_reel", "fb_reel", "yt_short"].includes(formatId)) return "reel";
   if (["ig_carousel", "fb_carousel", "fb_video_carousel", "li_doc"].includes(formatId)) return "carousel";
   if (["ig_feed", "fb_feed", "li_image", "li_video", "li_text"].includes(formatId) || platformsOf(formatId).includes("pinterest")) return "post";
-  return null;
+  if (formatId === "yt_video") return "video";
+  if (formatId === "yt_thumb") return "thumbnail";
+  if (/^(meta|g)_/.test(formatId) || formatId === "li_sponsored") return "ad";
+  return "other";
 }
 
-// Those a project's posts use, to pick from, with any picked that none do
-// now. Empty when there's nothing to pick.
-type HasFormats = { format: string | null; formats?: string[] | null };
-export function platformOptions(posts: HasFormats[], picked: PlatformKey[] | null) {
-  const used = new Set([...posts.flatMap((p) => postFormats(p).flatMap(platformsOf)), ...(picked ?? [])]);
-  return PLATFORM_OPTIONS.filter((o) => used.has(o.value));
-}
-export function shapeOptions(posts: HasFormats[], picked: ShapeKey[] | null) {
-  const used = new Set<ShapeKey | null>([...posts.flatMap((p) => postFormats(p).map(shapeOf)), ...(picked ?? [])]);
-  return SHAPE_OPTIONS.filter((o) => used.has(o.value));
+// Whether any of a Project's pieces is one of the named formats: its Format
+// filter has nothing to tell apart when they're all Other (web, email…).
+export function hasNamedShape(posts: { format: string | null; formats?: string[] | null }[]): boolean {
+  return posts.some((p) => postFormats(p).some((f) => shapeOf(f) !== "other"));
 }
 
 // Ticking and unticking one, null being All: every one listed ticked is All
-// again, so what's in none of them shows too.
+// again.
 export function togglePicked<K extends string>(options: { value: K }[], picked: K[] | null, key: K): K[] | null {
   const now = picked ?? options.map((o) => o.value);
   const next = options.map((o) => o.value).filter((v) => (v === key ? !now.includes(v) : now.includes(v)));
@@ -189,7 +193,7 @@ export interface PostFilter {
   languages?: LanguageKey[];
   // Video or Static; every post when not given.
   type?: TypeFilter;
-  // Any of Post, Carousel, Reel and Story; the same.
+  // Any of Post, Carousel, Reel, Story and the rest; the same.
   formats?: ShapeKey[] | null;
   // With or without artwork, or copy; every post when not given, or while
   // which posts have them isn't known yet (withCreative, withCopy: the
@@ -205,8 +209,8 @@ export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES };
 // Whether a post shows: its status (Idea or stage), one of its formats
 // that's on a platform, of the type and of a format asked for all at
 // once (LinkedIn and Story isn't a LinkedIn post that's also an Instagram
-// Story; a post with none is under none), and whether it has artwork and
-// copy.
+// Story; a post with no format yet is Other, and neither Video nor
+// Static), and whether it has artwork and copy.
 export function matchesFilter(
   post: { id?: string; stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null },
   filter: PostFilter,
@@ -215,15 +219,12 @@ export function matchesFilter(
   if (filter.languages && !filter.languages.includes(languageKey(post))) return false;
   if (!filter.statuses.includes(statusKey(post))) return false;
   const { platforms, type = "all", formats } = filter;
-  const fits = (f: string) => {
-    const shape = shapeOf(f);
-    return (
-      (!platforms || platformsOf(f).some((p) => platforms.includes(p))) &&
-      (type === "all" || [type, "both"].includes(formatKind(f))) &&
-      (!formats || (!!shape && formats.includes(shape)))
-    );
-  };
-  if ((platforms || type !== "all" || formats) && !postFormats(post).some(fits)) return false;
+  const fits = (f: string) =>
+    (!platforms || platformsOf(f).some((p) => platforms.includes(p))) &&
+    (type === "all" || (!!f && [type, "both"].includes(formatKind(f)))) &&
+    (!formats || formats.includes(shapeOf(f)));
+  const ids = postFormats(post);
+  if ((platforms || type !== "all" || formats) && !(ids.length ? ids : [""]).some(fits)) return false;
   if (!hasMatches(filter.creative, filter.withCreative, post.id)) return false;
   if (!hasMatches(filter.copy, filter.withCopy, post.id)) return false;
   return true;

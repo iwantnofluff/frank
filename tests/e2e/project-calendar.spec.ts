@@ -180,9 +180,9 @@ test("project calendar — platform filter shows posts going out on that platfor
   await page.waitForSelector(".tblwrap, .empty");
   await goToMonth(page, "March 2027");
   const menu = await openFilters(page);
-  // Only those its posts use (direct instruction, 28 Dec 2026).
+  // All of them, used here or not (direct instruction, 28 Dec 2026).
   await menu.getByRole("button", { name: "Platform", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Platforms" }).getByRole("checkbox")).toHaveText(["All Platforms", "Instagram", "LinkedIn"]);
+  await expect(page.getByRole("dialog", { name: "Platforms" }).getByRole("checkbox")).toHaveText(["All Platforms", "Instagram", "Facebook", "LinkedIn", "Pinterest", "YouTube", "WhatsApp", "Google", "Other"]);
   await page.getByRole("dialog", { name: "Platforms" }).getByRole("button", { name: "Done" }).click();
   await pickOnly(page, "Platform", ["LinkedIn"]);
   await expect(page.locator(".pname", { hasText: "LinkedIn Only E2E" })).toBeVisible();

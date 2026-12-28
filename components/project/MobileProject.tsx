@@ -14,7 +14,7 @@ import { exceptionLabel, isIdea, stageColor, stageLabel } from "@/lib/stage-labe
 import { publishDate } from "@/lib/publish-date";
 import { formatsLabel, postFormats } from "@/lib/formats";
 import { itemWord } from "@/lib/item-word";
-import { platformOptions, shapeOptions, matchesFilter, ALL_STATUSES, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
+import { PLATFORM_OPTIONS, SHAPE_OPTIONS, hasNamedShape, matchesFilter, ALL_STATUSES, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -75,8 +75,9 @@ export function MobileProject({
   const [platform, setPlatform] = useState<PlatformKey[] | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [formatFilter, setFormatFilter] = useState<ShapeKey[] | null>(null);
-  const platformChoices = useMemo(() => platformOptions(creatives, platform), [creatives, platform]);
-  const formatChoices = useMemo(() => shapeOptions(creatives, formatFilter), [creatives, formatFilter]);
+  // Every one on a planner; a Project's as on its table.
+  const planner = delivery !== "continuous";
+  const showFormat = useMemo(() => planner || hasNamedShape(creatives), [planner, creatives]);
   const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
   const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
   const filtersOn =
@@ -209,16 +210,16 @@ export function MobileProject({
             <span className="filters-k">Language</span>
             <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={clientId} />
           </div>
-          {platformChoices.length > 0 && (
+          {planner && (
             <div className="filters-row">
               <span className="filters-k">Platform</span>
-              <TickFilterMenu name="Platform" options={platformChoices} value={platform} onChange={setPlatform} />
+              <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platform} onChange={setPlatform} />
             </div>
           )}
-          {formatChoices.length > 0 && (
+          {showFormat && (
             <div className="filters-row">
               <span className="filters-k">Format</span>
-              <TickFilterMenu name="Format" options={formatChoices} value={formatFilter} onChange={setFormatFilter} />
+              <TickFilterMenu name="Format" options={SHAPE_OPTIONS} value={formatFilter} onChange={setFormatFilter} />
             </div>
           )}
           <div className="filters-row">

@@ -21,7 +21,7 @@ import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { columnHint, columnMaker, columnsWithoutField, hiddenWithOptIn } from "@/lib/project-type-columns";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, samePicked, savedPlatforms, savedShapes, shapeOptions, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
+import { ALL_STATUSES, samePicked, savedPlatforms, savedShapes, SHAPE_OPTIONS, hasNamedShape, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -419,7 +419,7 @@ export function ContinuousCalendarTable({
   // Video or Static (direct instruction, 3 Dec 2026).
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [formatFilter, setFormatFilter] = useState<ShapeKey[] | null>(null);
-  const formatChoices = useMemo(() => shapeOptions(creatives, formatFilter), [creatives, formatFilter]);
+  const showFormat = useMemo(() => formatFilter !== null || hasNamedShape(creatives), [creatives, formatFilter]);
   // With or without artwork, and copy (direct instruction, 3 Dec 2026).
   const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
   const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
@@ -1276,10 +1276,10 @@ export function ContinuousCalendarTable({
             </div>
             {/* No Platform here (19 Dec 2026): its choices are social
                 platforms, which a Project's pieces aren't. */}
-            {formatChoices.length > 0 && (
+            {showFormat && (
               <div className="filters-row">
                 <span className="filters-k">Format</span>
-                <TickFilterMenu name="Format" options={formatChoices} value={formatFilter} onChange={setFormatFilter} />
+                <TickFilterMenu name="Format" options={SHAPE_OPTIONS} value={formatFilter} onChange={setFormatFilter} />
               </div>
             )}
             <div className="filters-row">
