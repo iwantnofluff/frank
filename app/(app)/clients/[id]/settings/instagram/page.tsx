@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from "react";
 import { SettingsHead } from "@/components/settings/SettingsHead";
-import { useClientDetail } from "@/hooks/use-client";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import {
@@ -43,7 +42,6 @@ export default function ClientInstagramPage({
   const { id } = use(params);
   const query = use(searchParams);
   const returnPath = `/clients/${id}/settings/instagram`;
-  const { data: client } = useClientDetail(id);
   const { data: agency } = useMyAgency();
   const { data: me } = useMyMembership(agency?.agencyId);
   const isAdmin = !!me && !me.client_id && seesAllClients(me.role);
@@ -70,7 +68,7 @@ export default function ClientInstagramPage({
     <div className="pad narrow">
       <SettingsHead
         title="Instagram"
-        description={`Connect ${client?.name ?? "this client"}'s Instagram so its Feed Preview shows the real posts beside the planned ones. Business and Creator accounts only.`}
+        description={`Connect this client's Instagram so its Feed Preview shows the real posts beside the planned ones. Business and Creator accounts only.`}
       />
       {configured === false && (
         <div className="note warn" style={{ marginBottom: 16 }}>

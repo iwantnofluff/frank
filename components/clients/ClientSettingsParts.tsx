@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/InfoTip";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { Fragment, useState } from "react";
 import Link from "next/link";
@@ -79,9 +80,19 @@ export function ClientPeople({
     <>
       <div className="msection-h">People</div>
       <p className="msection-d">
-        {canManage
-          ? `Users and Clients on ${clientName}, and their projects. Owners and Admins see everything. Changes apply straight away. Every Client here can pick their name on review links to comment, account or not. Approves lets a Client approve on all ${clientName}'s projects, new ones too; a project can still set its own in Project Settings → People.`
-          : "Owners and Admins choose who's on each project."}
+        {/* One line, the rest behind an i, as Project Settings' People. */}
+        {canManage ? (
+          <>
+            Users and Clients on {clientName}, and their projects
+            <InfoTip about={`who's on ${clientName}`}>
+              <p>Owners and Admins see everything, so they aren&rsquo;t listed.</p>
+              <p>Every Client here can pick their name on review links to comment, account or not.</p>
+              <p>Approves lets a Client approve on all {clientName}&rsquo;s projects, new ones too. A project can set its own in Project Settings, People.</p>
+            </InfoTip>
+          </>
+        ) : (
+          "Owners and Admins choose who's on each project."
+        )}
       </p>
       {canManage &&
         (isPending ? (

@@ -28,7 +28,7 @@ export default function ClientPeoplePage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="pad narrow">
-      <SettingsHead title="People" description={`Who's on ${client?.name ?? "this client"}, and which of its projects.`} />
+      <SettingsHead title="People" description="Who's on this client, and what they can do." />
       {agency && client && (
         <section className="panel">
           <div className="panel-b">

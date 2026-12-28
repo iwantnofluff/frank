@@ -143,7 +143,9 @@ test("an Owner takes a User off a project from its profile, and the User no long
     await up.screenshot({ path: `${process.env.SHOT_DIR ?? "test-results"}/project-profile-user.png`, animations: "disabled" });
     await expect(theirs.getByRole("textbox")).toHaveCount(0);
     await expect(theirs.getByRole("button", { name: "Save" })).toHaveCount(0);
-    await expect(theirs).toContainText("Everyone on this project, and who can approve here. Owners and Admins choose.");
+    await expect(theirs).toContainText("Everyone on this project");
+    await theirs.getByRole("button", { name: "About who's on this project" }).hover();
+    await expect(up.getByRole("tooltip")).toContainText("They choose who else is on it, and who can approve.");
     // Only the Owner, who's on every project; nobody to add or take off.
     await expect(theirs.locator(".pt-row:not(.pt-head)")).toHaveCount(1);
     await expect(theirs.locator(".pt-row:not(.pt-head)")).toContainText("Owner");

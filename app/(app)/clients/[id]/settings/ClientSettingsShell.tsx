@@ -6,10 +6,13 @@ import { SettingsNav } from "@/components/settings/SettingsNav";
 import { clientOnlyPage, clientSettingsSections } from "@/lib/client-settings-nav";
 import { SettingsMain } from "@/components/settings/SettingsMain";
 import { SettingsClose } from "@/components/settings/SettingsClose";
+import { useStarted } from "@/hooks/use-started";
 
 // Client Settings' frame. Whether this is the team is decided on the server
 // (layout.tsx); moving between its pages here keeps a client's own people
-// to the pages they may open.
+// to the pages they may open. The page itself waits until the browser has
+// started (useStarted): the bars may already hold the client and agency the
+// server drew without, and React would draw the page a second time.
 export function ClientSettingsShell({
   id,
   isStaff,
@@ -21,6 +24,7 @@ export function ClientSettingsShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const started = useStarted();
   const allowed = isStaff || clientOnlyPage(pathname);
 
   useEffect(() => {
@@ -33,7 +37,7 @@ export function ClientSettingsShell({
     <div className="setwrap">
       <SettingsNav pathname={pathname} sections={clientSettingsSections(id, isStaff)} label="Client Settings sections" />
       <div className="review-sep" aria-hidden="true" />
-      <SettingsMain>{children}</SettingsMain>
+      <SettingsMain>{started && children}</SettingsMain>
       <SettingsClose fallback={`/clients/${id}`} label="Close Client Settings" />
     </div>
   );

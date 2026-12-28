@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.182.1",
+    date: "2026-12-28",
+    title: "A shorter People section",
+    changes: ["People, in Project Settings and Client Settings, has one line at the top. Point at the i beside it, or beside a heading, to read more."],
+  },
+  {
     version: "1.182.0",
     date: "2026-12-28",
     title: "Cancel is its own stage",

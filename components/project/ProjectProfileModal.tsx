@@ -3,6 +3,7 @@
 import { useProjectApprovalRights, useSetProjectApprover } from "@/hooks/use-approval-rights";
 import { itemWord } from "@/lib/item-word";
 import { useState } from "react";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { Modal } from "@/components/ui/Modal";
 import { ProjectSlack } from "@/components/project/ProjectSlack";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
@@ -373,10 +374,14 @@ function ProjectPeople({
   return (
     <>
       <div className="msection-h">People</div>
+      {/* One line, the rest an i beside what it explains (direct
+          instruction, 28 Dec 2026: it was a paragraph). */}
       <p className="msection-d">
-        {canManage
-          ? `Everyone on this project. Owners and Admins are on every project; add Users and Clients here, or Add or Invite People for a teammate not on this client yet, or someone new. Each person's role type shows after their name in the table's Team column; type a Project Role to use another on this project, or clear it to go back. Tick ${itemWord(project?.delivery).one} Default for whoever should be on every new ${itemWord(project?.delivery).lower}'s Team. Approves says who can approve concepts and ${itemWord(project?.delivery).lower}s here: on for your team to begin with, and for a client's people as set in Client Settings → People (From client) until switched here. Reset goes back. Changes apply straight away.`
-          : "Everyone on this project, and who can approve here. Owners and Admins choose."}
+        Everyone on this project
+        <InfoTip about="who's on this project">
+          <p>Owners and Admins are on every project.</p>
+          <p>{canManage ? "Add Users and Clients from the list below, or Add or Invite People for someone who isn’t on this client yet." : "They choose who else is on it, and who can approve."}</p>
+        </InfoTip>
       </p>
       {/* A table (direct instruction): its name, role (a dropdown for a User
           or Client, as everywhere people are listed), and Post Default. */}
@@ -384,9 +389,28 @@ function ProjectPeople({
         <div className="pt-row pt-head" role="row">
           <span role="columnheader">Name</span>
           <span role="columnheader">Workspace Role</span>
-          <span role="columnheader">Project Role</span>
-          <span role="columnheader">{itemWord(project?.delivery).one} Default</span>
-          <span role="columnheader">Approves</span>
+          <span role="columnheader">
+            Project Role
+            <InfoTip about="Project Role">
+              <p>Shown after their name in the table&rsquo;s Team column.</p>
+              {canManage && <p>It starts as their role type. Type another to use on this project, or clear it to go back.</p>}
+            </InfoTip>
+          </span>
+          <span role="columnheader">
+            {itemWord(project?.delivery).one} Default
+            <InfoTip about={`${itemWord(project?.delivery).one} Default`}>
+              <p>Ticked, they&rsquo;re on every new {itemWord(project?.delivery).lower}&rsquo;s Team.</p>
+            </InfoTip>
+          </span>
+          <span role="columnheader">
+            Approves
+            <InfoTip about="Approves">
+              <p>
+                Who can approve concepts and {itemWord(project?.delivery).lower}s here. Your team can to begin with; a client&rsquo;s people follow Client Settings, People.
+              </p>
+              {canManage && <p>Switch it to change it for this project only. Reset goes back.</p>}
+            </InfoTip>
+          </span>
           <span role="columnheader" aria-label="Remove" />
         </div>
         {leaders.map((m) => (

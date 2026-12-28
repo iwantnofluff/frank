@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## People in Project Settings: one line, the rest behind an i (1.182.1)
+
+Asked directly: the paragraph under People was too much to read. It's "Everyone on this project" now, with an i beside it, and one beside Project Role, Post Default and Approves, each with only its own note on hover, focus or a tap (`InfoTip`, in the panel Analytics' numbers use). "Changes apply straight away" went: every control there shows its change as it's made. Client Settings, People has the same treatment, with one i. Its page's subtitle, and Instagram's and Strategy's, say "this client", not the name: the server didn't know the name and the browser did, so React redrew the page as it opened. Every page of Client Settings could also draw itself twice as it opened (the browser already had the client and agency, the server didn't); the shared frame (ClientSettingsShell) now waits for the browser to start before drawing the page, so its heading arrives a moment after the left menu.
+
+**Verified**: `project-people-invite` reads each note, by hover and by keyboard, and checks every heading stays on one line at the narrowest computer width; `project-access` reads a User's; another test opens each of Client Settings' eight pages three times and expects no redraw. Looked at at 1440px, 1024px and 900px.
+
 ## Cancel as a stage, 7. Cancel (1.182.0)
 
 Asked directly: "6c. Cancel" should be "7. Cancel", in black, everywhere. Cancel was a status inside a stage (3d by default, hiding its posts; in Live in our own workspace), so a cancelled post took its stage's meaning: in Live it counted as live and a client saw "6. Live". It's now a stage of its own after Live (phase255). Decided directly: shown to the team by default, and to the client as 7. Cancel.

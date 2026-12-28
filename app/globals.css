@@ -13160,11 +13160,41 @@ body.qcomment .m-bar .rv-account {
 .pt-row {
   display: grid;
   /* Name, Workspace Role, Project Role, Default, Approves (phase232), Remove. */
-  grid-template-columns: minmax(0, 1fr) 130px 150px 90px 84px 32px;
+  grid-template-columns: minmax(0, 1fr) 130px 150px 108px 84px 32px;
   align-items: center;
   gap: 10px;
   padding: 7px 0;
   border-bottom: 1px solid var(--line);
+}
+/* The i beside a heading, its note on hover (InfoTip). */
+.infotip {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: help;
+}
+.infotip:hover,
+.infotip:focus-visible {
+  color: var(--action);
+}
+.infotip svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.an-tip p:not(.why) + p:not(.why) {
+  margin-top: 6px;
+}
+.pt-head > span {
+  white-space: nowrap;
 }
 .pt-row.pt-head {
   padding: 4px 0 6px;

@@ -1,7 +1,6 @@
 "use client";
 
 import { use, useState } from "react";
-import { useClientDetail } from "@/hooks/use-client";
 import { useIsStaff } from "@/hooks/use-is-staff";
 import {
   useAddStrategyMonth,
@@ -25,7 +24,6 @@ import { errorMessage } from "@/lib/errors";
 // Fields); each box twice its old height (direct instruction, 7 Dec 2026).
 export default function ClientStrategyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: client } = useClientDetail(id);
   const { data: rows, isLoading, isError, dataUpdatedAt } = useMonthlyStrategies(id);
   const { isStaff, isPending: isStaffPending } = useIsStaff();
   const canEdit = isStaff && !isStaffPending;
@@ -44,7 +42,7 @@ export default function ClientStrategyPage({ params }: { params: Promise<{ id: s
     <div className="pad narrow">
       <SettingsHead
         title="Strategy"
-        description={`What's been decided for ${client?.name ?? "this client"} each month. Draft with Frank follows the month a post goes live in; empty fields are left out.`}
+        description={`What's been decided for this client each month. Draft with Frank follows the month a post goes live in; empty fields are left out.`}
       />
       {isError && (
         <div className="empty">
