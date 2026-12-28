@@ -573,9 +573,9 @@ export const GUIDES: Record<string, TourStep[]> = {
     {
       id: "cm-resolve",
       ...COMMENT_POST,
-      spot: ["text=button|Resolve"],
-      title: "Resolve it",
-      body: "Once it's dealt with, Resolve it. It stays in the thread, and can be reopened.",
+      spot: ["text=.cmt-f .acts button|Done"],
+      title: "Mark it done",
+      body: "Once it's dealt with, press Done. It stays in the thread, and can be reopened.",
     },
   ],
   "write-with-claude": [

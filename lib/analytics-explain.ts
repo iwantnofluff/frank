@@ -113,11 +113,15 @@ export const EXPLAIN = {
     why: "Shows how much internal review is happening before work reaches the client.",
   },
   unresolved: {
-    what: "Comment threads not yet marked resolved, with the age of the oldest.",
+    what: "Comment threads not yet marked done or closed, with the age of the oldest.",
     why: "Open threads are promises the team hasn't closed. Old ones are where things fall through the cracks.",
   },
+  closed: {
+    what: "Comment threads the team closed without doing what they asked, and how many of those were the client's.",
+    why: "Shows how much feedback isn't taken up. A lot of it from one client can mean the brief, or what's in scope, needs talking through.",
+  },
   toResolve: {
-    what: "Days from a comment being made to it being resolved, the middle value.",
+    what: "Days from a comment being made to it being marked done, the middle value. Closed ones are left out.",
     why: "How quickly feedback is acted on and closed off.",
   },
   categories: {

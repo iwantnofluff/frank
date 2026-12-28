@@ -38,6 +38,8 @@ import { NO_REACTIONS, type CommentReactions, type ReactionKind } from "@/lib/co
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useComments, useDeletedThreadHeads, type CommentRow } from "@/hooks/use-comments";
 import { useCreateComment } from "@/hooks/use-create-comment";
+import { CloseCommentBox } from "./CloseCommentBox";
+import { ClosedBy, ClosedReason } from "./ClosedNote";
 import { useToggleCommentResolved } from "@/hooks/use-toggle-comment-resolved";
 import { useEditComment } from "@/hooks/use-edit-comment";
 import { useDeleteComment } from "@/hooks/use-delete-comment";
@@ -119,12 +121,13 @@ interface VersionTag {
   named: string;
 }
 
-type Filter = "all" | "unresolved" | "resolved" | "mine" | "internal";
+type Filter = "all" | "unresolved" | "resolved" | "closed" | "mine" | "internal";
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "All" },
-  { key: "unresolved", label: "Unresolved" },
-  { key: "resolved", label: "Resolved" },
+  { key: "unresolved", label: "Open" },
+  { key: "resolved", label: "Done" },
+  { key: "closed", label: "Closed" },
   { key: "mine", label: "Mine" },
   { key: "internal", label: "Private" },
 ];
@@ -499,6 +502,7 @@ function CommentCard({
   selectable = false,
   onReply,
   onToggleResolved,
+  onClose,
   onToggleVisibility,
   onEdit,
   onDelete,
@@ -535,6 +539,8 @@ function CommentCard({
     sendToSlack: boolean,
   ) => Promise<unknown>;
   onToggleResolved: (resolve: boolean) => void;
+  // Not being done (phase254): the team's only.
+  onClose: (reason: string | null) => void;
   onToggleVisibility: (commentId: string, next: "private" | "public") => void;
   // Your own comment's new words (phase75).
   onEdit: (commentId: string, body: string, mentions?: string[]) => Promise<unknown>;
@@ -555,6 +561,7 @@ function CommentCard({
   onReact: (commentId: string, kind: ReactionKind) => void;
 }) {
   const [replying, setReplying] = useState(false);
+  const [closing, setClosing] = useState(false);
   // More than one reply: the latest shown, the rest behind "N more
   // replies" (direct instruction, 17 Dec 2026).
   const [allReplies, setAllReplies] = useState(false);
@@ -580,7 +587,7 @@ function CommentCard({
   return (
     <div
       id={`cmt-${thread.id}`}
-      className={`cmt${thread.resolved_at ? " resolved" : ""}${isHighlighted ? " act" : ""}${thread.visibility === "private" ? " internal" : ""}${pending ? " pending" : ""}`}
+      className={`cmt${thread.resolved_at ? " resolved" : ""}${thread.closed ? " closed" : ""}${isHighlighted ? " act" : ""}${thread.visibility === "private" ? " internal" : ""}${pending ? " pending" : ""}`}
       onClick={thread.anchor || selectable ? onSelect : undefined}
       style={thread.anchor || selectable ? { cursor: "pointer" } : undefined}
     >
@@ -622,6 +629,9 @@ function CommentCard({
         <ReactionBar reactions={reactionsOf(thread.id)} onToggle={(kind) => onReact(thread.id, kind)} readOnly={!!thread.resolved_at} />
       )}
 
+      {thread.closed && thread.resolved_at && (
+        <ClosedReason reason={thread.closed_reason} />
+      )}
       {/* Public or Private at the left, Reply first of the actions on the
           right (direct instruction). */}
       <div className="cmt-f">
@@ -641,6 +651,7 @@ function CommentCard({
             {versionTag.label}
           </span>
         )}
+        {thread.closed && thread.resolved_at && <ClosedBy by={thread.closed_by_name} at={thread.resolved_at} />}
         {/* Resolved: Reopen alone, in ink, not faded with the rest
             (direct instruction). */}
         {!pending && thread.resolved_at && canResolve && (
@@ -651,7 +662,13 @@ function CommentCard({
           </div>
         )}
         {!pending && !thread.resolved_at && <div className="acts">
-          <button type="button" onClick={() => setReplying(!replying)}>
+          <button
+            type="button"
+            onClick={() => {
+              setClosing(false);
+              setReplying(!replying);
+            }}
+          >
             Reply
           </button>
           {thread.author_id === currentUserId && editingId !== thread.id && (
@@ -659,7 +676,20 @@ function CommentCard({
           )}
           {canResolve && (
             <button type="button" onClick={() => onToggleResolved(true)}>
-              Resolve
+              Done
+            </button>
+          )}
+          {isStaff && (
+            <button
+              type="button"
+              title="Not being done"
+              aria-expanded={closing}
+              onClick={() => {
+                setReplying(false);
+                setClosing(!closing);
+              }}
+            >
+              Close
             </button>
           )}
           {!thread.deleted && canDelete(thread) && (
@@ -676,6 +706,17 @@ function CommentCard({
           )}
         </div>}
       </div>
+
+      {closing && !thread.resolved_at && (
+        <CloseCommentBox
+          clientSees={thread.visibility === "public"}
+          onCancel={() => setClosing(false)}
+          onClose={(reason) => {
+            setClosing(false);
+            onClose(reason);
+          }}
+        />
+      )}
 
       {replies.length > 0 && (
         <div className="replies">
@@ -1017,7 +1058,9 @@ export function CommentsPanel({
       case "unresolved":
         return !thread.resolved_at;
       case "resolved":
-        return !!thread.resolved_at;
+        return !!thread.resolved_at && !thread.closed;
+      case "closed":
+        return thread.closed;
       case "mine":
         return (
           thread.author_id === currentUser?.id ||
@@ -1107,6 +1150,9 @@ export function CommentsPanel({
             }
             onToggleResolved={(resolve) =>
               toggleResolved.mutate({ commentId: thread.id, resolve })
+            }
+            onClose={(reason) =>
+              toggleResolved.mutate({ commentId: thread.id, resolve: true, close: { reason, by: myProfile?.name ?? null } })
             }
             onToggleVisibility={(commentId, visibility) =>
               toggleVisibility.mutate({ commentId, visibility })

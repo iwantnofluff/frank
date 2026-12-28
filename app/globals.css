@@ -7167,6 +7167,63 @@ select.sort:hover {
 .cmt.resolved > .cmt-f > :not(.acts) {
   opacity: 0.55;
 }
+/* Closed, not done (phase254): on grey, saying so, apart from a resolved
+   one's white. */
+.cmt.closed,
+.m-cmt.closed {
+  background: #dde1e8;
+  border-color: #cbd1da;
+}
+/* Its reason and who closed it stay clear, as Reopen does. */
+.cmt.resolved.closed > .cmt-closed-why,
+.cmt.resolved.closed > .cmt-f > .cmt-closed {
+  opacity: 1;
+}
+.cmt-closed-why {
+  margin: 7px 0 0;
+  font-size: 12.7px;
+  font-style: italic;
+  line-height: 1.45;
+  color: #4b5563;
+  overflow-wrap: anywhere;
+}
+/* As small as Reopen, across from it. */
+.cmt-closed {
+  min-width: 0;
+  font-size: 11.2px;
+  line-height: 1.35;
+  color: #4b5563;
+}
+.cmt-shut {
+  margin-top: 9px;
+}
+.cmt-shut .cmt-closed {
+  display: block;
+  margin-top: 5px;
+}
+/* Why, if they like, before it's closed. */
+.closebox {
+  margin-top: 9px;
+}
+.closebox .bin {
+  width: 100%;
+}
+.closebox-f {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 7px;
+}
+.closebox-f .btn {
+  white-space: nowrap;
+}
+.closebox-n {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.2px;
+  color: var(--muted);
+}
 .cmt-f button.reopen {
   color: var(--ink);
   font-weight: 500;
@@ -16151,6 +16208,10 @@ button.hbrand-add:hover {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   margin: 12px 0 10px;
 }
+/* Five to a row, so none is left on a row of its own. */
+.analytics .stats.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 .analytics .stat .n {
   font-size: 22.2px;
 }
@@ -22683,6 +22744,17 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   .cmt-from {
     font-size: var(--m-meta);
   }
+  /* Every action, with a version beside Public or Private, is wider than a
+     small phone: the actions get the line below, at the right. */
+  .cmt-f:has(> .vtag):has(> .acts > button:nth-child(5)) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .cmt-f:has(> .vtag):has(> .acts > button:nth-child(5)) > .acts {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .cmt-closed,
   .cmt-f button,
   .cmt-f .acts button {
     font-size: var(--m-meta);

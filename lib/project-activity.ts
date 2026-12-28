@@ -43,7 +43,9 @@ export function activityLine(row: ActivityInput): ActivityLine {
     case "comment":
       return { who: row.by_name ?? "A guest", before: d.internal ? "left an internal comment on " : "commented on ", after: quote(d.text) };
     case "comment_resolved":
-      return { who, before: "resolved a comment on ", after: quote(d.text) };
+      return { who, before: "marked a comment done on ", after: quote(d.text) };
+    case "comment_closed":
+      return { who, before: "closed a comment on ", after: quote(d.text) };
     case "link_shared":
       return row.creative_name ? { who, before: "shared ", after: " for review" } : { who, before: "shared a review link" };
     case "link_revoked":

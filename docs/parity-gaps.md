@@ -8076,6 +8076,16 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Close, for a comment that isn't being done (1.180.0)
+
+Asked directly: Resolve was the only way to put a comment away, so feedback decided against read as done. Close, beside Resolve, is the team's only (decided directly, with the word itself); it asks for a reason, optional, and the comment goes grey with "Closed by … , 28 Dec" and the reason. The client sees the same, on the post's page and the review link, unless the comment is Private. phase254 adds `closed` and `closed_reason` to `comments`: a closed comment is a resolved one with that mark, so everything that leaves out resolved comments (the open count, Client Feedback, the pins' glow) needed no change, and Reopen clears both. A trigger refuses it from anyone who isn't the team, records who really did it, and clears it on reopening. Activity says closed rather than resolved; Analytics counts closed threads apart and leaves them out of the days to resolve; Ask Frank gets both and the reason.
+
+The same day, asked directly: Resolve reads Done wherever people see it (the button, the filter, whose Unresolved is now Open, the Feedback cells, Activity, Analytics, the walkthrough and Help); the code and the database keep `resolved`. Who closed a comment sits small after Private or Public, across from Reopen, and why is in italics under its words.
+
+Left as they are: a client can reopen their own comment after it's been closed, as they can a resolved one, and nobody is notified of a close, as with a resolve.
+
+**Verified**: `comment-close` closes a client's comment as the team, reads it as the client and on the link (1440px and 390px), reopens it and watches the client's screen follow; a client's own attempt through their session is refused; the actions and the box fit at 1440, 1100, 390 and 360px. Looked at in each place.
+
 ## Frank Tour's lost click, team tips shown to clients, and adding on a phone (1.179.3)
 
 Found by running down the full suite's failures. Since the speed pass (1.175.0) the tour's code arrives a moment after the page, and Frank Tour picked before then did nothing; the request is now kept until the code is there. The same pass moved the tips into the one read of a person's profile, which is there for everyone, so the tip card's team-only switch no longer held and clients were shown tips about Concepts and Notes for Designer; the card checks it again itself. The button trays (1.168.47) had undone the rule that hides Add Folder and New Project on a phone.

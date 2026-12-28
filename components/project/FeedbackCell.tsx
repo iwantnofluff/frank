@@ -91,7 +91,7 @@ export function FeedbackCell({
           </ClampText>
         </>
       ) : (
-        <span className="tdim">All resolved</span>
+        <span className="tdim">All done</span>
       )}
       {(all.length > 1 || (!latest && all.length > 0)) && (
         <span
@@ -140,7 +140,7 @@ function FeedbackPopover({
         <div className={`cp-row${i === 0 && !c.resolved ? " live" : ""}`} key={`${c.createdAt}-${i}`}>
           <b>
             {c.name || "Someone"} · {when(c.createdAt)}
-            {c.resolved ? " · Resolved" : ""}
+            {c.closed ? " · Closed" : c.resolved ? " · Done" : ""}
           </b>
           <span className="cp-body">{c.body}</span>
         </div>

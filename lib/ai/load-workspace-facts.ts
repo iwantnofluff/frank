@@ -78,7 +78,7 @@ export async function loadWorkspaceFacts(supabase: SupabaseClient, agencyId: str
     forPosts<FactsInput["comments"][number]>(ids, (c, a, b) =>
       supabase
         .from("comments")
-        .select("creative_id, parent_id, author_id, guest_name, body, created_at, resolved_at, visibility, for_client, issue_category, sentiment")
+        .select("creative_id, parent_id, author_id, guest_name, body, created_at, resolved_at, closed, closed_reason, visibility, for_client, issue_category, sentiment")
         .in("creative_id", c)
         .is("deleted_at", null)
         .order("created_at")

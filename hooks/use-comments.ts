@@ -20,6 +20,10 @@ export interface CommentRow {
   voiceover_version_id: string | null;
   slide_text_version_id: string | null;
   resolved_at: string | null;
+  // Resolved without being done (phase254): by whom, and why if they said.
+  closed: boolean;
+  closed_reason: string | null;
+  closed_by_name: string | null;
   created_at: string;
   // When its author last changed it (phase75).
   edited_at: string | null;
@@ -56,7 +60,7 @@ export function useComments(creativeId: string) {
       const { data: rows, error } = await supabase
         .from("comments")
         .select(
-          "id, agency_id, parent_id, author_id, guest_name, body, visibility, anchor, creative_version_id, copy_version_id, voiceover_version_id, slide_text_version_id, resolved_at, created_at, edited_at, mentions, for_client, client_source",
+          "id, agency_id, parent_id, author_id, guest_name, body, visibility, anchor, creative_version_id, copy_version_id, voiceover_version_id, slide_text_version_id, resolved_at, resolved_by, closed, closed_reason, created_at, edited_at, mentions, for_client, client_source",
         )
         .eq("creative_id", creativeId)
         .is("deleted_at", null)
@@ -64,7 +68,7 @@ export function useComments(creativeId: string) {
 
       if (error) throw error;
 
-      const authorIds = [...new Set(rows.map((r) => r.author_id).filter((id): id is string => !!id))];
+      const authorIds = [...new Set(rows.flatMap((r) => [r.author_id, r.closed ? r.resolved_by : null]).filter((id): id is string => !!id))];
       let authorsById = new Map<string, { name: string; avatar_asset_id: string | null }>();
       // Who among them is on the agency's team (a membership with no
       // client), deactivated or not.
@@ -89,6 +93,7 @@ export function useComments(creativeId: string) {
 
       return rows.map((r) => ({
         ...r,
+        closed_by_name: r.closed && r.resolved_by ? (authorsById.get(r.resolved_by)?.name ?? null) : null,
         from: r.author_id && team.has(r.author_id) && !r.for_client ? "agency" : "client",
         author: r.author_id
           ? (authorsById.get(r.author_id) ?? { name: "", avatar_asset_id: null })
@@ -110,7 +115,7 @@ export function useDeletedThreadHeads(creativeId: string, ids: string[]) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("comments")
-        .select("id, visibility, creative_version_id, resolved_at, created_at")
+        .select("id, visibility, creative_version_id, resolved_at, closed, closed_reason, created_at")
         .in("id", ids)
         .is("parent_id", null)
         .not("deleted_at", "is", null);
@@ -128,6 +133,9 @@ export function useDeletedThreadHeads(creativeId: string, ids: string[]) {
         voiceover_version_id: null,
         slide_text_version_id: null,
         resolved_at: (r.resolved_at as string | null) ?? null,
+        closed: !!r.closed,
+        closed_reason: (r.closed_reason as string | null) ?? null,
+        closed_by_name: null,
         created_at: r.created_at as string,
         edited_at: null,
         mentions: [],
@@ -167,6 +175,13 @@ export function applyLiveComment(
     voiceover_version_id: (row.voiceover_version_id as string | null) ?? null,
     slide_text_version_id: (row.slide_text_version_id as string | null) ?? null,
     resolved_at: (row.resolved_at as string | null) ?? null,
+    closed: !!row.closed,
+    closed_reason: (row.closed_reason as string | null) ?? null,
+    // From someone who's commented here, or as it already says; else once
+    // the reload has it.
+    closed_by_name: row.closed
+      ? (list.find((c) => c.author_id && c.author_id === row.resolved_by)?.author?.name ?? list.find((c) => c.id === id)?.closed_by_name ?? null)
+      : null,
     created_at: row.created_at as string,
     edited_at: (row.edited_at as string | null) ?? null,
     mentions: (row.mentions as string[] | null) ?? [],

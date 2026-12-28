@@ -55,6 +55,9 @@ export interface FactsPost {
 export interface FactsComment {
   creative_id: string;
   resolved_at: string | null;
+  // Resolved without being done (phase254), and why.
+  closed?: boolean | null;
+  closed_reason?: string | null;
   parent_id?: string | null;
   author_id?: string | null;
   guest_name?: string | null;
@@ -203,6 +206,7 @@ function analyticsSection(input: FactsInput, name: (id: string | null | undefine
       sentiment: c.sentiment ?? null,
       createdAt: c.created_at!,
       resolvedAt: c.resolved_at,
+      closed: !!c.closed,
       isReply: !!c.parent_id,
     }));
   const events = input.events.filter((e) => ids.has(e.creativeId));
@@ -230,7 +234,7 @@ function analyticsSection(input: FactsInput, name: (id: string | null | undefine
     );
   const header = "name|posts|approved|median days to approval|median days in Client Review|average artwork rounds|first time right|changes asked|client comments|negative comments|median days sent ahead|promise met|late sends|rework versions|median hours to answer the client";
   return `ANALYTICS, as Frank's Analytics page works it out (every post not archived, the sample client left out)
-Whole workspace: ${a.posts} posts, ${a.approved} approved. Median days to approval ${num(a.speed.medianDaysToApproval)}; median days in Concept ${num(a.speed.medianDaysInStage.concept)}, Internal Review ${num(a.speed.medianDaysInStage.internal)}, Client Review ${num(a.speed.medianDaysInStage.client)}. Approved on time ${pct(a.speed.approvedOnTime)}. Average artwork rounds ${num(a.quality.avgCreativeRounds)}, copy rounds ${num(a.quality.avgCopyRounds)}; first time right ${pct(a.quality.firstTimeRight)}; changes asked on ${a.quality.changesRequestedPosts} posts (${pct(a.quality.changesRequestedShare)}). Rework: ${a.accountability.rework.artwork} artwork and ${a.accountability.rework.copy} copy versions after the first. Median hours to answer the client ${num(a.accountability.medianTurnaroundHours)}; last-minute approvals ${a.accountability.lastMinuteApprovals}; approved after going live ${a.accountability.approvedAfterLive}; missed going live ${a.accountability.missedLive}; scope changes ${a.accountability.scopeChanges}. Sent to the client a median ${num(a.promise.medianDaysAhead)} days ahead, the promise met ${pct(a.promise.metShare)}. Comments ${a.feedback.comments} (${a.feedback.clientSide} the client's, ${a.feedback.agencySide} the team's); unresolved ${a.feedback.unresolved}, the oldest ${num(a.feedback.oldestUnresolvedDays)} days; median days to resolve ${num(a.feedback.medianDaysToResolve)}. Sentiment: ${a.feedback.sentiment.positive} positive, ${a.feedback.sentiment.neutral} neutral, ${a.feedback.sentiment.negative} negative, ${a.feedback.sentiment.unscored} unscored. Feedback by kind: ${a.feedback.byCategory.map((c) => `${c.category} ${c.count}`).join(", ") || "none"}.
+Whole workspace: ${a.posts} posts, ${a.approved} approved. Median days to approval ${num(a.speed.medianDaysToApproval)}; median days in Concept ${num(a.speed.medianDaysInStage.concept)}, Internal Review ${num(a.speed.medianDaysInStage.internal)}, Client Review ${num(a.speed.medianDaysInStage.client)}. Approved on time ${pct(a.speed.approvedOnTime)}. Average artwork rounds ${num(a.quality.avgCreativeRounds)}, copy rounds ${num(a.quality.avgCopyRounds)}; first time right ${pct(a.quality.firstTimeRight)}; changes asked on ${a.quality.changesRequestedPosts} posts (${pct(a.quality.changesRequestedShare)}). Rework: ${a.accountability.rework.artwork} artwork and ${a.accountability.rework.copy} copy versions after the first. Median hours to answer the client ${num(a.accountability.medianTurnaroundHours)}; last-minute approvals ${a.accountability.lastMinuteApprovals}; approved after going live ${a.accountability.approvedAfterLive}; missed going live ${a.accountability.missedLive}; scope changes ${a.accountability.scopeChanges}. Sent to the client a median ${num(a.promise.medianDaysAhead)} days ahead, the promise met ${pct(a.promise.metShare)}. Comments ${a.feedback.comments} (${a.feedback.clientSide} the client's, ${a.feedback.agencySide} the team's); still open ${a.feedback.unresolved}, the oldest ${num(a.feedback.oldestUnresolvedDays)} days; closed without being done ${a.feedback.closed}, ${a.feedback.closedFromClient} of them the client's; median days to be marked done ${num(a.feedback.medianDaysToResolve)}. Sentiment: ${a.feedback.sentiment.positive} positive, ${a.feedback.sentiment.neutral} neutral, ${a.feedback.sentiment.negative} negative, ${a.feedback.sentiment.unscored} unscored. Feedback by kind: ${a.feedback.byCategory.map((c) => `${c.category} ${c.count}`).join(", ") || "none"}.
 Waiting on the team now: ${a.court.onUs.length} posts; waiting on the client: ${a.court.onClient.length}.
 
 By client (${header})
@@ -258,10 +262,11 @@ export function buildWorkspaceFacts(input: FactsInput, now: Date, timeZone: stri
   }
   const copies = new Map<string, number>();
   for (const v of input.copyVersions ?? []) copies.set(v.creative_id, (copies.get(v.creative_id) ?? 0) + 1);
-  const comments = new Map<string, { open: number; resolved: number }>();
+  const comments = new Map<string, { open: number; resolved: number; closed: number }>();
   for (const c of input.comments) {
-    const s = comments.get(c.creative_id) ?? { open: 0, resolved: 0 };
-    if (c.resolved_at) s.resolved++;
+    const s = comments.get(c.creative_id) ?? { open: 0, resolved: 0, closed: 0 };
+    if (c.resolved_at && c.closed) s.closed++;
+    else if (c.resolved_at) s.resolved++;
     else s.open++;
     comments.set(c.creative_id, s);
   }
@@ -312,6 +317,7 @@ export function buildWorkspaceFacts(input: FactsInput, now: Date, timeZone: stri
       copies.get(c.id) ?? 0,
       cm?.open ?? 0,
       cm?.resolved ?? 0,
+      cm?.closed ?? 0,
       c.archived_at ? "archived" : late ? "missed deadline" : c.stage >= STAGE.approved && isLive(c, at) ? "live" : null,
     ]);
   });
@@ -344,7 +350,7 @@ export function buildWorkspaceFacts(input: FactsInput, now: Date, timeZone: stri
       const who = c.author_id
         ? `${name(c.author_id) ?? "someone"}${person.get(c.author_id)?.side === "client" ? " (client)" : " (team)"}${c.for_client ? ", logging what the client said" : ""}`
         : `${c.guest_name ?? "a guest"} (client, on a review link)`;
-      const tags = [c.parent_id ? "reply" : null, c.visibility === "private" ? "private" : null, c.resolved_at ? "resolved" : "open", c.issue_category, c.sentiment]
+      const tags = [c.parent_id ? "reply" : null, c.visibility === "private" ? "private" : null, c.resolved_at ? (c.closed ? `closed without doing it${c.closed_reason ? `: ${oneLine(c.closed_reason)}` : ""}` : "done") : "open", c.issue_category, c.sentiment]
         .filter(Boolean)
         .join(", ");
       lines.push(`- ${time(c.created_at)} ${who} [${tags}]: ${clip(oneLine(c.body), COMMENT_CHARS)}`);
@@ -365,7 +371,7 @@ ${clients.join("\n") || "none"}
 PROJECTS (id|client|name|kind|type|due date|folder|added|state)
 ${projects.join("\n") || "none"}
 
-POSTS, newest added first (id|client|project|name|formats|stage|status|planned date|due date|added|added by|lead|team|approved|artwork versions|latest artwork version|copy versions|open comments|resolved comments|flag)
+POSTS, newest added first (id|client|project|name|formats|stage|status|planned date|due date|added|added by|lead|team|approved|artwork versions|latest artwork version|copy versions|open comments|done comments|closed comments (the team decided not to do them)|flag)
 ${posts.join("\n") || "none"}${
     input.postsLeftOut > 0
       ? `\n\nOnly the newest ${input.posts.length} posts are listed: ${input.postsLeftOut} older ones are left out. Say so when it matters to the answer.`

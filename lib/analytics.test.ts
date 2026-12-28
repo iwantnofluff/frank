@@ -105,6 +105,10 @@ test("computeAnalytics: feedback by side, issue, mood, resolution and repeats", 
     c({ clientSide: false, category: "no_issue", sentiment: "positive", createdAt: d(10) }),
     c({ isReply: true, clientSide: false }),
   ];
+  // Closed without being done (phase254): counted apart, and left out of
+  // both what's open and how long resolving takes.
+  const shut = computeAnalytics(posts, [], [], [...comments, c({ resolvedAt: d(12), closed: true })], NOW).feedback;
+  assert.deepEqual([shut.closed, shut.closedFromClient, shut.unresolved, shut.medianDaysToResolve], [1, 1, 2, 2]);
   const a = computeAnalytics(posts, [], [], comments, NOW);
   assert.equal(a.feedback.comments, 4);
   assert.equal(a.feedback.clientSide, 2);

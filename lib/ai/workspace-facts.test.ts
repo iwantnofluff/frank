@@ -95,13 +95,21 @@ test("buildWorkspaceFacts — a post's stage, formats, people, versions and comm
   // Its own "|" kept out of the row; both formats by name.
   assert.match(
     f,
-    /\nk1\|No Fluff\|Social Planner\|Launch teaser\|Instagram Post, Instagram Story\|Client Review\|-\|2026-12-10 10:00\|-\|2026-12-07 09:30\|Ben\|Asha\|Asha, Ben\|-\|2\|2026-12-07 14:30\|0\|2\|1\|-\n/,
+    /\nk1\|No Fluff\|Social Planner\|Launch teaser\|Instagram Post, Instagram Story\|Client Review\|-\|2026-12-10 10:00\|-\|2026-12-07 09:30\|Ben\|Asha\|Asha, Ben\|-\|2\|2026-12-07 14:30\|0\|2\|1\|0\|-\n/,
   );
+});
+
+test("buildWorkspaceFacts — a comment closed without being done, counted apart, with why", () => {
+  const base = input();
+  const comments = [{ ...base.comments[0], resolved_at: "2026-12-07T10:00:00Z", closed: true, closed_reason: "Brand guide" }];
+  const f = buildWorkspaceFacts({ ...base, comments }, now, "Asia/Kolkata", ["k1"]);
+  assert.match(f, /\nk1\|.*\|0\|0\|0\|1\|-\n/);
+  assert.match(f, /closed without doing it: Brand guide/);
 });
 
 test("buildWorkspaceFacts — a status by name, and a date passed flagged as a missed deadline", () => {
   const f = buildWorkspaceFacts(input(), now, "Asia/Kolkata");
-  assert.match(f, /\nk2\|No Fluff\|Social Planner\|Old post\|Instagram Reel\|Internal Review\|On Hold\|2026-12-01 10:00\|.*\|0\|-\|0\|0\|0\|missed deadline$/m);
+  assert.match(f, /\nk2\|No Fluff\|Social Planner\|Old post\|Instagram Reel\|Internal Review\|On Hold\|2026-12-01 10:00\|.*\|0\|-\|0\|0\|0\|0\|missed deadline$/m);
 });
 
 test("buildWorkspaceFacts — says when older posts were left out", () => {
@@ -137,7 +145,7 @@ test("buildWorkspaceFacts — captions and comments word for word, who said it a
   assert.match(f, /CAPTIONS AND COMMENTS, word for word, for 1 of the posts/);
   assert.match(f, /# Launch \| teaser \(k1\)\ncaption \(copy version 3\): Our new range is here\nslide text: 1\. Slide one\n/);
   assert.match(f, /- 2026-12-07 11:30 Cara \(client\) \[open\]: Make the logo \| bigger/);
-  assert.match(f, /- 2026-12-07 13:30 Asha \(team\) \[reply, private, resolved\]: Done/);
+  assert.match(f, /- 2026-12-07 13:30 Asha \(team\) \[reply, private, done\]: Done/);
   assert.match(f, /- 2026-12-07 14:30 Priya \(client, on a review link\) \[open\]: Love it/);
   assert.doesNotMatch(f, /Old post \(k2\)/);
 });

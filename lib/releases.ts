@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.180.0",
+    date: "2026-12-28",
+    title: "Close a comment that isn't being done",
+    changes: [
+      "Resolve on a comment is now called Done. It works as it did, and the filter says Open and Done.",
+      "Close, beside Done, is for feedback you've decided not to act on. Say why if you like. The comment turns grey and shows why, who closed it and when.",
+      "The client sees it was closed, and the reason, in Frank and on the review link, unless the comment is Private.",
+      "Reopen brings a closed comment back as it was. The comments filter has Closed too.",
+      "Analytics counts closed comments apart from done ones, with how many were the client's. Ask Frank knows the difference as well.",
+    ],
+  },
+  {
     version: "1.179.3",
     date: "2026-12-28",
     title: "Frank Tour starts every time",

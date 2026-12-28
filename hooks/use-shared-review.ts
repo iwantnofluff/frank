@@ -76,6 +76,8 @@ export interface SharedCreative {
     on_shown_version?: boolean;
     // Resolved by the team: its pin or area stops glowing.
     resolved?: boolean;
+    // Closed by the team without being done (phase254).
+    closed?: { at: string; by: string | null; reason: string | null } | null;
     // When its author last changed it (phase75).
     edited_at?: string | null;
     // Its thumbs, oldest first (phase223): a guest's by the contact name

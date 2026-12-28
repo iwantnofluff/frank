@@ -21,7 +21,7 @@ test("a client can resolve and reopen a thread they authored", async ({ page, fr
   await expect(card).toBeVisible();
   await expect(card).not.toHaveClass(/resolved/);
 
-  await card.locator("button:has-text('Resolve')").click();
+  await card.locator("button:has-text('Done')").click();
   await expect(card).toHaveClass(/resolved/);
   // Resolved: Reopen alone (direct instruction), in ink and not faded,
   // blue on hover; the words faded behind it.
@@ -61,7 +61,7 @@ test("a client cannot resolve a thread someone else authored", async ({ page, fr
 
   const card = page.locator(".cmt", { hasText: "Staff's own thread, not the client's" });
   await expect(card).toBeVisible();
-  await expect(card.locator("button:has-text('Resolve')")).toHaveCount(0);
+  await expect(card.locator("button:has-text('Done')")).toHaveCount(0);
   await expect(card.locator("button:has-text('Reopen')")).toHaveCount(0);
 });
 
@@ -85,7 +85,7 @@ test("a reply's Edit and Delete sit at its right, and go while its thread is res
   expect(r.x + r.width - (del.x + del.width)).toBeLessThan(4);
 
   // Resolved: none on its replies; Reopen brings them back.
-  await card.getByRole("button", { name: "Resolve" }).click();
+  await card.getByRole("button", { name: "Done" }).click();
   await expect(card).toHaveClass(/resolved/);
   await expect(reply.getByRole("button")).toHaveCount(0);
   await card.getByRole("button", { name: "Reopen" }).click();

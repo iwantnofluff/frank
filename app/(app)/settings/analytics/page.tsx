@@ -317,17 +317,23 @@ export default function AnalyticsPage() {
               </Section>
 
               <Section title="Feedback" sub={`${view.a.feedback.comments} comments`}>
-                <div className="stats">
+                <div className="stats five">
                   <Stat n={String(view.a.feedback.clientSide)} k="fromClient" l="From the client" />
                   <Stat n={String(view.a.feedback.agencySide)} k="fromTeam" l="From the team" />
-                  <Stat n={String(view.a.feedback.unresolved)} k="unresolved" l="Unresolved" hint={
+                  <Stat n={String(view.a.feedback.unresolved)} k="unresolved" l="Still open" hint={
                       view.a.feedback.oldestUnresolvedDays === null
                         ? undefined
                         : view.a.feedback.oldestUnresolvedDays < 1
                           ? "Oldest under a day"
                           : `Oldest ${fmtDays(view.a.feedback.oldestUnresolvedDays)}`
                     } />
-                  <Stat n={fmtDays(view.a.feedback.medianDaysToResolve)} k="toResolve" fmt={fmtDays} l="To resolve" hint="Median" />
+                  <Stat
+                    n={String(view.a.feedback.closed)}
+                    k="closed"
+                    l="Closed, not done"
+                    hint={view.a.feedback.closed ? `${view.a.feedback.closedFromClient} from the client` : undefined}
+                  />
+                  <Stat n={fmtDays(view.a.feedback.medianDaysToResolve)} k="toResolve" fmt={fmtDays} l="To done" hint="Median" />
                 </div>
                 <div className="an-cols">
                   <div>

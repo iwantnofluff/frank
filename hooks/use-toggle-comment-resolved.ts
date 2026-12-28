@@ -5,17 +5,19 @@ import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
 import type { CommentRow } from "./use-comments";
 
+export interface ToggleResolved {
+  commentId: string;
+  resolve: boolean;
+  // Closed without doing it (phase254), with why if they said: the team's
+  // only, and the database holds to that.
+  close?: { reason: string | null; by: string | null };
+}
+
 export function useToggleCommentResolved(creativeId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      commentId,
-      resolve,
-    }: {
-      commentId: string;
-      resolve: boolean;
-    }) => {
+    mutationFn: async ({ commentId, resolve, close }: ToggleResolved) => {
       const supabase = createClient();
 
       // RLS (comments_update_own: author or staff) silently returns zero
@@ -28,13 +30,13 @@ export function useToggleCommentResolved(creativeId: string) {
         } = await signedInUser(supabase);
         const { data, error } = await supabase
           .from("comments")
-          .update({ resolved_at: new Date().toISOString(), resolved_by: user?.id })
+          .update({ resolved_at: new Date().toISOString(), resolved_by: user?.id, closed: !!close, closed_reason: close?.reason ?? null })
           .eq("id", commentId)
           .select("id")
           .maybeSingle();
         if (error) throw error;
         if (!data) {
-          throw new Error("You don't have permission to resolve this comment.");
+          throw new Error(close ? "You don't have permission to close this comment." : "You don't have permission to mark this comment as done.");
         }
       } else {
         const { data, error } = await supabase
@@ -51,12 +53,22 @@ export function useToggleCommentResolved(creativeId: string) {
     },
     // Shown at once, as a new comment is (useCreateComment): the card
     // turns resolved or open on the click, and back if the save fails.
-    onMutate: async ({ commentId, resolve }) => {
+    onMutate: async ({ commentId, resolve, close }) => {
       const key = ["comments", creativeId];
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<CommentRow[]>(key);
       queryClient.setQueryData<CommentRow[]>(key, (list) =>
-        list?.map((c) => (c.id === commentId ? { ...c, resolved_at: resolve ? new Date().toISOString() : null } : c)),
+        list?.map((c) =>
+          c.id === commentId
+            ? {
+                ...c,
+                resolved_at: resolve ? new Date().toISOString() : null,
+                closed: resolve && !!close,
+                closed_reason: close?.reason ?? null,
+                closed_by_name: close?.by ?? null,
+              }
+            : c,
+        ),
       );
       return { previous };
     },

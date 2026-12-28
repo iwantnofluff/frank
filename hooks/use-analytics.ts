@@ -59,7 +59,7 @@ export function useAnalytics(enabled: boolean) {
         all((a, b) =>
           s
             .from("comments")
-            .select("creative_id, author_id, parent_id, issue_category, sentiment, created_at, resolved_at, for_client")
+            .select("creative_id, author_id, parent_id, issue_category, sentiment, created_at, resolved_at, closed, for_client")
             .is("deleted_at", null)
             .range(a, b),
         ),
@@ -126,6 +126,7 @@ export function useAnalytics(enabled: boolean) {
           sentiment: c.sentiment as AComment["sentiment"],
           createdAt: c.created_at as string,
           resolvedAt: c.resolved_at as string | null,
+          closed: !!c.closed,
           isReply: !!c.parent_id,
         })),
       };

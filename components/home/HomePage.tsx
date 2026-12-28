@@ -421,7 +421,7 @@ function Feedback({ list, hover }: { list: { post: HomePost; said: ClientFeedbac
   return (
     <Block
       title="Client Feedback"
-      sub="Comments not resolved yet."
+      sub="Comments still open."
       side={
         // The tables' own (direct instruction, 27 Dec 2026).
         <div className="tray actions">

@@ -10,6 +10,8 @@ export interface LatestFeedback {
   // Who said it: the client's person, or a review link's guest.
   name: string;
   resolved: boolean;
+  // Resolved without being done (phase254).
+  closed: boolean;
 }
 
 // A post's feedback from one side: the latest still open, shown in the
@@ -41,7 +43,7 @@ export function latestFeedbackByCreativeQuery(creativeIds: string[], from: "clie
       const supabase = createClient();
       let q = supabase
         .from("comments")
-        .select("creative_id, agency_id, author_id, guest_name, body, created_at, resolved_at, for_client, client_source")
+        .select("creative_id, agency_id, author_id, guest_name, body, created_at, resolved_at, closed, for_client, client_source")
         .in("creative_id", creativeIds);
       if (from === "client") q = q.eq("visibility", "public");
       const { data, error } = await q
@@ -87,6 +89,7 @@ export function latestFeedbackByCreativeQuery(creativeIds: string[], from: "clie
             ? `The client, ${viaText(names.get(row.author_id as string) ?? "the team", row.client_source)}`
             : ((row.author_id ? names.get(row.author_id) : row.guest_name) ?? ""),
           resolved: !!row.resolved_at,
+          closed: !!row.closed,
         };
         const post = (result[row.creative_id] ??= { latest: null, all: [] });
         post.all.push(one);

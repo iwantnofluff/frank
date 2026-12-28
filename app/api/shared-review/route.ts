@@ -191,7 +191,7 @@ export async function POST(request: Request) {
         // so a comment made at a moment in a video can show, and jump to,
         // it; and whether it was edited (phase75).
         commentIds.length
-          ? serviceRole.from("comments").select("id, anchor, author_id, edited_at, for_client, client_source, creative_version_id, resolved_at").in("id", commentIds).then((r) => r.data ?? [])
+          ? serviceRole.from("comments").select("id, anchor, author_id, edited_at, for_client, client_source, creative_version_id, resolved_at, resolved_by, closed, closed_reason").in("id", commentIds).then((r) => r.data ?? [])
           : [],
         // Each creative's latest version, for its carousel slides (phase31).
         ids.length
@@ -286,6 +286,21 @@ export async function POST(request: Request) {
   // Whether it's resolved: its pin or area glows until it is (direct
   // instruction, 8 Dec 2026).
   const resolvedById = new Map(anchorRows.map((r) => [r.id, !!r.resolved_at]));
+  // Closed without being done (phase254): said on it, by whom and why.
+  const closedRows = anchorRows.filter((r) => r.closed && r.resolved_at);
+  const closerIds = [...new Set(closedRows.map((r) => r.resolved_by as string | null).filter((id): id is string => !!id))];
+  const closers =
+    serviceRole && closerIds.length ? ((await serviceRole.from("users").select("id, name").in("id", closerIds)).data ?? []) : [];
+  const closedById = new Map(
+    closedRows.map((r) => [
+      r.id,
+      {
+        at: r.resolved_at as string,
+        by: (closers.find((u) => u.id === r.resolved_by)?.name as string | undefined) ?? null,
+        reason: (r.closed_reason as string | null) ?? null,
+      },
+    ]),
+  );
   // The artwork version each comment was made on, so a pin or area shows
   // only on the version it was placed on (phase184).
   const versionOfComment = new Map(anchorRows.map((r) => [r.id, r.creative_version_id as string | null]));
@@ -491,6 +506,7 @@ export async function POST(request: Request) {
         from_client: fromClientById.get(m.id) ?? false,
         edited_at: editedById.get(m.id) ?? null,
         resolved: resolvedById.get(m.id) ?? false,
+        closed: closedById.get(m.id) ?? null,
         reactions: reactionsById.get(m.id) ?? [],
       })),
       // A fresh asset object that never includes storage_key, rather than

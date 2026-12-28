@@ -45,6 +45,8 @@ export interface AComment {
   sentiment: "positive" | "neutral" | "negative" | null;
   createdAt: string;
   resolvedAt: string | null;
+  // Resolved without being done (phase254).
+  closed?: boolean;
   // A reply in a thread, not a thread of its own.
   isReply: boolean;
 }
@@ -160,6 +162,8 @@ export interface Analytics {
     sentiment: { positive: number; neutral: number; negative: number; unscored: number };
     unresolved: number;
     oldestUnresolvedDays: number | null;
+    closed: number;
+    closedFromClient: number;
     medianDaysToResolve: number | null;
     repeats: { clientId: string; format: string; category: string; count: number }[];
   };
@@ -216,6 +220,7 @@ export function computeAnalytics(
   // Feedback
   const threads = theComments.filter((c) => !c.isReply);
   const unresolved = threads.filter((c) => !c.resolvedAt);
+  const closed = threads.filter((c) => c.resolvedAt && c.closed);
   const categories = new Map<string, number>();
   for (const c of theComments) if (c.category) categories.set(c.category, (categories.get(c.category) ?? 0) + 1);
   const postOf = new Map(posts.map((p) => [p.id, p]));
@@ -330,7 +335,9 @@ export function computeAnalytics(
       },
       unresolved: unresolved.length,
       oldestUnresolvedDays: unresolved.length ? Math.max(...unresolved.map((c) => days(c.createdAt, nowIso))) : null,
-      medianDaysToResolve: median(threads.filter((c) => c.resolvedAt).map((c) => days(c.createdAt, c.resolvedAt!))),
+      closed: closed.length,
+      closedFromClient: closed.filter((c) => c.clientSide).length,
+      medianDaysToResolve: median(threads.filter((c) => c.resolvedAt && !c.closed).map((c) => days(c.createdAt, c.resolvedAt!))),
       repeats: [...repeatKey.values()].filter((r) => r.count >= 2).sort((a, b) => b.count - a.count).slice(0, 8),
     },
   };
