@@ -171,13 +171,27 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
       },
       { kind: "p", text: "Click a count to see the posts behind it. Cancelled posts are left out of all four." },
+      { kind: "h", text: "To Do" },
+      { kind: "p", text: "The next step on each post, most urgent first, with why it's there. Frank works it out from the posts, so there's nothing to type in, and it uses no AI requests. Click a step to open its post. Once it's done in Frank, it leaves the list." },
+      {
+        kind: "list",
+        items: [
+          "Reply to the client: they've commented and nobody has answered. Make the client's changes: they asked for changes, or rejected it.",
+          "Write the copy, or Add the artwork: it's missing, and the post is due in the next 7 days or overdue.",
+          "Send it to Internal Review: it has both, and is due in the next 7 days or overdue. Check it: it's in Internal Review and not on Hold.",
+          "Chase the client for approval: they've had it 3 days or more, or it's due within 2 days.",
+          "The order: how close the date is, then whether the client is waiting on you, how much is missing and how long the client has had it.",
+        ],
+      },
+      { kind: "p", text: "On Mine, a step is yours if you're on the post and it fits your role type, set on [My Profile](/profile): copy goes to Content, artwork to Design and Production, and chasing the client to Account Management. If nobody on the post has that role, everyone on it sees the step. The other steps are for everyone on the post. Everyone's says who each one is for." },
+      { kind: "p", text: "Not Today hides a step from your own list until tomorrow; the Not Today tab has them, with Bring Back. Clear Up lists posts more than 14 days past their date, to move, cancel or mark live." },
       { kind: "h", text: "The blocks" },
       {
         kind: "list",
         items: [
           "My Posts (Posts, on Everyone's): Overdue, Today, Next 7 Days, and Missed, with the current month beside it, as in Missed (Dec), which lists what wasn't approved by its date this month.",
           "Clients & Projects: your Favourites, or your clients or projects, with how many of your unfinished posts each has. On the right, a building marks a client and a suitcase a project. Point at one and click its star to add it to Favourites and to the left rail. You can star a client on [Clients](/dashboard) too, after its name.",
-          "Needs Attention: posts due later today or in the next 7 days with no artwork or no copy yet, saying which. A website's or email's copy is optional, so it's never listed as missing, and its link counts as its artwork.",
+          "Missing Content: every post due later today or in the next 7 days with no artwork or no copy yet, saying which, whoever's job it is. To Do has only the next step that's yours; this shows what a post is waiting on from others too. A website's or email's copy is optional, so it's never listed as missing, and its link counts as its artwork.",
           "Client Feedback: your clients' comments that nobody has resolved. Sort, as in the tables, orders them by Reply (the ones nobody has answered first, to begin with), Date or Client, either way round. Click one to open the post at it; Resolve it there and it leaves the list. Approving a post clears what was said before.",
           "In Review: With Client is what's in Client Review, the longest wait first. To Check is what's in Internal Review for your team to check, leaving out anything on Hold.",
           "Mentions: the comments and Discussion messages that mention you and you haven't read. Opening one marks it read, as from the bell.",

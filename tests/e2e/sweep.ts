@@ -123,6 +123,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     ["slack_outbox", () => admin.from("slack_outbox").delete().eq("agency_id", agencyId)],
     // phase174: a post's saved Check Brand.
     ["brand_checks", () => admin.from("brand_checks").delete().eq("agency_id", agencyId)],
+    // Put off on the Dashboard's To Do (phase253).
+    ["todo_put_off", () => admin.from("todo_put_off").delete().eq("agency_id", agencyId)],
     ["creatives", () => admin.from("creatives").delete().eq("agency_id", agencyId)],
     ["project_slack", () => admin.from("project_slack").delete().eq("agency_id", agencyId)],
     ["project_slack_list", () => admin.from("project_slack_list").delete().eq("agency_id", agencyId)],

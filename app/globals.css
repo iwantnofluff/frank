@@ -23364,6 +23364,33 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
 .home-more {
   margin-top: 12px;
 }
+/* To Do, across the page: two columns, read down the first. */
+.home-stats + .home-block {
+  margin-bottom: 20px;
+}
+.home-todo {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), auto);
+}
+.home-todo li {
+  display: flex;
+  align-items: center;
+  padding-right: 16px;
+}
+.home-todo li > a {
+  flex: 1;
+  min-width: 0;
+}
+.home-todo li > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.home-why {
+  font-size: 12.7px;
+  color: var(--muted);
+}
 /* The Board's columns (.board), a day each rather than a stage: a quiet
    heading, today's in blue, all as tall as the fullest. */
 .home-week {
@@ -23404,6 +23431,11 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   margin-top: 8px;
 }
 @media (max-width: 1180px) {
+  .home-todo {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
   .home-cols {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -23423,6 +23455,11 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   }
   .home-block-h .tray:not(.actions) > button {
     justify-content: center;
+  }
+  /* What to do, in full beside its button. */
+  .home-todo .home-what > b,
+  .home-todo .home-where > small {
+    white-space: normal;
   }
   .home-places .starbtn {
     opacity: 1;

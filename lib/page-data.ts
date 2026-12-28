@@ -14,6 +14,8 @@ import type { ProjectRow } from "@/hooks/use-project";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { CustomColumnRow } from "@/hooks/use-custom-columns";
 import { bandOf, type Exception } from "@/lib/stage-labels";
+import { isTeamRole } from "@/lib/team-roles";
+import type { PutOff, Teammate } from "@/lib/todo";
 import type { StatusLike } from "@/lib/project-statuses";
 import type { ClientFeedback, HomePost, HomeProject, PostContent } from "@/lib/home";
 
@@ -386,6 +388,26 @@ export async function fetchClientFeedback(supabase: SupabaseClient): Promise<Cli
     source: r.client_source,
     replied: r.replied,
   }));
+}
+
+// The team by id, with each one's role type (phase205), for whose a step
+// on the Dashboard's To Do is.
+export async function fetchTeammates(supabase: SupabaseClient): Promise<Record<string, Teammate>> {
+  const { data, error } = await supabase
+    .from("memberships")
+    .select("user_id, user:users!memberships_user_id_fkey(name, team_role)")
+    .is("client_id", null)
+    .is("removed_at", null);
+  if (error) throw error;
+  type Row = { user_id: string; user: { name: string | null; team_role: string | null } | null };
+  return Object.fromEntries((data as unknown as Row[]).map((r) => [r.user_id, { name: r.user?.name ?? "", role: isTeamRole(r.user?.team_role) ? r.user.team_role : null }]));
+}
+
+// What this person has put off on it and isn't back yet (phase253).
+export async function fetchPutOff(supabase: SupabaseClient): Promise<PutOff[]> {
+  const { data, error } = await supabase.from("todo_put_off").select("creative_id, kind, until").gt("until", new Date().toISOString());
+  if (error) throw error;
+  return data as PutOff[];
 }
 
 export async function fetchHomeProjects(supabase: SupabaseClient): Promise<HomeProject[]> {

@@ -127,7 +127,7 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/home`);
   await page.getByRole("button", { name: "Mine" }).click();
-  const attention = page.getByRole("region", { name: "Needs Attention" });
+  const attention = page.getByRole("region", { name: "Missing Content" });
   await expect(attention.locator("li")).toHaveCount(2, { timeout: 15_000 });
   await expect(attention.locator("li", { hasText: "Bare Post" })).toContainText("No artwork or copy yet");
   await expect(attention.locator("li", { hasText: "Written Post" })).toContainText("No artwork yet");
@@ -140,7 +140,7 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await page.reload();
   await expect(attention.locator("li")).toHaveCount(2, { timeout: 15_000 });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  for (const name of ["Needs Attention", "Client Feedback"]) {
+  for (const name of ["Missing Content", "Client Feedback"]) {
     const list = page.getByRole("region", { name });
     // Its date and its pill don't open it; its words do.
     await list.locator("li .home-side").first().hover();
@@ -151,7 +151,7 @@ test("the Dashboard shows missing content, open client feedback and what's ready
     await list.locator("li b").first().hover();
     const card = page.locator(".phonepop");
     await expect(card).toBeVisible();
-    if (name === "Needs Attention") await expect(card).toHaveClass(/tabletpop/);
+    if (name === "Missing Content") await expect(card).toHaveClass(/tabletpop/);
     await expect
       .poll(async () => {
         const c = (await card.boundingBox())!;
@@ -172,7 +172,7 @@ test("the Dashboard shows missing content, open client feedback and what's ready
   await page.mouse.move(5, 5);
   await page.setViewportSize({ width: 1440, height: 1000 });
   // Side by side, the same width.
-  const [left, right] = await Promise.all(["Needs Attention", "Client Feedback"].map((name) => page.getByRole("region", { name }).boundingBox()));
+  const [left, right] = await Promise.all(["Missing Content", "Client Feedback"].map((name) => page.getByRole("region", { name }).boundingBox()));
   expect(Math.abs(left!.width - right!.width)).toBeLessThan(1);
 
   const review = page.getByRole("region", { name: "In Review" });

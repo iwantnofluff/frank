@@ -11,6 +11,8 @@ import {
   fetchCustomColumns,
   fetchHiddenStatuses,
   fetchAllStatuses,
+  fetchPutOff,
+  fetchTeammates,
   fetchClientFeedback,
   fetchHomePosts,
   fetchPostContent,
@@ -62,6 +64,8 @@ export async function pageSeed(supabase: SupabaseClient, userId: string, path: s
       put(["stage-statuses", "all"], fetchAllStatuses(supabase)),
       put(["home-post-content"], fetchPostContent(supabase)),
       put(["home-client-feedback"], fetchClientFeedback(supabase)),
+      put(["teammates"], fetchTeammates(supabase)),
+      put(["todo-put-off"], fetchPutOff(supabase)),
       put(["home-projects"], fetchHomeProjects(supabase)),
     );
   } else if (path === "/dashboard") {

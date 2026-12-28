@@ -8076,6 +8076,18 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## To Do, the day's work in order (1.179.0)
+
+Asked directly: could Frank work out priorities, a daily to do list for posts. Agreed: fixed rules rather than AI, steps by role, nothing typed in. It's first on the Dashboard, across the page, in two columns read down the first; one line a post, its next step.
+- **The rules** are in `lib/todo.ts`, with unit tests: reply, make changes, write copy or add artwork, send to Internal Review, check, chase. Scored by days to its date (from 3 overdue to 10 ahead), less 3 when the client is waiting on us, 1 for each thing missing, and up to 2 for how long the client has had it.
+- **Whose it is**: the post's people with the role type (phase205), else everyone on it. Someone whose role doesn't fit sees nothing for that post, even when it's late. A role set for one project (`project_roles`) isn't used, as those are typed in freely.
+- **Not Today** is the only thing stored (`todo_put_off`, phase253): the person's own, for that post and step, until their next midnight.
+- **Clear Up**: more than 14 days past its date, so old posts don't fill the day's list. A client's unanswered comment from the last 14 days keeps a post in the list.
+- **Needs Attention is now Missing Content**, as asked, since its name read as a second to do list. It stays, as it shows what To Do leaves out: a post waiting on a colleague's part, and one already with its client. To Do's line says whose steps they are, yours or the team's.
+- **Not done**: how long a post has been in Internal Review isn't said, as the stage log is for Owners and Admins only; "check it" is for everyone on the post, as Frank doesn't know who checks; a morning email or Slack message (offered as a second step); a count of what was done.
+
+**Verified**: 5 unit tests on the rules, with a Content person's, a Designer's and an account manager's lists for the same post. `home-todo` checks the order, a reply opening the comment, Not Today after a reload and Bring Back, Clear Up, who a step is for on Everyone's, a reply leaving the list once answered, and that nobody can put a step off for someone else, nor a client at all. Not tried on the agency's own posts, only on test ones, so the weights may need adjusting. Looked at 1440 and 390px. phase253 is on staging.
+
 ## Previews open from a post's words (1.178.5)
 
 Asked directly: in the Dashboard's lists a preview opens from a post's title or text (its client and project, what's missing, a client's comment), not its pills, date or the row's blank space, and closes on leaving them. The whole row still opens the post on a click. The preview is across the page from the words, so it usually closes before the pointer reaches it: a long caption is read by opening the post. Going Live's cards still open theirs from anywhere on the card, as the Board's do.

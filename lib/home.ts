@@ -157,12 +157,14 @@ export function needsAttention(due: DuePosts, content: Record<string, PostConten
   return [...due.today, ...due.next].filter((p) => missingContent(p, content[p.id]).length > 0);
 }
 
+export const onHold = (p: Pick<HomePost, "status">) => /^\s*(on\s+)?hold\b/i.test(p.status?.label ?? "");
+
 // In Internal Review and not on hold, the soonest due first; with no date,
 // last.
 export function readyToCheck(posts: HomePost[]): HomePost[] {
   const when = (p: HomePost) => dueOf(p)?.getTime() ?? Infinity;
   return posts
-    .filter((p) => p.stage === STAGE.internal && !p.exception && !finished(p) && !/^\s*(on\s+)?hold\b/i.test(p.status?.label ?? ""))
+    .filter((p) => p.stage === STAGE.internal && !p.exception && !finished(p) && !onHold(p))
     .sort((a, b) => (when(a) === when(b) ? a.name.localeCompare(b.name) : when(a) - when(b)));
 }
 

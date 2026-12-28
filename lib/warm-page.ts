@@ -3,6 +3,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { MyAgency } from "@/hooks/use-my-agency";
 import { clientFeedbackQuery, homePostsQuery, homeProjectsQuery, reviewSentAtQuery, postContentQuery } from "@/hooks/use-home";
+import { putOffQuery, teammatesQuery } from "@/hooks/use-todo";
 import { starredClientsQuery } from "@/hooks/use-starred-clients";
 import { clientsQuery } from "@/hooks/use-clients";
 import { clientDetailQuery } from "@/hooks/use-client";
@@ -43,6 +44,8 @@ export function warmPage(qc: QueryClient, path: string) {
     void qc.prefetchQuery(reviewSentAtQuery());
     void qc.prefetchQuery(allStatusesQuery());
     void qc.prefetchQuery(postContentQuery());
+    void qc.prefetchQuery(teammatesQuery());
+    void qc.prefetchQuery(putOffQuery());
     void qc.prefetchQuery(clientFeedbackQuery());
     void qc.prefetchQuery(homeProjectsQuery());
     void qc.prefetchQuery(starredClientsQuery());

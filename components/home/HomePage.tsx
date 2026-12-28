@@ -9,6 +9,8 @@ import { hrefOf } from "@/components/app-shell/MentionPop";
 import type { NotifiedPost } from "@/components/app-shell/NotificationPreview";
 import { BoardCard } from "@/components/project/BoardCard";
 import { FormatChips } from "@/components/project/FormatChips";
+import { Block, dayMonth, More, overWords, plural, StatusPill, useStageOf, type Hover } from "@/components/home/parts";
+import { TodoBlock } from "@/components/home/TodoBlock";
 import { SortBy } from "@/components/project/SortMenu";
 import { ClientStarButton, StarButton } from "@/components/project/StarButton";
 import { WhoFrom } from "@/components/ui/WhoFrom";
@@ -16,7 +18,6 @@ import { useAgencySettings } from "@/hooks/use-agency-settings";
 import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
 import { useCommentCounts } from "@/hooks/use-comment-counts";
 import { useScrollTip } from "@/hooks/use-scroll-tip";
-import { useAllStatuses } from "@/hooks/use-stage-statuses";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { useClients } from "@/hooks/use-clients";
@@ -26,7 +27,8 @@ import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyFirstName, useMyProfile } from "@/hooks/use-my-profile";
 import { useMarkNotificationsRead, useNotifications, type NotificationRow } from "@/hooks/use-notifications";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
-import { usePostHover, type Beside } from "@/hooks/use-post-hover";
+import { usePostHover } from "@/hooks/use-post-hover";
+import { usePutOff, useTeammates } from "@/hooks/use-todo";
 import { useStarredClients } from "@/hooks/use-starred-clients";
 import { useStarredProjects } from "@/hooks/use-starred-projects";
 import { useStarted } from "@/hooks/use-started";
@@ -41,7 +43,7 @@ import { viaText } from "@/lib/comment-for-client";
 import { initials } from "@/lib/initials";
 import { seesAllClients } from "@/lib/roles";
 import { isOverdue } from "@/lib/post-live";
-import { postStatusIn } from "@/lib/project-statuses";
+import { todoList } from "@/lib/todo";
 import { stageColor } from "@/lib/stage-labels";
 import { useHomeStore } from "@/store/home-store";
 
@@ -53,8 +55,6 @@ const SHOWN_IN_DAY = 4;
 // A comment is three or four lines, not two.
 const SHOWN_SAID = 4;
 
-const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export function HomePage() {
   return useStarted() ? <StartedPage /> : <Loading />;
@@ -71,6 +71,8 @@ function StartedPage() {
   const { data: sentAt, error: sentError } = useReviewSentAt();
   const { data: content, error: contentError } = usePostContent();
   const { data: feedback, error: feedbackError } = useClientFeedback();
+  const { data: team, error: teamError } = useTeammates();
+  const { data: putOff, error: putOffError } = usePutOff();
   const { isPending: profilePending } = useMyProfile();
   const firstName = useMyFirstName();
   const greeting = user && !profilePending ? addressed(firstName, pickGreeting(user.last_sign_in_at ?? user.id)) : null;
@@ -92,13 +94,14 @@ function StartedPage() {
       due,
       attention: content ? needsAttention(due, content) : null,
       feedback: feedback ? feedbackOn(list, feedback, feedbackSort) : null,
+      steps: feedback && content && sentAt && team ? todoList({ posts: list, feedback, content, sentAt, team, userId: scope === "mine" && user ? user.id : null, now }) : null,
       check: readyToCheck(list),
       waiting: sentAt ? waitingPosts(list, sentAt, now) : null,
       thisMonth: onTime(list, now, now),
       lastMonth: onTime(list, new Date(now.getFullYear(), now.getMonth() - 1, 1), now),
       week: weekAhead(list, now),
     };
-  }, [posts, yours, scope, sentAt, content, feedback, feedbackSort]);
+  }, [posts, yours, scope, sentAt, content, feedback, feedbackSort, team, user]);
 
   const [pickedDue, setPickedDue] = useState<Due | null>(null);
   const due: Due = pickedDue ?? (["overdue", "today", "next"] as const).find((k) => view?.due[k].length) ?? "next";
@@ -118,7 +121,7 @@ function StartedPage() {
 
   const lists = view && { ...view.due, missed: view.thisMonth.missed };
   const shownPosts = useMemo(
-    () => (view && lists ? [...lists[due], ...(view.attention ?? []), ...view.check, ...(view.feedback ?? []).map((f) => f.post), ...(view.waiting ?? []).map((w) => w.post), ...view.week.flatMap((d) => d.posts)] : []),
+    () => (view && lists ? [...(view.steps?.todo ?? []).slice(0, 8).map((t) => t.post), ...lists[due], ...(view.attention ?? []), ...view.check, ...(view.feedback ?? []).map((f) => f.post), ...(view.waiting ?? []).map((w) => w.post), ...view.week.flatMap((d) => d.posts)] : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lists is view's
     [view, due],
   );
@@ -142,9 +145,9 @@ function StartedPage() {
         </div>
       </div>
 
-      {(error || sentError || contentError || feedbackError) && (
+      {(error || sentError || contentError || feedbackError || teamError || putOffError) && (
         <p className="autherr" role="alert">
-          {errorMessage(error ?? sentError ?? contentError ?? feedbackError, "Couldn't load your posts")}
+          {errorMessage(error ?? sentError ?? contentError ?? feedbackError ?? teamError ?? putOffError, "Couldn't load your posts")}
         </p>
       )}
 
@@ -169,6 +172,8 @@ function StartedPage() {
           onClick={() => show(postsBox, "missed")}
         />
       </div>
+
+      <TodoBlock key={`todo-${scope}`} steps={view?.steps} putOff={putOff} team={scope === "all" ? team : undefined} hover={onHover} />
 
       <div className="home-cols">
         <Block
@@ -211,7 +216,7 @@ function StartedPage() {
 
         <Places yours={yours} scope={scope} unrestricted={seesAllClients(agency?.membership.role)} />
 
-        <Block title="Needs Attention" sub={`Due in the next ${NEXT_DAYS} days, with artwork or copy still missing.`}>
+        <Block title="Missing Content" sub={`Due in the next ${NEXT_DAYS} days without artwork or copy, whoever’s job it is.`}>
           <PostList
             key={scope}
             posts={view?.attention ?? undefined}
@@ -290,57 +295,6 @@ function Stat({ n, label, note, bad, onClick }: { n: number | string | null | un
   );
 }
 
-function Block({ title, sub, side, boxRef, children }: { title: string; sub?: string; side?: ReactNode; boxRef?: React.Ref<HTMLElement>; children: ReactNode }) {
-  return (
-    <section className="home-block" ref={boxRef} aria-label={title}>
-      <div className="home-block-h">
-        <div>
-          <h2>{title}</h2>
-          {sub && <p className="sub">{sub}</p>}
-        </div>
-        {side}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-interface Hover {
-  enter: (p: HomePost, el: Beside) => void;
-  leave: () => void;
-  close: () => void;
-}
-
-// The widest preview, an iPad on its side, with its gap and the window's edge.
-const PREVIEW_ROOM = 590;
-
-// Where a row's preview opens: beside its whole block, so the rows above and
-// below stay clear to point at (reported directly, 27 Dec 2026). With no
-// room for that (a narrow window), beside every title in the list, and the
-// pointer goes through it to the rows it's over.
-function besideList(row: HTMLElement): Beside {
-  const own = row.getBoundingClientRect();
-  const block = row.closest(".home-block")!.getBoundingClientRect();
-  const at = (left: number, right: number) => () => new DOMRect(left, own.top, right - left, own.height);
-  if (Math.max(block.left, window.innerWidth - block.right) >= PREVIEW_ROOM) return { getBoundingClientRect: at(block.left, block.right) };
-  const words = [...row.closest("ul")!.querySelectorAll(".home-what > b, .home-said, .home-on")].map((e) => e.getBoundingClientRect());
-  return { getBoundingClientRect: at(Math.min(...words.map((w) => w.left)), Math.max(...words.map((w) => w.right))), through: true };
-}
-
-// A row's preview opens from its title or text only, not its pills, date or
-// blank space (direct instruction, 27 Dec 2026).
-const WORDS = "b, small, .home-who, .home-said";
-const overWords = (p: HomePost, hover: Hover) => (e: React.MouseEvent<HTMLElement>) => {
-  if ((e.target as Element).closest(WORDS)) hover.enter(p, besideList(e.currentTarget));
-  else hover.leave();
-};
-
-// A post's status as the tables' pill says it: "2a. In Progress (Content)".
-function useStageOf() {
-  const { data: statuses } = useAllStatuses();
-  return (p: HomePost) => postStatusIn(p, statuses, p.project.delivery);
-}
-
 interface PostListProps {
   posts: HomePost[] | undefined;
   side: (p: HomePost) => ReactNode;
@@ -350,15 +304,6 @@ interface PostListProps {
   // Where the list is all one status, and says so.
   noStage?: boolean;
   hover: Hover;
-}
-
-function StatusPill({ post }: { post: HomePost }) {
-  const stageOf = useStageOf();
-  return (
-    <span className="stg" style={{ background: stageColor(post.stage, post.exception) }}>
-      {stageOf(post)}
-    </span>
-  );
 }
 
 function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
@@ -400,15 +345,6 @@ function PostList({ posts, side, note, empty, noStage, hover }: PostListProps) {
       </ul>
       <More n={posts.length} shown={SHOWN} every={every} onToggle={() => setEvery((v) => !v)} />
     </>
-  );
-}
-
-function More({ n, shown, every, onToggle }: { n: number; shown: number; every: boolean; onToggle: () => void }) {
-  if (n <= shown) return null;
-  return (
-    <button type="button" className="btn sm home-more" onClick={onToggle}>
-      {every ? "Show Fewer" : `Show All ${n}`}
-    </button>
   );
 }
 

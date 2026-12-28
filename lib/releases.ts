@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.179.0",
+    date: "2026-12-28",
+    title: "A daily to do list",
+    changes: [
+      "The Dashboard starts with To Do: the next step on each post, most urgent first, and why. It covers replying to the client, making changes, writing copy, adding artwork, checking a post and chasing an approval.",
+      "Steps go to whoever's on the post by their role: copy to Content, artwork to Design and Production, chasing the client to Account Management. If nobody on the post has the role, everyone on it sees the step.",
+      "A step goes by itself once it's done in Frank. Not Today hides one from your list until tomorrow.",
+      "Posts more than 14 days past their date are kept apart in Clear Up, to move, cancel or mark live.",
+      "Needs Attention is now called Missing Content: every post due in the next 7 days without artwork or copy, whoever's job it is.",
+    ],
+  },
+  {
     version: "1.178.5",
     date: "2026-12-27",
     title: "Previews open from a post's words",
