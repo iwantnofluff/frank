@@ -3,8 +3,9 @@
 import { SortMenu } from "@/components/project/SortMenu";
 import { DEFAULT_SORT, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
 import { useProjectTypes } from "@/hooks/use-project-types";
+import { usePeopleNames } from "@/hooks/use-people-names";
 import { usePostLiveDates } from "@/hooks/use-post-live-date";
-import { columnHint, hiddenWithOptIn } from "@/lib/project-type-columns";
+import { columnHint, columnMaker, hiddenWithOptIn } from "@/lib/project-type-columns";
 import { useSetColumnSection } from "@/hooks/use-custom-columns";
 import { fieldSectionOf } from "@/lib/field-sections";
 
@@ -540,6 +541,9 @@ export function ProjectCalendarTable({
   // project unless placed here (phase206).
   const { data: projectTypes } = useProjectTypes();
   const typeAdded = projectTypes?.find((t) => t.delivery === thisProject?.delivery && t.name === thisProject?.type)?.columns?.added;
+  // Who added each of its own columns, read once Columns is opened.
+  const [columnsOpened, setColumnsOpened] = useState(false);
+  const makers = usePeopleNames(columnsOpened ? customColumns.map((c) => columnMaker(c, typeAdded).id) : []);
   const setColumnSection = useSetColumnSection(projectId);
   const possessive = (n: string | null | undefined) => (n ? `${n}\u2019s` : null);
   const feedbackSub = (key: string) =>
@@ -1414,7 +1418,10 @@ export function ProjectCalendarTable({
             aria-expanded={!!columnsPopoverAnchor}
             title={`Columns ${visibleColumnCount}/${totalColumnCount}`}
             aria-label={`Columns ${visibleColumnCount}/${totalColumnCount}`}
-            onClick={() => setColumnsPopoverAnchor(columnsBtnRef.current!.getBoundingClientRect())}
+            onClick={() => {
+              setColumnsOpened(true);
+              setColumnsPopoverAnchor(columnsBtnRef.current!.getBoundingClientRect());
+            }}
           >
             {/* Its icon, alone on a narrow window (buttons never wrap). */}
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2467,6 +2474,12 @@ export function ProjectCalendarTable({
               : undefined
           }
           canRemove={(key) => key.startsWith("cx:")}
+          madeBy={(key) => {
+            const col = customColumnByKey.get(key);
+            if (!col) return "Frank";
+            const { id, otherwise } = columnMaker(col, typeAdded);
+            return (id && makers.data?.get(id)) || (id && makers.isLoading ? "" : otherwise);
+          }}
           // Where each of the project's own columns shows in a post's
           // window (phase206, decided directly 9 Dec 2026); its type's
           // place again stores nothing, so the type's later changes reach it.

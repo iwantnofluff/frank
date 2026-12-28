@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allColumns, columnHint, columnsWithoutField, withFieldsOnly, hiddenWithOptIn, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories, typeWorkflow } from "./project-type-columns.ts";
+import { allColumns, columnHint, columnMaker, columnsWithoutField, withFieldsOnly, hiddenWithOptIn, madeByType, OPT_IN_COLUMNS, projectColumns, projectStart, typeColumns, typeFormatCategories, typeWorkflow } from "./project-type-columns.ts";
 
 const BUILT_IN = ["time", "language", "creative", "type", "status", "postCopy", "lead"];
 
@@ -135,4 +135,12 @@ test("a Review type isn't offered a column its posts have no field for; a Create
   const t = withFieldsOnly({ order: ["creative", "imageOnText", "status"], labels: {}, added: {}, removed: ["copy"], workflow: "review" });
   assert.deepEqual(t.order, ["creative", "status"]);
   assert.deepEqual(t.removed, ["copy", "imageOnText"]);
+});
+
+test("columnMaker — its type's column is the type's, or whoever added it there; any other, whoever added it", () => {
+  const added = { "new:1": { label: "Product", type: "text" as const, options: null }, "new:2": { label: "TG", type: "text" as const, options: null, by: "asha" } };
+  assert.deepEqual(columnMaker({ key: "product_m3x9a", created_by: "ravi" }, added), { id: null, otherwise: "Project Type" });
+  assert.deepEqual(columnMaker({ key: "tg_m3x9a", created_by: "ravi" }, added), { id: "asha", otherwise: "Project Type" });
+  assert.deepEqual(columnMaker({ key: "edition_m3x9a", created_by: "ravi" }, added), { id: "ravi", otherwise: "Not recorded" });
+  assert.deepEqual(columnMaker({ key: "edition_m3x9a", created_by: null }, undefined), { id: null, otherwise: "Not recorded" });
 });

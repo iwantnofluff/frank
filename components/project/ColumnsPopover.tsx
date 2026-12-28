@@ -28,6 +28,7 @@ export function ColumnsPopover({
   onRename,
   onRemove,
   canRemove,
+  madeBy,
   sectionOf,
   onSection,
   onClose,
@@ -49,6 +50,8 @@ export function ColumnsPopover({
   // instruction); the standard columns can only be hidden.
   onRemove?: (key: string) => void;
   canRemove?: (key: string) => boolean;
+  // Who made each, by name.
+  madeBy?: (key: string) => string;
   // Where the project's own columns show in a post's window (phase206).
   sectionOf?: (key: string) => string | null;
   onSection?: (key: string, section: string) => void;
@@ -105,6 +108,7 @@ export function ColumnsPopover({
           onRename={onRename}
           onRemove={onRemove}
           canRemove={canRemove}
+          madeBy={madeBy}
           sectionOf={sectionOf}
           onSection={onSection}
         />

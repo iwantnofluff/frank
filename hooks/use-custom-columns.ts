@@ -64,6 +64,8 @@ export interface CustomColumnRow {
   position: number;
   // Where it shows in a post's window, placed on this project (phase206).
   modal_section: string | null;
+  // Who added it, where known (phase257).
+  created_by: string | null;
 }
 
 export function customColumnsQuery(projectId: string) {

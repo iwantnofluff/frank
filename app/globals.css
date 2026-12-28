@@ -7873,7 +7873,7 @@ body.qcomment .rv-team aside > .composer .btn.dictate.dictate-phone {
 /* Wide enough for Made by, Type and Tab & Section beside the names
    (phase206). */
 .colpop.wide:has(.coled) {
-  width: 700px;
+  width: 800px;
 }
 /* Room for the column table's pinned heading as it scrolls. */
 .colpop.wide .cp-b:has(.coled) {

@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.182.4",
+    date: "2026-12-28",
+    title: "Who made a column, by name",
+    changes: ["Made by, in a table's Columns, names the person who added a column. It said You to everyone. Columns that came with the project's type say Project Type, and older ones Frank has no record for say Not recorded."],
+  },
+  {
     version: "1.182.3",
     date: "2026-12-28",
     title: "Projects open on what's coming up",

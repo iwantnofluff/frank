@@ -4,6 +4,7 @@ import { itemWord } from "@/lib/item-word";
 import { SortMenu } from "@/components/project/SortMenu";
 import { DEFAULT_SORT, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
 import { useProjectTypes } from "@/hooks/use-project-types";
+import { usePeopleNames } from "@/hooks/use-people-names";
 import { useSetColumnSection } from "@/hooks/use-custom-columns";
 import { fieldSectionOf } from "@/lib/field-sections";
 
@@ -17,7 +18,7 @@ import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
 import { useProject } from "@/hooks/use-project";
 import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
-import { columnHint, columnsWithoutField, hiddenWithOptIn } from "@/lib/project-type-columns";
+import { columnHint, columnMaker, columnsWithoutField, hiddenWithOptIn } from "@/lib/project-type-columns";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ALL_STATUSES, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type PostFilter, type PostsShown, type StatusKey, type TypeFilter } from "@/lib/post-filters";
@@ -254,7 +255,8 @@ const DEFAULT_COLUMN_ORDER = TOGGLABLE_COLUMNS.map((c) => c.key).filter((k) => !
 
 // Principles, shaped as a project field so it shows as one: read in the
 // cell, edited in the post's window (direct instruction).
-const PRINCIPLES_COLUMN: CustomColumnRow = { id: "principles", key: "principles", label: "Principles", type: "text", options: null, position: 0, modal_section: null };
+const PRINCIPLES_COLUMN: CustomColumnRow = { id: "principles", key: "principles", label: "Principles", type: "text", options: null, position: 0, modal_section: null,
+  created_by: null };
 
 // A saved (or default) order can be missing a key that exists right now —
 // a custom column added since the view was saved, say — and can carry a
@@ -378,6 +380,9 @@ export function ContinuousCalendarTable({
   const { data: projectTypes } = useProjectTypes();
   const projectType = projectTypes?.find((t) => t.delivery === thisProject?.delivery && t.name === thisProject?.type);
   const typeAdded = projectType?.columns?.added;
+  // Who added each of its own columns, read once Columns is opened.
+  const [columnsOpened, setColumnsOpened] = useState(false);
+  const makers = usePeopleNames(columnsOpened ? customColumns.map((c) => columnMaker(c, typeAdded).id) : []);
   const setColumnSection = useSetColumnSection(projectId);
   const today = useMemo(() => new Date(), []);
   const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : homeMonth));
@@ -1310,7 +1315,10 @@ export function ContinuousCalendarTable({
             aria-expanded={!!columnsPopoverAnchor}
             title={`Columns ${visibleColumnCount}/${totalColumnCount}`}
             aria-label={`Columns ${visibleColumnCount}/${totalColumnCount}`}
-            onClick={() => setColumnsPopoverAnchor(columnsBtnRef.current!.getBoundingClientRect())}
+            onClick={() => {
+              setColumnsOpened(true);
+              setColumnsPopoverAnchor(columnsBtnRef.current!.getBoundingClientRect());
+            }}
           >
             {/* Its icon, alone on a narrow window (buttons never wrap). */}
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2239,6 +2247,12 @@ export function ContinuousCalendarTable({
               : undefined
           }
           canRemove={(key) => key.startsWith("cx:")}
+          madeBy={(key) => {
+            const col = customColumnByKey.get(key);
+            if (!col) return "Frank";
+            const { id, otherwise } = columnMaker(col, typeAdded);
+            return (id && makers.data?.get(id)) || (id && makers.isLoading ? "" : otherwise);
+          }}
           // Where each of the project's own columns shows in a post's
           // window (phase206, decided directly 9 Dec 2026); its type's
           // place again stores nothing, so the type's later changes reach it.

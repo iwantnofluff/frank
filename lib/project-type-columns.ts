@@ -19,6 +19,8 @@ export interface DraftColumn {
   // The few words under its name (direct instruction, 26 Dec 2026: Web's
   // Link, "Live or Staging"), as Frank's own columns have.
   hint?: string;
+  // Who added it, by id; unset before 28 Dec 2026.
+  by?: string;
 }
 
 // A type's columns: Frank's by key and its own as "new:<n>" in `added`, in
@@ -89,6 +91,7 @@ export function typeColumns(builtInKeys: string[], stored: unknown): TypeColumns
         options: Array.isArray(col.options) ? col.options : null,
         ...(typeof col.section === "string" ? { section: col.section } : {}),
         ...(typeof col.hint === "string" && col.hint.trim() ? { hint: col.hint.trim() } : {}),
+        ...(typeof col.by === "string" ? { by: col.by } : {}),
       };
     }
   }
@@ -160,6 +163,16 @@ export function typeColumnFor(columnKey: string, typeAdded: Record<string, Draft
   if (!typeAdded) return undefined;
   const base = columnKey.replace(/_[a-z0-9]+$/, "");
   return Object.values(typeAdded).find((c) => slug(c.label) === base);
+}
+
+// Who a project's own column is by, for "Made by": its type's columns are
+// the type's, whoever made the project, unless it says who added them.
+export function columnMaker(
+  column: { key: string; created_by: string | null },
+  typeAdded: Record<string, DraftColumn> | undefined,
+): { id: string | null; otherwise: string } {
+  const fromType = typeColumnFor(column.key, typeAdded);
+  return fromType ? { id: fromType.by ?? null, otherwise: "Project Type" } : { id: column.created_by, otherwise: "Not recorded" };
 }
 
 // The words under a project's column's name, from its type; none for the

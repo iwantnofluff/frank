@@ -302,7 +302,7 @@ export async function fetchCreatives(supabase: SupabaseClient, projectId: string
 export async function fetchCustomColumns(supabase: SupabaseClient, projectId: string): Promise<CustomColumnRow[]> {
   const { data, error } = await supabase
     .from("custom_columns")
-    .select("id, key, label, type, options, position, modal_section")
+    .select("id, key, label, type, options, position, modal_section, created_by")
     .eq("project_id", projectId)
     .is("archived_at", null)
     .order("position");

@@ -27,7 +27,7 @@ export function ColumnEditor({
   onRename,
   onRemove,
   canRemove = (key) => key.startsWith("new:"),
-  isAdded = canRemove,
+  madeBy = () => "Frank",
   sectionOf,
   onSection,
 }: {
@@ -44,9 +44,9 @@ export function ColumnEditor({
   // Which can: by default one added in the New Project window and not yet
   // saved; on a table, its own added columns (never the standard ones).
   canRemove?: (key: string) => boolean;
-  // Which carry "Added" (not one of Frank's own): by default those that
-  // can be taken out.
-  isAdded?: (key: string) => boolean;
+  // Who made it: Frank, or the person who added it by name (direct
+  // instruction, 28 Dec 2026: it said "You" to whoever looked).
+  madeBy?: (key: string) => string;
   // Where a column shows in a post's window (phase206, decided directly 9
   // Dec 2026): null for one that can't be placed (Frank's own columns).
   sectionOf?: (key: string) => string | null;
@@ -87,8 +87,8 @@ export function ColumnEditor({
     "16px",
     ...(onToggle ? ["16px"] : []),
     "minmax(0, 1fr)",
-    "64px",
-    "150px",
+    "136px",
+    "136px",
     "160px",
     ...(removing ? ["20px"] : []),
   ].join(" ");
@@ -156,7 +156,9 @@ export function ColumnEditor({
               <span className="coled-name">{c.label}</span>
             )}
           </span>
-          <span className="coled-by">{isAdded(c.key) ? "You" : "Frank"}</span>
+          <span className="coled-by" title={madeBy(c.key)}>
+            {madeBy(c.key)}
+          </span>
           <span className="coled-type" title={c.typeLabel}>
             {c.typeLabel}
           </span>

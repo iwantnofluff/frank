@@ -39,10 +39,11 @@ test("adding a column asks to save a new view; an added column can be deleted, t
   await page.getByRole("button", { name: /^Columns/ }).click();
   await expect(pop.locator(".coled-x")).toHaveCount(1);
   await expect(pop.getByRole("button", { name: "Remove Shoot Notes" })).toBeVisible();
-  // Made by: you for the added one, Frank for the rest (direct instruction,
-  // 9 Dec 2026: a column of its own, not a tag on the name).
-  await expect(pop.locator(".coled-by", { hasText: "You" })).toHaveCount(1);
-  await expect(pop.locator(".coled-row", { has: page.locator(".coled-by", { hasText: "You" }) }).locator(".coled-name")).toHaveValue("Shoot Notes");
+  // Made by: whoever added it, by name, and Frank for the rest (direct
+  // instruction, 28 Dec 2026: it said "You" to whoever looked).
+  await expect(pop.locator(".coled-by", { hasText: "E2E Staff" })).toHaveCount(1);
+  await expect(pop.locator(".coled-by", { hasNotText: "Frank" })).toHaveCount(1);
+  await expect(pop.locator(".coled-row", { has: page.locator(".coled-by", { hasText: "E2E Staff" }) }).locator(".coled-name")).toHaveValue("Shoot Notes");
   // Where each is in a post's window: Frank's fixed, the added one a picker.
   await expect(pop.locator(".coled-row", { has: page.getByLabel("Name of Caption/Copy") }).locator(".coled-place")).toHaveText("Content");
   await expect(pop.getByLabel("Where Shoot Notes shows in a post")).toHaveValue("other");
@@ -101,4 +102,33 @@ test("a User can't add or delete columns", async ({ page, frank }) => {
   await u.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
   const { data } = await u.from("custom_columns").delete().eq("id", col!.id).select("id");
   expect(data ?? []).toEqual([]);
+});
+
+test("Made by names whoever added a column, to everyone; one nobody is recorded for says so", async ({ page, frank }) => {
+  const id = async (email: string) => (await admin.from("users").select("id").eq("email", email).single()).data!.id as string;
+  const staffId = await id(frank.staffEmail);
+  // Added by someone else, and one from before it was recorded. The first
+  // is put in as theirs: the service role has nobody signed in.
+  const other = await id(frank.clientEmail);
+  const { error } = await admin.from("custom_columns").insert([
+    { project_id: frank.projectId, key: "edition_a1", label: "Edition", type: "text", position: 0, created_by: other },
+    { project_id: frank.projectId, key: "partners_a1", label: "Partners", type: "text", position: 1 },
+  ]);
+  expect(error).toBeNull();
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  await page.getByRole("button", { name: /^Columns/ }).click();
+  const by = (label: string) => page.locator(".coled-row", { has: page.getByLabel(`Name of ${label}`, { exact: true }) }).locator(".coled-by");
+  await expect(by("Edition")).toHaveText("E2E Client User");
+  await expect(by("Partners")).toHaveText("Not recorded");
+  await expect(by("Status")).toHaveText("Frank");
+
+  // A signed-in person's is always their own, whatever the browser says,
+  // and nobody can put it in another's name after.
+  const u = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  await u.auth.signInWithPassword({ email: frank.staffEmail, password: frank.staffPassword });
+  const { data: mine } = await u.from("custom_columns").insert({ project_id: frank.projectId, key: "mine_a1", label: "Mine", type: "text", position: 2, created_by: other }).select("id, created_by").single();
+  expect(mine!.created_by).toBe(staffId);
+  const { data: after } = await u.from("custom_columns").update({ created_by: other, label: "Mine Too" }).eq("id", mine!.id).select("created_by, label").single();
+  expect(after).toEqual({ created_by: staffId, label: "Mine Too" });
 });

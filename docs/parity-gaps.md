@@ -8076,6 +8076,17 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Made by names the person (1.182.4)
+
+Reported directly: Display Columns said a project's own columns were made by "You" to someone who hadn't made them. It said so for any column that wasn't Frank's: nothing recorded who added one.
+
+- **phase257:** `custom_columns.created_by`, set by a trigger from who's signed in (the browser's value is ignored) and kept through later changes. Columns made with their project are put in its maker's name, read from the Activity Log (the one person who added its people within 5 seconds of it); any added later than that aren't known.
+- **Made by** now reads Frank; the person's name; Project Type for one the project's type gave it (whoever made the project didn't add it); or Not recorded. The New Project window and Column Management say the same, and a type's column now keeps who added it (`by`, in the type's saved columns).
+- Its column is 136px, was 64px, and Display Columns is 800px wide, was 700px, so the columns' own names show whole. A longer name is cut with "…" and read whole on hover.
+- **Not known apart:** in Column Management, a column Frank gave a type to begin with (Paid Campaign's Product, Web's Link) says Not recorded, like one added there before now.
+
+**Verified**: `table-columns` reads the adder's name, someone else's, and Not recorded, and tries to add and then change a column in another person's name through the API: it stays the signed-in person's. Unit test for which is said. All three lists looked at.
+
 ## A project opens on next month once this week is in it (1.182.3)
 
 Asked directly: if next month's table has some of this month's posts, open on it, so what's coming up shows. On Monday 28 December, January's table starts with 28 Dec to 3 Jan, but the page opened on December, mostly past.
