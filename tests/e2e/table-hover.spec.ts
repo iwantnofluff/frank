@@ -33,9 +33,9 @@ for (const kind of ["planner", "project"] as const)
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/projects/${projectId}`);
     for (const [name, rest, pointed] of [
-      ["All approved", "rgb(246, 253, 248)", "rgb(236, 249, 240)"],
+      ["All approved", "rgb(251, 254, 252)", "rgb(246, 252, 248)"],
       ["Still in review", "rgb(255, 255, 255)", "rgb(247, 249, 251)"],
-      ["Called off", "rgb(255, 247, 247)", "rgb(255, 238, 238)"],
+      ["Called off", "rgb(255, 251, 251)", "rgb(255, 247, 247)"],
     ]) {
       const row = page.locator(".tbl tbody tr[data-row]", { hasText: name });
       const shades = () => row.locator("> td").evaluateAll((tds) => [...new Set(tds.map((t) => getComputedStyle(t).backgroundColor))]);

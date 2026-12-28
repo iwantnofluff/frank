@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Green and red rows at half strength (1.180.4)
+
+Asked directly: the row shades were too much. Both are half what they were, at rest and pointed at (`--done-row`, `--closed-row`, and the `-on` pair). Done and Closed comments keep theirs.
+
+**Verified**: `table-hover` reads the new colours across every cell in both tables. Looked at at 1440px.
+
 ## Add Concept in the Brief (1.180.3)
 
 Asked directly, after a post couldn't be approved because its Concept was empty and nothing said so: the Brief on a post's page showed only a dash. The team now has the table's Add Concept pill there, opening the Edit window with the cursor in the Concept. In the Brief only, not beside Post in the comments (direct instruction). A client, a review link and a phone keep the dash, as does a Review type (Website), whose Concept is optional.

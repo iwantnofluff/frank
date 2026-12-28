@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.180.4",
+    date: "2026-12-28",
+    title: "Lighter green and red rows",
+    changes: ["In the tables, the green on Approved and Live posts and the red on cancelled ones are half as strong."],
+  },
+  {
     version: "1.180.3",
     date: "2026-12-28",
     title: "Green for approved, red for cancelled",

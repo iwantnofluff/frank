@@ -16,13 +16,16 @@
   --muted: #6b7280;
   /* A hint of green for what's done (a Done comment, an Approved or Live
      row) and of red for what isn't going ahead (a closed comment, a
-     cancelled row); -on is a row's while it's pointed at. */
+     cancelled row). -row is a table row's, half a comment's (direct
+     instruction), and -on the same while it's pointed at. */
   --done-bg: #f6fdf8;
   --done-line: #dcf1e2;
-  --done-on: #ecf9f0;
+  --done-row: #fbfefc;
+  --done-on: #f6fcf8;
   --closed-bg: #fff7f7;
   --closed-line: #f8e1e1;
-  --closed-on: #ffeeee;
+  --closed-row: #fffbfb;
+  --closed-on: #fff7f7;
   --line: #e3e6ea;
   --line-2: #d5dae0;
   --action: #007bff;
@@ -1904,13 +1907,13 @@ body.lightrail .search input::placeholder {
   --row-bg: #f7f9fb;
 }
 .tbl tbody tr[data-row].is-done {
-  --row-bg: var(--done-bg);
+  --row-bg: var(--done-row);
 }
 .tbl tbody tr[data-row].is-done:hover {
   --row-bg: var(--done-on);
 }
 .tbl tbody tr[data-row].is-cancelled {
-  --row-bg: var(--closed-bg);
+  --row-bg: var(--closed-row);
 }
 .tbl tbody tr[data-row].is-cancelled:hover {
   --row-bg: var(--closed-on);
