@@ -14,10 +14,11 @@ import { exceptionLabel, isIdea, stageColor, stageLabel } from "@/lib/stage-labe
 import { publishDate } from "@/lib/publish-date";
 import { formatsLabel, postFormats } from "@/lib/formats";
 import { itemWord } from "@/lib/item-word";
-import { matchesFilter, ALL_STATUSES, HAS_FILTERS, PLATFORM_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type StatusKey, type TypeFilter } from "@/lib/post-filters";
+import { platformOptions, shapeOptions, matchesFilter, ALL_STATUSES, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
+import { TickFilterMenu } from "@/components/project/TickFilterMenu";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { CopyCaptionChip } from "@/components/project/CopyCaptionChip";
 import { OpenAsset } from "@/components/project/OpenAsset";
@@ -71,15 +72,19 @@ export function MobileProject({
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(ALL_STATUSES);
   const [showHidden, setShowHidden] = useState(false);
   const [languageFilter, setLanguageFilter] = useState<LanguageKey[]>(ALL_LANGUAGE_KEYS);
-  const [platform, setPlatform] = useState<PlatformFilter>("all");
+  const [platform, setPlatform] = useState<PlatformKey[] | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [formatFilter, setFormatFilter] = useState<ShapeKey[] | null>(null);
+  const platformChoices = useMemo(() => platformOptions(creatives, platform), [creatives, platform]);
+  const formatChoices = useMemo(() => shapeOptions(creatives, formatFilter), [creatives, formatFilter]);
   const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
   const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
   const filtersOn =
     statusFilter.length !== ALL_STATUSES.length ||
     languageFilter.length !== ALL_LANGUAGE_KEYS.length ||
-    platform !== "all" ||
+    platform !== null ||
     typeFilter !== "all" ||
+    formatFilter !== null ||
     creativeFilter !== "all" ||
     copyFilter !== "all" ||
     showHidden;
@@ -111,10 +116,11 @@ export function MobileProject({
             dateOf(c) &&
             matchesFilter(c, {
               statuses: statusFilter,
-              platform,
+              platforms: platform,
               hidden: showHidden ? undefined : hiddenStatuses,
               languages: languageFilter,
               type: typeFilter,
+              formats: formatFilter,
               creative: creativeFilter,
               copy: copyFilter,
               withCreative,
@@ -125,7 +131,7 @@ export function MobileProject({
         .sort((a, b) => a.dt.getTime() - b.dt.getTime()),
     // dateOf reads only delivery.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [creatives, delivery, statusFilter, platform, showHidden, hiddenStatuses, languageFilter, typeFilter, creativeFilter, copyFilter, withCreative, withCopy],
+    [creatives, delivery, statusFilter, platform, showHidden, hiddenStatuses, languageFilter, typeFilter, formatFilter, creativeFilter, copyFilter, withCreative, withCopy],
   );
   // Back from a post's page (direct instruction): its month, its card
   // brought into view and lit (useFocusRow).
@@ -203,19 +209,21 @@ export function MobileProject({
             <span className="filters-k">Language</span>
             <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={clientId} />
           </div>
+          {platformChoices.length > 0 && (
+            <div className="filters-row">
+              <span className="filters-k">Platform</span>
+              <TickFilterMenu name="Platform" options={platformChoices} value={platform} onChange={setPlatform} />
+            </div>
+          )}
+          {formatChoices.length > 0 && (
+            <div className="filters-row">
+              <span className="filters-k">Format</span>
+              <TickFilterMenu name="Format" options={formatChoices} value={formatFilter} onChange={setFormatFilter} />
+            </div>
+          )}
           <div className="filters-row">
-            <span className="filters-k">Platform</span>
-            <select className="sort" value={platform} aria-label="Platform" onChange={(e) => setPlatform(e.target.value as PlatformFilter)}>
-              {PLATFORM_FILTERS.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="filters-row">
-            <span className="filters-k">Type</span>
-            <select className="sort" value={typeFilter} aria-label="Type" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>
+            <span className="filters-k">Media</span>
+            <select className="sort" value={typeFilter} aria-label="Media" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>
               {TYPE_FILTERS.map((f) => (
                 <option key={f.value} value={f.value}>
                   {f.label}

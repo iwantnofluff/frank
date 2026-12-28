@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { test, expect, goToMonth, chooseFormat, showStatuses, openFilters } from "./fixtures";
+import { test, expect, goToMonth, chooseFormat, showStatuses, openFilters, pickOnly } from "./fixtures";
 
 // The saved-view Save button is a .split; so, now, is New Post's — this is
 // the one that saves the view.
@@ -180,12 +180,14 @@ test("project calendar — platform filter shows posts going out on that platfor
   await page.waitForSelector(".tblwrap, .empty");
   await goToMonth(page, "March 2027");
   const menu = await openFilters(page);
-  const platform = menu.getByLabel("Platform");
-  await expect(platform.locator("option")).toHaveText(["All Platforms", "Meta", "LinkedIn", "Pinterest", "YouTube"]);
-  await platform.selectOption("linkedin");
+  // Only those its posts use (direct instruction, 28 Dec 2026).
+  await menu.getByRole("button", { name: "Platform", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Platforms" }).getByRole("checkbox")).toHaveText(["All Platforms", "Instagram", "LinkedIn"]);
+  await page.getByRole("dialog", { name: "Platforms" }).getByRole("button", { name: "Done" }).click();
+  await pickOnly(page, "Platform", ["LinkedIn"]);
   await expect(page.locator(".pname", { hasText: "LinkedIn Only E2E" })).toBeVisible();
   await expect(page.locator(".pname", { hasText: "E2E Test Creative" })).toHaveCount(0);
-  await platform.selectOption("meta");
+  await pickOnly(page, "Platform", ["Instagram"]);
   await expect(page.locator(".pname", { hasText: "E2E Test Creative" })).toBeVisible();
   await expect(page.locator(".pname", { hasText: "LinkedIn Only E2E" })).toHaveCount(0);
 });

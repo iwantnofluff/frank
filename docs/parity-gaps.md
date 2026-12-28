@@ -8076,6 +8076,18 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A Format filter: Post, Carousel, Reel, Story (1.183.0)
+
+Asked: what to call a filter for Story or Post, and whether the current ones need revisiting. Decided directly: a new Format filter, named as the table's column, with two renames so they don't clash: Type is Media (All Media, Video, Static), and Posts (Assets on a Project) is Show.
+
+- **What's under each** (`shapeOf`, lib/post-filters.ts): Post is a single feed post or Pin, LinkedIn's video and text posts too; Carousel includes LinkedIn's document; Reel includes YouTube Shorts; Story includes Series and WhatsApp Status. YouTube videos and thumbnails, ads, email and web are under none, so show only with All Formats.
+- Only the ones the project's posts use are listed, and no Format row where none are (a website). Table, Board, Calendar and phone. Saved with a view as `formats`; Media and Show keep their saved names, so older views read as before.
+- **Any number at once** (asked: should they all be multi choice? decided directly: Platform and Format, as Status and Language are): `TickFilterMenu`, All at the top. Media has two choices and Show, Creatives and Copy are one or the other or All, so they stay as they were.
+- **Platform:** Meta is Instagram, Facebook and WhatsApp apart (a Meta ad is on the first two), and only those in use are listed. Saved as `platforms`; a view with the older single `platform` is still read, Meta as its three, and nothing asks to be saved until it's changed.
+- **Changed with it:** Platform, Format and Media must now be true of one and the same format. Before, a post out as a LinkedIn image and an Instagram Reel showed under LinkedIn with Video.
+
+**Verified**: unit tests that every social format has its place and that the three are asked of one format; `view-filters` picks one and several with real posts, opens a view saved with Meta, saves one with a view and brings it back, and filters on a phone. Looked at on both.
+
 ## Made by names the person (1.182.4)
 
 Reported directly: Display Columns said a project's own columns were made by "You" to someone who hadn't made them. It said so for any column that wasn't Frank's: nothing recorded who added one.

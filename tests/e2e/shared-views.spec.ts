@@ -230,7 +230,7 @@ test("only its maker or an Owner renames, deletes or takes off someone else's vi
   await page.mouse.click(700, 800);
   // Changed: only Save View, never Save to it.
   await page.getByRole("button", { name: /^Filters/ }).click();
-  await page.getByRole("dialog", { name: "Filters" }).getByLabel("Platform").selectOption("linkedin");
+  await page.getByRole("dialog", { name: "Filters" }).getByLabel("Media").selectOption("video");
   await page.keyboard.press("Escape");
   const split = page.locator(".calbar .split");
   await expect(split.locator(".btn").first()).toHaveText("Save View");

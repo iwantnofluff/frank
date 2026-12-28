@@ -1,7 +1,8 @@
 // Run with: node --experimental-strip-types --test lib/post-filters.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ALL_STATUSES, NO_FILTER, matchesFilter, parseMonthParam, parseStatusesParam, postMonths, platformOf, STATUS_OPTIONS, statusesParam, statusFilterLabel, statusKey } from "./post-filters.ts";
+import { ALL_STATUSES, pickedLabel, platformOptions, platformsOf, savedPlatforms, savedShapes, shapeOf, shapeOptions, togglePicked, NO_FILTER, matchesFilter, parseMonthParam, parseStatusesParam, postMonths, STATUS_OPTIONS, statusesParam, statusFilterLabel, statusKey } from "./post-filters.ts";
+import { FORMATS } from "./formats.ts";
 
 test("status filter: Idea, then the seven stages, In Production second (phase102), Cancel last (phase255)", () => {
   assert.deepEqual(STATUS_OPTIONS.map((f) => f.value), ["idea", "1", "2", "3", "4", "5", "6", "7"]);
@@ -9,35 +10,61 @@ test("status filter: Idea, then the seven stages, In Production second (phase102
   assert.equal(STATUS_OPTIONS[2].label, "2. In Production");
   assert.equal(STATUS_OPTIONS.at(-1)!.label, "7. Cancel");
   const dated = { stage: 3, format: "ig_feed", scheduled_at: "2026-10-20T09:00:00Z" };
-  assert.equal(matchesFilter(dated, { statuses: ["3"], platform: "all" }), true);
-  assert.equal(matchesFilter({ ...dated, stage: 2 }, { statuses: ["3"], platform: "all" }), false);
+  assert.equal(matchesFilter(dated, { statuses: ["3"] }), true);
+  assert.equal(matchesFilter({ ...dated, stage: 2 }, { statuses: ["3"] }), false);
   // Any combination at once.
-  assert.equal(matchesFilter({ ...dated, stage: 2 }, { statuses: ["2", "3"], platform: "all" }), true);
+  assert.equal(matchesFilter({ ...dated, stage: 2 }, { statuses: ["2", "3"] }), true);
 });
 
 test("an Idea is a post with no date yet, whatever its stage underneath", () => {
   const idea = { stage: 3, format: "ig_feed", scheduled_at: null, due_on: null };
   assert.equal(statusKey(idea), "idea");
   assert.equal(statusKey({ ...idea, due_on: "2026-10-30" }), "3");
-  assert.equal(matchesFilter(idea, { statuses: ["3"], platform: "all" }), false);
-  assert.equal(matchesFilter(idea, { statuses: ["idea"], platform: "all" }), true);
+  assert.equal(matchesFilter(idea, { statuses: ["3"] }), false);
+  assert.equal(matchesFilter(idea, { statuses: ["idea"] }), true);
   assert.equal(statusFilterLabel(ALL_STATUSES), "All Statuses");
   assert.equal(statusFilterLabel(["idea"]), "0. Idea");
   assert.equal(statusFilterLabel(["idea", "4"]), "2 Statuses");
 });
 
-test("platforms from formats; a post with several matches each", () => {
-  assert.equal(platformOf("ig_story"), "meta");
-  assert.equal(platformOf("fb_feed"), "meta");
-  assert.equal(platformOf("wa_status"), "meta");
-  assert.equal(platformOf("li_doc"), "linkedin");
-  assert.equal(platformOf("pin"), "pinterest");
-  assert.equal(platformOf("yt_short"), "youtube");
-  assert.equal(platformOf("em_full"), null);
+test("platforms from formats; a post with several matches each, a Meta ad Instagram and Facebook", () => {
+  assert.deepEqual(platformsOf("ig_story"), ["instagram"]);
+  assert.deepEqual(platformsOf("fb_feed"), ["facebook"]);
+  assert.deepEqual(platformsOf("meta_feed"), ["instagram", "facebook"]);
+  assert.deepEqual(platformsOf("wa_status"), ["whatsapp"]);
+  assert.deepEqual(platformsOf("li_doc"), ["linkedin"]);
+  assert.deepEqual(platformsOf("pin"), ["pinterest"]);
+  assert.deepEqual(platformsOf("yt_short"), ["youtube"]);
+  assert.deepEqual(platformsOf("em_full"), []);
   const both = { stage: 1, format: "ig_feed", formats: ["ig_feed", "li_image"], scheduled_at: "2026-10-20T09:00:00Z" };
-  assert.equal(matchesFilter(both, { statuses: ALL_STATUSES, platform: "meta" }), true);
-  assert.equal(matchesFilter(both, { statuses: ALL_STATUSES, platform: "linkedin" }), true);
-  assert.equal(matchesFilter(both, { statuses: ALL_STATUSES, platform: "youtube" }), false);
+  assert.equal(matchesFilter(both, { ...NO_FILTER, platforms: ["instagram"] }), true);
+  assert.equal(matchesFilter(both, { ...NO_FILTER, platforms: ["facebook", "linkedin"] }), true);
+  assert.equal(matchesFilter(both, { ...NO_FILTER, platforms: ["facebook", "youtube"] }), false);
+  assert.equal(matchesFilter(both, { ...NO_FILTER, platforms: [] }), false);
+  assert.equal(matchesFilter({ ...both, format: "em_full", formats: ["em_full"] }, { ...NO_FILTER, platforms: null }), true);
+});
+
+test("ticking: unticked from All leaves the rest, every one ticked is All again; what the button says", () => {
+  const options = platformOptions([{ format: "ig_feed" }, { format: "li_image" }, { format: "fb_reel" }], null);
+  assert.deepEqual(options.map((o) => o.value), ["instagram", "facebook", "linkedin"]);
+  const two = togglePicked(options, null, "facebook");
+  assert.deepEqual(two, ["instagram", "linkedin"]);
+  assert.equal(togglePicked(options, two, "facebook"), null);
+  assert.deepEqual(togglePicked(options, [], "linkedin"), ["linkedin"]);
+  assert.equal(pickedLabel("Platform", options, null), "All Platforms");
+  assert.equal(pickedLabel("Platform", options, two), "2 Platforms");
+  assert.equal(pickedLabel("Platform", options, ["linkedin"]), "LinkedIn");
+  assert.equal(pickedLabel("Platform", options, []), "No Platforms");
+});
+
+test("a saved view's platforms and formats, one saved with Meta being its three", () => {
+  assert.equal(savedPlatforms(undefined), null);
+  assert.equal(savedPlatforms({}), null);
+  assert.deepEqual(savedPlatforms({ platform: "meta" }), ["instagram", "facebook", "whatsapp"]);
+  assert.deepEqual(savedPlatforms({ platform: "linkedin" }), ["linkedin"]);
+  assert.deepEqual(savedPlatforms({ platforms: ["youtube", "instagram", "nope"] }), ["instagram", "youtube"]);
+  assert.deepEqual(savedShapes({ formats: ["story", "reel"] }), ["reel", "story"]);
+  assert.equal(savedShapes({}), null);
 });
 
 test("a post on a status that hides it is left out, unless Show Hidden takes the set away (phase143)", () => {
@@ -45,10 +72,10 @@ test("a post on a status that hides it is left out, unless Show Hidden takes the
   const held = { ...cancelled, status_id: "hold" };
   const none = { ...cancelled, status_id: null };
   const hidden = new Set(["cancel"]);
-  assert.equal(matchesFilter(cancelled, { statuses: ALL_STATUSES, platform: "all", hidden }), false);
-  assert.equal(matchesFilter(held, { statuses: ALL_STATUSES, platform: "all", hidden }), true);
-  assert.equal(matchesFilter(none, { statuses: ALL_STATUSES, platform: "all", hidden }), true);
-  assert.equal(matchesFilter(cancelled, { statuses: ALL_STATUSES, platform: "all" }), true);
+  assert.equal(matchesFilter(cancelled, { statuses: ALL_STATUSES, hidden }), false);
+  assert.equal(matchesFilter(held, { statuses: ALL_STATUSES, hidden }), true);
+  assert.equal(matchesFilter(none, { statuses: ALL_STATUSES, hidden }), true);
+  assert.equal(matchesFilter(cancelled, { statuses: ALL_STATUSES }), true);
 });
 
 test("a shared Table link's statuses: every one is the plain link, the rest round-trip in order", () => {
@@ -97,4 +124,28 @@ test("matchesFilter — with or without artwork and copy; every post until it's 
   assert.equal(matchesFilter(post("c"), f("no", "no")), true);
   assert.equal(matchesFilter(post("a"), f("no", "all")), false);
   assert.equal(matchesFilter(post("c"), { ...NO_FILTER, creative: "yes" }), true);
+});
+
+test("Format: every social format is one of the four, but YouTube's video and thumbnail; nothing else is", () => {
+  const none = FORMATS.filter((f) => f.category === "Social — organic" && !shapeOf(f.id)).map((f) => f.id);
+  assert.deepEqual(none, ["yt_video", "yt_thumb"]);
+  assert.deepEqual(FORMATS.filter((f) => f.category !== "Social — organic" && shapeOf(f.id)), []);
+  assert.equal(shapeOf("ig_series_mixed"), "story");
+  assert.equal(shapeOf("yt_short"), "reel");
+  assert.equal(shapeOf("li_doc"), "carousel");
+  assert.equal(shapeOf("pin_model_video"), "post");
+});
+
+test("Format, Platform and Media are asked of the same format; only those in use are offered", () => {
+  const p = { stage: 1, format: "li_image", formats: ["li_image", "ig_story_video"], scheduled_at: "2026-12-03T10:00:00Z" };
+  assert.equal(matchesFilter(p, { ...NO_FILTER, formats: ["story"] }), true);
+  assert.equal(matchesFilter(p, { ...NO_FILTER, formats: ["post"] }), true);
+  assert.equal(matchesFilter(p, { ...NO_FILTER, formats: ["reel"] }), false);
+  assert.equal(matchesFilter(p, { ...NO_FILTER, platforms: ["instagram"], type: "video", formats: ["story"] }), true);
+  assert.equal(matchesFilter(p, { ...NO_FILTER, platforms: ["linkedin"], formats: ["story"] }), false);
+  assert.equal(matchesFilter(p, { ...NO_FILTER, type: "video", formats: ["post"] }), false);
+  assert.equal(matchesFilter(p, { ...NO_FILTER, formats: ["reel", "story"] }), true);
+  assert.deepEqual(shapeOptions([p], null).map((o) => o.value), ["post", "story"]);
+  assert.deepEqual(shapeOptions([p], ["reel"]).map((o) => o.value), ["post", "reel", "story"]);
+  assert.deepEqual(shapeOptions([{ format: "lp" }], null), []);
 });

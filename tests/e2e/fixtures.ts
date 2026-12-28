@@ -587,3 +587,17 @@ export async function showStatuses(page: import("@playwright/test").Page, labels
   for (const l of labels) await pop.getByRole("checkbox", { name: l, exact: true }).click();
   await pop.getByRole("button", { name: "Done" }).click();
 }
+
+// Platform or Format in the open Filters menu: only those named, or All.
+export async function pickOnly(page: import("@playwright/test").Page, name: "Platform" | "Format", labels: string[] | "all") {
+  await page.getByRole("dialog", { name: "Filters" }).getByRole("button", { name, exact: true }).click();
+  const pop = page.getByRole("dialog", { name: `${name}s`, exact: true });
+  const all = pop.getByRole("checkbox", { name: `All ${name}s` });
+  if ((await all.getAttribute("aria-checked")) !== "true") await all.click();
+  if (labels !== "all") {
+    await all.click();
+    for (const l of labels) await pop.getByRole("checkbox", { name: l, exact: true }).click();
+  }
+  await pop.getByRole("button", { name: "Done" }).click();
+  await expect(pop).toHaveCount(0);
+}

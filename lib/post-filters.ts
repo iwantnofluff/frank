@@ -8,10 +8,13 @@ import { languageKey, type LanguageKey } from "./languages.ts";
 // date yet, any combination of them at once; and platform by the formats
 // a post goes out as.
 export type StatusKey = "idea" | "1" | "2" | "3" | "4" | "5" | "6" | "7";
-export type PlatformFilter = "all" | "meta" | "linkedin" | "pinterest" | "youtube";
+export type PlatformKey = "instagram" | "facebook" | "linkedin" | "pinterest" | "youtube" | "whatsapp";
 // Video or Static (direct instruction, 3 Dec 2026): a Story, which can be
 // either, shows under both.
 export type TypeFilter = "all" | "video" | "static";
+// What a post goes out as (direct instruction, 28 Dec 2026), as its Format
+// column names it.
+export type ShapeKey = "post" | "carousel" | "reel" | "story";
 // Whether a post has artwork, or copy (direct instruction, 3 Dec 2026).
 export type HasFilter = "all" | "yes" | "no";
 // Which posts the table holds (direct instruction, 3 Dec 2026: All added
@@ -70,18 +73,30 @@ export function statusKey(post: { stage: number; scheduled_at?: string | null; d
   return isIdea(post) ? "idea" : (String(post.stage) as StatusKey);
 }
 
-export const PLATFORM_FILTERS: { value: PlatformFilter; label: string }[] = [
-  { value: "all", label: "All Platforms" },
-  { value: "meta", label: "Meta" },
+// Instagram, Facebook and WhatsApp apart (direct instruction, 28 Dec 2026:
+// they were one, Meta).
+export const PLATFORM_OPTIONS: { value: PlatformKey; label: string }[] = [
+  { value: "instagram", label: "Instagram" },
+  { value: "facebook", label: "Facebook" },
   { value: "linkedin", label: "LinkedIn" },
   { value: "pinterest", label: "Pinterest" },
   { value: "youtube", label: "YouTube" },
+  { value: "whatsapp", label: "WhatsApp" },
 ];
 
+// Called Media on screen (direct instruction, 28 Dec 2026): Type is the
+// project's.
 export const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
-  { value: "all", label: "Video and Static" },
+  { value: "all", label: "All Media" },
   { value: "video", label: "Video" },
   { value: "static", label: "Static" },
+];
+
+export const SHAPE_OPTIONS: { value: ShapeKey; label: string }[] = [
+  { value: "post", label: "Post" },
+  { value: "carousel", label: "Carousel" },
+  { value: "reel", label: "Reel" },
+  { value: "story", label: "Story" },
 ];
 
 export const HAS_FILTERS: { value: HasFilter; label: string }[] = [
@@ -96,20 +111,76 @@ export const POSTS_SHOWN: { value: PostsShown; label: string }[] = [
   { value: "archived", label: "Archived" },
 ];
 
-// Which platform a format belongs to: Meta covers Instagram, Facebook,
-// Meta's own placements and WhatsApp. Anything else (ads elsewhere, email,
-// print…) is under none of them, so shows only with All Platforms.
-export function platformOf(formatId: string): PlatformFilter | null {
-  if (/^(ig|fb|meta|wa)_/.test(formatId)) return "meta";
-  if (formatId.startsWith("li_")) return "linkedin";
-  if (formatId === "pin" || formatId.startsWith("pin_")) return "pinterest";
-  if (formatId.startsWith("yt_")) return "youtube";
+// Which platforms a format goes out on: a Meta ad, Instagram and Facebook.
+// Anything else (ads elsewhere, email, print…) is on none of them, so shows
+// only with All Platforms.
+export function platformsOf(formatId: string): PlatformKey[] {
+  if (formatId.startsWith("ig_")) return ["instagram"];
+  if (formatId.startsWith("fb_")) return ["facebook"];
+  if (formatId.startsWith("meta_")) return ["instagram", "facebook"];
+  if (formatId.startsWith("wa_")) return ["whatsapp"];
+  if (formatId.startsWith("li_")) return ["linkedin"];
+  if (formatId === "pin" || formatId.startsWith("pin_")) return ["pinterest"];
+  if (formatId.startsWith("yt_")) return ["youtube"];
+  return [];
+}
+
+// Which of them a format is, whatever its platform. A Series is a run of
+// Stories; a Short is YouTube's Reel. YouTube videos, ads, email, web and
+// the rest are none, so show only with All Formats.
+export function shapeOf(formatId: string): ShapeKey | null {
+  if (/^(ig|fb)_(story|series)/.test(formatId) || formatId === "wa_status") return "story";
+  if (["ig_reel", "fb_reel", "yt_short"].includes(formatId)) return "reel";
+  if (["ig_carousel", "fb_carousel", "fb_video_carousel", "li_doc"].includes(formatId)) return "carousel";
+  if (["ig_feed", "fb_feed", "li_image", "li_video", "li_text"].includes(formatId) || platformsOf(formatId).includes("pinterest")) return "post";
   return null;
+}
+
+// Those a project's posts use, to pick from, with any picked that none do
+// now. Empty when there's nothing to pick.
+type HasFormats = { format: string | null; formats?: string[] | null };
+export function platformOptions(posts: HasFormats[], picked: PlatformKey[] | null) {
+  const used = new Set([...posts.flatMap((p) => postFormats(p).flatMap(platformsOf)), ...(picked ?? [])]);
+  return PLATFORM_OPTIONS.filter((o) => used.has(o.value));
+}
+export function shapeOptions(posts: HasFormats[], picked: ShapeKey[] | null) {
+  const used = new Set<ShapeKey | null>([...posts.flatMap((p) => postFormats(p).map(shapeOf)), ...(picked ?? [])]);
+  return SHAPE_OPTIONS.filter((o) => used.has(o.value));
+}
+
+// Ticking and unticking one, null being All: every one listed ticked is All
+// again, so what's in none of them shows too.
+export function togglePicked<K extends string>(options: { value: K }[], picked: K[] | null, key: K): K[] | null {
+  const now = picked ?? options.map((o) => o.value);
+  const next = options.map((o) => o.value).filter((v) => (v === key ? !now.includes(v) : now.includes(v)));
+  return next.length === options.length ? null : next;
+}
+
+// What its button says: All Platforms, the one picked, or how many.
+export function pickedLabel<K extends string>(name: string, options: { value: K; label: string }[], picked: K[] | null): string {
+  if (picked === null) return `All ${name}s`;
+  if (picked.length === 0) return `No ${name}s`;
+  if (picked.length === 1) return options.find((o) => o.value === picked[0])?.label ?? `1 ${name}`;
+  return `${picked.length} ${name}s`;
+}
+
+export const samePicked = (a: string[] | null, b: string[] | null) => (a && b ? a.join() === b.join() : a === b);
+
+// A saved view's, read back in the list's order. One saved before platforms
+// were ticked has a single `platform`, Meta being three of them.
+export function savedPlatforms(filters: { platforms?: string[]; platform?: string } | null | undefined): PlatformKey[] | null {
+  const kept = filters?.platforms ?? (filters?.platform === "meta" ? ["instagram", "facebook", "whatsapp"] : filters?.platform ? [filters.platform] : null);
+  return kept && PLATFORM_OPTIONS.map((o) => o.value).filter((v) => kept.includes(v));
+}
+export function savedShapes(filters: { formats?: string[] } | null | undefined): ShapeKey[] | null {
+  const kept = filters?.formats;
+  return kept ? SHAPE_OPTIONS.map((o) => o.value).filter((v) => kept.includes(v)) : null;
 }
 
 export interface PostFilter {
   statuses: StatusKey[];
-  platform: PlatformFilter;
+  // On any of these platforms; every post when not given, or null.
+  platforms?: PlatformKey[] | null;
   // Statuses whose posts are hidden (phase143), unless
   // Show Hidden is ticked.
   hidden?: ReadonlySet<string>;
@@ -118,6 +189,8 @@ export interface PostFilter {
   languages?: LanguageKey[];
   // Video or Static; every post when not given.
   type?: TypeFilter;
+  // Any of Post, Carousel, Reel and Story; the same.
+  formats?: ShapeKey[] | null;
   // With or without artwork, or copy; every post when not given, or while
   // which posts have them isn't known yet (withCreative, withCopy: the
   // ids of those that do).
@@ -127,11 +200,13 @@ export interface PostFilter {
   withCopy?: ReadonlySet<string>;
 }
 
-export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES, platform: "all" };
+export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES };
 
-// Whether a post shows: its status (Idea or stage), any of its formats on
-// the platform, any of them of the type (a post with none is under
-// neither), and whether it has artwork and copy.
+// Whether a post shows: its status (Idea or stage), one of its formats
+// that's on a platform, of the type and of a format asked for all at
+// once (LinkedIn and Story isn't a LinkedIn post that's also an Instagram
+// Story; a post with none is under none), and whether it has artwork and
+// copy.
 export function matchesFilter(
   post: { id?: string; stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null },
   filter: PostFilter,
@@ -139,8 +214,16 @@ export function matchesFilter(
   if (post.status_id && filter.hidden?.has(post.status_id)) return false;
   if (filter.languages && !filter.languages.includes(languageKey(post))) return false;
   if (!filter.statuses.includes(statusKey(post))) return false;
-  if (filter.platform !== "all" && !postFormats(post).some((f) => platformOf(f) === filter.platform)) return false;
-  if (filter.type && filter.type !== "all" && !postFormats(post).some((f) => [filter.type, "both"].includes(formatKind(f)))) return false;
+  const { platforms, type = "all", formats } = filter;
+  const fits = (f: string) => {
+    const shape = shapeOf(f);
+    return (
+      (!platforms || platformsOf(f).some((p) => platforms.includes(p))) &&
+      (type === "all" || [type, "both"].includes(formatKind(f))) &&
+      (!formats || (!!shape && formats.includes(shape)))
+    );
+  };
+  if ((platforms || type !== "all" || formats) && !postFormats(post).some(fits)) return false;
   if (!hasMatches(filter.creative, filter.withCreative, post.id)) return false;
   if (!hasMatches(filter.copy, filter.withCopy, post.id)) return false;
   return true;

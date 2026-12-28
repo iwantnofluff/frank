@@ -209,14 +209,18 @@ export interface CalendarViewInput {
   filters: ViewFilters;
 }
 
-// A view's filters (phase189): the statuses, languages, platform and type
-// it shows, each left out when it's everything.
+// A view's filters (phase189): the statuses, languages, platforms, media
+// and formats it shows, each left out when it's everything.
 export interface ViewFilters {
   statuses?: string[];
   languages?: string[];
+  platforms?: string[];
+  // One, before several could be ticked (28 Dec 2026): read, not written.
   platform?: string;
   // Video or Static (3 Dec 2026).
   type?: string;
+  // Of Post, Carousel, Reel and Story (28 Dec 2026).
+  formats?: string[];
   // With or without artwork, and copy: "yes" or "no" (3 Dec 2026).
   creative?: string;
   copy?: string;

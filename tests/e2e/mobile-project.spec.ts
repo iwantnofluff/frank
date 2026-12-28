@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { test, expect, APP_URL } from "./fixtures";
+import { test, expect, APP_URL, pickOnly } from "./fixtures";
 
 // A project on a phone (direct instruction): its posts as cards, a month at
 // a time, its caption one line until See more, with Copy Caption, Final
@@ -64,18 +64,18 @@ test("on a phone the team sees the month's posts as cards: copy, Final Asset, ap
   await expect(cards).toHaveCount(2);
 
   // The table's Filters (direct instruction, 6 Dec 2026), all but
-  // Active/Archived: a platform with none of them, then only those with copy.
+  // Active/Archived: no platform at all, then only those with copy.
   const filters = page.getByRole("button", { name: "Filters", exact: true });
   await filters.click();
   const menu = page.getByRole("dialog", { name: "Filters" });
-  for (const k of ["Status", "Language", "Platform", "Type", "Creatives", "Copy"]) await expect(menu.locator(".filters-k", { hasText: k })).toBeVisible();
-  await expect(menu.locator(".filters-k", { hasText: "Posts" })).toHaveCount(0);
+  for (const k of ["Status", "Language", "Platform", "Format", "Media", "Creatives", "Copy"]) await expect(menu.locator(".filters-k", { hasText: k })).toBeVisible();
+  await expect(menu.locator(".filters-k", { hasText: "Show" })).toHaveCount(0);
   expect((await menu.boundingBox())!.x).toBeGreaterThanOrEqual(0);
-  await menu.getByLabel("Platform").selectOption("linkedin");
+  await pickOnly(page, "Platform", []);
   await expect(cards).toHaveCount(0);
   await expect(page.getByText("Change the filters, or use the arrows to see another month.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Filters, some on" })).toBeVisible();
-  await menu.getByLabel("Platform").selectOption("all");
+  await pickOnly(page, "Platform", "all");
   await menu.getByLabel("Copy").selectOption("yes");
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText("E2E Test Creative");

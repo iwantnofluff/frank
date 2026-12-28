@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.183.0",
+    date: "2026-12-28",
+    title: "Filter by Post, Carousel, Reel or Story",
+    changes: [
+      "Format, a new filter in a table's Filters: Post, Carousel, Reel and Story, whichever the project uses. It works with the others, so Instagram, Story and Video lists your Instagram video Stories.",
+      "Tick as many as you like in Format, and in Platform too. Instagram, Facebook and WhatsApp are separate now, not one Meta; a view saved with Meta opens with all three ticked.",
+      "Type is now called Media, and Posts is now called Show. They work as before, and your saved views keep them.",
+    ],
+  },
+  {
     version: "1.182.4",
     date: "2026-12-28",
     title: "Who made a column, by name",

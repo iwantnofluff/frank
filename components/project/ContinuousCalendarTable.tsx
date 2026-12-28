@@ -21,10 +21,11 @@ import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { columnHint, columnMaker, columnsWithoutField, hiddenWithOptIn } from "@/lib/project-type-columns";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformFilter, type PostFilter, type PostsShown, type StatusKey, type TypeFilter } from "@/lib/post-filters";
+import { ALL_STATUSES, samePicked, savedPlatforms, savedShapes, shapeOptions, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
+import { TickFilterMenu } from "@/components/project/TickFilterMenu";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusRow } from "@/components/project/use-focus-row";
 import { usePresence } from "@/hooks/use-presence";
@@ -414,9 +415,11 @@ export function ContinuousCalendarTable({
     const keep = new Set<StatusKey>([...next, ...(statusFilter.includes("idea") ? (["idea"] as const) : [])]);
     setStatusFilter(ALL_STATUSES.filter((k) => keep.has(k)));
   };
-  const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
+  const [platformFilter, setPlatformFilter] = useState<PlatformKey[] | null>(null);
   // Video or Static (direct instruction, 3 Dec 2026).
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [formatFilter, setFormatFilter] = useState<ShapeKey[] | null>(null);
+  const formatChoices = useMemo(() => shapeOptions(creatives, formatFilter), [creatives, formatFilter]);
   // With or without artwork, and copy (direct instruction, 3 Dec 2026).
   const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
   const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
@@ -427,8 +430,8 @@ export function ContinuousCalendarTable({
   const [showHidden, setShowHidden] = useState(false);
   const { data: hiddenStatuses } = useHiddenStatusIds();
   const filter = useMemo<PostFilter>(
-    () => ({ statuses: statusFilter, platform: platformFilter, hidden: showHidden ? undefined : hiddenStatuses, languages: languageFilter, type: typeFilter }),
-    [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter, typeFilter],
+    () => ({ statuses: statusFilter, platforms: platformFilter, hidden: showHidden ? undefined : hiddenStatuses, languages: languageFilter, type: typeFilter, formats: formatFilter }),
+    [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter, typeFilter, formatFilter],
   )
 
   // Checkbox multi-select — the Table view only, not the
@@ -594,8 +597,9 @@ export function ContinuousCalendarTable({
   const filtersOf = (view: CalendarViewRow | null) => ({
     statuses: (view ? ((view.filters?.statuses as StatusKey[] | undefined) ?? ALL_STATUSES) : (initialStatuses ?? ALL_STATUSES)),
     languages: (view?.filters?.languages as LanguageKey[] | undefined) ?? ALL_LANGUAGE_KEYS,
-    platform: ((view?.filters?.platform as PlatformFilter | undefined) ?? "all"),
+    platforms: savedPlatforms(view?.filters),
     type: ((view?.filters?.type as TypeFilter | undefined) ?? "all"),
+    formats: savedShapes(view?.filters),
     creative: ((view?.filters?.creative as HasFilter | undefined) ?? "all"),
     copy: ((view?.filters?.copy as HasFilter | undefined) ?? "all"),
     sort: sortOf(view?.filters?.sort),
@@ -604,8 +608,9 @@ export function ContinuousCalendarTable({
   const filtersToSave = () => ({
     ...(statusFilter.length !== ALL_STATUSES.length ? { statuses: statusFilter } : {}),
     ...(languageFilter.length !== ALL_LANGUAGE_KEYS.length ? { languages: languageFilter } : {}),
-    ...(platformFilter !== "all" ? { platform: platformFilter } : {}),
+    ...(platformFilter !== null ? { platforms: platformFilter } : {}),
     ...(typeFilter !== "all" ? { type: typeFilter } : {}),
+    ...(formatFilter !== null ? { formats: formatFilter } : {}),
     ...(creativeFilter !== "all" ? { creative: creativeFilter } : {}),
     ...(copyFilter !== "all" ? { copy: copyFilter } : {}),
     ...(!sameSort(sort, DEFAULT_SORT) ? { sort } : {}),
@@ -618,8 +623,9 @@ export function ContinuousCalendarTable({
       const f = filtersOf(view);
       setStatusFilter(f.statuses);
       setLanguageFilter(f.languages);
-      setPlatformFilter(f.platform);
+      setPlatformFilter(f.platforms);
       setTypeFilter(f.type);
+      setFormatFilter(f.formats);
       setCreativeFilter(f.creative);
       setCopyFilter(f.copy);
       setSort(f.sort);
@@ -1012,8 +1018,9 @@ export function ContinuousCalendarTable({
     // The statuses, languages or platform shown (phase189).
     !sameStringArray(statusFilter, filtersOf(activeView).statuses) ||
     !sameStringArray(languageFilter, filtersOf(activeView).languages) ||
-    platformFilter !== filtersOf(activeView).platform ||
+    !samePicked(platformFilter, filtersOf(activeView).platforms) ||
     typeFilter !== filtersOf(activeView).type ||
+    !samePicked(formatFilter, filtersOf(activeView).formats) ||
     creativeFilter !== filtersOf(activeView).creative ||
     copyFilter !== filtersOf(activeView).copy ||
     !sameSort(sort, filtersOf(activeView).sort);
@@ -1253,11 +1260,11 @@ export function ContinuousCalendarTable({
             2026). */}
         <div className="tray actions">
         {viewMode === "table" && <SortMenu sort={sort} onChange={setSort} dateLabel="Due Date" nameLabel="Asset Name" />}
-        {/* Status, Language, Platform, Type and Active/Archived in one
+        {/* Status, Language, Platform, Format, Media and Active/Archived in one
             Filters button at every width (direct instruction, 3 Dec 2026:
             less clutter). */}
         <FiltersMenu
-            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== "all" || typeFilter !== "all" || creativeFilter !== "all" || copyFilter !== "all" || showHidden || archiveMode !== "active"}
+            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== null || typeFilter !== "all" || formatFilter !== null || creativeFilter !== "all" || copyFilter !== "all" || showHidden || archiveMode !== "active"}
           >
             <div className="filters-row">
               <span className="filters-k">Status</span>
@@ -1269,9 +1276,15 @@ export function ContinuousCalendarTable({
             </div>
             {/* No Platform here (19 Dec 2026): its choices are social
                 platforms, which a Project's pieces aren't. */}
-                        <div className="filters-row">
-              <span className="filters-k">Type</span>
-              <select className="sort" value={typeFilter} aria-label="Type" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>
+            {formatChoices.length > 0 && (
+              <div className="filters-row">
+                <span className="filters-k">Format</span>
+                <TickFilterMenu name="Format" options={formatChoices} value={formatFilter} onChange={setFormatFilter} />
+              </div>
+            )}
+            <div className="filters-row">
+              <span className="filters-k">Media</span>
+              <select className="sort" value={typeFilter} aria-label="Media" onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}>
                 {TYPE_FILTERS.map((f) => (
                   <option key={f.value} value={f.value}>
                     {f.label}
@@ -1281,7 +1294,7 @@ export function ContinuousCalendarTable({
             </div>
             {archiveSwitch && (
               <div className="filters-row">
-                <span className="filters-k">Assets</span>
+                <span className="filters-k">Show</span>
                 {archiveSwitch}
               </div>
             )}

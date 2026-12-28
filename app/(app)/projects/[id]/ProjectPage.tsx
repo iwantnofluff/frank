@@ -269,11 +269,8 @@ function StartedPage({ id, health }: { id: string; health: Promise<HealthSeed | 
     );
   }
 
-  // All, Active or Archived, as a dropdown like the other filters (direct
-  // instruction, 3 Dec 2026), Active at first; for the team.
-  const word = itemWord(project?.delivery);
   const archiveSwitch = (
-    <select className="sort" value={archiveFilter} aria-label={word.many} onChange={(e) => setArchiveFilter(e.target.value as PostsShown)}>
+    <select className="sort" value={archiveFilter} aria-label="Show" onChange={(e) => setArchiveFilter(e.target.value as PostsShown)}>
       {POSTS_SHOWN.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
@@ -562,7 +559,7 @@ function StartedPage({ id, health }: { id: string; health: Promise<HealthSeed | 
           monthsFor={(statuses) =>
             postMonths(
               activeCreatives
-                .filter((c) => matchesFilter(c, { statuses, platform: "all", hidden: hiddenStatuses }))
+                .filter((c) => matchesFilter(c, { statuses, hidden: hiddenStatuses }))
                 .map((c) => (project.delivery === "continuous" ? c.due_on : c.scheduled_at)),
             )
           }
