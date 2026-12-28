@@ -1,4 +1,4 @@
-import { bandOf, STAGE, type Exception } from "./stage-labels.ts";
+import { bandOf, type Exception, isSignedOff, STAGE } from "./stage-labels.ts";
 import { isCancelled } from "./client-report.ts";
 import { expectedContent, postFormats, type FormatSizes } from "./formats.ts";
 
@@ -53,10 +53,10 @@ export function goesLive(p: Pick<HomePost, "scheduled_at" | "publish_on">): Date
   return p.publish_on ? endOf(p.publish_on) : null;
 }
 
-export const calledOff = (p: Pick<HomePost, "status">) => isCancelled(p.status);
+export const calledOff = (p: Pick<HomePost, "stage" | "status">) => isCancelled(p.stage, p.status);
 
 // Nothing left to do on it: approved, live, or called off.
-export const finished = (p: HomePost) => p.stage >= STAGE.approved || !!p.published_at || calledOff(p);
+export const finished = (p: HomePost) => isSignedOff(p.stage) || !!p.published_at || calledOff(p);
 
 export interface DuePosts {
   overdue: HomePost[];
@@ -116,7 +116,7 @@ export function onTime(posts: HomePost[], month: Date, now: Date): { due: number
     const at = dueOf(p);
     return !!at && !calledOff(p) && at >= start && at < end && at <= now;
   });
-  const missed = due.filter((p) => !(p.stage >= STAGE.approved && p.approved_at && new Date(p.approved_at) <= dueOf(p)!));
+  const missed = due.filter((p) => !(isSignedOff(p.stage) && p.approved_at && new Date(p.approved_at) <= dueOf(p)!));
   missed.sort((a, b) => byDue(b, a));
   return { due: due.length, share: due.length ? (due.length - missed.length) / due.length : null, missed };
 }

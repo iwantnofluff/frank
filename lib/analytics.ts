@@ -1,4 +1,4 @@
-import { STAGE } from "./stage-labels.ts";
+import { isSignedOff, STAGE } from "./stage-labels.ts";
 // Analytics (direct instruction, phase71): how long posts take from concept
 // to approval, what holds them up, and how feedback comes in, for the
 // agency's Owners and Admins. Pure functions over rows Frank already reads,
@@ -187,7 +187,7 @@ export function computeAnalytics(
   const eventsOf = byPost(events);
   const versionsOf = byPost(versions);
   const theComments = comments.filter((c) => ids.has(c.creativeId));
-  const approved = posts.filter((p) => p.stage >= STAGE.approved && p.approvedAt);
+  const approved = posts.filter((p) => isSignedOff(p.stage) && p.approvedAt);
   const nowIso = now.toISOString();
 
   // Speed
@@ -425,7 +425,7 @@ export function weeklyTrends(posts: APost[], events: AEvent[], now: Date = new D
   const byPost = new Map<string, AEvent[]>();
   for (const e of events) (byPost.get(e.creativeId) ?? byPost.set(e.creativeId, []).get(e.creativeId)!).push(e);
   for (const p of posts) {
-    if (p.stage >= STAGE.approved && p.approvedAt) {
+    if (isSignedOff(p.stage) && p.approvedAt) {
       const w = weekOf(p.approvedAt);
       if (w >= 0) rows[w].approvals.push(days(p.createdAt, p.approvedAt));
     }
@@ -483,7 +483,7 @@ export function contractDelivery(
     const cell = row.months.find((m) => m.month === p.scheduledAt!.slice(0, 7));
     if (!cell) continue;
     cell.planned++;
-    if (p.stage >= STAGE.approved && p.approvedAt) cell.delivered++;
+    if (isSignedOff(p.stage) && p.approvedAt) cell.delivered++;
   }
   return [...rows.values()];
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { STAGE } from "@/lib/stage-labels";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { signedInUser } from "@/lib/supabase/signed-in-user";
@@ -111,6 +112,7 @@ export function useMonthPostsStamp(projectId: string | null | undefined, month: 
           .from("creatives")
           .select("scheduled_at, due_on, publish_on, status_id, updated_at")
           .eq("project_id", projectId!)
+          .neq("stage", STAGE.cancelled)
           .is("archived_at", null),
         supabase.from("stage_statuses").select("id").eq("hides_post", true),
       ]);

@@ -59,12 +59,12 @@ test("project calendar — status filter narrows the visible rows", async ({ pag
   await goToMonth(page, "March 2027");
   await expect(page.locator(".pname", { hasText: "Concept-Stage E2E" })).toBeVisible();
 
-  // Idea, then the six stages (In Production, phase102), any combination;
+  // Idea, then the seven stages (In Production, phase102), any combination;
   // then Show Hidden, for posts on a status that hides them (phase143).
   await openFilters(page);
   await page.getByRole("button", { name: "Status", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Statuses" }).getByRole("checkbox")).toHaveText([
-    "All Statuses", "0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live", "Show Hidden",
+    "All Statuses", "0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live", "7. Cancel", "Show Hidden",
   ]);
   await page.keyboard.press("Escape");
   await showStatuses(page, ["4. Client Review"]);
@@ -120,7 +120,7 @@ test("project calendar — a post with no date is an Idea, the team's only, unde
   await page.keyboard.press("Escape");
   await pop.getByRole("button", { name: "Save" }).click();
   await expect(pop).toHaveCount(0);
-  await showStatuses(page, ["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"]);
+  await showStatuses(page, ["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live", "7. Cancel"]);
   await expect(band).toHaveCount(0);
   const dated = page.locator("tr[data-row]", { hasText: "Loyalty Card Idea" });
   await expect(dated.locator("td.sk2")).toHaveText("17 Mar 27");

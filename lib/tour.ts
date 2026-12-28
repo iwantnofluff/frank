@@ -388,8 +388,8 @@ export const GUIDES: Record<string, TourStep[]> = {
       id: "hfw-stages",
       place: "post",
       spot: [".stagesw"],
-      title: "Six stages",
-      body: "A post moves from Concept to In Production, Internal Review, Client Review, Approved and Live. Its own stage is the coloured pill.",
+      title: "Its stage",
+      body: "A post moves from Concept to In Production, Internal Review, Client Review, Approved and Live, or to Cancel if it isn't going ahead. Its own stage is the coloured pill.",
     },
     {
       id: "hfw-comments",

@@ -1,4 +1,4 @@
-import { bandOf, STAGE } from "./stage-labels.ts";
+import { bandOf, isSignedOff, STAGE } from "./stage-labels.ts";
 import { calledOff, dueOf, finished, missingContent, onHold, type ClientFeedback, type HomePost, type PostContent } from "./home.ts";
 import type { TeamRole } from "./team-roles.ts";
 
@@ -69,7 +69,7 @@ const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 function whenText(post: HomePost, due: Date | null, now: Date): string {
   if (!due) return "No date";
   const n = daysTo(due, now);
-  const approved = post.stage >= STAGE.approved;
+  const approved = isSignedOff(post.stage);
   if (approved && due < now) return "Approved";
   const word = approved ? "Goes live" : "Due";
   if (due < now) return n < 0 ? `${days(-n)} overdue` : "Overdue since earlier today";

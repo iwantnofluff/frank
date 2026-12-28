@@ -5,7 +5,7 @@ import { SECTION_LABELS_FOR_AI, isPendingNote } from "@/lib/knowledge-sections";
 import { filledFields, monthLabel, STRATEGY_SELECT } from "@/lib/monthly-strategy";
 import { copySummary, formatsLabel, postFormats } from "@/lib/formats";
 import { goLiveDay } from "@/lib/post-live";
-import { stageLabel } from "@/lib/stage-labels";
+import { STAGE, stageLabel } from "@/lib/stage-labels";
 import { inMonth, monthReviewPrompt, parseMonthReview, type MonthReviewPost } from "@/lib/month-review";
 
 const SECTION_LABELS: Record<string, string> = SECTION_LABELS_FOR_AI;
@@ -60,6 +60,7 @@ export async function POST(request: Request) {
       .from("creatives")
       .select("id, name, stage, format, formats, scheduled_at, due_on, publish_on, concept, slide_text, voiceover, status_id, updated_at")
       .eq("project_id", project.id)
+      .neq("stage", STAGE.cancelled)
       .is("archived_at", null),
     supabase.from("stage_statuses").select("id").eq("hides_post", true),
     supabase.from("knowledge_entries").select("section, kind, title, body").eq("client_id", project.client_id).eq("kind", "text").order("created_at"),
@@ -75,8 +76,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Couldn't load this month's posts" }, { status: 500 });
   }
 
-  // The month's posts, by the day each goes live; not one on a status that
-  // hides it (Cancelled), nor an Idea (it has no day).
+  // The month's posts, by the day each goes live; not a cancelled one, one
+  // on a status that hides it, nor an Idea (it has no day).
   const hiddenIds = new Set((hidden.data ?? []).map((s) => s.id as string));
   const dayOf = (c: Row) => ((c.scheduled_at as string | null)?.slice(0, 10) ?? goLiveDay(c as { due_on?: string | null; publish_on?: string | null }));
   const monthPosts = (creatives.data ?? [])

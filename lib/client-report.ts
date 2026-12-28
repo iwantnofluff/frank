@@ -1,4 +1,4 @@
-import { STAGE } from "./stage-labels.ts";
+import { isSignedOff, STAGE } from "./stage-labels.ts";
 import type { PlanField } from "./monthly-strategy.ts";
 import { BASE_DAYS, cleanFigures, figuresOf, interactions, totalsOf, type DatedPost, type Figures, type Totals } from "./post-results.ts";
 
@@ -40,15 +40,16 @@ export interface RPost {
 export const REPORT_POST_SELECT =
   "id, name, project_id, format, formats, stage, exception, approved_at, scheduled_at, due_on, post_live_dates(live_at, permalink, instagram_media_id, figures, figures_at), status:stage_statuses(label, hides_post)";
 
-// Called off, by its status: one that hides its posts (phase143), or a
-// Cancel in any stage. A workspace can have one in Live, and a post on it
-// was counted as delivered (reported directly, 26 Dec 2026).
-export const isCancelled = (status: { label: string; hides_post: boolean } | null | undefined): boolean =>
-  !!status && (status.hides_post || /^\s*cancel/i.test(status.label));
+// Called off: at 7. Cancel (phase255), or on a status that hides its posts
+// (phase143). A status someone names Cancel in another stage counts too: a
+// workspace had one in Live, and a post on it was counted as delivered
+// (reported directly, 26 Dec 2026).
+export const isCancelled = (stage: number, status: { label: string; hides_post: boolean } | null | undefined): boolean =>
+  stage === STAGE.cancelled || (!!status && (status.hides_post || /^\s*cancel/i.test(status.label)));
 
 // The posts a Report is made from: nothing cancelled is in it anywhere.
 export const toReportPosts = (rows: Record<string, unknown>[]): RPost[] =>
-  rows.filter((r) => !isCancelled(r.status as { label: string; hides_post: boolean } | null)).map(toReportPost);
+  rows.filter((r) => !isCancelled(r.stage as number, r.status as { label: string; hides_post: boolean } | null)).map(toReportPost);
 
 function toReportPost(c: Record<string, unknown>): RPost {
   // One a post, so the database gives it on its own, not in a list.
@@ -130,7 +131,7 @@ export function monthLabel(id: string): string {
 // live (its planned day until that's known), once approved; any other
 // project's on the day it was approved. Null while it hasn't been.
 export function deliveredAt(post: RPost, delivery: RProject["delivery"], now: Date): Date | null {
-  if (post.stage < STAGE.approved) return null;
+  if (!isSignedOff(post.stage)) return null;
   const on = delivery === "continuous" ? post.approvedAt : (post.liveAt ?? post.scheduledAt);
   if (!on) return null;
   const d = new Date(on);

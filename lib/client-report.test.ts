@@ -180,6 +180,7 @@ test("nothing cancelled is in a Report, whichever stage its Cancel is in", () =>
     row("called-off", { label: "Cancelled by client", hides_post: false }),
     row("hidden", { label: "Dropped", hides_post: true }),
     row("no-status", null),
+    { ...row("cancel-stage", null), stage: 7 },
   ];
   assert.deepEqual(toReportPosts(rows).map((p) => p.id), ["live", "no-status"]);
 });

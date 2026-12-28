@@ -6,7 +6,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useApproveConcept } from "@/hooks/use-approve-concept";
 import { useSetCreativeStage, type StageStatus } from "@/hooks/use-stage-statuses";
 import { statusOptions } from "@/lib/project-statuses";
-import { STAGE_COUNT, exceptionLabel, stageLabel, type Exception } from "@/lib/stage-labels";
+import { STAGE, STAGE_COUNT, exceptionLabel, stageLabel, type Exception } from "@/lib/stage-labels";
 
 // The table's Status pill for the team (direct instruction): every stage,
 // each followed by its statuses (3. Internal Review, 3a. Internal QC
@@ -29,7 +29,8 @@ export function useStagePick(fixed: { id: string; stage: number } | null | undef
     if (!post) return;
     const [s, statusId] = key.split(":");
     const stage = Number(s);
-    if (post.stage === 1 && stage > 1) {
+    // Cancelling one needs no approval (phase255).
+    if (post.stage === STAGE.concept && stage > STAGE.concept && stage !== STAGE.cancelled) {
       approve.reset();
       move.reset();
       setWaiting({ post, stage, statusId: statusId ?? null, text });

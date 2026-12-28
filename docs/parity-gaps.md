@@ -8076,6 +8076,24 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Cancel as a stage, 7. Cancel (1.182.0)
+
+Asked directly: "6c. Cancel" should be "7. Cancel", in black, everywhere. Cancel was a status inside a stage (3d by default, hiding its posts; in Live in our own workspace), so a cancelled post took its stage's meaning: in Live it counted as live and a client saw "6. Live". It's now a stage of its own after Live (phase255). Decided directly: shown to the team by default, and to the client as 7. Cancel.
+
+- Every post on a Cancel status, in any stage or list, moved to 7 and those statuses went; one that said more ("Cancelled by client") moved with its posts, as 7a. New workspaces have no Cancel in Internal Review. A saved view showing all six stages shows this one too.
+- Anything that read "Approved or later" now asks for Approved or Live (`isSignedOff`): Health, Analytics, contracts, the Report, the Dashboard and To Do, AI context, the artwork clean-up, the client-approval notices and Slack. Health and Analytics used to count cancelled posts; they don't now.
+- Not on review links or in the feed, and never matched to an Instagram post.
+- Cancelling needs no approval rights and no approved Concept. Coming back: an approved post keeps its approval; one cancelled before its Concept was approved goes back to Concept first.
+- A status someone names Cancel in another stage is still treated as called off in the Report and the table, but shows as that stage's.
+
+**Verified**: `cancel-stage` through real sessions: from the table's pill, seen by the client, off a review link and its feed, out of the project's counts, back to Approved with its approval kept, and the refusal past an unapproved Concept. Unit tests cover each count. Looked at: the table, Board, Status menu, Filters, Settings and the client's table.
+
+## Table row colours in Brand Colours (1.181.0)
+
+Asked directly: the final green and red of table rows belong in Settings, Customisation, as defaults. Brand Colours has a Table Row Colours panel: Approved and Live Rows (#FBFEFC) and Cancelled Rows (#FFFBFB). They're part of the theme (`doneRow`, `closedRow`), so presets, Save, Reset to Default and the plan rule treat them as the other colours, and a theme saved before them takes the defaults: no migration. The pointed-at shade isn't a setting: it's worked out from the row's (`deeper`), which moved the green's by one step in 255. Done and Closed comments keep their own fixed shades.
+
+**Verified**: `branding` changes a row colour, saves it, reads it on an approved row at rest and pointed at, and resets it; `table-hover` reads the defaults. Unit tests cover an older saved theme and the deeper shade. Looked at at 1440px and 1024px.
+
 ## Green and red rows at half strength (1.180.4)
 
 Asked directly: the row shades were too much. Both are half what they were, at rest and pointed at (`--done-row`, `--closed-row`, and the `-on` pair). Done and Closed comments keep theirs.

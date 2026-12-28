@@ -118,7 +118,7 @@ export function StatusListEditor({ list, canManage }: { list: StatusList | undef
                   {canManage && (
                     <span className="ps-acts">
                       {/* Its posts hidden from the lists and counts (phase143,
-                          direct instruction: a Cancelled post shouldn't show). */}
+                          direct instruction). */}
                       {stage <= STAGE.internal && (
                         <label className="ps-hide">
                           <input

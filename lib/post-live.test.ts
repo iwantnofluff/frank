@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { feedTileState, isLive, isOnInstagramYet, isOverdue, liveTiming } from "./post-live.ts";
+import { feedTileState, isLive, isOnInstagramYet, isOverdue, isPastDue, liveTiming } from "./post-live.ts";
 
 const now = Date.parse("2026-10-13T09:00:00Z");
 
@@ -81,4 +81,12 @@ test("feedTileState: Scheduled until due, Live once found, missing when due and 
   // Not live: its stage.
   assert.equal(feedTileState(approvedAhead, null, true, now), "stage");
   assert.equal(feedTileState(review, null, true, now), "stage");
+});
+
+test("a cancelled post is neither live nor late, whatever its date (phase255)", () => {
+  const past = { stage: 7, scheduled_at: "2026-10-01T10:00:00Z", due_on: "2026-10-01" };
+  assert.equal(isLive(past, now), false);
+  assert.equal(isOverdue(past, now), false);
+  assert.equal(isPastDue(past, now), false);
+  assert.equal(feedTileState(past, null, true, now), "stage");
 });

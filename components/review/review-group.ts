@@ -1,5 +1,5 @@
 import type { SharedCreative } from "@/hooks/use-shared-review";
-import { STAGE } from "@/lib/stage-labels";
+import { isSignedOff, STAGE } from "@/lib/stage-labels";
 
 // Where a post sits in a review link's list (direct instruction): what the
 // client still has to look at first, then what they've commented on, then
@@ -9,7 +9,7 @@ export type ReviewGroup = "to_review" | "commented" | "approved";
 // Commented while the client's feedback is still to be worked on; once a
 // new version is up, it's theirs to review again (direct instruction).
 export function reviewGroup(c: SharedCreative): ReviewGroup {
-  if (c.stage >= STAGE.approved) return "approved";
+  if (isSignedOff(c.stage)) return "approved";
   const commented = c.awaiting_rework ?? c.comments.some((m) => m.from_client);
   return commented ? "commented" : "to_review";
 }
@@ -55,7 +55,7 @@ export function reviewSections(
   const early = all.filter((c) => c.stage < STAGE.review);
   const cutoff = approvedDays === null ? -Infinity : now - approvedDays * 86_400_000;
   const approved = all
-    .filter((c) => c.stage >= STAGE.approved && (sentIds.has(c.id) || c.approved_at === null || Date.parse(c.approved_at) >= cutoff))
+    .filter((c) => isSignedOff(c.stage) && (sentIds.has(c.id) || c.approved_at === null || Date.parse(c.approved_at) >= cutoff))
     .sort((a, b) => (b.approved_at ?? "").localeCompare(a.approved_at ?? ""));
   const sections: ReviewSection[] = sentIds.size
     ? [

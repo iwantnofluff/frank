@@ -1,6 +1,6 @@
 "use client";
 
-import { isIdea } from "@/lib/stage-labels";
+import { isIdea, STAGE } from "@/lib/stage-labels";
 import { feedTileState, goLiveDay, isOverdue } from "@/lib/post-live";
 import { usePostLiveSources } from "@/hooks/use-post-live-date";
 import { useMemo, useRef, useState } from "react";
@@ -66,7 +66,7 @@ export function FeedPreviewGrid({
   onSelect: (creativeId: string) => void;
 }) {
   const { data: allCreatives, isLoading } = useCreatives(projectId);
-  // Nor a post on a status that hides it (phase143), unless it's this one.
+  // Nor a cancelled post, or one on a status that hides it (phase143), unless it's this one.
   const { data: hiddenStatuses, isPending: hiddenPending } = useHiddenStatusIds();
   // Deleted (archived_at) posts never show here — useCreatives now
   // returns them too, for the project page's own Active/Archived toggle.
@@ -84,7 +84,7 @@ export function FeedPreviewGrid({
     // Ideas aren't on the Review page (direct instruction).
     return (allCreatives ?? [])
       // Nor a Story, never on the feed (direct instruction), even this one.
-      .filter((c) => !c.archived_at && !isIdea(c) && onGrid(postFormats(c)) && (c.id === activeCreativeId || !isHiddenPost(c, hiddenStatuses)))
+      .filter((c) => !c.archived_at && !isIdea(c) && onGrid(postFormats(c)) && (c.id === activeCreativeId || (!isHiddenPost(c, hiddenStatuses) && c.stage !== STAGE.cancelled)))
       .map((c, i) => ({ c, i, t: when(c) }))
       .sort((a, b) => (a.t === b.t ? a.i - b.i : b.t - a.t))
       .map(({ c }) => c);

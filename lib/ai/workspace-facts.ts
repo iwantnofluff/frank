@@ -1,4 +1,4 @@
-import { stageLabel, STAGE } from "../stage-labels.ts";
+import { STAGE, stageLabel } from "../stage-labels.ts";
 import { formatById } from "../formats.ts";
 import { isOverdue, isPastDue, isLive } from "../post-live.ts";
 import { computeAnalytics, groupAnalytics, type AComment, type AEvent, type APost, type AVersion, type GroupRow } from "../analytics.ts";
@@ -179,7 +179,7 @@ function analyticsSection(input: FactsInput, name: (id: string | null | undefine
   const clientName = new Map(input.clients.map((c) => [c.id, c.name]));
   const team = new Set((input.people ?? []).filter((p) => p.side === "team").map((p) => p.id));
   const posts: APost[] = input.posts
-    .filter((p) => !p.archived_at && clientOf.has(p.project_id) && !sample.has(clientOf.get(p.project_id)!))
+    .filter((p) => !p.archived_at && p.stage !== STAGE.cancelled && clientOf.has(p.project_id) && !sample.has(clientOf.get(p.project_id)!))
     .map((p) => ({
       id: p.id,
       name: p.name,
@@ -318,7 +318,7 @@ export function buildWorkspaceFacts(input: FactsInput, now: Date, timeZone: stri
       cm?.open ?? 0,
       cm?.resolved ?? 0,
       cm?.closed ?? 0,
-      c.archived_at ? "archived" : late ? "missed deadline" : c.stage >= STAGE.approved && isLive(c, at) ? "live" : null,
+      c.archived_at ? "archived" : late ? "missed deadline" : isLive(c, at) ? "live" : null,
     ]);
   });
 

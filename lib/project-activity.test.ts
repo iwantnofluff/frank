@@ -48,3 +48,9 @@ test("comments and decisions say whose side they're from; the team's own work do
   assert.equal(saysSide(row("post_edited")), false);
   assert.equal(saysSide(row("comment", { text: "Hi" }, null)), false);
 });
+
+test("cancelling says so, from Approved too; coming back is a move (phase255)", () => {
+  assert.deepEqual(activityLine(row("stage", { from: 3, to: 7 })), { who: "Raj", before: "cancelled " });
+  assert.deepEqual(activityLine(row("stage", { from: 5, to: 7 })), { who: "Raj", before: "cancelled " });
+  assert.deepEqual(activityLine(row("stage", { from: 7, to: 3 })), { who: "Raj", before: "moved ", after: " to Internal Review" });
+});

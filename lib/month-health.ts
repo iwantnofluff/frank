@@ -1,3 +1,4 @@
+import { STAGE } from "./stage-labels.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AComment, AEvent, APost, AVersion } from "./analytics.ts";
 import { projectHealth, type ProjectHealth } from "./project-health.ts";
@@ -82,6 +83,8 @@ export async function fetchMonthHealth(s: SupabaseClient, month: Date, within?: 
         // The sample client (phase145) isn't the agency's work: left out.
         .eq("project.client.is_sample", false)
         .is("archived_at", null)
+        // Called off: neither on time nor late.
+        .neq("stage", STAGE.cancelled)
         .or(`${planned},${due}`)
         .order("id")
         .range(from, from + PAGE - 1);

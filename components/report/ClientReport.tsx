@@ -43,7 +43,7 @@ import {
   type Story,
 } from "@/lib/client-report";
 import { FIGURES, figuresOf, totalsOf, type FigureKey } from "@/lib/post-results";
-import { STAGE } from "@/lib/stage-labels";
+import { isSignedOff, STAGE } from "@/lib/stage-labels";
 import { formatById } from "@/lib/formats";
 import { addMonths, planOf, type PlanField } from "@/lib/monthly-strategy";
 import { errorMessage } from "@/lib/errors";
@@ -539,7 +539,7 @@ function Drawing({
 // Where a post stands, in words for the client rather than the team's own
 // stages.
 function standing(i: Item) {
-  if (i.post.stage >= STAGE.approved) return "Approved";
+  if (isSignedOff(i.post.stage)) return "Approved";
   if (i.post.stage === STAGE.review && !i.post.exception) return "With the client";
   return "In progress";
 }

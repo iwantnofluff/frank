@@ -1635,7 +1635,7 @@ export function ContinuousCalendarTable({
                     const status = projectStatuses?.find((s) => s.id === c.status_id);
                     const rowClasses = [
                       // Not going ahead, in any stage; else signed off.
-                      isCancelled(status) || (c.status_id && hiddenStatuses?.has(c.status_id))
+                      isCancelled(c.stage, status) || (c.status_id && hiddenStatuses?.has(c.status_id))
                         ? "is-cancelled"
                         : bandOf(c.stage, c.exception) === "approved"
                           ? "is-done"

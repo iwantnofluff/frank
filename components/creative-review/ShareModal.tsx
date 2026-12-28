@@ -157,7 +157,7 @@ export function ShareModal({
   const [previewing, setPreviewing] = useState<{ kind: ReviewMessageKind; rect: DOMRect } | null>(null);
 
   const { data: allCreatives } = useCreatives(projectId);
-  // Nor a post on a status that hides it (phase143), such as a Cancelled one.
+  // Nor a post on a status that hides it (phase143), nor a cancelled one.
   const { data: hiddenStatuses } = useHiddenStatusIds();
   // Deleted (archived_at) posts are never shareable — useCreatives now
   // returns them too, for the project page's own Active/Archived toggle.
@@ -171,7 +171,7 @@ export function ShareModal({
       return at ? new Date(at).getTime() : Infinity;
     };
     return (allCreatives ?? [])
-      .filter((c) => !c.archived_at && !isIdea(c) && !isHiddenPost(c, hiddenStatuses))
+      .filter((c) => !c.archived_at && !isIdea(c) && !isHiddenPost(c, hiddenStatuses) && c.stage !== STAGE.cancelled)
       .map((c, i) => ({ c, i, t: when(c) }))
       .sort((a, b) => (a.t === b.t ? a.i - b.i : b.t - a.t))
       .map(({ c }) => c);

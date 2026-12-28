@@ -16,9 +16,10 @@ for (const kind of ["planner", "project"] as const)
     const { error } = await admin.from("creatives").insert([
       { project_id: projectId, name: "All approved", format: "ig_feed", stage: 5, position: 11, created_by, ...at },
       { project_id: projectId, name: "Still in review", format: "ig_feed", stage: 3, position: 12, created_by, ...at },
+      { project_id: projectId, name: "Stopped", format: "ig_feed", stage: 7, position: 14, created_by, ...at },
     ]);
     if (error) throw error;
-    // Cancelled though in Live: red, not green.
+    // Cancelled (phase255), and one on a status named so in Live: red, not green.
     const { data: status, error: statusError } = await admin
       .from("stage_statuses")
       .insert({ agency_id: frank.agencyId, stage: 6, label: "Cancelled by client", position: 90 })
@@ -33,8 +34,9 @@ for (const kind of ["planner", "project"] as const)
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/projects/${projectId}`);
     for (const [name, rest, pointed] of [
-      ["All approved", "rgb(251, 254, 252)", "rgb(246, 252, 248)"],
+      ["All approved", "rgb(251, 254, 252)", "rgb(247, 253, 249)"],
       ["Still in review", "rgb(255, 255, 255)", "rgb(247, 249, 251)"],
+      ["Stopped", "rgb(255, 251, 251)", "rgb(255, 247, 247)"],
       ["Called off", "rgb(255, 251, 251)", "rgb(255, 247, 247)"],
     ]) {
       const row = page.locator(".tbl tbody tr[data-row]", { hasText: name });

@@ -120,7 +120,7 @@ export async function clientContext(supabase: SupabaseClient, clientId: string, 
           .from("creatives")
           .select("id, name, stage, format, formats, voiceover, slide_text, updated_at, approved_at")
           .in("project_id", projectIds)
-          .gte("stage", STAGE.approved)
+          .in("stage", [STAGE.approved, STAGE.live])
           .is("archived_at", null)
           .neq("id", creativeId);
         if (postsFrom) q = q.gte("approved_at", postsFrom.toISOString());

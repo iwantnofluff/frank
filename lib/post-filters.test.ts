@@ -3,11 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ALL_STATUSES, NO_FILTER, matchesFilter, parseMonthParam, parseStatusesParam, postMonths, platformOf, STATUS_OPTIONS, statusesParam, statusFilterLabel, statusKey } from "./post-filters.ts";
 
-test("status filter: Idea, then the six stages, In Production second (phase102), Live last", () => {
-  assert.deepEqual(STATUS_OPTIONS.map((f) => f.value), ["idea", "1", "2", "3", "4", "5", "6"]);
+test("status filter: Idea, then the seven stages, In Production second (phase102), Cancel last (phase255)", () => {
+  assert.deepEqual(STATUS_OPTIONS.map((f) => f.value), ["idea", "1", "2", "3", "4", "5", "6", "7"]);
   assert.equal(STATUS_OPTIONS[0].label, "0. Idea");
   assert.equal(STATUS_OPTIONS[2].label, "2. In Production");
-  assert.equal(STATUS_OPTIONS.at(-1)!.label, "6. Live");
+  assert.equal(STATUS_OPTIONS.at(-1)!.label, "7. Cancel");
   const dated = { stage: 3, format: "ig_feed", scheduled_at: "2026-10-20T09:00:00Z" };
   assert.equal(matchesFilter(dated, { statuses: ["3"], platform: "all" }), true);
   assert.equal(matchesFilter({ ...dated, stage: 2 }, { statuses: ["3"], platform: "all" }), false);

@@ -13,6 +13,26 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.182.0",
+    date: "2026-12-28",
+    title: "Cancel is its own stage",
+    changes: [
+      "7. Cancel comes after Live, in black: in the Status menu, the Board, Filters and Settings, Statuses. It was a status inside another stage.",
+      "Posts already cancelled have moved there. Your clients see them as cancelled too.",
+      "A cancelled post no longer counts as live, approved or late, and is left out of Health, Analytics, the Report, the feed and review links.",
+      "Pick another stage to bring one back.",
+    ],
+  },
+  {
+    version: "1.181.0",
+    date: "2026-12-28",
+    title: "Choose your table row colours",
+    changes: [
+      "Settings, Customisation, Brand Colours has Table Row Colours: one for Approved and Live posts, one for cancelled ones.",
+      "They start as the light green and red you have now, and Reset to Default brings those back.",
+    ],
+  },
+  {
     version: "1.180.4",
     date: "2026-12-28",
     title: "Lighter green and red rows",

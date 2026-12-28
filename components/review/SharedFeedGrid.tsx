@@ -12,7 +12,7 @@ import { CommentCount } from "./CommentCount";
 import { feedTileState } from "@/lib/post-live";
 import { FeedStateLabel } from "@/components/creative-review/StagePill";
 import { inFeedOf } from "@/lib/languages";
-import { STAGE } from "@/lib/stage-labels";
+import { isSignedOff } from "@/lib/stage-labels";
 
 const GRID_SLOTS = 9;
 
@@ -80,7 +80,7 @@ export function SharedFeedGrid({ controller, brandName }: { controller: ReviewCo
           // Approved or Live, not on this link (phase166, direct
           // instruction): its artwork, name and date, as the link's own
           // posts show them, but it doesn't open.
-          if ((!c || i === undefined) && e.stage >= STAGE.approved) {
+          if ((!c || i === undefined) && isSignedOff(e.stage)) {
             const url = e.cover_url ?? null;
             return (
               <div key={`done-${n}`} className="feedgrid-tile sharedfeed-planned sharedfeed-done" title={e.name ?? undefined}>

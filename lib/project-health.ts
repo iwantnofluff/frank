@@ -1,3 +1,4 @@
+import { isSignedOff } from "./stage-labels.ts";
 import { computeAnalytics, type AComment, type AEvent, type APost, type AVersion } from "./analytics.ts";
 
 // A project's health for a month (decided directly, 14 Dec 2026): one score
@@ -80,7 +81,7 @@ function figures(posts: APost[], events: AEvent[], versions: AVersion[], comment
     const at = dueAt(p);
     return at !== null && at <= nowIso;
   });
-  const onTime = due.filter((p) => p.stage >= 5 && p.approvedAt && p.approvedAt <= dueAt(p)!);
+  const onTime = due.filter((p) => isSignedOff(p.stage) && p.approvedAt && p.approvedAt <= dueAt(p)!);
   const a = computeAnalytics(posts, events, versions, comments, now, lead);
   const scored = a.feedback.sentiment.positive + a.feedback.sentiment.neutral + a.feedback.sentiment.negative;
   const per = (n: number) => (posts.length ? n / posts.length : null);

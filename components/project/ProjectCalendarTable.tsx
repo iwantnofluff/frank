@@ -50,7 +50,7 @@ import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopo
 import { CopyVersionHistoryPopover } from "@/components/project/CopyVersionHistoryPopover";
 import { SaveViewModal } from "@/components/project/SaveViewModal";
 import { PermanentDeleteConfirm } from "@/components/project/PermanentDeleteConfirm";
-import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
+import { bandOf, exceptionLabel, IDEA, isIdea, STAGE, STAGE_COUNT, stageColor, stageLabel } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
 import { artworkNoun, copyNoun, copySummary, expectedContent, postFormats, hasVideoFormat, hasCopyVariants, CAPTION_VARIANTS, HEADLINE_VARIANTS, VARIANT_LETTERS, variantCountsOf } from "@/lib/formats";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
@@ -1749,7 +1749,7 @@ export function ProjectCalendarTable({
                     const status = projectStatuses?.find((s) => s.id === c.status_id);
                     const rowClasses = [
                       // Not going ahead, in any stage; else signed off.
-                      isCancelled(status) || (c.status_id && hiddenStatuses?.has(c.status_id))
+                      isCancelled(c.stage, status) || (c.status_id && hiddenStatuses?.has(c.status_id))
                         ? "is-cancelled"
                         : bandOf(c.stage, c.exception) === "approved"
                           ? "is-done"
@@ -1872,7 +1872,7 @@ export function ProjectCalendarTable({
                                       <span title={live.source === "instagram" ? "Found on the client's Instagram" : undefined}>{liveDay(live.live_at)}</span>
                                     )
                                   ) : (
-                                    <MissingContent expected={c.stage >= 4} {...fill(c, "liveDate")} />
+                                    <MissingContent expected={c.stage >= STAGE.review && c.stage !== STAGE.cancelled} {...fill(c, "liveDate")} />
                                   )}
                                 </td>
                               );

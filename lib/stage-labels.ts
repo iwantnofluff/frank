@@ -10,7 +10,7 @@
 // prototype's own STAGES table (frank-prototype.html) avoids by being the
 // single source both stageOf() and bandOf() read from.
 export type Exception = "changes_requested" | "rejected";
-export type Band = "internal" | "review" | "approved" | Exception;
+export type Band = "internal" | "review" | "approved" | "cancelled" | Exception;
 
 // In Frank's own colours (direct instruction): the logo's three bars, top
 // to bottom. `color` fills bars, dots and squares; `ink` is for words,
@@ -27,6 +27,9 @@ const STAGE_TABLE: { label: string; band: Band; color: string; ink: string }[] =
   // Live (phase99): found on Instagram by Frank or set by hand. In the
   // approved band, and Approved's green (direct instruction).
   { label: "Live", band: "approved", color: "#4CAF50", ink: "#2E7D32" }, // 6
+  // Cancel (phase255, direct instruction): not going ahead, in black. After
+  // Live by number only: never counted as approved, live or delivered.
+  { label: "Cancel", band: "cancelled", color: "#000000", ink: "#000000" }, // 7
 ];
 
 // The stages by name (phase102 renumbered them, putting In Production in
@@ -38,7 +41,12 @@ export const STAGE = {
   review: 4,
   approved: 5,
   live: 6,
+  cancelled: 7,
 } as const;
+
+// Approved or Live: signed off. Never "Approved or later", which would take
+// in Cancel.
+export const isSignedOff = (stage: number): boolean => stage === STAGE.approved || stage === STAGE.live;
 export const STAGE_COUNT = STAGE_TABLE.length;
 
 // An Idea (direct instruction): a post with no date yet, no Planned Date
@@ -71,7 +79,7 @@ export function stageLabel(stage: number, _delivery: "scheduled" | "continuous")
 // constraint (that's the database's job, not a pure function's), it just
 // computes the band for whatever (stage, exception) it's given, the same
 // way the prototype's own bandOf() never checks that boundary either.
-// A stage outside 1-6 falls back to STAGE_TABLE[0] ("internal") — the same
+// A stage outside 1-7 falls back to STAGE_TABLE[0] ("internal") — the same
 // fallback shape as the prototype's `STAGES[e.stage]||STAGES[1]`.
 export function bandOf(stage: number, exception: Exception | null): Band {
   if (exception) return exception;

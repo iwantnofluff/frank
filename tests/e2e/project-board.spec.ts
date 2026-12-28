@@ -7,7 +7,7 @@ import { test, expect, APP_URL, openFilters } from "./fixtures";
 // stage moves as its status pill would, out of Concept asking to approve
 // it first; an Idea (no date) stays put.
 
-const NAMES = ["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"];
+const NAMES = ["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live", "7. Cancel"];
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -51,7 +51,7 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   const col = (n: number) => board.locator(`section.board-col[aria-label^="${NAMES[n]}, "]`);
   // Idea left out to start with (direct instruction, 12 Dec 2026), the
   // view unchanged by it: no Save.
-  await expect(board.locator(".board-h b")).toHaveText(["1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"]);
+  await expect(board.locator(".board-h b")).toHaveText(["1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live", "7. Cancel"]);
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
   // Ticked back in from the Status menu.
   const tickIdea = async () => {
@@ -63,7 +63,7 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   };
   await tickIdea();
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
-  await expect(board.locator(".board-h b")).toHaveText(["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live"]);
+  await expect(board.locator(".board-h b")).toHaveText(["0. Idea", "1. Concept", "2. In Production", "3. Internal Review", "4. Client Review", "5. Approved", "6. Live", "7. Cancel"]);
   // Each column at least 240px, the board scrolling sideways rather than
   // squeezing them (direct instruction, 13 Dec 2026).
   for (const n of [0, 6]) expect((await col(n).boundingBox())!.width).toBeGreaterThanOrEqual(240);
@@ -116,7 +116,7 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await expect(lateCard).toHaveCSS("border-top-color", "rgb(255, 0, 0)");
   // The reload started the Board again without Idea: ticked back in.
   await tickIdea();
-  await expect(board.locator(".board-h b")).toHaveCount(7);
+  await expect(board.locator(".board-h b")).toHaveCount(8);
   // No stage legend under the Board (direct instruction, 13 Dec 2026).
   await expect(page.locator(".callegend")).toBeHidden();
   // Table-only controls go.
@@ -137,7 +137,7 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   // The view's statuses back; Idea, unticked above, left out as the
   // Board starts.
-  await expect(board.locator(".board-h b")).toHaveCount(6);
+  await expect(board.locator(".board-h b")).toHaveCount(7);
 
   // Pressed, before dragging: blue, so it's plain it moves (13 Dec 2026).
   const pressed = board.locator(".board-card", { hasText: "Board Production" });

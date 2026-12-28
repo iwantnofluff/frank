@@ -1,3 +1,4 @@
+import { STAGE } from "@/lib/stage-labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchMedia, isTokenGone, type InstagramMedia } from "./api";
 import { usableToken } from "./store";
@@ -112,6 +113,8 @@ async function candidatePosts(admin: SupabaseClient, clientId: string, since: nu
     .select("id, formats, scheduled_at, projects!inner(client_id), post_live_dates(source)")
     .eq("projects.client_id", clientId)
     .is("archived_at", null)
+    // Not one that was cancelled (phase255).
+    .neq("stage", STAGE.cancelled)
     .not("scheduled_at", "is", null)
     .gte("scheduled_at", new Date(since).toISOString())
     .lte("scheduled_at", new Date(Date.now() + EARLIEST_DAYS * DAY).toISOString())

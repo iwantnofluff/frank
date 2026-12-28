@@ -2,8 +2,7 @@
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { bandOf } from "@/lib/stage-labels";
-import { STAGE_COUNT } from "@/lib/stage-labels";
+import { bandOf, STAGE } from "@/lib/stage-labels";
 import { isOverdue, isPastDue } from "@/lib/post-live";
 
 export interface ProjectCreativeStats {
@@ -78,7 +77,8 @@ export function projectCreativeStatsQuery(clientId: string) {
           .select("project_id, stage, exception, approved_at, created_at, status_id, scheduled_at, due_on, publish_on")
           .in("project_id", projectIds)
           .is("archived_at", null),
-        // Posts on a status that hides them (phase143) aren't counted. A
+        // Cancelled posts, and those on a status that hides them (phase143),
+        // aren't counted. A
         // client reads no statuses, and sees no post in their stages.
         supabase.from("stage_statuses").select("id").eq("hides_post", true),
       ]);
@@ -88,12 +88,12 @@ export function projectCreativeStatsQuery(clientId: string) {
 
       const now = Date.now();
       for (const c of creatives) {
-        if (c.status_id && hidden.has(c.status_id)) continue;
+        if (c.stage === STAGE.cancelled || (c.status_id && hidden.has(c.status_id))) continue;
         const s = stats[c.project_id];
         if (!s) continue;
         s.total++;
         if (isOverdue(c, now) || isPastDue(c, now)) s.missed++;
-        if (c.stage >= 1 && c.stage <= STAGE_COUNT) s.byStage[c.stage - 1]++;
+        if (c.stage >= 1 && c.stage <= STAGE.live) s.byStage[c.stage - 1]++;
         const band = bandOf(c.stage, c.exception);
         if (band === "approved") {
           s.done++;

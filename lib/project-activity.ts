@@ -32,6 +32,7 @@ export function activityLine(row: ActivityInput): ActivityLine {
       const to = Number(d.to);
       if (d.exception === "changes_requested") return { who, before: "asked for changes on " };
       if (d.exception === "rejected") return { who, before: "rejected " };
+      if (to === STAGE.cancelled) return { who, before: "cancelled " };
       if (to === STAGE.approved) return { who: row.by_name ?? "The client", before: "approved " };
       if (Number(d.from) === STAGE.approved) return { who, before: "took back the approval of " };
       return { who, before: "moved ", after: ` to ${stageLabel(to, "scheduled")}` };

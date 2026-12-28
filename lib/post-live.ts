@@ -1,4 +1,4 @@
-import { STAGE } from "./stage-labels.ts";
+import { isSignedOff, STAGE } from "./stage-labels.ts";
 // Whether a post has gone live: Live (phase99), or Approved and its date
 // has passed (direct instruction, before Live was a stage). That's its Planned Date, a
 // continuous project's too (phase140; its Due Date until it has one), from
@@ -18,7 +18,7 @@ export function isOverdue(
   post: { stage: number; scheduled_at: string | null; due_on?: string | null; publish_on?: string | null },
   now: number = Date.now(),
 ): boolean {
-  if (isLive(post, now)) return false;
+  if (post.stage === STAGE.cancelled || isLive(post, now)) return false;
   const day = goLiveDay(post);
   const end = post.scheduled_at
     ? new Date(post.scheduled_at).getTime()
@@ -32,7 +32,7 @@ export function isLive(
   post: { stage: number; scheduled_at: string | null; due_on?: string | null; publish_on?: string | null },
   now: number = Date.now(),
 ): boolean {
-  if (post.stage < STAGE.approved) return false;
+  if (!isSignedOff(post.stage)) return false;
   // Live (phase99): found on Instagram or set by hand, whatever its date.
   if (post.stage === STAGE.live) return true;
   const day = goLiveDay(post);

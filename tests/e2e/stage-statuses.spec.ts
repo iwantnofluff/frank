@@ -26,14 +26,14 @@ test("an agency starts with the statuses; an Admin adds, renames, moves and remo
     "3 Internal QC (Copy)",
     "3 Internal QC (Creative)",
     "3 Hold",
-    "3 Cancel",
   ]);
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/settings/general/statuses`);
   const internal = page.getByRole("group", { name: "Internal Review" });
   await expect(internal.getByLabel("Name of Hold")).toHaveValue("Hold", { timeout: 20_000 });
-  // The four new stages start empty.
+  // The other stages start empty, Cancel (phase255) among them.
+  await expect(page.getByRole("group", { name: "Cancel" })).toContainText("7. Cancel");
   const approved = page.getByRole("group", { name: "Approved" });
   await expect(approved).toContainText("No statuses: posts here show the stage alone.");
 
@@ -43,7 +43,7 @@ test("an agency starts with the statuses; an Admin adds, renames, moves and remo
   await approved.getByRole("button", { name: "Add", exact: true }).click();
   await expect(approved.getByLabel("Name of Ready to Schedule")).toBeVisible();
   await expect(approved.getByRole("checkbox", { name: "Hides its posts" })).toHaveCount(0);
-  await expect(internal.getByRole("checkbox", { name: "Hides its posts" })).toHaveCount(4);
+  await expect(internal.getByRole("checkbox", { name: "Hides its posts" })).toHaveCount(3);
   // Nor through the database.
   const ready = (await statuses(frank.agencyId)).find((s) => s.label === "Ready to Schedule")!;
   expect((await admin.from("stage_statuses").update({ hides_post: true }).eq("id", ready.id)).error?.message).toContain("stage_statuses_hides_check");
@@ -62,12 +62,11 @@ test("an agency starts with the statuses; an Admin adds, renames, moves and remo
   await legal.fill("Not this");
   await legal.press("Escape");
   await expect(legal).toHaveValue("Legal check");
-  await internal.getByRole("button", { name: "Move Cancel up" }).click();
+  await internal.getByRole("button", { name: "Move Hold up" }).click();
   await expect.poll(async () => (await statuses(frank.agencyId)).filter((s) => s.stage === 3).map((s) => s.label)).toEqual([
     "Internal QC (Copy)",
-    "Internal QC (Creative)",
-    "Cancel",
     "Hold",
+    "Internal QC (Creative)",
     "Legal check",
   ]);
 
@@ -187,7 +186,7 @@ test("a post takes its stage's first status, the team picks another from the pos
   const menu = page.getByRole("listbox", { name: /^Status of / });
   const options = await menu.getByRole("option").allTextContents();
   expect(options.slice(0, 2)).toEqual(["1. Concept", "2. In Production"]);
-  expect(options).toEqual(expect.arrayContaining(["3a. Internal QC (Copy)", "3b. Internal QC (Creative)", "3c. Hold", "3d. Cancel", "4a. Chased Once"]));
+  expect(options).toEqual(expect.arrayContaining(["3a. Internal QC (Copy)", "3b. Internal QC (Creative)", "3c. Hold", "4a. Chased Once", "7. Cancel"]));
   const pill = (await postPill.boundingBox())!;
   expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(pill.y + pill.height);
   await menu.getByRole("option", { name: "3c. Hold" }).click();
@@ -223,11 +222,11 @@ test("a post takes its stage's first status, the team picks another from the pos
     "3a. Internal QC (Copy)",
     "3b. Internal QC (Creative)",
     "3c. Hold",
-    "3d. Cancel",
     "4. Client Review",
     "4a. Chased Once",
     "5. Approved",
     "6. Live",
+    "7. Cancel",
   ]);
   await page.keyboard.press("Escape");
   // Each pick shown before the next: the menu reopened while the table

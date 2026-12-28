@@ -7,7 +7,7 @@ import { languageKey, type LanguageKey } from "./languages.ts";
 // In Production is a stage again, phase102), plus Idea for a post with no
 // date yet, any combination of them at once; and platform by the formats
 // a post goes out as.
-export type StatusKey = "idea" | "1" | "2" | "3" | "4" | "5" | "6";
+export type StatusKey = "idea" | "1" | "2" | "3" | "4" | "5" | "6" | "7";
 export type PlatformFilter = "all" | "meta" | "linkedin" | "pinterest" | "youtube";
 // Video or Static (direct instruction, 3 Dec 2026): a Story, which can be
 // either, shows under both.
@@ -20,7 +20,7 @@ export type PostsShown = "active" | "archived" | "all";
 
 export const STATUS_OPTIONS: { value: StatusKey; label: string }[] = [
   { value: "idea", label: `0. ${IDEA.label}` },
-  ...([1, 2, 3, 4, 5, 6] as const).map((n) => ({ value: String(n) as StatusKey, label: `${n}. ${stageLabel(n, "scheduled")}` })),
+  ...([1, 2, 3, 4, 5, 6, 7] as const).map((n) => ({ value: String(n) as StatusKey, label: `${n}. ${stageLabel(n, "scheduled")}` })),
 ];
 export const ALL_STATUSES: StatusKey[] = STATUS_OPTIONS.map((o) => o.value);
 
@@ -110,7 +110,7 @@ export function platformOf(formatId: string): PlatformFilter | null {
 export interface PostFilter {
   statuses: StatusKey[];
   platform: PlatformFilter;
-  // Statuses whose posts are hidden (phase143: Cancel by default), unless
+  // Statuses whose posts are hidden (phase143), unless
   // Show Hidden is ticked.
   hidden?: ReadonlySet<string>;
   // The languages shown (phase187), "none" for a post with none picked;

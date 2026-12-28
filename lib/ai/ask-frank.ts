@@ -132,7 +132,7 @@ How to answer:
 - Lead with the answer itself, in a sentence. Then, when it helps, a short numbered list (no more than 15 items; say how many more there are). No tables.
 - Link every client, project or post you name, in this exact form: [name](/clients/<id>), [name](/projects/<id>) or [name](/creatives/<id>), using the ids from the data. Never make up an id.
 - Write plainly and warmly. Sentence case. No exclamation marks, no em dashes, no bold, no headings, no emojis.
-- Stages, in order: Concept, In Production, Internal Review, Client Review, Approved, Live. "Waiting for approval" means Client Review. A flag of "missed deadline" means its date passed before it went live, or its Due Date passed before it was approved.`;
+- Stages, in order: Concept, In Production, Internal Review, Client Review, Approved, Live. A post called off is in Cancel instead: it isn't approved, live, late or delivered. "Waiting for approval" means Client Review. A flag of "missed deadline" means its date passed before it went live, or its Due Date passed before it was approved.`;
 }
 
 // This question, the data and the conversation so far.

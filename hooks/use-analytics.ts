@@ -1,5 +1,6 @@
 "use client";
 
+import { STAGE } from "@/lib/stage-labels";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import type { AComment, AEvent, APost, AVersion } from "@/lib/analytics";
@@ -72,7 +73,9 @@ export function useAnalytics(enabled: boolean) {
       const realClients = new Set(clients.map((c) => c.id as string));
       const ownProjects = projects.filter((p) => realClients.has(p.client_id as string));
       const clientOfProject = new Map(ownProjects.map((p) => [p.id, p.client_id as string]));
-      const ownPosts = new Set(creatives.filter((c) => clientOfProject.has(c.project_id as string)).map((c) => c.id as string));
+      // A cancelled post isn't work to measure (phase255).
+      const counted = creatives.filter((c) => clientOfProject.has(c.project_id as string) && c.stage !== STAGE.cancelled);
+      const ownPosts = new Set(counted.map((c) => c.id as string));
       // Who's on the client's side: a guest (no author), anyone whose
       // place in this agency is at a client (phase63: never both), or the
       // team logging what the client said (phase149).
@@ -93,8 +96,7 @@ export function useAnalytics(enabled: boolean) {
             .map((p) => [p.client_id as string, p.contracted_posts_per_month as number]),
         ),
         people: [...teamNames].map(([id, p]) => ({ id, ...p })).sort((a, b) => a.name.localeCompare(b.name)),
-        posts: creatives
-          .filter((c) => clientOfProject.has(c.project_id as string))
+        posts: counted
           .map((c) => ({
             id: c.id as string,
             name: c.name as string,

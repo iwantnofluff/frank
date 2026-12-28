@@ -1,24 +1,28 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL, openFilters } from "./fixtures";
 
-// A status can hide its posts (phase143, direct instruction: a Cancelled
-// post shouldn't appear): Cancel does, from the start. Its posts are left
-// out of the table and the dashboard's counts; Show Hidden in the status
+// A status can hide its posts (phase143); none does from the start, now
+// Cancel is a stage (phase255, cancel-stage.spec.ts). Its posts are left out of the table and the dashboard's counts; Show Hidden in the status
 // filter brings them back; turning the status's switch off in Settings →
 // Statuses (phase151) shows them again.
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-test("a Cancelled post is hidden from the table and the counts, Show Hidden brings it back, and the switch can be turned off", async ({ page, frank }) => {
+test("a post on a hiding status is hidden from the table and the counts, Show Hidden brings it back, and the switch can be turned off", async ({ page, frank }) => {
   test.setTimeout(150_000);
   const list = (await admin.from("stage_statuses").select("id, label, hides_post").eq("agency_id", frank.agencyId)).data!;
-  // Cancel hides its posts from the start; nothing else does.
-  expect(list.filter((s) => s.hides_post).map((s) => s.label)).toEqual(["Cancel"]);
-  const cancel = list.find((s) => s.label === "Cancel")!.id;
+  expect(list.filter((s) => s.hides_post)).toEqual([]);
+  const { data: made, error } = await admin
+    .from("stage_statuses")
+    .insert({ agency_id: frank.agencyId, stage: 3, label: "Parked", position: 3, hides_post: true })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const parked = made.id;
   await admin.from("creatives").update({ stage: 3, scheduled_at: new Date().toISOString() }).eq("id", frank.creativeId);
-  const { data: set } = await admin.from("creatives").update({ status_id: cancel }).eq("id", frank.creativeId).select("status_id").single();
-  expect(set!.status_id).toBe(cancel);
+  const { data: set } = await admin.from("creatives").update({ status_id: parked }).eq("id", frank.creativeId).select("status_id").single();
+  expect(set!.status_id).toBe(parked);
 
   // The dashboard's counts, as the team member asks for them.
   const staff = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
@@ -47,7 +51,7 @@ test("a Cancelled post is hidden from the table and the counts, Show Hidden brin
   await pop.getByRole("button", { name: "Done" }).click();
   await expect(filterBtn).toHaveText("All Statuses + Hidden");
   await expect(row).toHaveCount(1);
-  await expect(row.locator(".stagepill, .pillsel, button").filter({ hasText: "3d. Cancel" }).first()).toBeVisible();
+  await expect(row.locator(".stagepill, .pillsel, button").filter({ hasText: "3d. Parked" }).first()).toBeVisible();
   await openFilters(page);
   await filterBtn.click();
   await pop.getByRole("checkbox", { name: "Show Hidden" }).click();
@@ -57,13 +61,13 @@ test("a Cancelled post is hidden from the table and the counts, Show Hidden brin
   // Its switch off in Settings → Statuses (phase151): the post shows
   // again, and is counted.
   await page.goto(`${APP_URL}/settings/general/statuses`);
-  const cancelRow = page.getByRole("group", { name: "Internal Review" }).locator(".ps-row", { has: page.getByLabel("Name of Cancel") });
-  const sw = cancelRow.getByRole("checkbox", { name: "Hides its posts" });
+  const parkedRow = page.getByRole("group", { name: "Internal Review" }).locator(".ps-row", { has: page.getByLabel("Name of Parked") });
+  const sw = parkedRow.getByRole("checkbox", { name: "Hides its posts" });
   await expect(sw).toBeChecked();
   // It flips once saved, as the other Settings controls do.
   await sw.click();
   await expect(sw).not.toBeChecked();
-  await expect.poll(async () => (await admin.from("stage_statuses").select("hides_post").eq("id", cancel).single()).data!.hides_post).toBe(false);
+  await expect.poll(async () => (await admin.from("stage_statuses").select("hides_post").eq("id", parked).single()).data!.hides_post).toBe(false);
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   await expect(row).toHaveCount(1, { timeout: 20_000 });
   expect(await counted()).toBe(1);

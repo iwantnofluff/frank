@@ -7,7 +7,7 @@ import { ALL_STATUSES, STATUS_OPTIONS, statusFilterLabel, type StatusKey } from 
 import { IDEA, stageColor } from "@/lib/stage-labels";
 
 // The tables' status filter (direct instruction): any combination of Idea
-// and the six stages, ticked in a list like the Format picker's, with All
+// and the seven stages, ticked in a list like the Format picker's, with All
 // Statuses at the top to tick or clear them all. Reads like the Platform
 // select beside it.
 export function StatusFilterMenu({
@@ -107,7 +107,7 @@ export function StatusFilterMenu({
                 className="cpr sf-hidden"
                 role="checkbox"
                 aria-checked={!!showHidden}
-                title="Anything on a status set to hide it, such as Cancel"
+                title="Anything on a status set to hide it, in Settings, Statuses"
                 onClick={() => onShowHidden(!showHidden)}
               >
                 {tick(!!showHidden)}
