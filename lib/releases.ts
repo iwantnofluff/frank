@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.182.2",
+    date: "2026-12-28",
+    title: "Delete a project without archiving it",
+    changes: ["Owners see Delete Permanently in Project Settings from the start, not only once the project is archived. You still type its name to confirm."],
+  },
+  {
     version: "1.182.1",
     date: "2026-12-28",
     title: "A shorter People section",

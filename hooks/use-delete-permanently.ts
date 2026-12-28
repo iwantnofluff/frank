@@ -3,8 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
-// Deleting an archived client or project for good (phase74; Owners and the
-// Primary Owner). What it would take, for the confirmation window, and the
+// Deleting an archived client, or any project, for good (phase74, phase256;
+// Owners and the Primary Owner). What it would take, for the confirmation window, and the
 // delete itself, through /api/delete-permanently (which also removes the
 // files from storage).
 export type DeleteKind = "client" | "project";

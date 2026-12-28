@@ -57,7 +57,8 @@ export function ProjectProfileModal({
   onDeleted?: () => void;
 }) {
   const updateProject = useUpdateProject();
-  // Owners and the Primary Owner delete an archived project for good (phase74).
+  // Owners and the Primary Owner delete a project for good, archived or not
+  // (direct instruction, phase256; a client is still archived first).
   const { data: me } = useMyMembership(agencyId);
   const isOwner = !!me && !me.client_id && (me.role === "owner" || me.role === "primary_owner");
   const [deleting, setDeleting] = useState(false);
@@ -114,7 +115,7 @@ export function ProjectProfileModal({
               {project.archived_at ? "Unarchive" : "Archive"}
             </button>
           )}
-          {project.archived_at && isOwner && (
+          {isOwner && (
             <button type="button" className="btn danger" onClick={() => setDeleting(true)}>
               Delete Permanently
             </button>
@@ -220,6 +221,7 @@ export function ProjectProfileModal({
         kind="project"
         id={project.id}
         name={project.name}
+        canArchive={!project.archived_at}
         onClose={() => setDeleting(false)}
         onDeleted={onDeleted}
       />

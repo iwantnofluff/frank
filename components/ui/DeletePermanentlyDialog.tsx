@@ -5,19 +5,22 @@ import { Modal } from "@/components/ui/Modal";
 import { useDeleteCounts, useDeletePermanently, type DeleteKind } from "@/hooks/use-delete-permanently";
 import { errorMessage } from "@/lib/errors";
 
-// Deleting an archived client or project for good (direct instruction,
-// phase74): what it takes, listed, and Delete only once its name is typed
+// Deleting an archived client, or any project, for good (direct instruction,
+// phase74, phase256): what it takes, listed, and Delete only once its name is typed
 // exactly (decided directly), so it can't happen by accident.
 export function DeletePermanentlyDialog({
   kind,
   id,
   name,
+  canArchive = false,
   onClose,
   onDeleted,
 }: {
   kind: DeleteKind;
   id: string;
   name: string;
+  // Not archived yet: says there's a way to put it away and keep it.
+  canArchive?: boolean;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -53,6 +56,7 @@ export function DeletePermanentlyDialog({
       ) : (
         <p className="sub">Frank is working…</p>
       )}
+      {canArchive && <p className="sub" style={{ marginTop: 12 }}>To put it away and keep everything, archive it instead.</p>}
       <label className="authfield" style={{ marginTop: 12 }}>
         <span>Type {kind === "client" ? "the client's" : "the project's"} name to confirm</span>
         <input

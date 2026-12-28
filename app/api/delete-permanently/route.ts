@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
-// Deleting an archived client or project for good (phase74, direct
-// instruction; Owners and the Primary Owner only). The checks and every
+// Deleting an archived client, or any project, for good (phase74, phase256,
+// direct instruction; Owners and the Primary Owner only). The checks and every
 // database change are delete_client_permanently / delete_project_permanently,
 // run as the signed-in person; they return the files they freed and the
 // posts they removed. Those files, each post's own folder (anything uploaded

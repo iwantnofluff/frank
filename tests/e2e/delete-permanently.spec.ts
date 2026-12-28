@@ -1,9 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL, type Frank } from "./fixtures";
 
-// Deleting an archived client or project for good (phase74, decided
-// directly): Owners and the Primary Owner only, archived first, confirmed by
-// typing the name; everything under it goes, files too; a client's own
+// Deleting an archived client, or any project, for good (phase74, phase256,
+// decided directly): Owners and the Primary Owner only, confirmed by typing
+// the name; everything under it goes, files too; a client's own
 // people lose access, their logins stay.
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -96,5 +96,49 @@ test("an Owner deletes an archived project from its profile window", async ({ pa
   await page.waitForURL(`**/clients/${frank.clientId}`);
   expect((await admin.from("projects").select("id").eq("id", frank.projectId)).data).toHaveLength(0);
   expect((await admin.from("clients").select("id").eq("id", frank.clientId)).data).toHaveLength(1);
+  expect(await fileExists(art.path)).toBe(false);
+});
+
+test("an Owner deletes a project that isn't archived; an Admin isn't offered it", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const art = await withArtwork(frank);
+  await frank.loginAsStaff(page);
+  const openSettings = async () => {
+    await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Archive", exact: true })).toBeVisible();
+  };
+  await openSettings();
+  await expect(page.getByRole("button", { name: "Delete Permanently" })).toHaveCount(0);
+  const refused = await page.request.post(`${APP_URL}/api/delete-permanently`, { data: { kind: "project", id: frank.projectId } });
+  expect(refused.status()).toBe(403);
+
+  await setRole(frank, "owner");
+  await openSettings();
+  // Every button whole and on one row, at the narrowest computer width too.
+  for (const width of [1440, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    const btns = await page.locator(".modal-f .btn").evaluateAll((els) =>
+      els.map((e) => ({ top: Math.round(e.getBoundingClientRect().top), h: (e as HTMLElement).offsetHeight, over: e.scrollWidth - e.clientWidth })),
+    );
+    expect(btns).toHaveLength(6);
+    expect(new Set(btns.map((b) => `${b.top}/${b.h}`)).size, `one row at ${width}`).toBe(1);
+    expect(Math.max(...btns.map((b) => b.over))).toBeLessThanOrEqual(0);
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/delete-${width}.png` });
+  }
+  await page.getByRole("button", { name: "Delete Permanently" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete E2E Test Project for good?" });
+  await expect(dialog).toContainText("archive it instead");
+  const del = dialog.getByRole("button", { name: "Delete Permanently" });
+  await expect(del).toBeDisabled();
+  if (process.env.SHOT_DIR) {
+    await page.waitForTimeout(600); // past its fade
+    await page.screenshot({ path: `${process.env.SHOT_DIR}/delete-dialog.png` });
+  }
+  await dialog.getByLabel("Name to confirm").fill("E2E Test Project");
+  await del.click();
+  await page.waitForURL(`**/clients/${frank.clientId}`);
+  expect((await admin.from("projects").select("id").eq("id", frank.projectId)).data).toHaveLength(0);
+  expect((await admin.from("creatives").select("id").eq("id", frank.creativeId)).data).toHaveLength(0);
   expect(await fileExists(art.path)).toBe(false);
 });

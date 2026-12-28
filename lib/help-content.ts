@@ -317,7 +317,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
-          "[Profile → About](client:/settings/details): the name, logo, industry and description, and archiving.\n\nOnce a client is archived, the Primary Owner and Owners can delete it for good, with everything in it, by typing its name; an archived project can be deleted the same way from its Settings, the cog at the top of its page.",
+          "[Profile → About](client:/settings/details): the name, logo, industry and description, and archiving.\n\nOnce a client is archived, the Primary Owner and Owners can delete it for good, with everything in it, by typing its name. They can delete a project the same way at any time, without archiving it first, from its Settings, the cog at the top of its page.",
           "[Profile → People](client:/settings/people): who's on this client and which of its projects each person works on, and inviting someone new.",
           "[Profile → Preferences](client:/settings/preferences): how long Approved artwork is kept (7, 14, 21 or 28 days) and what happens to Approved posts with no live date; whether the client can approve and whether a review link's Feed shows the project's other posts; and what a new review link starts with. Owners and Admins change them; each saves as it's picked.\n\nNotifications: whether the team hears in Frank's bell and by email when the client comments or approves, and who hears: the post's lead (everyone on the client when a post has no lead), everyone on the client, or Owners and Admins.",
           "[Knowledge → Discovery](client:/settings/knowledge): what Frank knows about the client, used when copy is drafted and checked.",
@@ -953,7 +953,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Everything an Admin can do.",
           "Invites anyone (Owners, Admins, Users and Clients) and chooses or changes their roles.",
           "Changes the account's [web address](/settings/general/account-url), and reads [Frank support's activity](/settings/general/support-activity) in the account.",
-          "Deletes archived clients and projects for good.",
+          "Deletes projects, and archived clients, for good.",
         ],
       },
       { kind: "h", text: "Admin" },

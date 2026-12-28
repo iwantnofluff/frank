@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Delete Permanently on a project that isn't archived (1.182.2)
+
+Asked directly: Delete Permanently should be in Project Settings from the start, not only after archiving. It is, for the Primary Owner and Owners as before; phase256 takes the "archive it first" check out of `delete_project_permanently`. The window still lists what goes and needs the name typed, and on a project that isn't archived adds "To put it away and keep everything, archive it instead." A client still has to be archived first: it takes every project with it, and wasn't asked for.
+
+**Verified**: `delete-permanently` has an Admin see no button and get refused by the server, then an Owner delete an active project, its post and file; an active client is still refused. The footer looked at at 1440px and 900px: every button whole, on one row.
+
 ## People in Project Settings: one line, the rest behind an i (1.182.1)
 
 Asked directly: the paragraph under People was too much to read. It's "Everyone on this project" now, with an i beside it, and one beside Project Role, Post Default and Approves, each with only its own note on hover, focus or a tap (`InfoTip`, in the panel Analytics' numbers use). "Changes apply straight away" went: every control there shows its change as it's made. Client Settings, People has the same treatment, with one i. Its page's subtitle, and Instagram's and Strategy's, say "this client", not the name: the server didn't know the name and the browser did, so React redrew the page as it opened. Every page of Client Settings could also draw itself twice as it opened (the browser already had the client and agency, the server didn't); the shared frame (ClientSettingsShell) now waits for the browser to start before drawing the page, so its heading arrives a moment after the left menu.
