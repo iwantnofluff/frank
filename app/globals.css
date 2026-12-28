@@ -17,11 +17,12 @@
   /* A hint of green for what's done (a Done comment, an Approved or Live
      row) and of red for what isn't going ahead (a closed comment, a
      cancelled row). -row is a table row's, half a comment's (direct
-     instruction), and -on the same while it's pointed at. */
+     instruction), and -on the same while it's pointed at; a workspace can
+     choose its own rows' (lib/theme.ts). */
   --done-bg: #f6fdf8;
   --done-line: #dcf1e2;
   --done-row: #fbfefc;
-  --done-on: #f6fcf8;
+  --done-on: #f7fdf9;
   --closed-bg: #fff7f7;
   --closed-line: #f8e1e1;
   --closed-row: #fffbfb;
@@ -75,7 +76,7 @@
 
   /* The stages in Frank's own colours (direct instruction), the logo's
      three bars top to bottom: Concept the red, Internal and Client Review
-     the orange, Approved the green. Fills (bars, dots, squares) use them
+     the orange, Approved the green (Cancel, no bar of its own, is black). Fills (bars, dots, squares) use them
      as they are; words use the darker -ink, as the orange on its own is
      too light to read on white. Keep in step with lib/stage-labels.ts. */
   --stage-concept: #e35336;

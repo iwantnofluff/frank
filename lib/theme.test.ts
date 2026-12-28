@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BUILT_IN_PRESETS, DEFAULT_THEME, matchPreset, normaliseTheme, presetTheme } from "./theme.ts";
+import { BUILT_IN_PRESETS, DEFAULT_THEME, deeper, matchPreset, normaliseTheme, presetTheme } from "./theme.ts";
 
 test("the original column default (highlight, no private) reads as a full theme", () => {
   const t = normaliseTheme({
@@ -27,6 +27,16 @@ test("missing, empty or malformed values fall back to the default", () => {
   assert.equal(t.action, DEFAULT_THEME.action);
   assert.equal(t.rail, DEFAULT_THEME.rail);
   assert.equal(t.ink, "#ABCDEF");
+});
+
+test("a theme saved before row colours takes the default ones, and a pointed-at row is a little deeper", () => {
+  const t = normaliseTheme({ action: "#123456" });
+  assert.equal(t.doneRow, "#FBFEFC");
+  assert.equal(t.closedRow, "#FFFBFB");
+  assert.equal(deeper(t.doneRow), "#F7FDF9");
+  assert.equal(deeper(t.closedRow), "#FFF7F7");
+  assert.equal(deeper("#FFFFFF"), "#FFFFFF");
+  assert.equal(deeper("#000000"), "#000000");
 });
 
 test("the default theme is the No Fluff preset", () => {

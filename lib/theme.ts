@@ -14,6 +14,10 @@ export const THEME_KEYS = [
   "green",
   "rose",
   "hl",
+  // A table row once its post is Approved or Live, and when it's cancelled
+  // (direct instruction, 28 Dec 2026).
+  "doneRow",
+  "closedRow",
 ] as const;
 export type ThemeKey = (typeof THEME_KEYS)[number];
 export type Theme = Record<ThemeKey, string>;
@@ -30,6 +34,8 @@ export const DEFAULT_THEME: Theme = {
   green: "#2BB65B",
   rose: "#FF0000",
   hl: "#FFFBF0",
+  doneRow: "#FBFEFC",
+  closedRow: "#FFFBFB",
 };
 
 // The prototype's built-in presets. Each only lists what it changes; applying
@@ -95,6 +101,16 @@ function isDark(hex: string) {
   return l < 0.62;
 }
 
+// A row's colour while it's pointed at: a little more of the same (the
+// colour multiplied by itself), so there's one colour to choose, not two.
+export function deeper(hex: string): string {
+  const part = (i: number) => {
+    const v = parseInt(hex.slice(i, i + 2), 16);
+    return Math.round((v * v) / 255).toString(16).padStart(2, "0");
+  };
+  return `#${part(1)}${part(3)}${part(5)}`.toUpperCase();
+}
+
 // The prototype's applyTheme(): the base tokens, plus the tints derived from
 // them (soft backgrounds behind tags, the second rail shade), and the light
 // rail theme when the rail colour is light enough to need dark text.
@@ -110,6 +126,10 @@ export function applyTheme(theme: Theme) {
   r.setProperty("--green", theme.green);
   r.setProperty("--rose", theme.rose);
   r.setProperty("--hl", theme.hl);
+  r.setProperty("--done-row", theme.doneRow);
+  r.setProperty("--done-on", deeper(theme.doneRow));
+  r.setProperty("--closed-row", theme.closedRow);
+  r.setProperty("--closed-on", deeper(theme.closedRow));
   r.setProperty("--private", theme.private);
   r.setProperty("--private-bg", theme.private + "14");
   r.setProperty("--action-soft", theme.action + "14");

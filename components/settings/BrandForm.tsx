@@ -37,6 +37,11 @@ const STATUS_COLOURS: [ThemeKey, string, string][] = [
   ["rose", "Rejected", "Rejections and destructive actions"],
   ["hl", "Copy Highlight", "Background behind highlighted copy"],
 ];
+// A table row's (direct instruction, 28 Dec 2026).
+const ROW_COLOURS: [ThemeKey, string, string][] = [
+  ["doneRow", "Approved and Live Rows", "Posts that are approved or have gone live"],
+  ["closedRow", "Cancelled Rows", "Posts that aren't going ahead"],
+];
 
 function UploadIcon() {
   return (
@@ -391,6 +396,16 @@ export function BrandForm({
           <Swatch key={k} k={k} label={label} desc={desc} value={theme[k]} disabled={!canEdit} onChange={setColour} />
         ))}
       </div>
+
+      <div className="panel">
+        <div className="panel-h">
+          <b>Table Row Colours</b>
+          <span className="sync">A little deeper on the row you point at</span>
+        </div>
+        {ROW_COLOURS.map(([k, label, desc]) => (
+          <Swatch key={k} k={k} label={label} desc={desc} value={theme[k]} disabled={!canEdit} onChange={setColour} />
+        ))}
+      </div>
       </>
       )}
 
@@ -451,7 +466,7 @@ export function BrandForm({
           <div className="field">
             <label>Colours Being Saved</label>
             <div className="swgrid">
-              {(["action", "rail", "canvas", "surface", "ink", "line", "amber", "green", "rose", "hl"] as ThemeKey[]).map(
+              {(["action", "rail", "canvas", "surface", "ink", "line", "amber", "green", "rose", "hl", "doneRow", "closedRow"] as ThemeKey[]).map(
                 (k) => (
                   <i key={k} style={{ background: theme[k] }} title={k} />
                 ),

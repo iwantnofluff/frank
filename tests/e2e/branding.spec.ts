@@ -195,3 +195,46 @@ test("a User can see the agency's look but not change it", async ({ page, frank 
   await expect(page.getByRole("button", { name: "Save Changes" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Harbour" })).toBeDisabled();
 });
+
+// Table Row Colours (direct instruction, 28 Dec 2026).
+test("the green and red of table rows are defaults here, and can be changed", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const created_by = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const { error } = await admin
+    .from("creatives")
+    .insert({ project_id: frank.projectId, name: "Row colour", format: "ig_feed", stage: 5, position: 11, created_by, scheduled_at: new Date().toISOString() });
+  if (error) throw error;
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  const done = page.getByLabel("Approved and Live Rows hex");
+  await expect(done).toHaveValue("#FBFEFC");
+  await expect(page.getByLabel("Cancelled Rows hex")).toHaveValue("#FFFBFB");
+  if (process.env.SHOT_DIR) {
+    await done.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOT_DIR}/rows-1440.png` });
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await done.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOT_DIR}/rows-1024.png` });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  await done.fill("#E0F0FF");
+  await done.blur();
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved");
+
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const cell = page.locator(".tbl tbody tr[data-row]", { hasText: "Row colour" }).locator("> td.skchk");
+  await expect(cell).toBeVisible({ timeout: 20_000 });
+  await page.mouse.move(0, 0);
+  await expect(cell).toHaveCSS("background-color", "rgb(224, 240, 255)");
+  await cell.hover();
+  await expect(cell).toHaveCSS("background-color", "rgb(197, 226, 255)");
+
+  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await expect(done).toHaveValue("#E0F0FF");
+  await page.getByRole("button", { name: "Reset to Default" }).click();
+  await expect(done).toHaveValue("#FBFEFC");
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved");
+  await waitForVar(page, "--done-row", "#FBFEFC");
+});
