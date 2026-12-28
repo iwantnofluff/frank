@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.180.3",
+    date: "2026-12-28",
+    title: "Green for approved, red for cancelled",
+    changes: [
+      "In the tables, Approved and Live posts have a hint of green again, now the same green as a Done comment.",
+      "Cancelled posts have a hint of red, as a closed comment does.",
+      "The colour runs across the whole row, and deepens slightly on the one you point at.",
+      "A post's Brief has Add Concept when its Concept isn't written yet.",
+    ],
+  },
+  {
     version: "1.180.2",
     date: "2026-12-28",
     title: "Cleaner table rows",

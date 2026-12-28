@@ -8076,6 +8076,20 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Add Concept in the Brief (1.180.3)
+
+Asked directly, after a post couldn't be approved because its Concept was empty and nothing said so: the Brief on a post's page showed only a dash. The team now has the table's Add Concept pill there, opening the Edit window with the cursor in the Concept. In the Brief only, not beside Post in the comments (direct instruction). A client, a review link and a phone keep the dash, as does a Review type (Website), whose Concept is optional.
+
+**Verified**: `concept-approval` presses it, writes and saves the Concept, and sees the pill go and Approve Concept appear; a client and a phone see the dash. Looked at on the page.
+
+## Approved rows green, cancelled ones red (1.180.3)
+
+Asked directly, on seeing 1.180.2: the green had meant something. Approved and Live rows have it back, in a Done comment's green, and cancelled posts take a closed comment's red. Cancelled is as the Report and the Dashboard have it (`isCancelled`): a status that hides its posts, or whose name starts with Cancel, in any stage, so one in Live is red, not green. The rest are white. The colour runs across the sticky columns, and is a little deeper on the row pointed at. The colours are shared (`--done-*`, `--closed-*`). Replaces the entry below, but for the one shade across.
+
+A client isn't given the statuses' names, so a cancelled post whose status doesn't hide its posts shows by its stage to them, as its pill does.
+
+**Verified**: `table-hover` reads every cell's colour in both tables for an approved, an open and a cancelled post, at rest and pointed at.
+
 ## Table rows white, one hover shade (1.180.2)
 
 Asked directly: Approved and Live rows sat in a pale green, with a darker one on hover over the sticky columns alone. Every row is white now, and the one pointed at takes that pale green right across. The stage is told by its pill, no longer by the row.

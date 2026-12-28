@@ -51,7 +51,7 @@ import { ColumnsPopover, type ToggleableColumn } from "@/components/project/Colu
 import { CreativePreviewPopover } from "@/components/project/CreativePreviewPopover";
 import { SaveViewModal } from "@/components/project/SaveViewModal";
 import { PermanentDeleteConfirm } from "@/components/project/PermanentDeleteConfirm";
-import { stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
+import { bandOf, stageLabel, stageColor, exceptionLabel, STAGE_COUNT, IDEA, isIdea } from "@/lib/stage-labels";
 import { errorMessage } from "@/lib/errors";
 import { getMonthWeeks, isoWeekNumber, dateKey } from "@/lib/calendar-weeks";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -64,6 +64,7 @@ import { SlideTextCell } from "@/components/project/SlideTextCell";
 import { ConceptText } from "@/components/creative-review/ConceptText";
 import { EarlierVersions } from "@/components/project/EarlierVersions";
 import { useProjectProductionVersions } from "@/hooks/use-production-versions";
+import { isCancelled } from "@/lib/client-report";
 import { useHiddenStatusIds, useProjectStatuses } from "@/hooks/use-stage-statuses";
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
 import { FinalLinkCell, FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
@@ -1631,7 +1632,14 @@ export function ContinuousCalendarTable({
                   )}
                   {items.map(({ c, dt }) => {
                     const color = stageColor(c.stage, c.exception);
+                    const status = projectStatuses?.find((s) => s.id === c.status_id);
                     const rowClasses = [
+                      // Not going ahead, in any stage; else signed off.
+                      isCancelled(status) || (c.status_id && hiddenStatuses?.has(c.status_id))
+                        ? "is-cancelled"
+                        : bandOf(c.stage, c.exception) === "approved"
+                          ? "is-done"
+                          : "",
                       dt && dateKey(dt) === todayKey ? "istoday" : "",
                       // Marked among the active, with All showing.
                       archiveMode === "all" && c.archived_at ? "is-archived" : "",

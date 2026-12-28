@@ -14,6 +14,15 @@
   --rail-2: #00547f;
   --ink: #14161a;
   --muted: #6b7280;
+  /* A hint of green for what's done (a Done comment, an Approved or Live
+     row) and of red for what isn't going ahead (a closed comment, a
+     cancelled row); -on is a row's while it's pointed at. */
+  --done-bg: #f6fdf8;
+  --done-line: #dcf1e2;
+  --done-on: #ecf9f0;
+  --closed-bg: #fff7f7;
+  --closed-line: #f8e1e1;
+  --closed-on: #ffeeee;
   --line: #e3e6ea;
   --line-2: #d5dae0;
   --action: #007bff;
@@ -1884,11 +1893,30 @@ body.lightrail .search input::placeholder {
 .tbl tbody tr[data-row] {
   cursor: pointer;
 }
-/* Every row white, whatever its stage; the one pointed at in a slight
-   shade, the same all the way across, its sticky columns too (direct
-   instruction, 28 Dec 2026). */
-.tbl tbody tr[data-row]:hover td {
-  background: #f4f8f5;
+/* A row's colour, one all the way across, its sticky columns too (direct
+   instruction, 28 Dec 2026): white, a hint of green once it's Approved or
+   Live, of red if it's cancelled, as Done and Closed comments; a little
+   more of the same while it's pointed at. */
+.tbl tbody tr[data-row] {
+  --row-bg: var(--surface);
+}
+.tbl tbody tr[data-row]:hover {
+  --row-bg: #f7f9fb;
+}
+.tbl tbody tr[data-row].is-done {
+  --row-bg: var(--done-bg);
+}
+.tbl tbody tr[data-row].is-done:hover {
+  --row-bg: var(--done-on);
+}
+.tbl tbody tr[data-row].is-cancelled {
+  --row-bg: var(--closed-bg);
+}
+.tbl tbody tr[data-row].is-cancelled:hover {
+  --row-bg: var(--closed-on);
+}
+.tbl tbody tr[data-row] > td {
+  background: var(--row-bg);
 }
 .tbl tr.wkband td {
   position: sticky;
@@ -2198,12 +2226,6 @@ body.lightrail .search input::placeholder {
   position: sticky;
   z-index: 2;
   background: var(--surface);
-}
-.tbl tbody tr[data-row]:hover td.sk1,
-.tbl tbody tr[data-row]:hover td.sk2,
-.tbl tbody tr[data-row]:hover td.sk3,
-.tbl tbody tr[data-row]:hover td.skchk {
-  background: #f4f8f5;
 }
 .tbl th.sk1,
 .tbl th.sk2,
@@ -7157,15 +7179,15 @@ select.sort:hover {
 }
 /* Done: a hint of green (direct instruction, 28 Dec 2026). */
 .cmt.resolved {
-  background: #f6fdf8;
-  border-color: #dcf1e2;
+  background: var(--done-bg);
+  border-color: var(--done-line);
 }
 /* Closed, not done (phase254): a hint of red. Both clean and light, no
    grey in them (direct instruction). */
 .cmt.closed,
 .m-cmt.closed {
-  background: #fff7f7;
-  border-color: #f8e1e1;
+  background: var(--closed-bg);
+  border-color: var(--closed-line);
 }
 /* Its reason, and who closed it or marked it Done, stay clear, as Reopen does. */
 .cmt.resolved.closed > .cmt-closed-why,
