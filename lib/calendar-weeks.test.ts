@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getMonthWeeks, getWeekDays, getMonthGridDays, isoWeekNumber, dateKey } from "./calendar-weeks.ts";
+import { getMonthWeeks, getWeekDays, getMonthGridDays, isoWeekNumber, dateKey, nextMonthNow, openingMonth } from "./calendar-weeks.ts";
 
 test("getMonthWeeks — September 2026 starts on the Monday before the 1st and ends on the Sunday after the 30th", () => {
   const weeks = getMonthWeeks(2026, 8); // month is 0-indexed: 8 = September
@@ -58,4 +58,20 @@ test("getMonthGridDays — a month needing a 6th week keeps all 42 days", () => 
   assert.equal(days.length, 42);
   const last = days[days.length - 1];
   assert.equal(last.getMonth(), 3); // spills into April
+});
+
+test("openingMonth — next month once this week is in it and something is coming up", () => {
+  const mon = new Date(2026, 11, 28, 14, 51); // the week of 28 Dec to 3 Jan
+  const opens = (dates: (string | null)[], today = mon) => dateKey(openingMonth(dates, today)).slice(0, 7);
+  assert.equal(opens(["2026-12-28T13:30:00"]), "2027-01", "today's own post counts, its time gone or not");
+  assert.equal(opens(["2027-01-20T10:00:00"]), "2027-01");
+  assert.equal(opens(["2026-12-20T10:00:00", null]), "2026-12", "nothing coming up");
+  assert.equal(opens(["2027-03-15T10:00:00"]), "2026-12", "nothing in January's table");
+  assert.equal(opens([]), "2026-12");
+  // The week before is all December's.
+  assert.equal(opens(["2027-01-20T10:00:00"], new Date(2026, 11, 27, 23, 59)), "2026-12");
+  // Into the new month: its own.
+  assert.equal(opens(["2027-01-20T10:00:00"], new Date(2027, 0, 1)), "2027-01");
+  // A month ending on a Sunday never shares its last week.
+  assert.equal(nextMonthNow(new Date(2027, 0, 31)), null);
 });

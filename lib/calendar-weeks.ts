@@ -34,6 +34,34 @@ export function getWeekDays(date: Date): Date[] {
   return days;
 }
 
+// Next month, when today's week runs into it: its table starts with this
+// week. With the days still to come in that table, today up to `to`. Null
+// while the week is all in today's month.
+export function nextMonthNow(today: Date): { month: Date; from: Date; to: Date } | null {
+  const sunday = getWeekDays(today)[6];
+  if (sunday.getMonth() === today.getMonth()) return null;
+  const month = new Date(sunday.getFullYear(), sunday.getMonth(), 1);
+  const last = getMonthWeeks(month.getFullYear(), month.getMonth()).at(-1)![6];
+  return {
+    month,
+    from: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+    to: new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1),
+  };
+}
+
+// The month a project opens on (direct instruction, 28 Dec 2026): next
+// month once its table has this week in it, so what's coming up is there,
+// as long as something is; else today's. `dates` are its posts' dates.
+export function openingMonth(dates: (string | null | undefined)[], today: Date): Date {
+  const next = nextMonthNow(today);
+  if (!next) return today;
+  const ahead = dates.some((d) => {
+    const at = d ? new Date(d) : null;
+    return at && at >= next.from && at < next.to;
+  });
+  return ahead ? next.month : today;
+}
+
 // The 42-cell (6 full weeks) month grid for "Calendar" mode, trimmed to 35
 // (5 weeks) when the 6th week is entirely outside the month — same
 // trimming rule as the prototype's renderCal().

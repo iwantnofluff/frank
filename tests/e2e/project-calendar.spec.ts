@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { test, expect, goToMonth, chooseFormat, showStatuses, openFilters } from "./fixtures";
 
 // The saved-view Save button is a .split; so, now, is New Post's — this is
@@ -738,4 +739,39 @@ test("project calendar — a column dragged by its heading lands where its line 
   await drag(before[4], before[0], "before");
   now = await keys();
   expect(now.indexOf(before[4])).toBe(now.indexOf(before[0]) - 1);
+});
+
+// Direct instruction, 28 Dec 2026: January's table starts with this week.
+test("a project opens on next month once this week is in it, if anything is coming up", async ({ page, frank }) => {
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const plan = async (at: string) => {
+    const { data } = await admin.from("creatives").update({ scheduled_at: at }).eq("id", frank.creativeId).select("id");
+    expect(data).toHaveLength(1);
+  };
+  await frank.loginAsStaff(page);
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 14, 51));
+  const month = page.locator(".calmonth");
+  const today = page.getByRole("button", { name: "Today", exact: true });
+
+  await plan(new Date(2026, 11, 28, 18, 0).toISOString());
+  await page.goto(`/projects/${frank.projectId}`);
+  await expect(month).toHaveText("Jan 2027");
+  await expect(page.locator(".pname")).toHaveCount(1);
+  await expect(today).toHaveCount(0);
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/opens-jan.png` });
+  // The Board and Calendar are on it too.
+  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await expect(month).toHaveText("Jan 2027");
+  await page.getByRole("button", { name: "Table", exact: true }).click();
+  // Back to December, and Today returns.
+  await page.getByRole("button", { name: /^Previous/ }).click();
+  await expect(month).toHaveText("Dec 2026");
+  await today.click();
+  await expect(month).toHaveText("Jan 2027");
+
+  // Nothing from today on in January's table: December.
+  await plan(new Date(2026, 11, 10, 10, 0).toISOString());
+  await page.reload();
+  await expect(month).toHaveText("Dec 2026");
+  await expect(page.locator(".pname")).toHaveCount(1);
 });

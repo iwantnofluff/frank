@@ -531,10 +531,11 @@ export const test = base.extend<{ frank: Frank }>({
 
 export { expect };
 
-/** Steps a calendar forward to the given month header (e.g. "March 2027", shown "Mar 2027").
+/** Steps a calendar to the given month header (e.g. "March 2027", shown "Mar 2027").
  * Not a fixed number of Next clicks: those counted from whatever month it
  * was when written, and broke every calendar spec when the date rolled
- * over a month. */
+ * over a month. Back as well as forward: in a month's last week a project
+ * opens on the next one (openingMonth). */
 export async function goToMonth(page: Page, label: string) {
   const header = page.locator(".calmonth");
   await expect(header).toBeVisible();
@@ -543,7 +544,8 @@ export async function goToMonth(page: Page, label: string) {
   for (let i = 0; i < 60; i++) {
     const current = (await header.textContent())?.trim();
     if (current === want) return;
-    await page.click('.calnav button[title="Next"]');
+    const back = new Date(`1 ${current}`) > new Date(`1 ${want}`);
+    await page.click(`.calnav button[title="${back ? "Previous" : "Next"}"]`);
     await expect(header).not.toHaveText(current ?? "");
   }
   throw new Error(`Calendar never reached ${label}`);

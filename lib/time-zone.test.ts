@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { momentIn, monthIn } from "./time-zone.ts";
+import { dayIn, momentIn } from "./time-zone.ts";
 
 test("a month starts at the reader's own midnight", () => {
   assert.equal(momentIn("Asia/Kolkata", 2026, 11, 1).toISOString(), "2026-11-30T18:30:00.000Z");
@@ -14,6 +14,6 @@ test("a month starts at the reader's own midnight", () => {
 
 test("the month is the one it is there", () => {
   const at = new Date("2026-12-31T20:00:00Z");
-  assert.deepEqual(monthIn("Asia/Kolkata", at), { year: 2027, month: 0 });
-  assert.deepEqual(monthIn("UTC", at), { year: 2026, month: 11 });
+  assert.deepEqual(dayIn("Asia/Kolkata", at), new Date(2027, 0, 1));
+  assert.deepEqual(dayIn("UTC", at), new Date(2026, 11, 31));
 });

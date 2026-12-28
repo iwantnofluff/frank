@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.182.3",
+    date: "2026-12-28",
+    title: "Projects open on what's coming up",
+    changes: ["When this week runs into next month, a project opens on next month, which starts with this week. Today goes there too. With nothing planned ahead, it stays on this month."],
+  },
+  {
     version: "1.182.2",
     date: "2026-12-28",
     title: "Delete a project without archiving it",

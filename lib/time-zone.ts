@@ -28,8 +28,8 @@ function partsIn(zone: string, at: Date) {
   return { year: n("year"), month: n("month") - 1, day: n("day"), hour: n("hour"), minute: n("minute"), second: n("second") };
 }
 
-// The month it is there now.
-export function monthIn(zone: string, at: Date): { year: number; month: number } {
-  const { year, month } = partsIn(zone, at);
-  return { year, month };
+// The day it is there now, as this machine's own midnight on that date.
+export function dayIn(zone: string, at: Date): Date {
+  const { year, month, day } = partsIn(zone, at);
+  return new Date(year, month, day);
 }

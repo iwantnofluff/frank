@@ -25,7 +25,8 @@ test("the table sorts by date, name or status, and a view keeps it", async ({ pa
   await admin.from("creatives").update({ scheduled_at: new Date(now.getFullYear(), now.getMonth() + 1, 5, 12).toISOString() }).eq("id", later);
   await frank.loginAsStaff(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  // This month, which in its last week isn't the one it opens on.
+  await page.goto(`${APP_URL}/projects/${frank.projectId}?month=${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
   await page.waitForSelector(".tblwrap");
   const names = () => page.locator(".tbl tbody .pname").allTextContents();
 

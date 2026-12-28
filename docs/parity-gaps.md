@@ -8076,6 +8076,19 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A project opens on next month once this week is in it (1.182.3)
+
+Asked directly: if next month's table has some of this month's posts, open on it, so what's coming up shows. On Monday 28 December, January's table starts with 28 Dec to 3 Jan, but the page opened on December, mostly past.
+
+- **The rule** (`openingMonth`, lib/calendar-weeks.ts): when today's Monday to Sunday week runs into next month, and a post that isn't cancelled falls from today to the end of next month's table, it opens there; otherwise this month, so it never opens on an empty table. Table, Board and Calendar share it, for the team and clients, and for Projects by Due Date. Today goes to the same month, and is hidden while there. A month asked for (Share's, a post's) still wins.
+- **Health** follows the month shown, as before; the server works out the same month to send its score with the page (lib/health-seed.ts).
+- **Not on a phone:** its cards are strictly one month's, so next month there would leave out this week's.
+- An earlier post still unapproved from this month is an arrow back; the Dashboard's Overdue lists it too.
+
+**Verified**: unit tests for the rule at each edge; `project-calendar` with the clock set to 28 December 2026 opens on January with that day's post first, Today returns there from December, and with nothing ahead it opens on December. Full suite: 631 of 634. One failure was `shared-review-account` still reading the People paragraph 1.182.1 moved behind its i, now fixed; `plans` (a declined request) and `shared-review-account` (activating from the email) failed under load and passed twice each alone.
+
+**Open, seen in that run's log, not from this work:** the Concept Generator and Profile's Notifications pages can draw themselves twice as they open, as Client Settings' did (1.182.1). Nothing is lost; the page redraws once.
+
 ## Delete Permanently on a project that isn't archived (1.182.2)
 
 Asked directly: Delete Permanently should be in Project Settings from the start, not only after archiving. It is, for the Primary Owner and Owners as before; phase256 takes the "archive it first" check out of `delete_project_permanently`. The window still lists what goes and needs the name typed, and on a project that isn't archived adds "To put it away and keep everything, archive it instead." A client still has to be archived first: it takes every project with it, and wasn't asked for.

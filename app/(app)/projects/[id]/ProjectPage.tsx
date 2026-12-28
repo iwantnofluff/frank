@@ -19,6 +19,8 @@ import { useIsStaff } from "@/hooks/use-is-staff";
 import { useClientDetail } from "@/hooks/use-client";
 import { useProjectHealthAhead } from "@/hooks/use-month-health";
 import type { HealthSeed } from "@/lib/health-seed";
+import { nextMonthNow, openingMonth } from "@/lib/calendar-weeks";
+import { STAGE } from "@/lib/stage-labels";
 import { plannedIn } from "@/lib/project-health";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { conceptsAllowed } from "@/lib/plans";
@@ -174,8 +176,19 @@ function StartedPage({ id, health }: { id: string; health: Promise<HealthSeed | 
   const [shownMonth, setShownMonth] = useState<Date | null>(null);
   const [today] = useState(() => new Date());
   const opensOn = calendarFocusDate ?? askedMonth;
-  const healthMonth = useMemo(() => shownMonth ?? (opensOn ? new Date(opensOn) : today), [shownMonth, opensOn, today]);
-  useProjectHealthAhead(id, healthMonth, confirmedStaff && !phone, health);
+  const activeCreatives = useMemo(
+    () => (creatives ?? []).filter((c) => !c.archived_at),
+    [creatives],
+  );
+  // With no month asked for: this month, or next once it has this week in it
+  // (openingMonth). Which needs the posts, on the days it could be either.
+  const homeMonth = useMemo(
+    () => openingMonth(activeCreatives.filter((c) => c.stage !== STAGE.cancelled).map((c) => (project?.delivery === "continuous" ? c.due_on : c.scheduled_at)), today),
+    [activeCreatives, project?.delivery, today],
+  );
+  const monthKnown = !!shownMonth || !!opensOn || !nextMonthNow(today) || (!!creatives && !!project);
+  const healthMonth = useMemo(() => shownMonth ?? (opensOn ? new Date(opensOn) : homeMonth), [shownMonth, opensOn, homeMonth]);
+  useProjectHealthAhead(id, healthMonth, confirmedStaff && !phone && monthKnown, health);
   // The sample client's posts aren't scored.
   const { data: client } = useClientDetail(project?.client_id ?? "");
   // Who else on the team has this project open (phase82): the team only.
@@ -197,10 +210,6 @@ function StartedPage({ id, health }: { id: string; health: Promise<HealthSeed | 
   // useProjects does for archived projects, so they can be seen and
   // restored — Active/Archived toggle mirrors the client workspace
   // page's own exact pattern.
-  const activeCreatives = useMemo(
-    () => (creatives ?? []).filter((c) => !c.archived_at),
-    [creatives],
-  );
   const visibleCreatives = useMemo(
     () =>
       (creatives ?? []).filter((c) =>
@@ -402,7 +411,7 @@ function StartedPage({ id, health }: { id: string; health: Promise<HealthSeed | 
               </div>
               {/* How the month shown is going (decided directly, 14 Dec
                   2026), after Settings (direct instruction). */}
-              <ProjectHealth projectId={id} projectName={project.name} month={healthMonth} delivery={project.delivery} expected={healthExpected} sent={health} />
+              {monthKnown && <ProjectHealth projectId={id} projectName={project.name} month={healthMonth} delivery={project.delivery} expected={healthExpected} sent={health} />}
             </>
           )}
           {/* The planner's concepts (phase176; the project's, decided
@@ -507,6 +516,7 @@ function StartedPage({ id, health }: { id: string; health: Promise<HealthSeed | 
           isStaff={confirmedStaff}
           onMonth={setShownMonth}
           initialFocusDate={calendarFocusDate ?? askedMonth}
+          homeMonth={homeMonth}
           focusPostId={focusPost}
           draftRow={draftRow}
           initialStatuses={askedStatuses}
@@ -529,6 +539,7 @@ function StartedPage({ id, health }: { id: string; health: Promise<HealthSeed | 
           isStaff={confirmedStaff}
           onMonth={setShownMonth}
           initialFocusDate={calendarFocusDate ?? askedMonth}
+          homeMonth={homeMonth}
           focusPostId={focusPost}
           draftRow={draftRow}
           initialStatuses={askedStatuses}

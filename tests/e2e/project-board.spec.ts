@@ -107,8 +107,9 @@ test("the Board: stages as columns, cards moved by dragging, the team's only", a
   await page.mouse.move(5, 500);
   // A post past its planned date and not live is late: its card's edge
   // and date in red (direct instruction, 13 Dec 2026); no team names.
+  // Early today, so it's in the month shown whatever the day.
   const lateId = await frank.createCreativeAtStage(4, "Board Late");
-  await admin.from("creatives").update({ scheduled_at: new Date(Date.now() - 3 * 86400000).toISOString() }).eq("id", lateId);
+  await admin.from("creatives").update({ scheduled_at: new Date(new Date().setHours(0, 1, 0, 0)).toISOString() }).eq("id", lateId);
   await page.reload();
   await page.getByRole("button", { name: "Board", exact: true }).click({ timeout: 20_000 });
   const lateCard = board.locator(".board-card", { hasText: "Board Late" });

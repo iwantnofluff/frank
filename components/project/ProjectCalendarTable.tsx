@@ -351,6 +351,7 @@ export function ProjectCalendarTable({
   isStaff,
   onMonth,
   initialFocusDate,
+  homeMonth,
   focusPostId,
   draftRow,
   initialStatuses,
@@ -377,11 +378,13 @@ export function ProjectCalendarTable({
   // The month shown, for the project's header (its health, decided
   // directly, 14 Dec 2026).
   onMonth?: (month: Date) => void;
-  // The date to open on — defaults to today. The caller passes the
+  // The date to open on — defaults to homeMonth. The caller passes the
   // scheduled_at of a just-created brief (with a remount, via `key`) so a
   // post briefed for a different month doesn't land invisible outside
   // whatever period this view happened to already be showing.
   initialFocusDate?: string | null;
+  // The month it opens on otherwise, and Today goes to (openingMonth).
+  homeMonth: Date;
   // Set while New Post → Row is open: a draft row at the top of the table,
   // saved from the floating bar (components/project/draft-post.tsx).
   draftRow?: { onClose: () => void; onCreated: (focusDate: string | null) => void } | null;
@@ -401,7 +404,7 @@ export function ProjectCalendarTable({
     onCreated: (d) => draftRow?.onCreated(d),
   });
   const today = useMemo(() => new Date(), []);
-  const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : today));
+  const [anchor, setAnchor] = useState(() => (initialFocusDate ? new Date(initialFocusDate) : homeMonth));
   useFocusRow(focusPostId);
   // Back on Table, Calendar or Board as this tab left it (the table is
   // drawn in the browser only, once its posts are in, so reading the tab's
@@ -1135,10 +1138,10 @@ export function ProjectCalendarTable({
     setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + 1, 1));
   }
   function goToday() {
-    setAnchor(today);
+    setAnchor(homeMonth);
   }
-  // Whether the month shown is today's.
-  const awayFromToday = anchor.getFullYear() !== today.getFullYear() || anchor.getMonth() !== today.getMonth();
+  // Whether the month shown isn't the one Today goes to.
+  const awayFromToday = anchor.getFullYear() !== homeMonth.getFullYear() || anchor.getMonth() !== homeMonth.getMonth();
 
   // The month short, never in full (direct instruction): "Nov 2026".
   const monthLabel = `${MONTH_ABBR[anchor.getMonth()]} ${anchor.getFullYear()}`;
