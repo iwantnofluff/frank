@@ -70,7 +70,7 @@ export async function conceptSetup(
     supabase.from("agency_settings").select("house_style").eq("agency_id", client.agency_id).maybeSingle(),
     supabase.from("proofread_rules").select("id, kind, rule_key, body, from_word, to_word, enabled, options, created_at").eq("agency_id", client.agency_id),
     // The workspace's own (phase177); a person can be on more than one.
-    supabase.from("framework_levers").select("id, name, framework, definition").eq("agency_id", client.agency_id).eq("active", true).order("framework").order("position"),
+    supabase.from("framework_levers").select("id, name, framework, definition, applications, examples").eq("agency_id", client.agency_id).eq("active", true).order("framework").order("position"),
     supabase
       .from("client_monthly_strategies")
       .select(STRATEGY_SELECT)
@@ -127,7 +127,7 @@ export async function conceptSetup(
     rules: written.filter((e) => RULES_KEYS.includes(e.section)).map((e) => `${e.title}: ${e.body}`),
     houseStyle: houseStyle(settings.data?.house_style as string | null | undefined),
     writingRules: writingRules(resolveRules((ruleRows.data ?? []) as ProofreadRuleRow[])),
-    levers: (levers.data ?? []).map((l) => ({ id: l.id as string, name: l.name as string, framework: l.framework as string, definition: l.definition as string })),
+    levers: (levers.data ?? []).map((l) => ({ id: l.id as string, name: l.name as string, framework: l.framework as string, definition: l.definition as string, applications: l.applications as string | null, examples: l.examples as string | null })),
     strategy: filledFields(strategy.data).map((f) => `${f.label}: ${f.value}`).join("\n") || null,
     planned: (plannedRows ?? []).map((p) => ({ date: (p.scheduled_at as string).slice(0, 10), name: p.name as string })),
     approvedPosts: otherPosts.map((p) => ({ name: p.name, text: p.copy.map((c) => `${c.label}: ${c.text}`).join(" | ") })),

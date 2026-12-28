@@ -34,7 +34,7 @@ export interface ConceptContext {
   rules: string[];
   houseStyle: string;
   writingRules: string[];
-  levers: { id: string; name: string; framework: string; definition: string }[];
+  levers: { id: string; name: string; framework: string; definition: string; applications?: string | null; examples?: string | null }[];
   strategy: string | null;
   // Already planned in Frank on these days.
   planned: { date: string; name: string }[];
@@ -200,7 +200,7 @@ export function planPrompt(
     platformsBlock(c),
     "",
     "## Levers",
-    c.levers.map((l) => `- ${l.name} (${l.framework}): ${cut(l.definition, 200)}`).join("\n") || "None.",
+    c.levers.map((l) => leverLine(l)).join("\n") || "None.",
     "",
     `## Days available: ${c.days[0]} to ${c.days[c.days.length - 1]}`,
     c.planned.length ? `Already planned: ${c.planned.map((p) => `${p.date} "${p.name}"`).join("; ")}` : "Nothing planned yet.",
@@ -229,6 +229,25 @@ export function planPrompt(
     .join("\n");
 }
 
+// A lever as the agency wrote it, to its own limits (the first 200
+// characters of what it is were all that was read until 28 Dec 2026).
+function leverLine(l: ConceptContext["levers"][number], examples = false): string {
+  return `- ${l.name} (${l.framework}): ${cut(l.definition, 2000)}${l.applications ? ` How marketing uses it: ${cut(l.applications, 1000)}` : ""}${examples && l.examples ? ` Examples: ${cut(l.examples, 1000)}` : ""}`;
+}
+
+// The slots' own levers in full, for writing them.
+function chosenLevers(c: ConceptContext, slots: PlanSlot[]): string[] {
+  const names = new Set(slots.flatMap((s) => s.levers.map((n) => n.toLowerCase())));
+  const chosen = c.levers.filter((l) => names.has(l.name.toLowerCase()));
+  if (!chosen.length) return [];
+  return [
+    "## The slots' levers",
+    "Build each concept on its slot's levers: the first is the main one. Show the lever through the idea; never name it to the reader. The examples show how it works: don't copy them, and take no facts from them.",
+    ...chosen.map((l) => leverLine(l, true)),
+    "",
+  ];
+}
+
 // Step 2: the concepts, written for their slots.
 export function writePrompt(c: ConceptContext, slots: PlanSlot[], rework?: { previous: string; feedback: string }): string {
   return [
@@ -252,6 +271,7 @@ export function writePrompt(c: ConceptContext, slots: PlanSlot[], rework?: { pre
       )
       .join("\n"),
     "",
+    ...chosenLevers(c, slots),
     brandBlock(c),
     "",
     `Reply with one JSON object and nothing else, with exactly ${slots.length} concepts in the slots' order:`,

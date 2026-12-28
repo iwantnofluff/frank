@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Levers read in full (1.179.2)
+
+Found while answering whether a Behavioural Biases guide in Reference Material makes the Levers section redundant (it doesn't: Reference Material is read by Draft with Frank, Notes for Designer and the WIIFM check, Levers by the Concept Generator alone). The generator read a lever's name and the first 200 characters of what it is; How Marketing Uses It and Examples, which the form asks for, were never sent. Planning now reads every active lever's definition and uses; writing up also gets the chosen levers in full with their examples, told not to copy them, take facts from them or name the lever to the reader.
+
+**Verified**: a unit test on both prompts. Real answers on a made-up coffee brand with ten biases and no other levers: every idea was built on one or two of them, and two were written up. `concepts` and `concept-foundations` pass.
+
 ## To Do in two blocks (1.179.1)
 
 Asked directly: To Do split into Today and Not Today, the second renamed Hold. They're the Dashboard's first two blocks, side by side: To Do (Today), with Clear Up as its tab, and To Do (Hold), always there. The Not Today button is Hold. It's still the person's own and until their next midnight, and doesn't touch the post: the Hold status is separate, and Help says so. 6 steps before Show All, as the other blocks, in one column.

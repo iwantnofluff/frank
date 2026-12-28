@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.179.2",
+    date: "2026-12-28",
+    title: "Levers read in full",
+    changes: ["The Concept Generator now reads each of your Levers in full, with how marketing uses it, and the examples of the ones it picks. It read only the first 200 characters of what each one is before."],
+  },
+  {
     version: "1.179.1",
     date: "2026-12-28",
     title: "To Do in two blocks",

@@ -66,6 +66,22 @@ test("the plan prompt names the period, the planned days, the levers and the pro
   assert.match(p, /never mention price/);
 });
 
+test("levers are read as written: all of them to plan with, the slot's own with examples to write with", () => {
+  const long = `${"What it is. ".repeat(40)}The end.`;
+  const levers = [
+    { id: "l1", name: "Loss Aversion", framework: "biases", definition: long, applications: "Name what waiting costs.", examples: "The spot you nearly had." },
+    { id: "l2", name: "Liking", framework: "cialdini", definition: "People like us.", applications: null, examples: null },
+  ];
+  const plan = planPrompt(ctx({ levers }), 1);
+  assert.match(plan, /The end\. How marketing uses it: Name what waiting costs\.\n- Liking \(cialdini\): People like us\.\n/);
+  assert.doesNotMatch(plan, /The spot you nearly had/);
+  const slot = { date: "2026-11-08", time: "18:00", platform: "instagram", format: "ig_reel", feature: "Coaches", wiifm: "Better", bucket: "Festive", levers: ["loss aversion"], funnel: "retention", dateHook: null, angle: "Greeting" };
+  const write = writePrompt(ctx({ levers }), [slot]);
+  assert.match(write, /## The slots' levers[\s\S]*Loss Aversion[\s\S]*Examples: The spot you nearly had\./);
+  assert.doesNotMatch(write, /People like us/);
+  assert.doesNotMatch(writePrompt(ctx(), [slot]), /The slots' levers/);
+});
+
 test("a regenerate carries the previous concept and the feedback; the team's verdicts reach every prompt", () => {
   const c = ctx({ teamFeedback: [{ title: "Sale post", verdict: "disliked", tags: ["Off-brand tone"], note: "Never mention discounts", levers: "Scarcity" }] });
   const slot = { date: "2026-11-08", time: "18:00", platform: "instagram", format: "ig_reel", feature: "Coaches", wiifm: "Better", bucket: "Festive", levers: ["Liking"], funnel: "retention", dateHook: null, angle: "Greeting" };
