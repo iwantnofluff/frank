@@ -42,8 +42,7 @@ const PREVIEW_ROOM = 590;
 // pointer goes through it to the rows it's over.
 function besideList(row: HTMLElement): Beside {
   const own = row.getBoundingClientRect();
-  // To Do is in two columns: beside its own.
-  const block = row.closest(".home-todo > li, .home-block")!.getBoundingClientRect();
+  const block = row.closest(".home-block")!.getBoundingClientRect();
   const at = (left: number, right: number) => () => new DOMRect(left, own.top, right - left, own.height);
   if (Math.max(block.left, window.innerWidth - block.right) >= PREVIEW_ROOM) return { getBoundingClientRect: at(block.left, block.right) };
   const words = [...row.closest("ul")!.querySelectorAll(".home-what > b, .home-said, .home-on")].map((e) => e.getBoundingClientRect());

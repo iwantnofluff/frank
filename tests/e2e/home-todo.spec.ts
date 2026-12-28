@@ -40,20 +40,22 @@ test("To Do gives each person their next steps, most urgent first, and puts one 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/home`);
   await page.getByRole("button", { name: "Mine" }).click();
-  const todo = page.getByRole("region", { name: "To Do" });
+  const todo = page.getByRole("region", { name: "To Do (Today)" });
+  const held = page.getByRole("region", { name: "To Do (Hold)" });
   const steps = todo.locator(".home-todo b");
   // On their own, nobody else has the design role: both parts are theirs.
   await expect(steps).toHaveText(["Reply to the client", "Write the copy and add the artwork"], { timeout: 15_000 });
   await expect(todo.locator("li").first()).toContainText("They commented today");
   await expect(todo.locator("li a").first()).toHaveAttribute("href", `/creatives/${id("Asked About")}?comment=${said.data!.id}`);
 
-  // Not today: gone, still gone after a reload, and back when asked.
-  await todo.getByRole("button", { name: /^Not today: Write the copy/ }).click();
+  // On hold: in the block beside it, still there after a reload, and back when asked.
+  await todo.getByRole("button", { name: /^Hold: Write the copy/ }).click();
   await expect(steps).toHaveText(["Reply to the client"]);
   await page.reload();
   await expect(steps).toHaveText(["Reply to the client"], { timeout: 15_000 });
-  await todo.getByRole("button", { name: /^Not Today 1$/ }).click();
-  await todo.getByRole("button", { name: /^Bring back/ }).click();
+  await expect(held.locator("li b")).toHaveText(["Write the copy and add the artwork"]);
+  await held.getByRole("button", { name: /^Bring Back/ }).click();
+  await expect(held).toContainText("Nothing on hold");
   await expect(steps).toHaveText(["Reply to the client", "Write the copy and add the artwork"]);
 
   // Long past its date, apart.

@@ -10,7 +10,7 @@ import type { NotifiedPost } from "@/components/app-shell/NotificationPreview";
 import { BoardCard } from "@/components/project/BoardCard";
 import { FormatChips } from "@/components/project/FormatChips";
 import { Block, dayMonth, More, overWords, plural, StatusPill, useStageOf, type Hover } from "@/components/home/parts";
-import { TodoBlock } from "@/components/home/TodoBlock";
+import { TodoBlocks } from "@/components/home/TodoBlock";
 import { SortBy } from "@/components/project/SortMenu";
 import { ClientStarButton, StarButton } from "@/components/project/StarButton";
 import { WhoFrom } from "@/components/ui/WhoFrom";
@@ -121,7 +121,7 @@ function StartedPage() {
 
   const lists = view && { ...view.due, missed: view.thisMonth.missed };
   const shownPosts = useMemo(
-    () => (view && lists ? [...(view.steps?.todo ?? []).slice(0, 8).map((t) => t.post), ...lists[due], ...(view.attention ?? []), ...view.check, ...(view.feedback ?? []).map((f) => f.post), ...(view.waiting ?? []).map((w) => w.post), ...view.week.flatMap((d) => d.posts)] : []),
+    () => (view && lists ? [...(view.steps?.todo ?? []).slice(0, 6).map((t) => t.post), ...lists[due], ...(view.attention ?? []), ...view.check, ...(view.feedback ?? []).map((f) => f.post), ...(view.waiting ?? []).map((w) => w.post), ...view.week.flatMap((d) => d.posts)] : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lists is view's
     [view, due],
   );
@@ -173,9 +173,9 @@ function StartedPage() {
         />
       </div>
 
-      <TodoBlock key={`todo-${scope}`} steps={view?.steps} putOff={putOff} team={scope === "all" ? team : undefined} hover={onHover} />
-
       <div className="home-cols">
+        <TodoBlocks key={`todo-${scope}`} steps={view?.steps} putOff={putOff} team={scope === "all" ? team : undefined} hover={onHover} />
+
         <Block
           title={scope === "mine" ? "My Posts" : "Posts"}
           boxRef={postsBox}

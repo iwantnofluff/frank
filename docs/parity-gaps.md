@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## To Do in two blocks (1.179.1)
+
+Asked directly: To Do split into Today and Not Today, the second renamed Hold. They're the Dashboard's first two blocks, side by side: To Do (Today), with Clear Up as its tab, and To Do (Hold), always there. The Not Today button is Hold. It's still the person's own and until their next midnight, and doesn't touch the post: the Hold status is separate, and Help says so. 6 steps before Show All, as the other blocks, in one column.
+
+**Verified**: `home-todo` updated: a step held moves across, stays after a reload, and comes back. Looked at 1440, 1200 and 390px.
+
 ## To Do, the day's work in order (1.179.0)
 
 Asked directly: could Frank work out priorities, a daily to do list for posts. Agreed: fixed rules rather than AI, steps by role, nothing typed in. It's first on the Dashboard, across the page, in two columns read down the first; one line a post, its next step.

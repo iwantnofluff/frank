@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.179.1",
+    date: "2026-12-28",
+    title: "To Do in two blocks",
+    changes: ["The Dashboard's To Do is now two blocks side by side: To Do (Today), and To Do (Hold) for the steps you've left until tomorrow. The Not Today button is now Hold."],
+  },
+  {
     version: "1.179.0",
     date: "2026-12-28",
     title: "A daily to do list",

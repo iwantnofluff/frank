@@ -184,7 +184,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
       },
       { kind: "p", text: "On Mine, a step is yours if you're on the post and it fits your role type, set on [My Profile](/profile): copy goes to Content, artwork to Design and Production, and chasing the client to Account Management. If nobody on the post has that role, everyone on it sees the step. The other steps are for everyone on the post. Everyone's says who each one is for." },
-      { kind: "p", text: "Not Today hides a step from your own list until tomorrow; the Not Today tab has them, with Bring Back. Clear Up lists posts more than 14 days past their date, to move, cancel or mark live." },
+      { kind: "p", text: "Hold, beside a step in To Do (Today), moves it to To Do (Hold) until tomorrow, on your own Dashboard only. Bring Back returns it sooner. It doesn't change the post's status, so it isn't the same as setting a post to Hold. Clear Up, a tab in To Do (Today), lists posts more than 14 days past their date, to move, cancel or mark live." },
       { kind: "h", text: "The blocks" },
       {
         kind: "list",
