@@ -179,6 +179,8 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // Draft from Brief entry points with one window — this just remembers
   // which tab it should open on for whichever button was clicked.
   const [creativeModalTab, setCreativeModalTab] = useState<"brief" | "upload" | "checks" | null>(null);
+  // Opened from the Brief's Add Concept: the cursor in the Concept.
+  const [atConcept, setAtConcept] = useState(false);
   // A saved check to show (phase174: Share to Slack's link,
   // ?edit=checks&check=brand|month&month=YYYY-MM-01).
   const [openCheck, setOpenCheck] = useState<{ kind: "brand" | "month"; month: string | null } | null>(null);
@@ -1243,6 +1245,16 @@ export function CreativeReviewPage({ id }: { id: string }) {
               <BriefPanel
                 creative={creative}
                 teamNames={teamNames}
+                // Not where the Concept is optional (a Review type), nor on
+                // a phone, as Upload isn't.
+                onAddConcept={
+                  isStaff && !phone && !reviewType
+                    ? () => {
+                        setAtConcept(true);
+                        setCreativeModalTab("brief");
+                      }
+                    : undefined
+                }
               />
             )}
             {/* Always the post, even before anything's made (direct
@@ -1511,10 +1523,12 @@ export function CreativeReviewPage({ id }: { id: string }) {
           creativeVersions={creativeVersions ?? []}
           copyVersions={copyVersions ?? []}
           initialTab={creativeModalTab}
+          initialFocus={atConcept ? "concept" : undefined}
           openCheck={openCheck ?? undefined}
           othersEditing={editingNow}
           onClose={() => {
             setCreativeModalTab(null);
+            setAtConcept(false);
             setOpenCheck(null);
           }}
           onCreativeVersionCreated={setCreativeVersionId}

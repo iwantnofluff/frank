@@ -190,3 +190,43 @@ test("Internal Feedback shows the team's latest open comment, private ones inclu
   await expect(cp.locator("th", { hasText: /^Internal Feedback/ })).toHaveCount(0);
   await ctx.close();
 });
+
+// Add Concept in the Brief (direct instruction): the table's pill, where the
+// post's page only had a dash.
+test("the team adds a missing concept from the Brief, a client and a phone see a dash", async ({ page, browser, frank }) => {
+  test.setTimeout(120_000);
+  const id = await frank.createCreativeAtStage(1, "Concept Not Written");
+  await admin.from("creatives").update({ concept: null }).eq("id", id);
+  const row = (p: typeof page) => p.locator(".briefsheet .bsec", { has: p.locator(".bl", { hasText: /^Concept$/ }) });
+
+  const other = await browser.newContext();
+  const client = await other.newPage();
+  await frank.loginAsClient(client);
+  await client.goto(`/creatives/${id}`);
+  await expect(row(client).locator(".fd-d")).toHaveText("—", { timeout: 15_000 });
+  await other.close();
+
+  await frank.loginAsStaff(page);
+  await page.goto(`/creatives/${id}`);
+  const add = row(page).getByRole("button", { name: "Add Concept" });
+  await expect(add).toBeVisible({ timeout: 15_000 });
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/brief.png` });
+  await expect(page.getByRole("button", { name: "Approve Concept" })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(add).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await add.click();
+  await expect(page.locator("#nbConcept")).toBeFocused({ timeout: 15_000 });
+  await page.locator("#nbConcept").fill("Steam on a cold window.");
+  await page.getByRole("button", { name: "Save and Close" }).click();
+  await expect(page.locator("#nbConcept")).toHaveCount(0, { timeout: 15_000 });
+  await expect(row(page).locator(".fd-d")).toContainText("Steam on a cold window.");
+  await expect(add).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Approve Concept" })).toBeVisible();
+
+  // Edit, after, opens where it always has: at the Content.
+  await page.locator('[data-tour="edit"]').first().click();
+  await expect(page.getByRole("button", { name: "Save and Close" })).toBeVisible();
+  await expect(page.locator("#nbConcept")).toHaveCount(0);
+});

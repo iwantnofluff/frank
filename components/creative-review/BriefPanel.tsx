@@ -3,6 +3,7 @@
 import type { CreativeRow } from "@/hooks/use-creative";
 import { formatById, postFormats } from "@/lib/formats";
 import { FormatChips } from "@/components/project/FormatChips";
+import { MissingContent } from "@/components/project/MissingContent";
 import { ReferenceLinks } from "@/components/project/ReferenceLinks";
 import { useDesignerNotes } from "@/hooks/use-designer-notes";
 import { NotesText } from "@/components/creative-review/NotesText";
@@ -18,9 +19,12 @@ import { ConceptText } from "@/components/creative-review/ConceptText";
 export function BriefPanel({
   creative,
   teamNames,
+  onAddConcept,
 }: {
   creative: CreativeRow;
   teamNames: string[];
+  // Opens the Edit window at the Concept; the team's only.
+  onAddConcept?: () => void;
 }) {
   // Notes for Designer (direct instruction): the post's overall note, and
   // one per image on a multi-image post. The team's only (phase112): a
@@ -39,6 +43,7 @@ export function BriefPanel({
       publishOn={creative.publish_on}
       teamNames={teamNames}
       concept={creative.concept}
+      onAddConcept={onAddConcept}
       referenceUrls={creative.reference_urls}
       slideText={creative.slide_text ?? []}
     >
@@ -75,6 +80,7 @@ export function BriefFields({
   publishOn,
   teamNames,
   concept,
+  onAddConcept,
   referenceUrls,
   slideText,
   children,
@@ -87,6 +93,7 @@ export function BriefFields({
   publishOn: string | null | undefined;
   teamNames: string[];
   concept: string | null | undefined;
+  onAddConcept?: () => void;
   referenceUrls: string[] | null | undefined;
   // On the post itself (phase57), not a copy version.
   slideText: string[];
@@ -162,7 +169,15 @@ export function BriefFields({
 
       <div className="bsec">
         <div className="bl">Concept</div>
-        <p className="fd-d">{concept ? <ConceptText text={concept} /> : "—"}</p>
+        {/* Not written yet: the table's Add pill, for the team (direct
+            instruction). A client and a review link get the dash. */}
+        <p className="fd-d">
+          {concept?.trim() ? (
+            <ConceptText text={concept} />
+          ) : (
+            <MissingContent expected={!!onAddConcept} onFill={onAddConcept} addLabel="Concept" />
+          )}
+        </p>
       </div>
 
       <div className="bsec">
