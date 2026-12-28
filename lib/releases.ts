@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.180.1",
+    date: "2026-12-28",
+    title: "Done and Closed comments are easier to tell apart",
+    changes: [
+      "A comment marked Done has a hint of green, and a closed one a hint of red.",
+      "A Done comment says who marked it and when, as a closed one does.",
+    ],
+  },
+  {
     version: "1.180.0",
     date: "2026-12-28",
     title: "Close a comment that isn't being done",

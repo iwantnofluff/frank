@@ -26,6 +26,10 @@ test("a client can resolve and reopen a thread they authored", async ({ page, fr
   // Resolved: Reopen alone (direct instruction), in ink and not faded,
   // blue on hover; the words faded behind it.
   await expect(card.locator(".cmt-f .acts button")).toHaveText(["Reopen"]);
+  // Who marked it, and still once the save has come back.
+  await expect(card.locator(".cmt-f .cmt-closed")).toHaveText(/^Done by \S.*, just now$/);
+  await page.waitForTimeout(1200);
+  await expect(card.locator(".cmt-f .cmt-closed")).toHaveText(/^Done by \S.*, just now$/);
   const reopen = card.getByRole("button", { name: "Reopen" });
   const look = () =>
     reopen.evaluate((el) => {

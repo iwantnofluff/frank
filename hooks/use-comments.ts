@@ -20,10 +20,11 @@ export interface CommentRow {
   voiceover_version_id: string | null;
   slide_text_version_id: string | null;
   resolved_at: string | null;
-  // Resolved without being done (phase254): by whom, and why if they said.
+  // Resolved without being done (phase254), and why if they said.
   closed: boolean;
   closed_reason: string | null;
-  closed_by_name: string | null;
+  // Who marked it Done or closed it.
+  resolved_by_name: string | null;
   created_at: string;
   // When its author last changed it (phase75).
   edited_at: string | null;
@@ -68,7 +69,7 @@ export function useComments(creativeId: string) {
 
       if (error) throw error;
 
-      const authorIds = [...new Set(rows.flatMap((r) => [r.author_id, r.closed ? r.resolved_by : null]).filter((id): id is string => !!id))];
+      const authorIds = [...new Set(rows.flatMap((r) => [r.author_id, r.resolved_at ? r.resolved_by : null]).filter((id): id is string => !!id))];
       let authorsById = new Map<string, { name: string; avatar_asset_id: string | null }>();
       // Who among them is on the agency's team (a membership with no
       // client), deactivated or not.
@@ -93,7 +94,7 @@ export function useComments(creativeId: string) {
 
       return rows.map((r) => ({
         ...r,
-        closed_by_name: r.closed && r.resolved_by ? (authorsById.get(r.resolved_by)?.name ?? null) : null,
+        resolved_by_name: r.resolved_at && r.resolved_by ? (authorsById.get(r.resolved_by)?.name ?? null) : null,
         from: r.author_id && team.has(r.author_id) && !r.for_client ? "agency" : "client",
         author: r.author_id
           ? (authorsById.get(r.author_id) ?? { name: "", avatar_asset_id: null })
@@ -135,7 +136,7 @@ export function useDeletedThreadHeads(creativeId: string, ids: string[]) {
         resolved_at: (r.resolved_at as string | null) ?? null,
         closed: !!r.closed,
         closed_reason: (r.closed_reason as string | null) ?? null,
-        closed_by_name: null,
+        resolved_by_name: null,
         created_at: r.created_at as string,
         edited_at: null,
         mentions: [],
@@ -179,8 +180,8 @@ export function applyLiveComment(
     closed_reason: (row.closed_reason as string | null) ?? null,
     // From someone who's commented here, or as it already says; else once
     // the reload has it.
-    closed_by_name: row.closed
-      ? (list.find((c) => c.author_id && c.author_id === row.resolved_by)?.author?.name ?? list.find((c) => c.id === id)?.closed_by_name ?? null)
+    resolved_by_name: row.resolved_at
+      ? (list.find((c) => c.author_id && c.author_id === row.resolved_by)?.author?.name ?? list.find((c) => c.id === id)?.resolved_by_name ?? null)
       : null,
     created_at: row.created_at as string,
     edited_at: (row.edited_at as string | null) ?? null,

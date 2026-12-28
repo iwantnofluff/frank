@@ -10,7 +10,9 @@ export interface ToggleResolved {
   resolve: boolean;
   // Closed without doing it (phase254), with why if they said: the team's
   // only, and the database holds to that.
-  close?: { reason: string | null; by: string | null };
+  close?: { reason: string | null };
+  // Whose name shows on it at once.
+  by?: string | null;
 }
 
 export function useToggleCommentResolved(creativeId: string) {
@@ -53,7 +55,7 @@ export function useToggleCommentResolved(creativeId: string) {
     },
     // Shown at once, as a new comment is (useCreateComment): the card
     // turns resolved or open on the click, and back if the save fails.
-    onMutate: async ({ commentId, resolve, close }) => {
+    onMutate: async ({ commentId, resolve, close, by }) => {
       const key = ["comments", creativeId];
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<CommentRow[]>(key);
@@ -65,7 +67,7 @@ export function useToggleCommentResolved(creativeId: string) {
                 resolved_at: resolve ? new Date().toISOString() : null,
                 closed: resolve && !!close,
                 closed_reason: close?.reason ?? null,
-                closed_by_name: close?.by ?? null,
+                resolved_by_name: resolve ? (by ?? null) : null,
               }
             : c,
         ),

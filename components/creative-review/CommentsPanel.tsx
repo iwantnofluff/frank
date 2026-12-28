@@ -39,7 +39,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useComments, useDeletedThreadHeads, type CommentRow } from "@/hooks/use-comments";
 import { useCreateComment } from "@/hooks/use-create-comment";
 import { CloseCommentBox } from "./CloseCommentBox";
-import { ClosedBy, ClosedReason } from "./ClosedNote";
+import { ClosedReason, SettledBy } from "./ClosedNote";
 import { useToggleCommentResolved } from "@/hooks/use-toggle-comment-resolved";
 import { useEditComment } from "@/hooks/use-edit-comment";
 import { useDeleteComment } from "@/hooks/use-delete-comment";
@@ -651,7 +651,7 @@ function CommentCard({
             {versionTag.label}
           </span>
         )}
-        {thread.closed && thread.resolved_at && <ClosedBy by={thread.closed_by_name} at={thread.resolved_at} />}
+        {thread.resolved_at && <SettledBy closed={thread.closed} by={thread.resolved_by_name} at={thread.resolved_at} />}
         {/* Resolved: Reopen alone, in ink, not faded with the rest
             (direct instruction). */}
         {!pending && thread.resolved_at && canResolve && (
@@ -1149,10 +1149,10 @@ export function CommentsPanel({
               })
             }
             onToggleResolved={(resolve) =>
-              toggleResolved.mutate({ commentId: thread.id, resolve })
+              toggleResolved.mutate({ commentId: thread.id, resolve, by: myProfile?.name ?? null })
             }
             onClose={(reason) =>
-              toggleResolved.mutate({ commentId: thread.id, resolve: true, close: { reason, by: myProfile?.name ?? null } })
+              toggleResolved.mutate({ commentId: thread.id, resolve: true, by: myProfile?.name ?? null, close: { reason } })
             }
             onToggleVisibility={(commentId, visibility) =>
               toggleVisibility.mutate({ commentId, visibility })

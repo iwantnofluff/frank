@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Done in green, Closed in red (1.180.1)
+
+Asked directly: a slight hint of each. The first try kept Closed as deep as its grey and read as dark, so both are now clean, light tints. A Done comment also says "Done by … , 28 Dec" where a closed one says who closed it; older ones too, from the `resolved_by` they've always kept. The review link still marks only closed ones.
+
+**Verified**: looked at side by side at 1440px; the review link takes the same rule. `comment` specs pass.
+
 ## Close, for a comment that isn't being done (1.180.0)
 
 Asked directly: Resolve was the only way to put a comment away, so feedback decided against read as done. Close, beside Resolve, is the team's only (decided directly, with the word itself); it asks for a reason, optional, and the comment goes grey with "Closed by … , 28 Dec" and the reason. The client sees the same, on the post's page and the review link, unless the comment is Private. phase254 adds `closed` and `closed_reason` to `comments`: a closed comment is a resolved one with that mark, so everything that leaves out resolved comments (the open count, Client Feedback, the pins' glow) needed no change, and Reopen clears both. A trigger refuses it from anyone who isn't the team, records who really did it, and clears it on reopening. Activity says closed rather than resolved; Analytics counts closed threads apart and leaves them out of the days to resolve; Ask Frank gets both and the reason.

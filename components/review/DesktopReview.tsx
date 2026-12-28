@@ -25,7 +25,7 @@ import { postTemplate, tabletOrientation } from "@/lib/post-templates";
 import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
-import { ClosedBy, ClosedReason } from "@/components/creative-review/ClosedNote";
+import { ClosedReason, SettledBy } from "@/components/creative-review/ClosedNote";
 import { SharedCommentText } from "./SharedCommentText";
 import { LinkReactions } from "./LinkReactions";
 import { GuestComposer } from "./GuestComposer";
@@ -310,7 +310,7 @@ export function DesktopReview({
                     {c.closed && (
                       <div className="cmt-shut">
                         <ClosedReason reason={c.closed.reason} />
-                        <ClosedBy by={c.closed.by} at={c.closed.at} />
+                        <SettledBy closed by={c.closed.by} at={c.closed.at} />
                       </div>
                     )}
                   </div>

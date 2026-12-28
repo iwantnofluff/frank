@@ -7167,16 +7167,21 @@ select.sort:hover {
 .cmt.resolved > .cmt-f > :not(.acts) {
   opacity: 0.55;
 }
-/* Closed, not done (phase254): on grey, saying so, apart from a resolved
-   one's white. */
+/* Done: a hint of green (direct instruction, 28 Dec 2026). */
+.cmt.resolved {
+  background: #f6fdf8;
+  border-color: #dcf1e2;
+}
+/* Closed, not done (phase254): a hint of red. Both clean and light, no
+   grey in them (direct instruction). */
 .cmt.closed,
 .m-cmt.closed {
-  background: #dde1e8;
-  border-color: #cbd1da;
+  background: #fff7f7;
+  border-color: #f8e1e1;
 }
-/* Its reason and who closed it stay clear, as Reopen does. */
+/* Its reason, and who closed it or marked it Done, stay clear, as Reopen does. */
 .cmt.resolved.closed > .cmt-closed-why,
-.cmt.resolved.closed > .cmt-f > .cmt-closed {
+.cmt.resolved > .cmt-f > .cmt-closed {
   opacity: 1;
 }
 .cmt-closed-why {
@@ -7184,7 +7189,7 @@ select.sort:hover {
   font-size: 12.7px;
   font-style: italic;
   line-height: 1.45;
-  color: #4b5563;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 /* As small as Reopen, across from it. */
@@ -7192,7 +7197,7 @@ select.sort:hover {
   min-width: 0;
   font-size: 11.2px;
   line-height: 1.35;
-  color: #4b5563;
+  color: var(--muted);
 }
 .cmt-shut {
   margin-top: 9px;

@@ -137,7 +137,7 @@ export function useCreateComment(creativeId: string) {
         resolved_at: null,
         closed: false,
         closed_reason: null,
-        closed_by_name: null,
+        resolved_by_name: null,
         created_at: new Date().toISOString(),
         edited_at: null,
         mentions: input.mentions ?? [],
