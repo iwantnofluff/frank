@@ -65,6 +65,8 @@ test("a video post has a VO on Production, saved on the post and shown on the ta
 });
 
 test("a post with no video format has no VO, and a client's table has no VO column", async ({ page, frank }) => {
+  // As New Project saves it: the window greys the columns in this order.
+  await admin.from("projects").update({ default_column_order: ["imageOnText", "voiceover"] }).eq("id", frank.projectId);
   await admin.from("creatives").update({ scheduled_at: new Date().toISOString() }).eq("id", frank.creativeId);
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);

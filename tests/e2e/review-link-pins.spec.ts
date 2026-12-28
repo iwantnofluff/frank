@@ -202,8 +202,8 @@ test("a pin or area glows until its comment's resolved", async ({ page, frank })
   await frank.loginAsStaff(page);
   await page.goto(`/creatives/${frank.creativeId}`);
   await expect(page.locator(".annot-pin")).toHaveCount(2, { timeout: 20_000 });
-  expect(await glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
-  expect(await glows(".annot-region .annot-n")).toEqual([["3", "annot-glow"]]);
+  await expect.poll(() => glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
+  await expect.poll(() => glows(".annot-region .annot-n")).toEqual([["3", "annot-glow"]]);
   expect(await page.locator(".annot-pin").first().evaluate((e) => e.getBoundingClientRect().width)).toBe(48);
   // Outward only (direct instruction, 8 Dec 2026): while it's still seen, the
   // ring never shrinks; it restarts in the middle only once faded out.
@@ -224,7 +224,7 @@ test("a pin or area glows until its comment's resolved", async ({ page, frank })
   const token = await frank.createSharedLink();
   await page.goto(`/review/${token}`);
   await expect(page.locator(".annot-pin")).toHaveCount(2, { timeout: 20_000 });
-  expect(await glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
+  await expect.poll(() => glows(".annot-pin")).toEqual([["1", "annot-glow"], ["2", "none"]]);
 });
 
 // One click on a comment picks its pin (reported directly, 8 Dec 2026: it

@@ -26,7 +26,10 @@ test("dashboard — clients list", async ({ page, frank }) => {
   await page.waitForSelector(".hbrand-agency:not(.hbrand-wait)");
   // The greeting changes with every sign-in — checked on its own below.
   await expect(page.locator(".greeting")).not.toHaveText("\u00a0");
-  await expect(page).toHaveScreenshot("dashboard.png", { mask: [page.locator(".greeting")] });
+  await expect(page).toHaveScreenshot("dashboard.png", {
+    // Last Activity is today's date, so it's hidden from the picture too.
+    mask: [page.locator(".greeting"), page.locator(".clients .crow:not(.head) > .ago").last()],
+  });
 });
 
 test("dashboard — greets the signed-in person by first name", async ({ page, frank }) => {

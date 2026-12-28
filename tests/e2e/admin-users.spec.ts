@@ -18,6 +18,7 @@ async function makePlatformAdmin() {
   await admin.from("users").insert({ tour_seen_at: TOUR_SEEN, team_role: "content", id, email, name: "E2E Platform Admin" });
   await admin.from("platform_admins").insert({ user_id: id });
   return {
+    id,
     email,
     async cleanup() {
       await admin.from("platform_admins").delete().eq("user_id", id);
@@ -112,9 +113,20 @@ test("the admin finds a person, sees their role, clients, projects and pending i
 // last sign-in, held on one membership together, cleared in one go.
 test("the admin filters Users by workspace, role and status", async ({ page, frank }) => {
   test.setTimeout(90_000);
-  const { data: agency } = await admin.from("agencies").select("name, subdomain").eq("id", frank.agencyId).single();
-  const named = agency!.subdomain ? `${agency!.name} (${agency!.subdomain})` : agency!.name;
+  // An address of its own, which the list names it by: other tests running
+  // beside this one have workspaces of the same name.
+  const stamp = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  const { data: agency } = await admin
+    .from("agencies")
+    .update({ subdomain: `e2ef${stamp}` })
+    .eq("id", frank.agencyId)
+    .select("name, subdomain")
+    .single();
+  const named = `${agency!.name} (${agency!.subdomain})`;
   const pa = await makePlatformAdmin();
+  // A second workspace with someone in it, so ticking one isn't all of them.
+  const { data: other } = await admin.from("agencies").insert({ name: "E2E Filter Agency", subdomain: `e2eg${stamp}` }).select("id").single();
+  await admin.from("memberships").insert({ agency_id: other!.id, user_id: pa.id, role: "owner", accepted_at: new Date().toISOString() });
   try {
     await signIn(page, pa.email);
     await page.goto(`${ADMIN}/admin/users`);
@@ -169,6 +181,9 @@ test("the admin filters Users by workspace, role and status", async ({ page, fra
     await expect(page.getByRole("button", { name: "Workspace" })).toHaveText(named);
     await expect(rows).toHaveCount(2);
   } finally {
+    await admin.from("agencies").update({ subdomain: null }).eq("id", frank.agencyId);
+    await admin.from("memberships").delete().eq("agency_id", other!.id);
+    await admin.from("agencies").delete().eq("id", other!.id);
     await pa.cleanup();
   }
 });

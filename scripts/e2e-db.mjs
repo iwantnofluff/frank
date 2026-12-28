@@ -105,6 +105,11 @@ values ('assets', 'assets', false, 314572800, array[
 ]) on conflict (id) do nothing;
 create policy assets_bucket_insert on storage.objects for insert to authenticated
   with check (bucket_id = 'assets' and public.is_agency_staff(((storage.foldername(name))[1])::uuid));
+-- phase169: anyone's own avatar folder.
+create policy assets_bucket_insert_own_avatar on storage.objects for insert to authenticated
+  with check (bucket_id = 'assets' and (storage.foldername(name))[2] = 'avatars'
+    and (storage.foldername(name))[3] = auth.uid()::text
+    and ((storage.foldername(name))[1])::uuid in (select public.current_agency_ids()));
 create policy assets_bucket_select on storage.objects for select to authenticated
   using (bucket_id = 'assets' and ((storage.foldername(name))[1])::uuid in (select public.current_agency_ids()));
 create trigger zz_enforce_storage_limits before insert or update on storage.objects

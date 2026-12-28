@@ -41,9 +41,12 @@ async function twoAgencies(frank: Frank) {
     other,
     otherId: agency!.id as string,
     async cleanup() {
-      await admin.from("clients").delete().eq("agency_id", agency!.id);
-      await admin.from("memberships").delete().eq("agency_id", agency!.id);
-      await admin.from("agencies").delete().eq("id", agency!.id);
+      // A new client comes with Knowledge entries, which hold it in place.
+      for (const table of ["knowledge_entries", "clients", "memberships"]) {
+        await admin.from(table).delete().eq("agency_id", agency!.id);
+      }
+      const { error } = await admin.from("agencies").delete().eq("id", agency!.id);
+      if (error) throw error;
     },
   };
 }
