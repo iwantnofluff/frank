@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.183.2",
+    date: "2026-12-28",
+    title: "Platform and Format follow each other",
+    changes: ["In a planner's Filters, untick a platform and the formats only it has go grey: YouTube's Video and Thumbnail, say. Untick every format a platform has and the platform goes grey. Tick them again and all is as it was."],
+  },
+  {
     version: "1.183.1",
     date: "2026-12-28",
     title: "Every platform and format in Filters",

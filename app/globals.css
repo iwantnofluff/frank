@@ -2681,6 +2681,20 @@ body.lightrail .search input::placeholder {
 .cpr:hover {
   background: var(--canvas);
 }
+/* Greyed: a format on no platform ticked, or the other way round (direct
+   instruction, 28 Dec 2026). */
+.tickpop .cpr:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tickpop .cpr:disabled:hover {
+  background: none;
+}
+.tickpop .cpr:disabled .cbx {
+  cursor: not-allowed;
+  border-color: var(--line-2);
+  background: var(--canvas);
+}
 /* A language in the Languages filter, with its star (phase191): starred
    ones first, a line, then the rest. */
 .langrow {

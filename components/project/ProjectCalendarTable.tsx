@@ -21,7 +21,7 @@ import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, PLATFORM_OPTIONS, samePicked, savedPlatforms, savedShapes, SHAPE_OPTIONS, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
+import { ALL_STATUSES, PLATFORM_OPTIONS, samePicked, savedPlatforms, savedShapes, SHAPE_OPTIONS, greyedPlatforms, greyedShapes, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -1365,11 +1365,11 @@ export function ProjectCalendarTable({
             </div>
             <div className="filters-row">
               <span className="filters-k">Platform</span>
-              <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platformFilter} onChange={setPlatformFilter} />
+              <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platformFilter} greyed={greyedPlatforms(formatFilter)} greyedWhy="None of its formats are ticked" onChange={setPlatformFilter} />
             </div>
             <div className="filters-row">
               <span className="filters-k">Format</span>
-              <TickFilterMenu name="Format" options={SHAPE_OPTIONS} value={formatFilter} onChange={setFormatFilter} />
+              <TickFilterMenu name="Format" options={SHAPE_OPTIONS} value={formatFilter} greyed={greyedShapes(platformFilter)} greyedWhy="Not on any platform ticked" onChange={setFormatFilter} />
             </div>
             <div className="filters-row">
               <span className="filters-k">Media</span>

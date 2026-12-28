@@ -14,7 +14,7 @@ import { exceptionLabel, isIdea, stageColor, stageLabel } from "@/lib/stage-labe
 import { publishDate } from "@/lib/publish-date";
 import { formatsLabel, postFormats } from "@/lib/formats";
 import { itemWord } from "@/lib/item-word";
-import { PLATFORM_OPTIONS, SHAPE_OPTIONS, hasNamedShape, matchesFilter, ALL_STATUSES, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
+import { PLATFORM_OPTIONS, SHAPE_OPTIONS, greyedPlatforms, greyedShapes, hasNamedShape, matchesFilter, ALL_STATUSES, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -213,13 +213,13 @@ export function MobileProject({
           {planner && (
             <div className="filters-row">
               <span className="filters-k">Platform</span>
-              <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platform} onChange={setPlatform} />
+              <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platform} greyed={greyedPlatforms(formatFilter)} greyedWhy="None of its formats are ticked" onChange={setPlatform} />
             </div>
           )}
           {showFormat && (
             <div className="filters-row">
               <span className="filters-k">Format</span>
-              <TickFilterMenu name="Format" options={SHAPE_OPTIONS} value={formatFilter} onChange={setFormatFilter} />
+              <TickFilterMenu name="Format" options={SHAPE_OPTIONS} value={formatFilter} greyed={greyedShapes(platform)} greyedWhy="Not on any platform ticked" onChange={setFormatFilter} />
             </div>
           )}
           <div className="filters-row">

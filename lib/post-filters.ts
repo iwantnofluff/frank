@@ -1,4 +1,4 @@
-import { formatKind, postFormats } from "./formats.ts";
+import { formatKind, formatsFor, postFormats } from "./formats.ts";
 import { IDEA, isIdea, stageLabel } from "./stage-labels.ts";
 import { languageKey, type LanguageKey } from "./languages.ts";
 
@@ -152,6 +152,20 @@ export function hasNamedShape(posts: { format: string | null; formats?: string[]
   return posts.some((p) => postFormats(p).some((f) => shapeOf(f) !== "other"));
 }
 
+// Greyed in one list by what's ticked in the other (direct instruction, 28
+// Dec 2026): the formats no ticked platform has (YouTube unticked, its Video
+// and Thumbnail), and the platforms left with none of their formats ticked
+// (Story unticked, WhatsApp). From the formats a planner offers.
+const PAIRS = formatsFor("scheduled").flatMap((f) => platformsOf(f.id).map((platform) => ({ platform, shape: shapeOf(f.id) })));
+export function greyedShapes(platforms: PlatformKey[] | null): ShapeKey[] {
+  if (!platforms) return [];
+  return SHAPE_OPTIONS.map((o) => o.value).filter((s) => !PAIRS.some((p) => p.shape === s && platforms.includes(p.platform)));
+}
+export function greyedPlatforms(shapes: ShapeKey[] | null): PlatformKey[] {
+  if (!shapes) return [];
+  return PLATFORM_OPTIONS.map((o) => o.value).filter((v) => !PAIRS.some((p) => p.platform === v && shapes.includes(p.shape)));
+}
+
 // Ticking and unticking one, null being All: every one listed ticked is All
 // again.
 export function togglePicked<K extends string>(options: { value: K }[], picked: K[] | null, key: K): K[] | null {
@@ -160,9 +174,11 @@ export function togglePicked<K extends string>(options: { value: K }[], picked: 
   return next.length === options.length ? null : next;
 }
 
-// What its button says: All Platforms, the one picked, or how many.
-export function pickedLabel<K extends string>(name: string, options: { value: K; label: string }[], picked: K[] | null): string {
-  if (picked === null) return `All ${name}s`;
+// What its button says: All Platforms, the one picked, or how many, those
+// greyed not counted.
+export function pickedLabel<K extends string>(name: string, options: { value: K; label: string }[], value: K[] | null, greyed: K[] = []): string {
+  if (value === null) return `All ${name}s`;
+  const picked = value.filter((v) => !greyed.includes(v));
   if (picked.length === 0) return `No ${name}s`;
   if (picked.length === 1) return options.find((o) => o.value === picked[0])?.label ?? `1 ${name}`;
   return `${picked.length} ${name}s`;

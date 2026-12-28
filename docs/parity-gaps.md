@@ -8076,6 +8076,17 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Platform and Format grey each other out (1.183.2)
+
+Asked: with a platform unticked, its formats should be greyed; with all of a platform's formats unticked, the platform should be.
+
+- **The rule** (`greyedShapes`, `greyedPlatforms`): one is greyed when no ticked choice in the other list goes with it, read from the formats a planner offers. A format several platforms share stays until the last of them is unticked: Reel needs Instagram, Facebook and YouTube all off.
+- **Greyed** is drawn unticked, can't be clicked, and says why on hover. Its own tick is kept underneath and comes back with the other list; the button's count leaves it out. All stays clickable in both, so there's always a way back.
+- What the table shows is the same as before, as both filters already had to match.
+- **Not on a Project's table** (web, email, print), which has no Platform. Media doesn't grey anything.
+
+**Verified**: unit tests of both directions and the button's count; `view-filters` unticks YouTube, then Story, reads what's greyed in the other list, and ticks them back, on a computer and a phone. Looked at on both.
+
 ## Platform and Format list everything (1.183.1)
 
 Reported directly, on a planner with no Pinterest, LinkedIn or Stories yet: selections are missing, the dropdowns need to cover everything. This replaces 1.183.0's rule of listing only what a project's posts use.

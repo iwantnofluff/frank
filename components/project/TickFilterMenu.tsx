@@ -8,15 +8,21 @@ import { pickedLabel, togglePicked } from "@/lib/post-filters";
 // Platform and Format in a table's Filters (direct instruction, 28 Dec
 // 2026: any number at once, working as Status and Language do): All at the
 // top, then every one there is, used here or not. Null is All.
+// One greyed has nothing it could show with what the other list has ticked:
+// drawn unticked, and back as it was when the other list allows it.
 export function TickFilterMenu<K extends string>({
   name,
   options,
   value,
+  greyed = [],
+  greyedWhy,
   onChange,
 }: {
   name: string; // "Platform"
   options: { value: K; label: string }[];
   value: K[] | null;
+  greyed?: K[];
+  greyedWhy?: string; // on hover
   onChange: (next: K[] | null) => void;
 }) {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
@@ -43,8 +49,8 @@ export function TickFilterMenu<K extends string>({
     };
   }, [anchor]);
 
-  const row = (label: React.ReactNode, on: boolean, onClick: () => void, key?: string) => (
-    <button type="button" key={key} className="cpr" role="checkbox" aria-checked={on} onClick={onClick}>
+  const row = (label: React.ReactNode, on: boolean, onClick: () => void, key?: string, off = false) => (
+    <button type="button" key={key} className="cpr" role="checkbox" aria-checked={on} disabled={off} title={off ? greyedWhy : undefined} onClick={onClick}>
       <span className={`cbx${on ? " on" : ""}`}>
         <svg viewBox="0 0 24 24">
           <path d="M20 6L9 17l-5-5" />
@@ -68,13 +74,16 @@ export function TickFilterMenu<K extends string>({
           setAnchor((prev) => (prev ? null : rect));
         }}
       >
-        {pickedLabel(name, options, value)}
+        {pickedLabel(name, options, value, greyed)}
       </button>
       {pop.shown && (
         <div className={`colpop on fmtpop tickpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label={`${name}s`} style={{ width: 220 }}>
           <div className="cp-b">
             {row(<b>All {name}s</b>, value === null, () => onChange(value === null ? [] : null))}
-            {options.map((o) => row(o.label, value === null || value.includes(o.value), () => onChange(togglePicked(options, value, o.value)), o.value))}
+            {options.map((o) => {
+              const off = greyed.includes(o.value);
+              return row(o.label, !off && (value === null || value.includes(o.value)), () => onChange(togglePicked(options, value, o.value)), o.value, off);
+            })}
           </div>
           <div className="fmtpop-f">
             <button type="button" className="btn primary sm" onClick={() => setAnchor(null)}>

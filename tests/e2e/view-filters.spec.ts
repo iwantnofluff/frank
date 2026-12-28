@@ -193,6 +193,51 @@ test("Format filters by Post, Carousel, Reel or Story, with the other filters", 
   await phone.close();
 });
 
+// Direct instruction, 28 Dec 2026.
+for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test(`Platform and Format grey each other out, ${size.width}px wide`, async ({ page, frank }) => {
+    await page.setViewportSize(size);
+    await frank.loginAsStaff(page);
+    await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+    await page.getByRole("button", { name: /^Filters/ }).click();
+    const menu = page.getByRole("dialog", { name: "Filters" });
+    const open = async (name: "Platform" | "Format") => {
+      await menu.getByRole("button", { name, exact: true }).click();
+      return page.getByRole("dialog", { name: `${name}s`, exact: true });
+    };
+    const done = async () => {
+      await page.getByRole("button", { name: "Done", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Done", exact: true })).toHaveCount(0);
+    };
+    const tick = async (name: "Platform" | "Format", label: string) => {
+      await (await open(name)).getByRole("checkbox", { name: label, exact: true }).click();
+      await done();
+    };
+    const greyed = async (name: "Platform" | "Format", labels: string[]) => {
+      const pop = await open(name);
+      await expect(pop.locator(".cpr:disabled")).toHaveText(labels);
+      for (const l of labels) await expect(pop.getByRole("checkbox", { name: l, exact: true })).toHaveAttribute("aria-checked", "false");
+      if (process.env.SHOT_DIR && labels.length) {
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${process.env.SHOT_DIR}/grey-${name}-${size.width}.png` });
+      }
+      await done();
+    };
+    await tick("Platform", "YouTube");
+    await greyed("Format", ["YouTube Video", "YouTube Thumbnail"]);
+    await tick("Format", "Story");
+    await expect(menu.getByRole("button", { name: "Format", exact: true })).toHaveText("5 Formats");
+    await greyed("Platform", ["WhatsApp"]);
+    // Back as they were.
+    await tick("Format", "Story");
+    await greyed("Platform", []);
+    await tick("Platform", "YouTube");
+    await greyed("Format", []);
+    await expect(menu.getByRole("button", { name: "Format", exact: true })).toHaveText("All Formats");
+    await expect(menu.getByRole("button", { name: "Platform", exact: true })).toHaveText("All Platforms");
+  });
+}
+
 // Saved before Platform took ticks: one, Meta standing for three.
 test("a view saved with Meta opens with Instagram, Facebook and WhatsApp ticked, and nothing to save", async ({ page, frank }) => {
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;

@@ -1,7 +1,7 @@
 // Run with: node --experimental-strip-types --test lib/post-filters.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ALL_STATUSES, pickedLabel, PLATFORM_OPTIONS, platformsOf, savedPlatforms, savedShapes, shapeOf, SHAPE_OPTIONS, hasNamedShape, togglePicked, NO_FILTER, matchesFilter, parseMonthParam, parseStatusesParam, postMonths, STATUS_OPTIONS, statusesParam, statusFilterLabel, statusKey } from "./post-filters.ts";
+import { ALL_STATUSES, pickedLabel, PLATFORM_OPTIONS, platformsOf, savedPlatforms, savedShapes, shapeOf, SHAPE_OPTIONS, greyedPlatforms, greyedShapes, hasNamedShape, togglePicked, NO_FILTER, matchesFilter, parseMonthParam, parseStatusesParam, postMonths, STATUS_OPTIONS, statusesParam, statusFilterLabel, statusKey } from "./post-filters.ts";
 import { FORMATS, formatsFor } from "./formats.ts";
 
 test("status filter: Idea, then the seven stages, In Production second (phase102), Cancel last (phase255)", () => {
@@ -55,6 +55,22 @@ test("ticking: unticked from All leaves the rest, every one ticked is All again;
   assert.equal(pickedLabel("Platform", options, two), "2 Platforms");
   assert.equal(pickedLabel("Platform", options, ["linkedin"]), "LinkedIn");
   assert.equal(pickedLabel("Platform", options, []), "No Platforms");
+});
+
+test("Platform and Format grey each other: what nothing ticked in the other list goes with", () => {
+  assert.deepEqual(greyedShapes(null), []);
+  assert.deepEqual(greyedPlatforms(null), []);
+  const but = <T extends { value: string }>(all: readonly T[], ...off: string[]) => all.map((o) => o.value as T["value"]).filter((v) => !off.includes(v));
+  assert.deepEqual(greyedShapes(but(PLATFORM_OPTIONS, "youtube")), ["video", "thumbnail"]);
+  assert.deepEqual(greyedShapes(but(PLATFORM_OPTIONS, "instagram")), []);
+  assert.deepEqual(greyedShapes(["linkedin"]), ["reel", "story", "video", "thumbnail", "other"]);
+  assert.deepEqual(greyedPlatforms(but(SHAPE_OPTIONS, "story")), ["whatsapp"]);
+  assert.deepEqual(greyedPlatforms(but(SHAPE_OPTIONS, "post")), ["pinterest"]);
+  assert.deepEqual(greyedPlatforms(["reel"]), ["linkedin", "pinterest", "whatsapp", "google", "other"]);
+  assert.equal(greyedPlatforms([]).length, PLATFORM_OPTIONS.length);
+  // The count is of what can show.
+  assert.equal(pickedLabel("Format", SHAPE_OPTIONS, but(SHAPE_OPTIONS, "post"), ["video", "thumbnail"]), "5 Formats");
+  assert.equal(pickedLabel("Format", SHAPE_OPTIONS, ["story"], ["story"]), "No Formats");
 });
 
 test("a saved view's platforms and formats, one saved with Meta being its three", () => {
