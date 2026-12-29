@@ -56,7 +56,7 @@ function articles(): string {
 function pages(): string {
   const workspace = SETTINGS_SECTIONS.flatMap((s) => s.pages.filter((p) => !p.soon).map((p) => `- ${s.label} → ${p.label}: ${p.href}`));
   const client = clientSettingsSections("ID", true).flatMap((s) =>
-    s.pages.map((p) => `- Client Settings → ${s.label} → ${p.label}: client:${p.href.replace("/clients/ID", "")}`),
+    s.pages.map((p) => `- Client Settings → ${s.key === "client" ? "(the client's name)" : s.label} → ${p.label}: client:${p.href.replace("/clients/ID", "")}`),
   );
   return [
     "- Dashboard (the team's own: posts due and overdue, waiting on the client, mentions, favourites; clients have none): /home",

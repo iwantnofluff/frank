@@ -90,7 +90,7 @@ export function useSetProjectApprover(projectId: string) {
 }
 
 // A client person's right on all their client's projects, new ones too
-// (phase234), from Client Settings → People. A project's own choice stays.
+// (phase234), from Client Settings → Team. A project's own choice stays.
 export function useSetClientApprover(clientId: string) {
   const queryClient = useQueryClient();
   const key = ["project-access", "client", clientId];

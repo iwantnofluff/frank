@@ -131,7 +131,7 @@ test("People says one line, and each i its own note, by pointing or the keyboard
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/clients/${frank.clientId}/settings/people`);
-  await page.getByRole("button", { name: "About who's on E2E Test Client", exact: true }).hover();
+  await page.getByRole("button", { name: "About Status", exact: true }).hover();
   await expect(tip).toContainText("Every Client here can pick their name on review links");
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/people-client.png` });
   expect(problems.filter((p) => /nest|hydrat|descendant/i.test(p))).toEqual([]);

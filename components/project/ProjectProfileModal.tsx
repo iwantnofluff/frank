@@ -274,7 +274,7 @@ function ProjectPeople({
   );
   // Who can approve here (phase232, decided directly 22 Dec 2026): a
   // switch each, on for the team to begin with. A client's people follow
-  // their client-wide right (Client Settings → People, phase234) until it's
+  // their client-wide right (Client Settings → Team, phase234) until it's
   // switched here; then this project keeps its own, with Reset to go back.
   const { data: rights } = useProjectApprovalRights(projectId, true);
   const setApprover = useSetProjectApprover(projectId);
@@ -413,7 +413,7 @@ function ProjectPeople({
             Approves
             <InfoTip about="Approves">
               <p>
-                Who can approve concepts and {itemWord(project?.delivery).lower}s here. Your team can to begin with; a client&rsquo;s people follow Client Settings, People.
+                Who can approve concepts and {itemWord(project?.delivery).lower}s here. Your team can to begin with; a client&rsquo;s people follow Client Settings, Team.
               </p>
               {canManage && <p>Switch it to change it for this project only. Reset goes back.</p>}
             </InfoTip>

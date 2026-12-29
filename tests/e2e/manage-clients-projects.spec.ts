@@ -21,11 +21,11 @@ test("rename and archive/unarchive a client from the dashboard", async ({ page, 
   await page.getByRole("link", { name: "E2E Test Client Settings" }).click();
   await page.waitForURL(/\/settings\/details$/);
   const details = page.locator(".setmain");
-  await details.getByRole("button", { name: "Edit", exact: true }).click();
-  await page.fill("#cName", "E2E Renamed Client");
-  await details.getByRole("button", { name: "Save" }).click();
-  // Saved in place: the page shows the new name.
-  await expect(details.locator(".profclient")).toContainText("E2E Renamed Client");
+  await details.getByLabel("Client Name", { exact: true }).fill("E2E Renamed Client");
+  await details.getByRole("button", { name: "Save client name" }).click();
+  await expect(details.getByRole("status")).toHaveText("Saved");
+  // The menu's first section is its name.
+  await expect(page.getByRole("navigation", { name: "Client Settings sections" })).toContainText("E2E Renamed Client");
 
   await details.getByRole("button", { name: "Archive", exact: true }).click();
   await expect(details.getByRole("button", { name: "Unarchive" })).toBeVisible();
@@ -70,13 +70,14 @@ test("New Client takes an industry, and the Client Profile edits it in place; no
   await page.getByRole("link", { name: "Client Modal E2E Settings" }).click();
   await page.waitForURL(/\/settings\/details$/);
   const profile = page.locator(".setmain");
-  await expect(profile.locator(".profclient")).toContainText("D2C beauty");
-  await profile.getByRole("button", { name: "Edit", exact: true }).click();
-  await expect(profile.locator("#cName")).toHaveValue("Client Modal E2E");
-  await expect(profile.locator("#cInd")).toHaveValue("D2C beauty");
-  await page.fill("#cInd", "Skincare");
-  await profile.getByRole("button", { name: "Save" }).click();
-  await expect(profile.locator(".profclient")).toContainText("Skincare");
+  const industry = profile.getByLabel("Industry", { exact: true });
+  await expect(profile.getByLabel("Client Name", { exact: true })).toHaveValue("Client Modal E2E");
+  await expect(industry).toHaveValue("D2C beauty");
+  await industry.fill("Skincare");
+  await profile.getByRole("button", { name: "Save industry" }).click();
+  await expect(profile.getByRole("status")).toHaveText("Saved");
+  await page.reload();
+  await expect(industry).toHaveValue("Skincare");
 });
 
 test("edit (name, type and details) and archive/unarchive a project from its profile", async ({
@@ -159,7 +160,7 @@ test("client rows have no arrow; the row opens the client, its Settings in the r
   await expect(page).toHaveURL(new RegExp(`/clients/${frank.clientId}$`));
   await page.getByRole("link", { name: "E2E Test Client Settings" }).click();
   await expect(page).toHaveURL(new RegExp(`/clients/${frank.clientId}/settings/details$`));
-  await expect(page.locator(".setmain")).toContainText("E2E Test Client");
+  await expect(page.getByLabel("Client Name", { exact: true })).toHaveValue("E2E Test Client");
 });
 
 test("a real client-role session has no row actions menu anywhere", async ({ page, frank }) => {

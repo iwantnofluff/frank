@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.185.4",
+    date: "2026-12-29",
+    title: "Settings shows where you are",
+    changes: [
+      "In Settings' left menu, the section you're in stays open while you look through the others.",
+      "Client Settings' first section is now the client's name, over Client Profile (was About) and Team (was People). Client Profile's logo, name, industry and description are changed right on the page, each with its own Save.",
+      "A client's Team, in Client Settings, is now the same table as Users: email, projects, date added, role, approval and status, with the dropdown, Sort and Reset. Owners and Admins are listed too.",
+    ],
+  },
+  {
     version: "1.185.3",
     date: "2026-12-29",
     title: "Invoices in a table",

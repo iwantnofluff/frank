@@ -77,7 +77,7 @@ test("an Admin switches an invited User to Client and back, then resends and rem
   // Client Settings → People.
   await page.goto(`${APP_URL}/clients/${frank.clientId}/settings/people`);
   const profile = page.locator(".setmain");
-  const row = profile.locator(".profperson", { hasText: "Pat Pending" });
+  const row = profile.locator(".teamtbl .crow", { hasText: "Pat Pending" });
   await expect(row).toContainText("User");
 
   // Their type is a dropdown on the tag itself (no ⋮ menu).

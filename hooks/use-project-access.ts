@@ -19,6 +19,12 @@ export interface ClientPerson {
   approvesByDefault: boolean;
   // The client's projects they're on.
   projectIds: string[];
+  // Their role type; none for a Client.
+  teamRole: string | null;
+  // When they were added to this client: a User given it, a Client invited.
+  addedAt: string | null;
+  // For someone who hasn't joined: when their latest link stops working.
+  invite: { expires_at: string } | null;
 }
 
 // Everyone on a client, with their projects. Reads other people's access,
@@ -30,7 +36,7 @@ export function useClientPeople(clientId: string, enabled: boolean) {
     queryFn: async (): Promise<ClientPerson[]> => {
       const supabase = createClient();
       const [{ data: grants, error: grantsError }, { data: projects, error: projectsError }] = await Promise.all([
-        supabase.from("staff_client_access").select("membership_id").eq("client_id", clientId),
+        supabase.from("staff_client_access").select("membership_id, created_at").eq("client_id", clientId),
         supabase.from("projects").select("id").eq("client_id", clientId),
       ]);
       if (grantsError) throw grantsError;
@@ -39,7 +45,7 @@ export function useClientPeople(clientId: string, enabled: boolean) {
       const granted = (grants ?? []).map((g) => g.membership_id as string);
       let people = supabase
         .from("memberships")
-        .select("id, user_id, role, client_id, accepted_at, approves_by_default, user:users!memberships_user_id_fkey(name, email, avatar_asset_id)")
+        .select("id, user_id, role, client_id, accepted_at, invited_at, approves_by_default, user:users!memberships_user_id_fkey(name, email, avatar_asset_id, team_role)")
         .is("removed_at", null);
       people = granted.length
         ? people.or(`client_id.eq.${clientId},and(client_id.is.null,role.eq.user,id.in.(${granted.join(",")}))`)
@@ -49,23 +55,36 @@ export function useClientPeople(clientId: string, enabled: boolean) {
 
       const projectIds = (projects ?? []).map((p) => p.id as string);
       const memberIds = (members ?? []).map((m) => m.id as string);
-      const { data: access, error: accessError } =
+      const pending = (members ?? []).filter((m) => !m.accepted_at).map((m) => m.id as string);
+      const [{ data: access, error: accessError }, { data: invites }] = await Promise.all([
         memberIds.length && projectIds.length
-          ? await supabase
+          ? supabase
               .from("project_access")
               .select("membership_id, project_id")
               .in("membership_id", memberIds)
               .in("project_id", projectIds)
-          : { data: [], error: null };
+          : { data: [], error: null },
+        pending.length
+          ? supabase
+              .from("invites")
+              .select("membership_id, expires_at")
+              .in("membership_id", pending)
+              .is("accepted_at", null)
+              .order("created_at", { ascending: true })
+          : { data: [] },
+      ]);
       if (accessError) throw accessError;
+      const latest = new Map((invites ?? []).map((i) => [i.membership_id as string, { expires_at: i.expires_at as string }]));
+      const givenAt = new Map((grants ?? []).map((g) => [g.membership_id as string, g.created_at as string]));
 
       type Member = {
         id: string;
         user_id: string;
         client_id: string | null;
         accepted_at: string | null;
+        invited_at: string | null;
         approves_by_default: boolean;
-        user: { name: string; email: string; avatar_asset_id: string | null } | null;
+        user: { name: string; email: string; avatar_asset_id: string | null; team_role: string | null } | null;
       };
       return (members as unknown as Member[])
         .map((m) => ({
@@ -78,6 +97,9 @@ export function useClientPeople(clientId: string, enabled: boolean) {
           accepted: !!m.accepted_at,
           approvesByDefault: !!m.approves_by_default,
           projectIds: (access ?? []).filter((a) => a.membership_id === m.id).map((a) => a.project_id as string),
+          teamRole: m.client_id ? null : (m.user?.team_role ?? null),
+          addedAt: (m.client_id ? null : givenAt.get(m.id)) ?? m.invited_at ?? m.accepted_at,
+          invite: latest.get(m.id) ?? null,
         }))
         .sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "user" ? -1 : 1));
     },

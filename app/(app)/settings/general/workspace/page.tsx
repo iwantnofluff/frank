@@ -7,10 +7,10 @@ import { useMyMembership } from "@/hooks/use-my-membership";
 import { useSaveBranding } from "@/hooks/use-save-branding";
 import { useChangeAddress } from "@/hooks/use-agency-address";
 import { WorkspaceLogo } from "@/components/settings/WorkspaceLogo";
+import { TextRow } from "@/components/settings/TextRow";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { brandingAllowed, customAddressAllowed } from "@/lib/plans";
-import { errorMessage } from "@/lib/errors";
 import { isOwnerOrAbove, seesAllClients } from "@/lib/roles";
 import { hostWithSubdomain, tenantFromHost } from "@/lib/tenant";
 
@@ -28,6 +28,7 @@ export default function WorkspaceProfilePage() {
   const { data: agency } = useMyAgency();
   const { data: me } = useMyMembership(agency?.agencyId);
   const change = useChangeAddress(agency?.agencyId);
+  const rename = useSaveBranding(agency?.agencyId ?? "");
   const [copied, setCopied] = useState(false);
   // null until edited: the box shows the current address.
   const [edited, setDraft] = useState<string | null>(null);
@@ -61,7 +62,15 @@ export default function WorkspaceProfilePage() {
         {agency && me && (
           <>
             <WorkspaceLogo agencyId={agency.agencyId} canEdit={canEdit} branded={brandingAllowed(agency.plan)} />
-            <NameRow key={agency.agencyId} agencyId={agency.agencyId} saved={agency.name} canEdit={canEdit} />
+            <TextRow
+              key={agency.agencyId}
+              label="Workspace Name"
+              hint="Shown across Frank and to your clients"
+              saved={agency.name}
+              canEdit={canEdit}
+              required
+              onSave={(name) => rename.mutateAsync({ agencyName: name })}
+            />
           </>
         )}
         {canChange ? (
@@ -131,47 +140,6 @@ export default function WorkspaceProfilePage() {
             change.reset();
           }}
         />
-      )}
-    </div>
-  );
-}
-
-function NameRow({ agencyId, saved, canEdit }: { agencyId: string; saved: string; canEdit: boolean }) {
-  const [name, setName] = useState(saved);
-  const save = useSaveBranding(agencyId);
-  const dirty = name.trim() !== "" && name.trim() !== saved;
-  return (
-    <div className="srow">
-      <span className="sl">
-        <b>Workspace Name</b>
-        <span>Shown across Frank and to your clients</span>
-        {save.error && <span className="autherr">{errorMessage(save.error, "Couldn't save")}</span>}
-      </span>
-      {/* Plain text for anyone who can't change it (direct instruction: a
-          disabled box still read as editable to a User). */}
-      {!canEdit ? (
-        <b className="srow-val">{saved}</b>
-      ) : (
-        <>
-          {save.isSuccess && !dirty && (
-            <span className="sub" role="status" style={{ margin: 0 }}>
-              Saved
-            </span>
-          )}
-          <input
-            className="bin one"
-            aria-label="Workspace name"
-            style={{ width: 290 }}
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              save.reset();
-            }}
-          />
-          <button type="button" className="btn primary sm" aria-label="Save workspace name" disabled={!dirty || save.isPending} onClick={() => save.mutate({ agencyName: name })}>
-            {save.isPending ? "Saving…" : "Save"}
-          </button>
-        </>
       )}
     </div>
   );

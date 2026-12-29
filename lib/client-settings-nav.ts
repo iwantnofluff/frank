@@ -5,7 +5,7 @@ import type { SettingsSection } from "@/lib/settings-nav";
 // menu folds to icons), opened from the rail's Client Settings icon.
 // Staff see every page; a client's own people see their Knowledge only,
 // read only.
-export function clientSettingsSections(clientId: string, staff: boolean): SettingsSection[] {
+export function clientSettingsSections(clientId: string, staff: boolean, name = "Client"): SettingsSection[] {
   const base = `/clients/${clientId}/settings`;
   const knowledge: SettingsSection = {
     key: "knowledge",
@@ -24,12 +24,13 @@ export function clientSettingsSections(clientId: string, staff: boolean): Settin
   return [
     {
       key: "client",
-      // "Profile" and "About" (direct instruction; were Client and Client Details).
-      label: "Profile",
+      // The client's own name, over Client Profile and Team (direct
+      // instruction, 29 Dec 2026; were Profile, About and People).
+      label: name,
       icon: "buildings",
       pages: [
-        { href: `${base}/details`, label: "About" },
-        { href: `${base}/people`, label: "People" },
+        { href: `${base}/details`, label: "Client Profile" },
+        { href: `${base}/people`, label: "Team" },
         // How Frank works for this client (phase70).
         { href: `${base}/preferences`, label: "Preferences" },
         // The agency's statuses, or its own (phase151).

@@ -3909,6 +3909,13 @@ a.fd-ref:hover {
   font-size: 13.2px;
   font-weight: 500;
 }
+.srow-val.long {
+  max-width: 60%;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* A team User picked in the New Client window. */
 .ncteam-who {
   flex: 1;
@@ -9398,6 +9405,11 @@ textarea.cxin {
   font-size: 11.7px;
   color: var(--muted);
 }
+.teamtbl .crow.head .infotip,
+.teamtbl .crow.head .infotip:hover,
+.teamtbl .crow.head .infotip:focus-visible {
+  color: rgba(255, 255, 255, 0.75);
+}
 .teamtbl .none {
   color: var(--muted);
 }
@@ -9961,6 +9973,23 @@ a.inlink {
   color: var(--muted);
   display: block;
   line-height: 1.4;
+}
+/* A detail's box on its row (TextRow), narrower where the page is. */
+.srow:has(.srow-in) .sl {
+  flex: 1 0 170px;
+  width: 0;
+}
+.srow:has(.srow-in) .btn {
+  flex-shrink: 0;
+}
+.srow .srow-in {
+  width: 290px;
+  flex: 0 1 290px;
+  min-width: 140px;
+}
+.srow .srow-in.long {
+  width: 440px;
+  flex-basis: 440px;
 }
 .tog {
   margin-left: auto;
@@ -13410,47 +13439,8 @@ button.pt-appr-from {
     gap: 8px;
   }
 }
-.proflist {
-  margin-bottom: 14px;
-}
-.profperson {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
-}
-.profperson .pp-t,
-.profclient .pp-t {
-  flex: 1;
-  min-width: 0;
-}
-.profperson .pp-t b,
-.profclient .pp-t b {
-  display: block;
-  font-size: 14.2px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.profperson .pp-t span,
-.profclient .pp-t span {
-  display: block;
-  font-size: 12.7px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .modal.lg .modal-f {
   flex-wrap: wrap;
-}
-.profclient {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin: 8px 0 10px;
 }
 .profdesc {
   font-size: 13.7px;
@@ -13469,20 +13459,6 @@ a.profproject:hover .pp-t b {
   font-size: 12.7px;
   color: var(--muted);
   white-space: nowrap;
-}
-.profperson.stack {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  padding: 12px 0 16px;
-}
-.profperson .pp-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.profperson .pp-proj {
-  margin-left: 38px;
 }
 .profdl {
   display: grid;
@@ -13508,12 +13484,6 @@ a.profproject:hover .pp-t b {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-}
-.profactions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 4px;
 }
 /* A person's page in the admin area (view-only): label, then value. */
 .srow .srow-v {
@@ -15505,6 +15475,13 @@ button.feedgrid-live {
   align-items: center;
   gap: 8px;
 }
+/* A client's name as its section's: a long one is cut, not the page. */
+.setnav.iconic .setnav-h .setnav-name {
+  display: block;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .setnav.iconic .setnav-chev {
   margin-left: auto;
   padding-left: 12px;
@@ -16035,32 +16012,6 @@ button.feedgrid-live {
   color: var(--muted);
 }
 
-/* A client's People (direct instruction): each person's projects in words
-   under their name, with Edit Projects, and their type as a dropdown. */
-.profperson.stack .pp-top {
-  align-items: flex-start;
-}
-/* A Client's approval on all the client's projects (phase234). */
-.pp-appr {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex-shrink: 0;
-  font-size: 12.7px;
-  color: var(--muted);
-  white-space: nowrap;
-  margin-top: 4px;
-}
-.profperson .pp-t .pp-projs {
-  white-space: normal;
-  color: var(--ink);
-  font-size: 13.2px;
-  line-height: 1.4;
-  margin-top: 6px;
-}
-.profperson .pp-t .pp-projs .badd {
-  display: block;
-}
 .typesel {
   display: inline-flex;
   align-items: center;
@@ -16112,36 +16063,6 @@ button.feedgrid-live {
 .stagesw button {
   display: inline-flex;
   align-items: center;
-}
-
-/* A person's projects on a client's People: each a link to its table,
-   divided by a thin vertical rule (direct instruction). Scoped to beat the
-   row's own one-line, cut-off text rule. */
-.profperson .pp-t .pp-projs .pp-projlist {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 2px;
-  white-space: normal;
-  overflow: visible;
-  color: var(--ink);
-  font-size: inherit;
-}
-.pp-projlist a {
-  color: var(--ink);
-  text-decoration: none;
-  transition: color var(--dur-fast) var(--ease-std);
-}
-.pp-projlist a:hover {
-  color: var(--action);
-  text-decoration: underline;
-}
-.profperson .pp-t .pp-projs .pp-sep {
-  display: inline-block;
-  width: 1px;
-  height: 12px;
-  margin: 0 9px;
-  background: var(--line-2);
 }
 
 /* The share link's "copied" line, on its own under the link. */

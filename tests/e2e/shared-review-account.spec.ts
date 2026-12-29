@@ -243,9 +243,9 @@ test("a Client with no account yet is on the link's list, and People says so", a
   const staff = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await frank.loginAsStaff(staff);
   await staff.goto(`/clients/${frank.clientId}/settings/people`);
-  const row = staff.locator(".profperson", { hasText: "Nora Noaccount" });
-  await expect(row.locator(".tag")).toHaveText("No account yet");
-  await staff.getByRole("button", { name: /^About who's on/ }).hover();
+  const row = staff.locator(".teamtbl .crow", { hasText: "Nora Noaccount" });
+  await expect(row.locator(".tag.grey")).toHaveText("No account yet");
+  await staff.getByRole("button", { name: "About Status" }).hover();
   await expect(staff.getByRole("tooltip")).toContainText(
     "Every Client here can pick their name on review links to comment, account or not.",
   );

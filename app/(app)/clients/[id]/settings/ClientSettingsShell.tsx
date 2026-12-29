@@ -6,6 +6,7 @@ import { SettingsNav } from "@/components/settings/SettingsNav";
 import { clientOnlyPage, clientSettingsSections } from "@/lib/client-settings-nav";
 import { SettingsMain } from "@/components/settings/SettingsMain";
 import { SettingsClose } from "@/components/settings/SettingsClose";
+import { useClientDetail } from "@/hooks/use-client";
 import { useStarted } from "@/hooks/use-started";
 
 // Client Settings' frame. Whether this is the team is decided on the server
@@ -25,6 +26,7 @@ export function ClientSettingsShell({
   const pathname = usePathname();
   const router = useRouter();
   const started = useStarted();
+  const { data: client } = useClientDetail(id);
   const allowed = isStaff || clientOnlyPage(pathname);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function ClientSettingsShell({
 
   return (
     <div className="setwrap">
-      <SettingsNav pathname={pathname} sections={clientSettingsSections(id, isStaff)} label="Client Settings sections" />
+      <SettingsNav pathname={pathname} sections={clientSettingsSections(id, isStaff, (started && client?.name) || "\u00a0")} label="Client Settings sections" />
       <div className="review-sep" aria-hidden="true" />
       <SettingsMain>{started && children}</SettingsMain>
       <SettingsClose fallback={`/clients/${id}`} label="Close Client Settings" />

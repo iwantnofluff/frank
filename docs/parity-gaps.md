@@ -8076,6 +8076,37 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Client Settings: the client's name, Client Profile and Team (1.185.4)
+
+Asked: the menu's first section the client's name, not Profile; People as Team; About as Client Profile, with its details changed on the page, not behind Edit, as Workspace Profile; and on Team, Approves and Status narrower, for more room for Name and Email.
+
+- **The menu:** a long client name is cut with dots, its full name on hover. The addresses (`/settings/details`, `/settings/people`) are unchanged.
+- **Client Profile:** a row each for the logo, name, industry and description, each with its Save; the logo saves as it's cropped. `LogoRow` and `TextRow` are shared with Workspace Profile. Saving one sends only that one, so it can't put back another. A User reads the same rows with nothing to press.
+- **Archive** stays under it.
+
+**Verified**: `client-profile` changes the logo, description and industry and checks the name is untouched; `nav-rail`, `project-access` (a User's read-only page) and `settings` pass. Looked at wide and narrow, and with a long client name.
+
+## A client's People, the same table as Users (1.185.4)
+
+Asked: Client Settings' People the same as Workspace Settings'.
+
+- **The same:** its title, the dropdown (All, the workspace, Client), Reset, Sort, the dark sorting headings and the row. `ClientPeople.tsx` in place of the panel of rows.
+- **Its own columns:** Projects, with Edit Projects, where Users has Clients; Approves, a Client's right on all the client's projects, where Users has Team Lead. A User's right is set on each project, so it's a dash here.
+- **Owners and Admins are listed** (they weren't: they see every client without being added), as Users and a project's People do, with All projects. Their role is changed on Users.
+- **Date Added** is when a User was given this client, or a Client invited. An Owner's or Admin's is when they joined the workspace.
+- A Client who hasn't joined still says No account yet, not Invited, as they can already pick their name on review links; the i by Status says so.
+
+**Verified**: `project-access` checks the headings, dropdown, sorting and Reset; adding, inviting, switching between User and Client, resending and removing an invite, and Approves still pass on the new table. Looked at wide and narrow.
+
+## Settings' menu keeps the section you're in open (1.185.4)
+
+Asked: a section open in Settings stays in view while browsing others, to show where you are.
+
+- The section with the page you're on stays open; the others still open one at a time. Going to a page in another closes the one you left. Pressing its own name still closes it.
+- The same menu is a client's settings, My Profile's and the admin area's, so they do it too.
+
+**Verified**: `settings` opens Team then Billing from General and checks General's page stays marked. Looked at.
+
 ## Invoices a table, and Workspace Profile one page (1.185.3)
 
 Asked: Billing's Invoices a table with headers and more on each (the plan, a look at the invoice on hover); Workspace Name and Workspace URL merged. Then: the logo there too, named Workspace Profile; Customisation under it in General; and a Reset by Sort in Settings' Team.

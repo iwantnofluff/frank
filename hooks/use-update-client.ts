@@ -18,9 +18,9 @@ export function useUpdateClient() {
       description,
     }: {
       clientId: string;
-      name: string;
-      industry: string;
-      description: string;
+      name?: string;
+      industry?: string;
+      description?: string;
     }) => {
       const supabase = createClient();
       // RLS silently returns zero rows for a blocked update rather than an
@@ -29,9 +29,10 @@ export function useUpdateClient() {
       const { data, error } = await supabase
         .from("clients")
         .update({
-          name: name.trim(),
-          industry: industry.trim() || null,
-          description: description.trim() || null,
+          // Only what's given, so saving one can't put back another.
+          ...(name !== undefined && { name: name.trim() }),
+          ...(industry !== undefined && { industry: industry.trim() || null }),
+          ...(description !== undefined && { description: description.trim() || null }),
         })
         .eq("id", clientId)
         .select("id")
@@ -42,9 +43,11 @@ export function useUpdateClient() {
         throw new Error("You don't have permission to edit this client.");
       }
     },
-    onSuccess: (_data, { clientId }) => {
-      queryClient.invalidateQueries({ queryKey: ["clients"] });
-      queryClient.invalidateQueries({ queryKey: ["client", clientId] });
+    onSuccess: async (_data, { clientId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["clients"] }),
+        queryClient.invalidateQueries({ queryKey: ["client", clientId] }),
+      ]);
     },
   });
 }

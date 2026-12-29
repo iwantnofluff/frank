@@ -9,7 +9,7 @@ import { useMyMembership } from "@/hooks/use-my-membership";
 import { useClientMembers, type ClientMemberRow } from "@/hooks/use-client-members";
 import { isTeamRole, teamRoleLabel } from "@/lib/team-roles";
 import { LEAD_ROLES } from "@/lib/todo";
-import { threeLetterMonth } from "@/lib/short-date";
+import { addedAt, addedOn, inviteNote } from "@/lib/member-dates";
 import { PillMenu } from "@/components/project/PillMenu";
 import { SortBy } from "@/components/project/SortMenu";
 import { SortHead, type ColumnSort } from "@/components/ui/SortHead";
@@ -78,32 +78,6 @@ const PEOPLE_SORTS: { key: PeopleSort; label: string; short: [string, string]; n
   { key: "status", label: "Status", short: ["Active", "Inactive"], names: ["Active first", "Active last"] },
 ];
 type ClientSort = "name" | "internal" | "client" | "total";
-
-// When someone was added (direct instruction: a Date Added column): when
-// they were invited, or, for whoever wasn't (the workspace's founder),
-// when they joined.
-function addedAt(m: { invited_at?: string | null; accepted_at: string | null }): string | null {
-  return m.invited_at ?? m.accepted_at ?? null;
-}
-function addedOn(m: { invited_at?: string | null; accepted_at: string | null }): string {
-  const at = addedAt(m);
-  return at ? threeLetterMonth(new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : "—";
-}
-
-// Under "Invited" (direct instruction: say when someone hasn't joined): until
-// when their link works, or that it's expired and needs resending. Only
-// for viewers allowed to see invites (Owners, and whoever manages them).
-function inviteNote(
-  m: Pick<TeamMemberRow, "accepted_at" | "invite"> & { removed_at?: string | null },
-  now: number,
-): { text: string; late: boolean } | null {
-  if (m.accepted_at || m.removed_at) return null;
-  if (!m.invite) return null;
-  const day = (iso: string) => threeLetterMonth(new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
-  return new Date(m.invite.expires_at).getTime() < now
-    ? { text: `Link expired ${day(m.invite.expires_at)}. Resend it`, late: true }
-    : { text: `Link works until ${day(m.invite.expires_at)}`, late: false };
-}
 
 function statusOf(m: TeamMemberRow) {
   if (m.removed_at) return { label: "Deactivated", tone: "rose" };

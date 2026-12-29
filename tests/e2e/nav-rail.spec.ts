@@ -69,7 +69,9 @@ test("the rail follows where you are inside a client", async ({ page, frank }) =
   await expect(page.locator(".rail").getByRole("link", { name: "E2E Test Client Settings" })).toHaveCount(0);
   await page.getByRole("link", { name: "E2E Test Client Settings" }).click();
   await page.waitForURL(`${APP_URL}/clients/${frank.clientId}/settings/details`);
-  await expect(page.getByRole("navigation", { name: "Client Settings sections" })).toContainText("People");
+  await expect(page.getByRole("navigation", { name: "Client Settings sections" })).toContainText("Client Profile");
+  // Its first section is the client's name (29 Dec 2026).
+  await expect(page.getByRole("navigation", { name: "Client Settings sections" }).getByRole("button", { name: "E2E Test Client", exact: true })).toHaveAttribute("aria-expanded", "true");
 });
 
 test("a client-side member gets the same rail, opening their Knowledge", async ({ page, frank }) => {
@@ -86,7 +88,7 @@ test("a client-side member gets the same rail, opening their Knowledge", async (
   await page.waitForURL(`${APP_URL}/clients/${frank.clientId}/settings/knowledge`);
   const menu = page.getByRole("navigation", { name: "Client Settings sections" });
   await expect(menu).toContainText("Knowledge");
-  await expect(menu).not.toContainText("People");
+  await expect(menu).not.toContainText("Client Profile");
   // And no Settings in their picture's menu.
   await page.getByRole("button", { name: "Your account" }).click();
   await expect(page.getByRole("menuitem", { name: "My Profile" })).toBeVisible();

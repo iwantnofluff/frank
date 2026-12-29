@@ -182,12 +182,25 @@ test("a client's profile lists its people with their projects, and an Owner chan
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${frank.clientId}/settings/people`);
   const modal = page.locator(".setmain");
-  const person = modal.locator(".profperson", { hasText: "Proj User" });
-  // Their projects in words under their name, changed from Edit Projects.
+  const person = modal.locator(".teamtbl .crow", { hasText: "Proj User" });
+  // The same table as Users (29 Dec 2026), the Owner in it.
+  await expect(modal.locator(".crow.head > div")).toHaveText(["Name", "Email", "Projects", "Date Added", "Role", "Approves", "Status"]);
+  const names = modal.locator(".crow:not(.head) .nm");
+  await expect(names).toHaveCount(3);
+  await expect(modal.locator(".crow", { hasText: "E2E Staff" })).toContainText("All projects");
+  await modal.getByRole("button", { name: "Sort by Role", exact: true }).click();
+  await expect(names).toHaveText(["E2E Staff", "Proj User", "E2E Client User"]);
+  await modal.getByRole("button", { name: /^Show / }).click();
+  await page.getByRole("option", { name: "Client (1)" }).click();
+  await expect(names).toHaveText(["E2E Client User"]);
+  await modal.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(names).toHaveCount(3);
+  await expect(modal.getByRole("button", { name: "Reset", exact: true })).toHaveCount(0);
+  // Their projects by name, changed from Edit Projects.
   // Named one by one, even when they're on every project.
-  await expect(person.locator(".pp-projs")).not.toContainText("All projects");
-  await expect(person.locator(".pp-projs")).toContainText("E2E Test Project");
-  await expect(person.locator(".pp-projs")).toContainText("E2E Continuous Project");
+  await expect(person.locator(".cp-projects")).not.toContainText("All projects");
+  await expect(person.locator(".cp-projects")).toContainText("E2E Test Project");
+  await expect(person.locator(".cp-projects")).toContainText("E2E Continuous Project");
   await page.screenshot({ path: `${process.env.SHOT_DIR ?? "test-results"}/client-profile.png` });
 
   await person.getByRole("button", { name: "Edit Projects" }).click();
@@ -198,12 +211,12 @@ test("a client's profile lists its people with their projects, and an Owner chan
   await expect(projects.getByText("Saved")).toBeVisible();
   await expect(projects.getByRole("button", { name: "Save" })).toBeDisabled();
   await projects.getByRole("button", { name: "Done" }).click();
-  await expect(person.locator(".pp-projs")).toContainText(/^E2E Continuous Project/);
+  await expect(person.locator(".cp-projects")).toContainText(/^E2E Continuous Project/);
   await expect.poll(() => projectsOf(frank, user.email)).toEqual([second]);
 
   // Add or Invite People adds Users already on the team, or invites someone
   // new, as from a project (direct instruction).
-  await modal.getByRole("button", { name: "+ Add or Invite People" }).click();
+  await modal.getByRole("button", { name: "Add or Invite People" }).click();
   const add = page.getByRole("dialog", { name: "Add or Invite People" });
   await expect(add.getByLabel("Email Address")).toBeVisible();
 });
@@ -221,8 +234,8 @@ test("a User sees a client's details read-only; nobody changes a project's deliv
     await up.waitForURL(/\/(home|dashboard)$/, { timeout: 20_000 });
     await up.goto(`${APP_URL}/clients/${frank.clientId}/settings/details`);
     const profile = up.locator(".setmain");
-    await expect(profile.locator(".profclient")).toBeVisible();
-    await expect(profile.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
+    await expect(profile.locator(".srow", { hasText: "Client Name" })).toContainText("E2E Test Client");
+    await expect(profile.locator("input, textarea, .btn")).toHaveCount(0);
   } finally {
     await ctx.close();
   }

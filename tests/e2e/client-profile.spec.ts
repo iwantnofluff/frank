@@ -25,24 +25,16 @@ async function picture(page: Page, width: number, height: number) {
   return { name: `logo-${width}x${height}.png`, mimeType: "image/png", buffer: Buffer.from(b64, "base64") };
 }
 
-// Client Settings → Client Details, from the client's page, with its
-// details turned into fields (phase48).
+// Client Settings → Client Profile, from the client's page: its details
+// are fields already (29 Dec 2026).
 async function openEditClient(page: Page) {
   // The row's arrow went (direct instruction): the client's page, then
   // its Settings in the rail.
   await page.locator(".crow", { hasText: "E2E Test Client" }).click();
   await page.getByRole("link", { name: "E2E Test Client Settings" }).click();
   await page.waitForURL(/\/settings\/details$/);
-  const details = page.locator(".setmain");
-  await details.getByRole("button", { name: "Edit", exact: true }).click();
-  return details;
-}
-
-// Saved in place: the fields go, then back to the clients list.
-async function saveAndClose(details: ReturnType<Page["locator"]>) {
-  await details.getByRole("button", { name: "Save" }).click();
-  await expect(details.locator("#cName")).toHaveCount(0);
-  await details.page().goto(`${APP_URL}/dashboard`);
+  await expect(page.getByLabel("Client Name", { exact: true })).toHaveValue("E2E Test Client");
+  return page.locator(".setmain");
 }
 
 test("a client gets a square profile image and a description", async ({ page, frank }) => {
@@ -57,30 +49,40 @@ test("a client gets a square profile image and a description", async ({ page, fr
     await expect(page.locator(".tray button", { hasText: "Archived" })).toHaveText("Archived (0)");
 
     let modal = await openEditClient(page);
-    await modal.getByLabel(/Description/).fill("Organic skincare brand we've run social for since 2024.");
+    await modal.getByLabel("Description", { exact: true }).fill("Organic skincare brand we've run social for since 2024.");
 
     // Any shape opens the cropper (no face detection for a client); only the
     // square chosen there is kept.
-    await modal.getByLabel("Client profile image").setInputFiles(await picture(page, 600, 400));
-    const cropper = page.getByRole("dialog", { name: "Position the client's image" });
+    await modal.getByLabel("Client Logo file").setInputFiles(await picture(page, 600, 400));
+    const cropper = page.getByRole("dialog", { name: "Position the client logo" });
     await expect(cropper.getByRole("status")).toHaveText("Drag and zoom to frame the square that's kept.");
     // Escape closes the cropper only — the client edits underneath survive.
     await page.keyboard.press("Escape");
     await expect(cropper).toHaveCount(0);
     await expect(modal).toBeVisible();
-    await expect(modal.getByLabel(/Description/)).toHaveValue("Organic skincare brand we've run social for since 2024.");
+    await expect(modal.getByLabel("Description", { exact: true })).toHaveValue("Organic skincare brand we've run social for since 2024.");
 
-    await modal.getByLabel("Client profile image").setInputFiles(await picture(page, 600, 400));
+    await modal.getByLabel("Client Logo file").setInputFiles(await picture(page, 600, 400));
     await cropper.getByRole("button", { name: "Use image" }).click();
     await expect(cropper).toHaveCount(0);
-    await expect(modal.locator(".logo.clogo img")).toBeVisible();
-    await saveAndClose(modal);
+    // The logo saves as it's cropped; each detail on its own row, without
+    // putting the others back.
+    await expect(modal.locator(".logo-box img")).toBeVisible({ timeout: 20_000 });
+    await modal.getByRole("button", { name: "Save description" }).click();
+    await expect(modal.getByRole("status")).toHaveText("Saved");
+    await modal.getByLabel("Industry", { exact: true }).fill("Skincare");
+    await modal.getByRole("button", { name: "Save industry" }).click();
+    await expect(modal.getByRole("status")).toHaveCount(2);
+    await modal.getByLabel("Client Name", { exact: true }).fill("");
+    await expect(modal.getByRole("button", { name: "Save client name" })).toBeDisabled();
+    await page.goto(`${APP_URL}/dashboard`);
 
     const { data: c } = await admin
       .from("clients")
-      .select("logo_asset_id, description")
+      .select("name, industry, logo_asset_id, description")
       .eq("id", frank.clientId)
       .single();
+    expect([c!.name, c!.industry]).toEqual(["E2E Test Client", "Skincare"]);
     expect(c!.description).toBe("Organic skincare brand we've run social for since 2024.");
     const { data: asset } = await admin
       .from("assets")
@@ -112,7 +114,8 @@ test("a client gets a square profile image and a description", async ({ page, fr
     await page.goto(`${APP_URL}/dashboard`);
     modal = await openEditClient(page);
     await modal.getByRole("button", { name: "Remove" }).click();
-    await saveAndClose(modal);
+    await expect(modal.getByRole("button", { name: "Upload", exact: true })).toBeVisible();
+    await page.goto(`${APP_URL}/dashboard`);
     await expect(page.locator(".crow", { hasText: "E2E Test Client" }).locator(".logo img")).toHaveCount(0);
     const { data: after } = await admin.from("clients").select("logo_asset_id").eq("id", frank.clientId).single();
     expect(after!.logo_asset_id).toBeNull();

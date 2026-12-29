@@ -57,7 +57,7 @@ test("an inviting Admin gives team Users this client, alphabetically listed, one
 
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${two.clientId}/settings/people`);
-  await page.getByRole("button", { name: "+ Add or Invite People" }).click();
+  await page.getByRole("button", { name: "Add or Invite People" }).click();
   const picker = page.locator("#ivExisting");
   await expect(picker).toBeVisible();
   // Joined team Users only, alphabetical: not the client's person from the
@@ -77,7 +77,7 @@ test("an inviting Admin gives team Users this client, alphabetically listed, one
   await expect(modal.locator(".note")).toHaveText("Aaron Teamwork added to E2E Second Client.");
   await expect(picker).toHaveValue("");
   await expect(picker.locator("option")).toHaveText(["Choose someone", "Zoe Teamwork"]);
-  const people = page.locator(".profperson");
+  const people = page.locator(".teamtbl .crow:not(.head)");
   await expect(people.filter({ hasText: "Aaron Teamwork" })).toContainText("User");
   await expect(people.filter({ hasText: "Aaron Teamwork" })).not.toContainText("Invited");
   const { data: invites } = await admin.from("invites").select("id").eq("agency_id", frank.agencyId);
@@ -102,7 +102,7 @@ test("an inviting Admin gives team Users this client, alphabetically listed, one
 
   // Nobody left to add: the field still shows, and says so.
   await page.reload();
-  await page.getByRole("button", { name: "+ Add or Invite People" }).click();
+  await page.getByRole("button", { name: "Add or Invite People" }).click();
   await expect(picker).toBeDisabled();
   await expect(picker.locator("option")).toHaveText(["Every User on your team has this client"]);
   // Nobody chosen and no one new, nothing sent.
@@ -119,7 +119,7 @@ test("Add or Invite People in Client Settings invites someone new to chosen proj
   const two = await secondClient(frank);
   await frank.loginAsStaff(page);
   await page.goto(`${APP_URL}/clients/${two.clientId}/settings/people`);
-  await page.getByRole("button", { name: "+ Add or Invite People" }).click();
+  await page.getByRole("button", { name: "Add or Invite People" }).click();
   const win = page.getByRole("dialog", { name: "Add or Invite People" });
   const invited = `e2e-client-invite-${Date.now()}@example.invalid`;
   await win.getByLabel("First Name").fill("Cara");

@@ -314,7 +314,8 @@ function toPost(post: "stages" | "comments" | "concept", name: string): TourStep
   ];
 }
 
-function toClientSettings(section: string, page: string): TourStep[] {
+// No section: the first, which is named after the client.
+function toClientSettings(section: string | null, page: string): TourStep[] {
   return [
     ...TO_CLIENT,
     {
@@ -327,9 +328,9 @@ function toClientSettings(section: string, page: string): TourStep[] {
     {
       id: `go-cs-${page}`,
       place: "client-settings",
-      spot: [`text=.setnav a|${page}`, `text=.setnav-h|${section}`],
-      title: `${section} → ${page}`,
-      body: `In the list on the left, open ${section}, then ${page}.`,
+      spot: [`text=.setnav a|${page}`, section ? `text=.setnav-h|${section}` : ".setnav-h"],
+      title: section ? `${section} → ${page}` : page,
+      body: section ? `In the list on the left, open ${section}, then ${page}.` : `In the list on the left, open ${page}, under the client's name.`,
     },
   ];
 }
@@ -510,7 +511,7 @@ export const GUIDES: Record<string, TourStep[]> = {
     },
   ],
   "artwork-after-live": [
-    ...toClientSettings("Profile", "Preferences"),
+    ...toClientSettings(null, "Preferences"),
     {
       id: "al-keep",
       place: "client-preferences",
