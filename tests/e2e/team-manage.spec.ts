@@ -431,14 +431,24 @@ test("Users lists each client's people, invited ones with Resend and Revoke", as
     // One list (direct instruction): its title the workspace's, pills for
     // All, the team and the clients' people.
     await expect(page.getByRole("heading", { name: "E2E Test Agency Team Members" })).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator(".secthead .tray button")).toHaveText(["All (3)", "E2E Test Agency (1)", "Client (2)"]);
+    // A dropdown now, and the columns sort (direct instruction, 29 Dec 2026).
+    const show = page.getByRole("button", { name: /^Show / });
+    await expect(show).toHaveText("All (3)");
     // Oldest first to begin with (direct instruction).
-    await expect(page.getByLabel("Sort people")).toHaveValue("date-asc");
-    await page.getByRole("button", { name: "Client (2)" }).click();
+    const dateHead = page.getByRole("button", { name: "Sort by Date Added" });
+    await expect(dateHead.locator("svg")).toHaveAttribute("data-dir", "asc");
+    await show.click();
+    await expect(page.getByRole("option")).toHaveText(["All (3)", "E2E Test Agency (1)", "Client (2)"]);
+    await page.getByRole("option", { name: "Client (2)" }).click();
     await expect(page.locator(".crow:not(.head)")).toHaveCount(2);
-    await page.getByRole("button", { name: "All (3)" }).click();
+    await show.click();
+    await page.getByRole("option", { name: "All (3)" }).click();
     // Sorted by name; each with the date they were added.
-    await page.getByLabel("Sort people").selectOption("name-desc");
+    const nameHead = page.getByRole("button", { name: "Sort by Name" });
+    await nameHead.click();
+    await nameHead.click();
+    await expect(nameHead.locator("svg")).toHaveAttribute("data-dir", "desc");
+    await expect(dateHead.locator("svg")).toHaveCount(0);
     await expect(page.locator(".crow:not(.head)").first()).toContainText("Ivy Invitee");
     await expect(page.locator(".crow.head")).toContainText("Date Added");
     const joined = page.locator(".crow", { hasText: frank.clientEmail });
@@ -541,7 +551,7 @@ test("someone on two clients shows once with both, and the team's role types sho
   const rows = page.locator('.crow[data-kind="client"]', { hasText: frank.clientEmail });
   await expect(rows).toHaveCount(1, { timeout: 20_000 });
   await expect(rows.locator(".clientlink")).toHaveText(["Another Client", "E2E Test Client"]);
-  await expect(page.getByRole("button", { name: "Client (1)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Show / })).toHaveText("All (2)");
   // Its menu: off each client on its own.
   await rows.getByRole("button", { name: /Change$/ }).click();
   await expect(page.getByRole("menuitem", { name: "Remove from Another Client" })).toBeVisible();
@@ -553,4 +563,42 @@ test("someone on two clients shows once with both, and the team's role types sho
   const staffRow = page.locator('.crow[data-kind="team"]', { hasText: "E2E Staff" });
   await expect(staffRow).toContainText("Content");
   await expect(staffRow).not.toContainText("Head of Design");
+});
+
+// Asked directly (29 Dec 2026): by role type, alphabetical, and by name within each.
+test("Users sort by role type, then name, with no role type and clients' people last", async ({ page, frank }) => {
+  const people = [["Zed Content", "content"], ["Una Nothing", null], ["Lara Lead", "leadership"], ["Abe Content", "content"], ["Dan Design", "design"]] as const;
+  const made: string[] = [];
+  try {
+    for (const [name, team_role] of people) {
+      const m = await seedMember(frank, { role: "user", name });
+      made.push(m.userId);
+      expect((await admin.from("users").update({ team_role }).eq("id", m.userId)).error).toBeNull();
+    }
+    await admin.from("users").update({ team_role: "strategy" }).eq("email", frank.staffEmail);
+    await frank.loginAsStaff(page);
+    await page.goto(`${APP_URL}/settings/team/users`);
+    const names = page.locator(".crow:not(.head) .nm");
+    await expect(names).toHaveCount(7, { timeout: 15_000 });
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await page.getByRole("button", { name: "Role Type", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(names).toHaveText(["Abe Content", "Zed Content", "Dan Design", "Lara Lead", "E2E Staff", "Una Nothing", "E2E Client User"]);
+    // By role: the Admin, the Users, then the client's person.
+    await page.getByRole("button", { name: "Sort by Role", exact: true }).click();
+    await expect(names).toHaveText(["E2E Staff", "Abe Content", "Dan Design", "Lara Lead", "Una Nothing", "Zed Content", "E2E Client User"]);
+    // The headings stay as the page scrolls, in a wide window and a narrow one.
+    for (const width of [1440, 1000]) {
+      await page.setViewportSize({ width, height: 420 });
+      const head = page.locator(".crow.head");
+      const before = (await head.boundingBox())!.y;
+      await page.locator(".crow").last().scrollIntoViewIfNeeded();
+      await expect(page.locator(".crow").last()).toBeInViewport();
+      await expect(head).toBeInViewport({ ratio: 0.5 });
+      expect((await head.boundingBox())!.y).toBeLessThanOrEqual(before);
+    }
+  } finally {
+    await admin.from("users").update({ team_role: "content" }).eq("email", frank.staffEmail);
+    for (const id of made) await deleteAccount(id);
+  }
 });

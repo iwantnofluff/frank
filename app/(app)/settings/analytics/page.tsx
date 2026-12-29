@@ -12,6 +12,8 @@ import { formatById } from "@/lib/formats";
 import { seesAllClients } from "@/lib/roles";
 import { errorMessage } from "@/lib/errors";
 import { Explain } from "@/components/settings/Explain";
+import { SortHead, type ColumnSort } from "@/components/ui/SortHead";
+import { threeLetterMonth } from "@/lib/short-date";
 import type { ExplainKey } from "@/lib/analytics-explain";
 import { COMPARED, GROUP_COMPARED, verdict } from "@/lib/analytics-compare";
 import { teamRoleLabel } from "@/lib/team-roles";
@@ -42,7 +44,7 @@ const CompareContext = createContext<Comparison>(null);
 const categoryLabel = (k: string) => ISSUE_CATEGORIES.find((c) => c.key === k)?.label ?? k;
 const formatLabel = (k: string) => (k ? (formatById(k)?.label ?? k) : "No format yet");
 const weeks = (days: number) => `${days / 7} weeks`;
-const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const dayMonth = (iso: string) => threeLetterMonth(new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
 
 export default function AnalyticsPage() {
   const { data: agency } = useMyAgency();
@@ -485,13 +487,26 @@ function Stat({ k, n, l, hint, fmt }: { k: ExplainKey; n: string; l: string; hin
   );
 }
 
-// A table's column heading, explained on hover.
-function Th({ k, children }: { k: ExplainKey; children: string }) {
+// A table's column heading, explained on hover, and sorting by it on a
+// press (direct instruction, 29 Dec 2026): the most first, then the least.
+function Th<K extends string>({ k, children, by }: { k: ExplainKey; children: string; by?: { key: K; sort: ColumnSort<K> | null; onSort: (s: ColumnSort<K>) => void } }) {
   return (
     <Explain as="th" k={k} title={children}>
-      {children}
+      {by ? <SortHead k={by.key} label={children} first="desc" sort={by.sort} onSort={by.onSort} /> : children}
     </Explain>
   );
+}
+
+// Rows in a column's order, one with no figure last either way; as they
+// came until a heading's pressed.
+function inOrder<T, K extends string>(rows: T[], sort: ColumnSort<K> | null, at: (r: T, key: K) => string | number | null): T[] {
+  if (!sort) return rows;
+  const turn = sort.dir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const [x, y] = [at(a, sort.key), at(b, sort.key)];
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+    return turn * (typeof x === "number" ? x - (y as number) : x.localeCompare(y as string));
+  });
 }
 
 function Bars({ rows }: { rows: { label: string; value: number; tone?: "good" | "bad" }[] }) {
@@ -535,6 +550,9 @@ function GroupTable({
   foot?: { label: string; row: GroupRow; of: number; noun: [string, string] }[];
 }) {
   const all = foot?.[0]?.row;
+  // Its name for the first column, else the figure.
+  const [sort, setSort] = useState<ColumnSort<keyof GroupRow> | null>(null);
+  const by = (key: keyof GroupRow) => ({ key, sort, onSort: setSort });
   // A row's figure against everyone's, where it compares (not a count).
   const tone = (key: keyof typeof GROUP_COMPARED, r: GroupRow) => {
     if (!all || r === all) return "";
@@ -568,27 +586,27 @@ function GroupTable({
       <table className="admintbl an-table">
         <thead>
           <tr>
-            <th>{first}</th>
-            <Th k="posts">Posts</Th>
-            <Th k="approved">Approved</Th>
-            <Th k="toApproval">To approval</Th>
-            <Th k="inClient">In Client Review</Th>
-            <Th k="artworkVersions">Artwork versions</Th>
-            <Th k="firstTime">First time</Th>
-            <Th k="changesRequested">Changes asked</Th>
-            <Th k="clientComments">Client comments</Th>
-            <Th k="negative">Negative</Th>
-            <Th k="sentAhead">Sent ahead</Th>
+            <th><SortHead k="id" label={first} sort={sort} onSort={setSort} /></th>
+            <Th k="posts" by={by("posts")}>Posts</Th>
+            <Th k="approved" by={by("approved")}>Approved</Th>
+            <Th k="toApproval" by={by("medianDaysToApproval")}>To approval</Th>
+            <Th k="inClient" by={by("medianDaysInClientReview")}>In Client Review</Th>
+            <Th k="artworkVersions" by={by("avgCreativeRounds")}>Artwork versions</Th>
+            <Th k="firstTime" by={by("firstTimeRight")}>First time</Th>
+            <Th k="changesRequested" by={by("changesRequestedShare")}>Changes asked</Th>
+            <Th k="clientComments" by={by("clientComments")}>Client comments</Th>
+            <Th k="negative" by={by("negativeShare")}>Negative</Th>
+            <Th k="sentAhead" by={by("medianDaysAhead")}>Sent ahead</Th>
             {promise && <Th k="promise">Promise</Th>}
-            <Th k="promiseMet">Promise met</Th>
-            <Th k="lateSends">Late sends</Th>
-            <Th k="turnaround">Our turnaround</Th>
-            <Th k="scopeChanges">Scope changes</Th>
-            <Th k="rework">Rework</Th>
+            <Th k="promiseMet" by={by("metShare")}>Promise met</Th>
+            <Th k="lateSends" by={by("lateSends")}>Late sends</Th>
+            <Th k="turnaround" by={by("medianTurnaroundHours")}>Our turnaround</Th>
+            <Th k="scopeChanges" by={by("scopeChanges")}>Scope changes</Th>
+            <Th k="rework" by={by("rework")}>Rework</Th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
+          {inOrder(rows, sort, (r, key) => (key === "id" ? name(r.id) : r[key])).map((r) => (
             <tr key={r.id}>
               <td>{name(r.id)}</td>
               {cells(r)}
@@ -686,11 +704,12 @@ function Trends({ weeks }: { weeks: WeekRow[] }) {
   );
 }
 
-const monthName = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+const monthName = (ym: string) => threeLetterMonth(new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }));
 
 // Delivered against the contract (phase73): this month and last across the
 // clients shown, then each client month by month, short months in red.
 function Contract({ rows, name }: { rows: ContractRow[]; name: (id: string) => string }) {
+  const [sort, setSort] = useState<ColumnSort<string> | null>(null);
   if (!rows.length) {
     return <p className="note">No client has a contract set. Add its posts a month in Client Settings → Preferences.</p>;
   }
@@ -709,15 +728,15 @@ function Contract({ rows, name }: { rows: ContractRow[]; name: (id: string) => s
         <table className="admintbl an-table">
           <thead>
             <tr>
-              <th>Client</th>
-              <th>A month</th>
+              <th><SortHead k="client" label="Client" sort={sort} onSort={setSort} /></th>
+              <th><SortHead k="contract" label="A month" first="desc" sort={sort} onSort={setSort} /></th>
               {rows[0].months.map((m, i) => (
-                <th key={m.month}>{i === last ? "This month" : monthName(m.month)}</th>
+                <th key={m.month}><SortHead k={m.month} label={i === last ? "This month" : monthName(m.month)} first="desc" sort={sort} onSort={setSort} /></th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {inOrder(rows, sort, (r, key) => (key === "client" ? name(r.clientId) : key === "contract" ? r.contract : (r.months.find((m) => m.month === key)?.delivered ?? null))).map((r) => (
               <tr key={r.clientId}>
                 <td>{name(r.clientId)}</td>
                 <td>{r.contract}</td>

@@ -8076,6 +8076,18 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Settings' tables: one heading, kept in view and sorting (1.185.2)
+
+Asked: a sort by role type, alphabetical with people alphabetical in it; then the headings the colour and style of the project tables', frozen, on every table in Settings; the pills a dropdown; sort arrows as on Planned Date; months in three letters.
+
+- **Which tables:** Team's Users and Clients, Analytics' Clients, Projects, People and contract, and People in a project's settings. Invoices, top-ups and Analytics' bars are lists with no column headings, so unchanged.
+- **Kept in view:** Users and Clients against the page. Narrower than 1260px, and Analytics always, the table is wider than the page, so it scrolls in its own box.
+- **Sorting:** `SortHead`, the tables' `.th-sort`. A count goes the most first. No figure, date or role type is last either way. Users' Clients column, a list, isn't sorted by. Analytics' Promise isn't either: it's a setting in words. Its foot rows stay at the foot.
+- **Users' Sort** is the tables' own menu, in place of the select, with Role Type, which has no column (it's under each name). It still opens oldest first. Team first is now Role, Owner first.
+- **Sept:** British English writes it so; `threeLetterMonth` in Settings' dates. The rest of the app still has Sept.
+
+**Verified**: `team-manage` sorts by role type, role, name and date, picks from the dropdown, and scrolls to the last person at 1440 and 1000 wide with the headings still in view. `analytics` and `project-people-invite` pass. All five looked at.
+
 ## The Dashboard's choices beside each title: smaller, and one row on a phone (1.185.1)
 
 Asked: the selections in the blocks' headers about 25% smaller, Next 7 Days without Next, a line under My Posts, and on a phone a row that scrolls, the size of Clients & Projects', in place of the grid.

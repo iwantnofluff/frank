@@ -9351,17 +9351,43 @@ textarea.cxin {
    smaller text than the other lists, for the columns they hold. Too narrow
    for them, it scrolls sideways rather than run one over another. */
 .teamtbl {
-  overflow-x: auto;
+  overflow: clip;
   font-size: 12.7px;
 }
+@media (max-width: 1260px) {
+  .teamtbl {
+    overflow: auto;
+    max-height: calc(100vh - 150px);
+  }
+}
 .teamtbl .crow {
-  min-width: 776px;
+  min-width: 850px;
   padding-top: 9px;
   padding-bottom: 9px;
 }
-.teamtbl .crow.head {
-  font-size: 12.7px;
+/* Every table in Settings heads its columns as a project's table does, and
+   they stay as it scrolls (direct instruction, 29 Dec 2026). */
+.teamtbl .crow.head,
+.an-table thead th,
+.pt-row.pt-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #2c3039;
+  color: #fff;
+  font-size: 13.2px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
   white-space: nowrap;
+}
+.teamtbl .crow.head {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.pt-head .infotip,
+.pt-head .infotip:hover,
+.pt-head .infotip:focus-visible {
+  color: rgba(255, 255, 255, 0.75);
 }
 .teamtbl .nm {
   overflow-wrap: anywhere;
@@ -13270,7 +13296,7 @@ body.qcomment .m-bar .rv-account {
   grid-template-columns: minmax(0, 1fr) 130px 150px 108px 84px 32px;
   align-items: center;
   gap: 10px;
-  padding: 7px 0;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--line);
 }
 /* The i beside a heading, its note on hover (InfoTip). */
@@ -13304,10 +13330,9 @@ body.qcomment .m-bar .rv-account {
   white-space: nowrap;
 }
 .pt-row.pt-head {
-  padding: 4px 0 6px;
-  font-size: 12.2px;
-  font-weight: 600;
-  color: var(--muted);
+  padding: 8px 10px;
+  border-bottom: 0;
+  border-radius: var(--r) var(--r) 0 0;
 }
 .pt-name {
   display: flex;
@@ -16699,7 +16724,9 @@ button.hbrand-add:hover {
   color: var(--muted);
 }
 .an-tablewrap {
-  overflow-x: auto;
+  overflow: auto;
+  /* Wider than the page, so it scrolls in its own box, its headings kept. */
+  max-height: calc(100vh - 150px);
   margin-top: 12px;
 }
 .an-table td,

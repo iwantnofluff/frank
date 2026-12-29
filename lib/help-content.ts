@@ -1099,7 +1099,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       { kind: "p", text: "Invite people from [Workspace Settings, under Team](/settings/team/users). A project's Settings and [a client's People page](client:/settings/people) also invite someone new, as a User or one of the client's own people, or add Users already on your team." },
       { kind: "p", text: "The New Client window on [Clients](/dashboard) adds Users already on your team." },
-      { kind: "p", text: "Each person can change the type of, resend invites to, and remove only the people below them. Owners and Admins can also set who is a Team lead, for anyone on the team: it adds their role's checks, busy comments and late work to their To Do on the [Dashboard](/home)." },
+      { kind: "p", text: "Click a column's name there to sort by it, and again to turn it round, as on every table in Settings. Sort also has Role Type: Account Management, Content, Design and so on, with the people in each by name. The dropdown on the left shows everyone, your team or your clients' people. Each person can change the type of, resend invites to, and remove only the people below them. Owners and Admins can also set who is a Team lead, for anyone on the team: it adds their role's checks, busy comments and late work to their To Do on the [Dashboard](/home)." },
       {
         kind: "note",
         text: "Someone is either on your team or at a client, never both. Inviting a team member as a Client, or a client's person onto your team, is refused with the reason. To move someone across, change their type instead. A Client can be on more than one of your clients.",

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SettingsHead } from "@/components/settings/SettingsHead";
+import { threeLetterMonth } from "@/lib/short-date";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useAgencyAiSettings } from "@/hooks/use-agency-ai-settings";
@@ -25,8 +26,8 @@ import { TopUpModal } from "@/components/settings/TopUpModal";
 // the allowance.
 
 const num = (n: number) => n.toLocaleString("en");
-const dayMonthYear = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayMonthYear = (iso: string) => threeLetterMonth(new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }));
+const dayMonth = (d: Date) => threeLetterMonth(d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }));
 const taskLabel = (t: string | null) => (t ? (TASK_LABELS[t as AiTask] ?? t) : "Earlier requests");
 
 // Reads ?topup from the address, which a static page has to wait for. On
@@ -186,7 +187,7 @@ export default function CreditUsagePage() {
           <section className="an-sec">
             <div className="an-sec-h">
               <h2>Day by day</h2>
-              <span>{new Date(data!.readAt).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })}</span>
+              <span>{threeLetterMonth(new Date(data!.readAt).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }))}</span>
             </div>
             <DayChart days={s.byDay} />
           </section>

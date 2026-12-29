@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.185.2",
+    date: "2026-12-29",
+    title: "Settings tables you can sort",
+    changes: [
+      "Every table in Settings now looks like a project's table: the same dark headings, which stay in view as you scroll. That's Team's Users and Clients, Analytics, and People in a project's settings.",
+      "Click a column's name to sort by it, and again to turn it round, with an arrow as on Planned Date.",
+      "Users has the tables' Sort menu, with Role Type: Account Management, Content, Design and so on, and the people in each by name. The All, team and Client pills are now a dropdown.",
+      "Dates in Settings use three letters for September, as for the other months.",
+    ],
+  },
+  {
     version: "1.185.1",
     date: "2026-12-29",
     title: "Tidier Team tables and Dashboard",

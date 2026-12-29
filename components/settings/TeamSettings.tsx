@@ -9,6 +9,10 @@ import { useMyMembership } from "@/hooks/use-my-membership";
 import { useClientMembers, type ClientMemberRow } from "@/hooks/use-client-members";
 import { isTeamRole, teamRoleLabel } from "@/lib/team-roles";
 import { LEAD_ROLES } from "@/lib/todo";
+import { threeLetterMonth } from "@/lib/short-date";
+import { PillMenu } from "@/components/project/PillMenu";
+import { SortBy } from "@/components/project/SortMenu";
+import { SortHead, type ColumnSort } from "@/components/ui/SortHead";
 import { useTeamMembers, type TeamMemberRow } from "@/hooks/use-team-members";
 import { useStaffClientAccess } from "@/hooks/use-staff-client-access";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
@@ -26,6 +30,7 @@ import { useUpdateMember } from "@/hooks/use-manage-member";
 import { errorMessage } from "@/lib/errors";
 import {
   ROLE_LABELS,
+  ROLE_ORDER,
   canManageMember,
   rolesBelow,
   rolesICanInvite,
@@ -49,8 +54,8 @@ import {
 // Team Lead a column of its own (direct instruction, 29 Dec 2026: under the
 // role it looked messy), the text smaller to make room for it, and the last
 // four only as wide as what they hold.
-const PEOPLE_COLUMNS_WITH_CLIENTS = "minmax(130px, 1fr) minmax(0, 1.3fr) minmax(0, 1.1fr) 80px 100px 72px 84px";
-const PEOPLE_COLUMNS = "minmax(130px, 1fr) minmax(0, 1.4fr) 80px 100px 72px 84px";
+const PEOPLE_COLUMNS_WITH_CLIENTS = "minmax(130px, 1fr) minmax(0, 1.3fr) minmax(0, 1.1fr) 100px 100px 92px 84px";
+const PEOPLE_COLUMNS = "minmax(130px, 1fr) minmax(0, 1.4fr) 100px 100px 92px 84px";
 const PEOPLE_GAP = "clamp(12px, 1.4vw, 24px)";
 // Total Members a little in from the edge, and more room between the two
 // lists of members (direct instruction).
@@ -58,7 +63,19 @@ const CLIENT_VIEW_COLUMNS = "1fr 1.5fr 1.5fr 130px";
 
 export type View = "people" | "clients";
 
-type PeopleSort = "default" | "name-asc" | "name-desc" | "date-asc" | "date-desc";
+// The Users list's orders: its columns', and the role type under a name.
+type PeopleSort = "name" | "type" | "email" | "date" | "role" | "lead" | "status";
+const USUAL_SORT: ColumnSort<PeopleSort> = { key: "date", dir: "asc" };
+const PEOPLE_SORTS: { key: PeopleSort; label: string; short: [string, string]; names: [string, string] }[] = [
+  { key: "name", label: "Name", short: ["A–Z", "Z–A"], names: ["A to Z", "Z to A"] },
+  { key: "type", label: "Role Type", short: ["A–Z", "Z–A"], names: ["A to Z", "Z to A"] },
+  { key: "email", label: "Email", short: ["A–Z", "Z–A"], names: ["A to Z", "Z to A"] },
+  { key: "date", label: "Date Added", short: ["Oldest", "Newest"], names: ["Oldest first", "Newest first"] },
+  { key: "role", label: "Role", short: ["Owner", "Client"], names: ["Owner first", "Client first"] },
+  { key: "lead", label: "Team Lead", short: ["Leads", "Others"], names: ["Leads first", "Leads last"] },
+  { key: "status", label: "Status", short: ["Active", "Inactive"], names: ["Active first", "Active last"] },
+];
+type ClientSort = "name" | "internal" | "client" | "total";
 
 // When someone was added (direct instruction: a Date Added column): when
 // they were invited, or, for whoever wasn't (the workspace's founder),
@@ -68,7 +85,7 @@ function addedAt(m: { invited_at?: string | null; accepted_at: string | null }):
 }
 function addedOn(m: { invited_at?: string | null; accepted_at: string | null }): string {
   const at = addedAt(m);
-  return at ? new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  return at ? threeLetterMonth(new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : "—";
 }
 
 // Under "Invited" (direct instruction: say when someone hasn't joined): until
@@ -80,7 +97,7 @@ function inviteNote(
 ): { text: string; late: boolean } | null {
   if (m.accepted_at || m.removed_at) return null;
   if (!m.invite) return null;
-  const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const day = (iso: string) => threeLetterMonth(new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
   return new Date(m.invite.expires_at).getTime() < now
     ? { text: `Link expired ${day(m.invite.expires_at)}. Resend it`, late: true }
     : { text: `Link works until ${day(m.invite.expires_at)}`, late: false };
@@ -125,7 +142,8 @@ export function TeamSettings({ view }: { view: View }) {
   const [inviting, setInviting] = useState(false);
   const [peopleFilter, setPeopleFilter] = useState<"all" | "team" | "client">("all");
   // Oldest first to begin with (direct instruction).
-  const [peopleSort, setPeopleSort] = useState<PeopleSort>("date-asc");
+  const [peopleSort, setPeopleSort] = useState<ColumnSort<PeopleSort>>(USUAL_SORT);
+  const [clientSort, setClientSort] = useState<ColumnSort<ClientSort>>({ key: "name", dir: "asc" });
   const [notice, setNotice] = useState<string | null>(null);
   // A team member, or a Client, whose own client is named in the window.
   const [removeTarget, setRemoveTarget] = useState<{ id: string; name: string; client?: string } | null>(null);
@@ -296,23 +314,64 @@ export function TeamSettings({ view }: { view: View }) {
         return { kind: "client", ms, name: ms[0].user?.name || ms[0].user?.email || "", added: dates[0] ?? null };
       });
     const rows = peopleFilter === "team" ? team : peopleFilter === "client" ? theirs : [...team, ...theirs];
-    if (peopleSort === "default") return rows;
     const byName = (a: PeopleRow, b: PeopleRow) => a.name.localeCompare(b.name);
-    // Undated last either way.
-    const byDate = (a: PeopleRow, b: PeopleRow) =>
-      (a.added ?? "9999").localeCompare(b.added ?? "9999");
-    return [...rows].sort((a, b) =>
-      peopleSort === "name-asc"
-        ? byName(a, b)
-        : peopleSort === "name-desc"
-          ? byName(b, a)
-          : peopleSort === "date-asc"
-            ? byDate(a, b)
-            : !a.added ? 1 : !b.added ? -1 : byDate(b, a),
-    );
+    // What a row sorts on; null (no role type, no date) is last either way,
+    // and rows level on it go the team first, then by name. Clients' people
+    // have no role type or lead, so come after the team.
+    const at = (r: PeopleRow): string | number | null => {
+      const m = r.kind === "team" ? r.m : r.ms[0];
+      switch (peopleSort.key) {
+        case "name":
+          return r.name;
+        case "type":
+          return r.kind === "team" ? teamRoleLabel(r.m.user?.team_role) : null;
+        case "email":
+          return m.user?.email ?? null;
+        case "date":
+          return r.added;
+        case "role":
+          return r.kind === "team" ? ROLE_ORDER.indexOf(r.m.role) : ROLE_ORDER.length;
+        case "lead":
+          return r.kind === "team" ? (r.m.is_lead ? 0 : 1) : null;
+        case "status":
+          return r.kind === "team" && r.m.removed_at ? 2 : (r.kind === "team" ? m.accepted_at : r.ms.some((x) => x.accepted_at)) ? 0 : 1;
+      }
+    };
+    const turn = peopleSort.dir === "asc" ? 1 : -1;
+    const clientsLast = (r: PeopleRow) => (r.kind === "client" ? 1 : 0);
+    return [...rows].sort((a, b) => {
+      const [x, y] = [at(a), at(b)];
+      const level = clientsLast(a) - clientsLast(b) || byName(a, b);
+      if (x === null || y === null) return x === y ? level : x === null ? 1 : -1;
+      return turn * (typeof x === "number" ? x - (y as number) : x.localeCompare(y as string)) || level;
+    });
   })();
+  const peopleHead = (k: PeopleSort) => <SortHead k={k} label={PEOPLE_SORTS.find((r) => r.key === k)!.label} sort={peopleSort} onSort={setPeopleSort} />;
+  const SHOW = {
+    all: `All (${teamCount + clientCount})`,
+    team: `${agency?.name ?? "Workspace"} (${teamCount})`,
+    client: `Client (${clientCount})`,
+  };
   // Restricted Users only — everyone above them sees every client anyway.
   const restrictedMembers = (members ?? []).filter((m) => m.role === "user" && !m.removed_at);
+
+  // Each client with who can see it: its team's Users, and its own people
+  // beside them (direct instruction).
+  const clientRows = activeClients
+    .map((c) => ({
+      c,
+      withAccess: restrictedMembers.filter((m) => grantsFor(m.id).includes(c.id)).sort((a, b) => displayName(a).localeCompare(displayName(b))),
+      theirs: (clientMembers ?? [])
+        .filter((m) => m.client_id === c.id)
+        .map((m) => ({ name: m.user?.name || m.user?.email || "Someone", joined: !!m.accepted_at }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    }))
+    .sort((a, b) => {
+      const n = (r: typeof a) => (clientSort.key === "internal" ? r.withAccess.length : clientSort.key === "client" ? r.theirs.length : r.withAccess.length + r.theirs.length);
+      const turn = clientSort.dir === "asc" ? 1 : -1;
+      const byName = a.c.name.localeCompare(b.c.name);
+      return clientSort.key === "name" ? turn * byName : turn * (n(a) - n(b)) || byName;
+    });
 
   return (
     <div className="pad">
@@ -324,29 +383,22 @@ export function TeamSettings({ view }: { view: View }) {
           : "Who can see each client: your team, and the client's own people."}
       </p>
 
-      <div className="secthead" style={{ marginTop: 16 }}>
+      <div className="secthead" style={{ marginTop: 16, alignItems: view === "people" ? "center" : undefined }}>
         {view === "people" ? (
           // All, the workspace's own team, or the clients' people (direct
           // instruction), with how many in each.
           canSeeAccess ? (
-            <div className="tray" role="group" aria-label="Show">
-              {(
-                [
-                  ["all", "All", teamCount + clientCount],
-                  ["team", agency?.name ?? "Workspace", teamCount],
-                  ["client", "Client", clientCount],
-                ] as const
-              ).map(([value, label, count]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={peopleFilter === value}
-                  onClick={() => setPeopleFilter(value)}
-                >
-                  {label} ({count})
-                </button>
-              ))}
-            </div>
+            // A dropdown, as the tables' (direct instruction, 29 Dec 2026; it
+            // was pills).
+            <PillMenu
+              label={`Show ${SHOW[peopleFilter]}`}
+              className="sort sortbtn"
+              items={(["all", "team", "client"] as const).map((k) => ({ key: k, text: SHOW[k] }))}
+              value={peopleFilter}
+              onPick={(k) => setPeopleFilter(k as typeof peopleFilter)}
+            >
+              {SHOW[peopleFilter]}
+            </PillMenu>
           ) : (
             <>
               <h2>Team Members</h2>
@@ -365,20 +417,8 @@ export function TeamSettings({ view }: { view: View }) {
         )}
         <div className="filters">
           {view === "people" && (
-            // Name or date added (direct instruction), as the client page's
-            // projects are sorted.
-            <select
-              className="sortsel"
-              aria-label="Sort people"
-              value={peopleSort}
-              onChange={(e) => setPeopleSort(e.target.value as PeopleSort)}
-            >
-              <option value="default">Team first</option>
-              <option value="name-asc">Name A–Z</option>
-              <option value="name-desc">Name Z–A</option>
-              <option value="date-desc">Newest first</option>
-              <option value="date-asc">Oldest first</option>
-            </select>
+            // The tables' own Sort; its columns' headings do the same.
+            <SortBy sort={peopleSort} usual={USUAL_SORT} onChange={setPeopleSort} rows={PEOPLE_SORTS} />
           )}
           {inviteRoles.length > 0 && agency && view === "people" && (
             <button type="button" className="btn sm" data-tour="invite" onClick={() => setInviting(true)}>
@@ -406,13 +446,13 @@ export function TeamSettings({ view }: { view: View }) {
       {view === "people" && !isError && members && members.length > 0 && (
         <div className="clients teamtbl">
           <div className="crow head" style={{ gridTemplateColumns: peopleColumns, columnGap: PEOPLE_GAP }}>
-            <div>Name</div>
-            <div>Email</div>
+            <div>{peopleHead("name")}</div>
+            <div>{peopleHead("email")}</div>
             {canSeeAccess && <div>Clients</div>}
-            <div>Date Added</div>
-            <div>Role</div>
-            <div>Team Lead</div>
-            <div>Status</div>
+            <div>{peopleHead("date")}</div>
+            <div>{peopleHead("role")}</div>
+            <div>{peopleHead("lead")}</div>
+            <div>{peopleHead("status")}</div>
           </div>
           {peopleRows.map((row) => {
             if (row.kind === "team") {
@@ -616,23 +656,15 @@ export function TeamSettings({ view }: { view: View }) {
           ) : (
             <div className="clients teamtbl">
               <div className="crow head" style={{ gridTemplateColumns: CLIENT_VIEW_COLUMNS }}>
-                <div>Name</div>
+                <div><SortHead k="name" label="Name" sort={clientSort} onSort={setClientSort} /></div>
                 {/* Named as members (direct instruction). */}
-                <div style={{ paddingRight: 24 }}>Internal Members</div>
-                <div>Client Members</div>
+                <div style={{ paddingRight: 24 }}><SortHead k="internal" label="Internal Members" first="desc" sort={clientSort} onSort={setClientSort} /></div>
+                <div><SortHead k="client" label="Client Members" first="desc" sort={clientSort} onSort={setClientSort} /></div>
                 <div className="ago" style={{ paddingRight: 16 }}>
-                  Total Members
+                  <SortHead k="total" label="Total Members" first="desc" sort={clientSort} onSort={setClientSort} />
                 </div>
               </div>
-              {activeClients.map((c) => {
-                const withAccess = restrictedMembers
-                  .filter((m) => grantsFor(m.id).includes(c.id))
-                  .sort((a, b) => displayName(a).localeCompare(displayName(b)));
-                // The client's own people, beside the team's (direct instruction).
-                const theirs = (clientMembers ?? [])
-                  .filter((m) => m.client_id === c.id)
-                  .map((m) => ({ name: m.user?.name || m.user?.email || "Someone", joined: !!m.accepted_at }))
-                  .sort((a, b) => a.name.localeCompare(b.name));
+              {clientRows.map(({ c, withAccess, theirs }) => {
                 return (
                   <div
                     className="crow"

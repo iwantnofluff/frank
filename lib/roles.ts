@@ -34,6 +34,9 @@ const ROLE_RANK: Record<AgencyRole, number> = {
   finance: 4,
 };
 
+// The most senior first.
+export const ROLE_ORDER = (Object.keys(ROLE_RANK) as AgencyRole[]).sort((a, b) => ROLE_RANK[a] - ROLE_RANK[b]);
+
 export function byRoleSeniority(a: AgencyRole, b: AgencyRole) {
   return ROLE_RANK[a] - ROLE_RANK[b];
 }

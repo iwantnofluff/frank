@@ -1,6 +1,7 @@
 "use client";
 
 import { BillingPage } from "@/components/settings/BillingPage";
+import { threeLetterMonth } from "@/lib/short-date";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useDownloadInvoice, useInvoices, type Invoice } from "@/hooks/use-billing";
 import { errorMessage } from "@/lib/errors";
@@ -21,7 +22,7 @@ const STATUS: Record<Invoice["status"], string> = { paid: "Paid", due: "Due", ov
 const money = (minor: string, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(minor) / 100);
 const day = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  iso ? threeLetterMonth(new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : "—";
 
 // Only mounted once BillingPage knows the workspace pays through Paddle.
 function InvoiceList() {

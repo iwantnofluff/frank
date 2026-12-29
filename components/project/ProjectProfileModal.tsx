@@ -22,7 +22,8 @@ import { DeletePermanentlyDialog } from "@/components/ui/DeletePermanentlyDialog
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useProjectRoleParts, useSetProjectRole } from "@/hooks/use-project-roles";
 import { useTeamMembers } from "@/hooks/use-team-members";
-import { ROLE_LABELS, rolesICanInvite, seesAllClients } from "@/lib/roles";
+import { ROLE_LABELS, ROLE_ORDER, rolesICanInvite, seesAllClients } from "@/lib/roles";
+import { SortHead, type ColumnSort } from "@/components/ui/SortHead";
 import { InviteMemberModal } from "@/components/team/InviteMemberModal";
 
 
@@ -322,6 +323,10 @@ function ProjectPeople({
     ...leaders.map((m) => m.user!.avatar_asset_id),
   ]);
   const on = (people ?? []).filter((p) => p.projectIds.includes(projectId));
+  // By a heading pressed, else the most senior first, as they come.
+  const [sort, setSort] = useState<ColumnSort<"name" | "role"> | null>(null);
+  const inOrder = <T extends { name: string; rank: number }>(rows: T[]): T[] =>
+    sort ? [...rows].sort((a, b) => (sort.dir === "asc" ? 1 : -1) * (sort.key === "name" ? a.name.localeCompare(b.name) : a.rank - b.rank) || a.name.localeCompare(b.name)) : rows;
   const off = (people ?? []).filter((p) => !p.projectIds.includes(projectId));
   // Invited goes after the name, on its line (direct instruction).
   const nameCell = (name: string, email: string, asset: string | null, invited = false) => (
@@ -389,8 +394,8 @@ function ProjectPeople({
           or Client, as everywhere people are listed), and Post Default. */}
       <div className="proftable" role="table" aria-label="People on this project">
         <div className="pt-row pt-head" role="row">
-          <span role="columnheader">Name</span>
-          <span role="columnheader">Workspace Role</span>
+          <span role="columnheader"><SortHead k="name" label="Name" sort={sort} onSort={setSort} /></span>
+          <span role="columnheader"><SortHead k="role" label="Workspace Role" sort={sort} onSort={setSort} /></span>
           <span role="columnheader">
             Project Role
             <InfoTip about="Project Role">
@@ -415,24 +420,26 @@ function ProjectPeople({
           </span>
           <span role="columnheader" aria-label="Remove" />
         </div>
-        {leaders.map((m) => (
-          <div className="pt-row" role="row" key={m.id}>
-            {nameCell(m.user!.name, m.user!.email, m.user!.avatar_asset_id)}
-            <div className="pt-role" role="cell">
-              <span className="tag blue">{ROLE_LABELS[m.role]}</span>
+        {inOrder([
+          ...leaders.map((m) => ({ name: m.user!.name, rank: ROLE_ORDER.indexOf(m.role), m, p: null })),
+          ...(shown ? on.map((p) => ({ name: p.name, rank: ROLE_ORDER.length + (p.kind === "client" ? 1 : 0), m: null, p })) : []),
+        ]).map(({ m, p }) =>
+          m ? (
+            <div className="pt-row" role="row" key={m.id}>
+              {nameCell(m.user!.name, m.user!.email, m.user!.avatar_asset_id)}
+              <div className="pt-role" role="cell">
+                <span className="tag blue">{ROLE_LABELS[m.role]}</span>
+              </div>
+              <div role="cell">{projectRole(m.user_id, m.user!.name)}</div>
+              <div className="pt-def" role="cell">
+                {postDefault(m.user_id, m.user!.name)}
+              </div>
+              <div className="pt-def" role="cell">
+                {approves(m.user_id, m.user!.name)}
+              </div>
+              <div role="cell" />
             </div>
-            <div role="cell">{projectRole(m.user_id, m.user!.name)}</div>
-            <div className="pt-def" role="cell">
-              {postDefault(m.user_id, m.user!.name)}
-            </div>
-            <div className="pt-def" role="cell">
-              {approves(m.user_id, m.user!.name)}
-            </div>
-            <div role="cell" />
-          </div>
-        ))}
-        {shown &&
-          on.map((p) => (
+          ) : (
             <div className="pt-row" role="row" key={p.membershipId}>
               {nameCell(p.name, p.email, p.avatarAssetId, !p.accepted)}
               <div className="pt-role" role="cell">
@@ -471,7 +478,8 @@ function ProjectPeople({
                 </button>
               </div>
             </div>
-          ))}
+          ),
+        )}
       </div>
       {canManage &&
         (isPending ? (
