@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.185.5",
+    date: "2026-12-29",
+    title: "Shorter note on Approves",
+    changes: ["The i beside Approves, on a client's Team, says only what the switch does there."],
+  },
+  {
     version: "1.185.4",
     date: "2026-12-29",
     title: "Settings shows where you are",

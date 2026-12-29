@@ -221,10 +221,7 @@ export function ClientPeople({
           <div>
             {head("approves")}
             <InfoTip about="Approves">
-              <p>
-                Lets a Client approve on all {clientName}&rsquo;s projects, new ones too. A project can set its own in Project Settings, People, where your team&rsquo;s
-                is set.
-              </p>
+              <p>Lets a Client approve on all {clientName}&rsquo;s projects, new ones too.</p>
             </InfoTip>
           </div>
           <div>

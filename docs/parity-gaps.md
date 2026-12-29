@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A client's Team: a shorter note on Approves (1.185.5)
+
+Asked: the i beside Approves without its second sentence, about a project setting its own. That's still in Help, and in the i on a project's People.
+
+**Verified**: `project-people-invite` and `approval-rights` pass.
+
 ## Client Settings: the client's name, Client Profile and Team (1.185.4)
 
 Asked: the menu's first section the client's name, not Profile; People as Team; About as Client Profile, with its details changed on the page, not behind Edit, as Workspace Profile; and on Team, Approves and Status narrower, for more room for Name and Email.
