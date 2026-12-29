@@ -75,8 +75,15 @@ test("settings — the left menu: sections open one at a time, pages have their 
   await expect(nav.getByRole("button", { name: "General" })).toHaveAttribute("aria-expanded", "true");
   await expect(nav.getByRole("link", { name: "Workspace Profile" })).toHaveAttribute("aria-current", "true");
 
-  // Opening another section closes the first.
+  // The section you're in stays open while you look through the others, one
+  // at a time (29 Dec 2026), and going to a page in one closes it.
+  await nav.getByRole("button", { name: "Team" }).click();
+  await expect(nav.getByRole("link", { name: "Users" })).toBeVisible();
   await nav.getByRole("button", { name: "Billing" }).click();
+  await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Workspace Profile" })).toHaveAttribute("aria-current", "true");
+  await nav.getByRole("link", { name: "Overview" }).click();
+  await page.waitForURL(/\/settings\/billing\/overview$/);
   await expect(nav.getByRole("link", { name: "Workspace Profile" })).toHaveCount(0);
   // Plans is Billing's, straight after Overview (2 Nov 2026); nothing is
   // marked Soon any more.
@@ -120,7 +127,7 @@ test("settings — Account URL shows the agency's own address", async ({ page, f
   await expect(page.locator(".srow", { hasText: "Workspace URL" })).toContainText(`${sub}.beingfrank.app`);
   await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
   // The name saves on its own.
-  await page.getByLabel("Workspace name", { exact: true }).fill("E2E Renamed Agency");
+  await page.getByLabel("Workspace Name", { exact: true }).fill("E2E Renamed Agency");
   await page.getByRole("button", { name: "Save workspace name" }).click();
   await expect(page.getByRole("status")).toHaveText("Saved");
   expect((await admin.from("agencies").select("name").eq("id", frank.agencyId).single()).data!.name).toBe("E2E Renamed Agency");

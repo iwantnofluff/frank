@@ -17,7 +17,9 @@ function Chevron({ d }: { d: string }) {
 
 // Settings' left panel (direct instruction: monday's admin layout, with the
 // review page's collapsing panel as the reference). Sections open and close
-// like monday's, one at a time; the one you're in opens by itself. The whole panel
+// like monday's. The one you're in opens by itself and stays open while you
+// look through the others, one at a time, so the menu always shows where you
+// are (direct instruction, 29 Dec 2026). The whole panel
 // collapses to a strip with the same toggle as the review page's
 // (ReviewNav's .reviewnav-toggle).
 // The admin area (admin.beingfrank.app) uses the same menu with its own
@@ -33,13 +35,20 @@ export function SettingsNav({
 }) {
   const current = settingsPageFor(pathname, sections);
   const [collapsed, setCollapsed] = useState(false);
-  const [open, setOpen] = useState<string | null>(current?.section.key ?? null);
+  const here = current?.section.key;
+  // Another section being looked through, and whether the one you're in has
+  // been closed by hand.
+  const [browsing, setBrowsing] = useState<string | null>(null);
+  const [hereShut, setHereShut] = useState(false);
   // Arriving in another section (a link, the back button) opens it instead.
-  const [openedFor, setOpenedFor] = useState(current?.section.key);
-  if (current && openedFor !== current.section.key) {
-    setOpenedFor(current.section.key);
-    setOpen(current.section.key);
+  const [openedFor, setOpenedFor] = useState(here);
+  if (here && openedFor !== here) {
+    setOpenedFor(here);
+    setBrowsing(null);
+    setHereShut(false);
   }
+  const isOpen = (key: string) => (key === here ? !hereShut : key === browsing);
+  const toggle = (key: string) => (key === here ? setHereShut((s) => !s) : setBrowsing((b) => (b === key ? null : key)));
 
   if (sections.every((s) => s.icon)) {
     return (
@@ -47,8 +56,8 @@ export function SettingsNav({
         sections={sections}
         label={label}
         current={current?.page.href ?? null}
-        open={open}
-        onToggle={(key) => setOpen((o) => (o === key ? null : key))}
+        isOpen={isOpen}
+        onToggle={toggle}
         collapsed={collapsed}
         onCollapse={() => setCollapsed((c) => !c)}
       />
@@ -69,19 +78,19 @@ export function SettingsNav({
       {!collapsed && (
         <div className="setnav-list">
           {sections.map((section) => {
-            const isOpen = open === section.key;
+            const opened = isOpen(section.key);
             return (
               <div key={section.key} className="setnav-sec">
                 <button
                   type="button"
                   className="setnav-h"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpen((o) => (o === section.key ? null : section.key))}
+                  aria-expanded={opened}
+                  onClick={() => toggle(section.key)}
                 >
                   {section.label}
-                  <Chevron d={isOpen ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
+                  <Chevron d={opened ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
                 </button>
-                <Collapse open={isOpen}>
+                <Collapse open={opened}>
                   <div className="setnav-pages">
                     {section.pages.map((page) => (
                       <Link
@@ -119,7 +128,7 @@ export function SettingsNav({
 
 // A menu whose every section has an icon (direct instruction: like the
 // review page's section menu). Open, each section is its icon and name,
-// with its pages under it; closed, the icons alone, and the open section's
+// with its pages under it; closed, the icons alone, and the open sections'
 // pages as dots in the same rows, so nothing moves. Every row is a fixed
 // height either way. The names ease in and out (hooks/use-presence.ts);
 // the column is as wide as it needs, 20px past the longest name.
@@ -127,7 +136,7 @@ function IconicNav({
   sections,
   label,
   current,
-  open,
+  isOpen,
   onToggle,
   collapsed,
   onCollapse,
@@ -135,7 +144,7 @@ function IconicNav({
   sections: SettingsSection[];
   label: string;
   current: string | null;
-  open: string | null;
+  isOpen: (key: string) => boolean;
   onToggle: (key: string) => void;
   collapsed: boolean;
   onCollapse: () => void;
@@ -156,15 +165,15 @@ function IconicNav({
       </button>
       <div className="setnav-list">
         {sections.map((section) => {
-          const isOpen = open === section.key;
+          const opened = isOpen(section.key);
           return (
             <div key={section.key} className="setnav-sec">
               <button
                 type="button"
                 className="setnav-h"
-                aria-expanded={isOpen}
+                aria-expanded={opened}
                 aria-label={section.label}
-                title={collapsed ? section.label : undefined}
+                title={collapsed || section.label.length > 16 ? section.label : undefined}
                 onClick={() => onToggle(section.key)}
               >
                 <svg
@@ -180,11 +189,11 @@ function IconicNav({
                 {names.shown && <span className={fade(" setnav-name")}>{section.label}</span>}
                 {names.shown && (
                   <span className={fade(" setnav-chev")}>
-                    <Chevron d={isOpen ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
+                    <Chevron d={opened ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
                   </span>
                 )}
               </button>
-              <Collapse open={isOpen}>
+              <Collapse open={opened}>
                 <div className="setnav-pages">
                   {section.pages.map((page) => (
                     <Link
