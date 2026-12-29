@@ -370,8 +370,16 @@ export async function fetchAllStatuses(supabase: SupabaseClient): Promise<Listed
 export async function fetchPostContent(supabase: SupabaseClient): Promise<Record<string, PostContent>> {
   const { data, error } = await supabase.rpc("dashboard_post_content");
   if (error) throw error;
-  type Row = { creative_id: string; has_artwork: boolean; has_copy: boolean; copy_optional: boolean };
-  return Object.fromEntries(((data ?? []) as Row[]).map((r) => [r.creative_id, { artwork: r.has_artwork, copy: r.has_copy, copyOptional: r.copy_optional }]));
+  type Row = { creative_id: string; has_artwork: boolean; has_copy: boolean; copy_optional: boolean; has_concept: boolean; open_comments: number; copy_comments: number; artwork_comments: number };
+  return Object.fromEntries(
+    ((data ?? []) as Row[]).map((r) => [
+      r.creative_id,
+      {
+        artwork: r.has_artwork, copy: r.has_copy, copyOptional: r.copy_optional, concept: r.has_concept,
+        comments: { all: r.open_comments, copy: r.copy_comments, artwork: r.artwork_comments },
+      },
+    ]),
+  );
 }
 
 export async function fetchClientFeedback(supabase: SupabaseClient): Promise<ClientFeedback[]> {
@@ -390,17 +398,18 @@ export async function fetchClientFeedback(supabase: SupabaseClient): Promise<Cli
   }));
 }
 
-// The team by id, with each one's role type (phase205), for whose a step
+// The team by id, with each one's role type (phase205) and whether they
+// lead it (phase258), for whose a step
 // on the Dashboard's To Do is.
 export async function fetchTeammates(supabase: SupabaseClient): Promise<Record<string, Teammate>> {
   const { data, error } = await supabase
     .from("memberships")
-    .select("user_id, user:users!memberships_user_id_fkey(name, team_role)")
+    .select("user_id, is_lead, user:users!memberships_user_id_fkey(name, team_role)")
     .is("client_id", null)
     .is("removed_at", null);
   if (error) throw error;
-  type Row = { user_id: string; user: { name: string | null; team_role: string | null } | null };
-  return Object.fromEntries((data as unknown as Row[]).map((r) => [r.user_id, { name: r.user?.name ?? "", role: isTeamRole(r.user?.team_role) ? r.user.team_role : null }]));
+  type Row = { user_id: string; is_lead: boolean; user: { name: string | null; team_role: string | null } | null };
+  return Object.fromEntries((data as unknown as Row[]).map((r) => [r.user_id, { name: r.user?.name ?? "", role: isTeamRole(r.user?.team_role) ? r.user.team_role : null, lead: r.is_lead }]));
 }
 
 // What this person has put off on it and isn't back yet (phase253).

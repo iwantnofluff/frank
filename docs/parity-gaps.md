@@ -8076,6 +8076,20 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## To Do by the position a person holds (1.185.0)
+
+Asked: To Do should follow the position you hold (a production head looks at videos, a content head at copy and concepts), with a post that has a lot of comments weighted up, and an i saying how the list is made. Planned first and approved; Leadership's and Strategy's lists by client are the second step.
+
+- **Whose step:** `lib/todo.ts` lists every step a post needs, each with the position it belongs to, and a person gets the first that's theirs, so two people on one post can have different steps. Videos are Production's and still work Design's (either's when the other isn't on the post); a format that can be both is both's. Checks go by the status: Internal QC (Copy) is Content's, Internal QC (Creative) the maker's.
+- **New steps:** Write the concept, and Check the concept (due within 14 days); Work through N open comments; Send it to the client once it's checked (Account Management).
+- **A lot of comments:** 5 or more in threads not Done or Closed, replies included, approvals' own notes not. It moves a post up by 1.5 days at 5 comments and up to 3 days at 11, 3 being what a waiting client counts for. What they're about comes from what they're pinned to, else the category Frank already gave the comment; the rest go to both.
+- **Team lead:** `memberships.is_lead` (phase258), set through `set_team_lead` by Owners and Admins for anyone on the team. The usual rule for changing a membership reaches only the people below you, so an Owner couldn't have set themselves. It opens nothing new.
+- **Left as it was:** Leadership, Strategy, Marketing, Other and anyone with no role type see the steps everyone on a post shares. A post with nobody on it reaches a lead only for a check, busy comments or once it's late.
+- **On a phone** (reported directly): the Dashboard kept its computer sizes. It now has the phone's own, measured on Clients, a project, Activity and a post: a section 18px, a name 16.5, what's under it 14, a message 16. Names show in full.
+- **Migration:** phase258, on staging; live with the push.
+
+**Verified**: unit tests for each position on the same post, the fallback, the weighting and a lead. `home-todo` signs in as the lead: the busy video they aren't on is there, and goes once enough comments are settled. A client and a User are refused when they try to set a lead, directly and through the function; an Admin can, but not for a client's person.
+
 ## A set's iPad: steady, and its picture in the middle (1.184.1)
 
 Reported directly, on a set of two upright posters: the padding is off, and the iPad was on its side for a moment going from one to the other.

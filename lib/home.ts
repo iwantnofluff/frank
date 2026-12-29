@@ -140,6 +140,10 @@ export interface PostContent {
   copy: boolean;
   // A Review type's (a website's), never missing.
   copyOptional: boolean;
+  // Whether its concept is written, and the comments still open on it, by
+  // what they're about where that's known (phase258).
+  concept?: boolean;
+  comments?: { all: number; copy: number; artwork: number };
 }
 
 // What its formats call for and it hasn't got, as the tables' Pending.

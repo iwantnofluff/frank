@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.185.0",
+    date: "2026-12-29",
+    title: "To Do for your position",
+    changes: [
+      "The Dashboard's To Do follows the position you hold. Production has the videos, Design the images and carousels, Content the concepts and copy, Account Management the replies, posts to send and approvals to chase, and Strategy the concepts to check. If nobody on a post holds the right position, everyone on it still sees the step.",
+      "A post with 5 or more open comments moves up the list, and says how many.",
+      "New: Team lead. Owners and Admins switch it on under a person's role in Workspace Settings, Team. A lead also sees their role's checks, busy comments and late work on posts they aren't on.",
+      "An i beside To Do (Today) explains how your list is made.",
+      "On a phone, the Dashboard's text is the same size as on the other pages. It was smaller.",
+    ],
+  },
+  {
     version: "1.184.1",
     date: "2026-12-29",
     title: "Steadier iPad for sets",

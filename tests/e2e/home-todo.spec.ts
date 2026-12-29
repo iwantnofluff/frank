@@ -83,3 +83,66 @@ test("To Do gives each person their next steps, most urgent first, and puts one 
   expect((await admin.from("todo_put_off").select("agency_id").eq("user_id", staffId)).data).toEqual([{ agency_id: frank.agencyId }]);
   await role(before!.team_role as string | null);
 });
+
+// By position (decided directly, 29 Dec 2026): a Production lead sees a busy
+// video they aren't on, an i says how the list is made, and only an Owner
+// or Admin says who leads.
+test("a Team lead's To Do has their role's busy posts, and only Owners and Admins set who leads", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const [staffId, clientId] = await Promise.all([idOf(frank.staffEmail), idOf(frank.clientEmail)]);
+  await admin.from("creatives").update({ team_user_ids: [] }).eq("id", frank.creativeId);
+  const { data: before } = await admin.from("users").select("team_role").eq("id", staffId).single();
+  const { data: seat } = await admin.from("memberships").select("id, role").eq("user_id", staffId).eq("agency_id", frank.agencyId).single();
+  const { data: theirs } = await admin.from("memberships").select("id").eq("user_id", clientId).eq("agency_id", frank.agencyId).limit(1).single();
+  const isLead = async () => (await admin.from("memberships").select("is_lead").eq("id", seat!.id).single()).data!.is_lead as boolean;
+  const staff = await signedIn(frank.staffEmail, frank.staffPassword);
+  const client = await signedIn(frank.clientEmail, frank.clientPassword);
+  try {
+    expect((await admin.from("users").update({ team_role: "production" }).eq("id", staffId)).error).toBeNull();
+    // Someone else's video, not this person's.
+    const { data: made, error } = await admin
+      .from("creatives")
+      .insert([
+        { project_id: frank.projectId, format: "ig_reel", formats: ["ig_reel"], created_by: staffId, team_user_ids: [], name: "Busy Video", stage: 2, scheduled_at: inDays(5) },
+        { project_id: frank.projectId, format: "ig_reel", formats: ["ig_reel"], created_by: staffId, team_user_ids: [], name: "Quiet Video", stage: 2, scheduled_at: inDays(5) },
+      ])
+      .select("id, name");
+    expect(error).toBeNull();
+    const busy = made!.find((c) => c.name === "Busy Video")!.id as string;
+    const said = await staff.from("comments").insert(Array.from({ length: 6 }, (_, i) => ({ creative_id: busy, author_id: staffId, body: `Trim the opening, take ${i + 1}`, visibility: "private" }))).select("id");
+    expect(said.error).toBeNull();
+
+    // A client can't, nor a User; an Owner or Admin can, for themselves too, never for a client.
+    expect((await client.rpc("set_team_lead", { p_membership_id: seat!.id, p_lead: true })).error).not.toBeNull();
+    expect((await admin.from("memberships").update({ role: "user" }).eq("id", seat!.id)).error).toBeNull();
+    expect((await staff.rpc("set_team_lead", { p_membership_id: seat!.id, p_lead: true })).error).not.toBeNull();
+    await staff.from("memberships").update({ is_lead: true }).eq("id", seat!.id);
+    expect(await isLead()).toBe(false);
+    expect((await admin.from("memberships").update({ role: "admin" }).eq("id", seat!.id)).error).toBeNull();
+    expect((await staff.rpc("set_team_lead", { p_membership_id: theirs!.id, p_lead: true })).error).not.toBeNull();
+
+    await frank.loginAsStaff(page);
+    await page.goto(`${APP_URL}/settings/team/users`);
+    const lead = page.getByRole("switch", { name: /leads Production$/ });
+    await lead.click();
+    await expect(lead).toHaveAttribute("aria-checked", "true");
+    await expect.poll(isLead).toBe(true);
+
+    await page.goto(`${APP_URL}/home`);
+    const todo = page.getByRole("region", { name: "To Do (Today)" });
+    await expect(todo.locator(".home-todo b")).toHaveText(["Work through 6 open comments"], { timeout: 15_000 });
+    await expect(todo.locator("li")).toContainText("nobody on it yet");
+    await todo.getByRole("button", { name: "About To Do (Today)" }).hover();
+    await expect(page.getByRole("tooltip")).toContainText("As a Team lead");
+    await expect(page.getByRole("tooltip")).toContainText("5 or more open comments");
+
+    // Settled, they no longer count.
+    expect((await staff.from("comments").update({ resolved_at: new Date().toISOString(), resolved_by: staffId }).eq("id", said.data![0].id).select("id")).error).toBeNull();
+    expect((await staff.from("comments").update({ resolved_at: new Date().toISOString(), resolved_by: staffId }).eq("id", said.data![1].id).select("id")).error).toBeNull();
+    await page.reload();
+    await expect(todo).toContainText("Nothing to do right now", { timeout: 15_000 });
+  } finally {
+    await admin.from("users").update({ team_role: before!.team_role }).eq("id", staffId);
+    await admin.from("memberships").update({ role: seat!.role, is_lead: false }).eq("id", seat!.id);
+  }
+});

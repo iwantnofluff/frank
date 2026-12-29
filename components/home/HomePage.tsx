@@ -81,7 +81,7 @@ function StartedPage() {
   const setScope = useHomeStore((s) => s.setScope);
   const feedbackSort = useHomeStore((s) => s.feedbackOrder);
   const yours = useMemo(() => (posts && user ? mine(posts, user.id) : []), [posts, user]);
-  const scope = picked ?? (yours.some((p) => !finished(p)) ? "mine" : "all");
+  const scope = picked ?? (yours.some((p) => !finished(p)) || (user && team?.[user.id]?.lead) ? "mine" : "all");
 
   // The time it was worked out for, once per reading of the posts.
   const view = useMemo(() => {
@@ -94,7 +94,7 @@ function StartedPage() {
       due,
       attention: content ? needsAttention(due, content) : null,
       feedback: feedback ? feedbackOn(list, feedback, feedbackSort) : null,
-      steps: feedback && content && sentAt && team ? todoList({ posts: list, feedback, content, sentAt, team, userId: scope === "mine" && user ? user.id : null, now }) : null,
+      steps: feedback && content && sentAt && team ? todoList({ posts, feedback, content, sentAt, team, userId: scope === "mine" && user ? user.id : null, now }) : null,
       check: readyToCheck(list),
       waiting: sentAt ? waitingPosts(list, sentAt, now) : null,
       thisMonth: onTime(list, now, now),
@@ -174,7 +174,7 @@ function StartedPage() {
       </div>
 
       <div className="home-cols">
-        <TodoBlocks key={`todo-${scope}`} steps={view?.steps} putOff={putOff} team={scope === "all" ? team : undefined} hover={onHover} />
+        <TodoBlocks key={`todo-${scope}`} steps={view?.steps} putOff={putOff} me={user ? team?.[user.id] : undefined} people={team} everyone={scope === "all"} hover={onHover} />
 
         <Block
           title={scope === "mine" ? "My Posts" : "Posts"}

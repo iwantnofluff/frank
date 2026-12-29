@@ -178,14 +178,27 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         kind: "list",
         items: [
+          "Work through the open comments: the post has 5 or more still open, replies included, probably the urgent one.",
           "Reply to the client: they've commented and nobody has answered. Make the client's changes: they asked for changes, or rejected it.",
-          "Write the copy, or Add the artwork: it's missing, and the post is due in the next 7 days or overdue.",
-          "Send it to Internal Review: it has both, and is due in the next 7 days or overdue. Check it: it's in Internal Review and not on Hold.",
+          "Write the concept, or check it and approve it: the post is still in Concept and due in the next 14 days or overdue.",
+          "Write the copy, or Add the artwork or video: it's missing, and the post is due in the next 7 days or overdue.",
+          "Send it to Internal Review: it has both, and is due in the next 7 days or overdue. Check it: it's in Internal Review and not on Hold. Its status says whose check it is: Internal QC (Copy) is Content's, Internal QC (Creative) Design's or Production's.",
           "Chase the client for approval: they've had it 3 days or more, or it's due within 2 days.",
-          "The order: how close the date is, then whether the client is waiting on you, how much is missing and how long the client has had it.",
+          "The order: how close the date is. A post moves up when the client is waiting on you, when it has 5 or more open comments (the more, the higher), when more of it is missing, or when the client has had it a while.",
         ],
       },
-      { kind: "p", text: "On Mine, a step is yours if you're on the post and it fits your role type, set on [My Profile](/profile): copy goes to Content, artwork to Design and Production, and chasing the client to Account Management. If nobody on the post has that role, everyone on it sees the step. The other steps are for everyone on the post. Everyone's says who each one is for." },
+      { kind: "p", text: "On Mine, a step is yours if you're on the post and it fits your position, the role type set on [My Profile](/profile):" },
+      {
+        kind: "list",
+        items: [
+          "Content: concepts, copy, checking the copy, and comments about the copy.",
+          "Design: images, carousels and other still work. Production: videos. Making them, the client's changes to them, their comments and their checks.",
+          "Account Management: replies to clients, posts to send to them and approvals to chase.",
+          "Strategy: concepts to check. With Leadership, Marketing and Other, also the steps everyone on a post shares, such as checks and changes.",
+        ],
+      },
+      { kind: "p", text: "If nobody on the post holds the right position, everyone on it sees the step. Everyone's says who each one is for. The i beside To Do (Today) explains how your own list is made." },
+      { kind: "p", text: "A Team lead also sees their role's checks, busy comments and late work on every other post they can see, with who it's for. Owners and Admins switch Team lead on under a person's role in [Workspace Settings, under Team](/settings/team/users). It changes their To Do only, not what they can open." },
       { kind: "p", text: "Hold, beside a step in To Do (Today), moves it to To Do (Hold) until tomorrow, on your own Dashboard only. Bring Back returns it sooner. It doesn't change the post's status, so it isn't the same as setting a post to Hold. Clear Up, a tab in To Do (Today), lists posts more than 14 days past their date, to move, cancel or mark live." },
       { kind: "h", text: "The blocks" },
       {
@@ -1086,7 +1099,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       { kind: "p", text: "Invite people from [Workspace Settings, under Team](/settings/team/users). A project's Settings and [a client's People page](client:/settings/people) also invite someone new, as a User or one of the client's own people, or add Users already on your team." },
       { kind: "p", text: "The New Client window on [Clients](/dashboard) adds Users already on your team." },
-      { kind: "p", text: "Each person can change the type of, resend invites to, and remove only the people below them." },
+      { kind: "p", text: "Each person can change the type of, resend invites to, and remove only the people below them. Owners and Admins can also set who is a Team lead, for anyone on the team: it adds their role's checks, busy comments and late work to their To Do on the [Dashboard](/home)." },
       {
         kind: "note",
         text: "Someone is either on your team or at a client, never both. Inviting a team member as a Client, or a client's person onto your team, is refused with the reason. To move someone across, change their type instead. A Client can be on more than one of your clients.",

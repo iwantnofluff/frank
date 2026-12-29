@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { useAllStatuses } from "@/hooks/use-stage-statuses";
 import type { Beside } from "@/hooks/use-post-hover";
 import type { HomePost } from "@/lib/home";
@@ -12,12 +13,15 @@ import { stageColor } from "@/lib/stage-labels";
 export const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export function Block({ title, sub, side, boxRef, children }: { title: string; sub?: string; side?: ReactNode; boxRef?: React.Ref<HTMLElement>; children: ReactNode }) {
+export function Block({ title, tip, sub, side, boxRef, children }: { title: string; tip?: ReactNode; sub?: string; side?: ReactNode; boxRef?: React.Ref<HTMLElement>; children: ReactNode }) {
   return (
     <section className="home-block" ref={boxRef} aria-label={title}>
       <div className="home-block-h">
         <div>
-          <h2>{title}</h2>
+          <h2>
+            {title}
+            {tip && <InfoTip about={title}>{tip}</InfoTip>}
+          </h2>
           {sub && <p className="sub">{sub}</p>}
         </div>
         {side}

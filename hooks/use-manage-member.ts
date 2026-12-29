@@ -189,6 +189,23 @@ export function useUpdateMember(agencyId: string) {
   });
 }
 
+// Who leads their team, for the Dashboard's To Do (phase258): an Owner's or
+// Admin's to set, for anyone on the team, themselves included.
+export function useSetTeamLead(agencyId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ membershipId, lead }: { membershipId: string; lead: boolean }) => {
+      const { error } = await createClient().rpc("set_team_lead", { p_membership_id: membershipId, p_lead: lead });
+      if (error) throw error;
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["team-members", agencyId] }),
+        queryClient.invalidateQueries({ queryKey: ["teammates"], refetchType: "all" }),
+      ]),
+  });
+}
+
 // An Owner lets an Admin invite people, or stops them (phase44). Only an
 // Owner can change it: memberships_update is an Owner's.
 export function useSetCanInvite(agencyId: string) {

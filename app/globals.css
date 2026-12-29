@@ -9347,6 +9347,20 @@ textarea.cxin {
   }
 }
 
+/* Team lead under a role, in Team Members: on a line of its own. */
+.tm-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-basis: 100%;
+  font-size: 12.7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tm-lead .pr-switch {
+  margin-top: 0;
+}
+
 /* Format Directions — the full 41-format catalog grouped into collapsible
    categories (frank-prototype.html, renderMethod()), ported verbatim. */
 .fd-note {

@@ -7,14 +7,15 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useClientMembers, type ClientMemberRow } from "@/hooks/use-client-members";
-import { teamRoleLabel } from "@/lib/team-roles";
+import { isTeamRole, teamRoleLabel } from "@/lib/team-roles";
+import { LEAD_ROLES } from "@/lib/todo";
 import { useTeamMembers, type TeamMemberRow } from "@/hooks/use-team-members";
 import { useStaffClientAccess } from "@/hooks/use-staff-client-access";
 import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { initials } from "@/lib/initials";
 import { avatarColour } from "@/lib/avatar-colour";
-import { useRemoveMember, useRevokeInvite, useSetMemberActive } from "@/hooks/use-manage-member";
+import { useRemoveMember, useRevokeInvite, useSetMemberActive, useSetTeamLead } from "@/hooks/use-manage-member";
 import { InviteMemberModal } from "@/components/team/InviteMemberModal";
 import { InviteSentModal } from "@/components/team/InviteSentModal";
 import { useResendInvite, type SentInvite } from "@/hooks/use-invite-member";
@@ -114,6 +115,7 @@ export function TeamSettings({ view }: { view: View }) {
   const { data: photos } = useAvatarUrls((members ?? []).map((m) => m.user?.avatar_asset_id));
   const setActive = useSetMemberActive(agencyId ?? "");
   const remove = useRemoveMember(agencyId ?? "");
+  const setLead = useSetTeamLead(agencyId ?? "");
   const revoke = useRevokeInvite(agencyId ?? "");
   const resend = useResendInvite();
   const [resent, setResent] = useState<SentInvite | null>(null);
@@ -249,6 +251,7 @@ export function TeamSettings({ view }: { view: View }) {
     revoke.error ??
     resend.error ??
     updateMember.error ??
+    setLead.error ??
     (removeTarget ? null : remove.error);
   const peopleColumns = canSeeAccess ? PEOPLE_COLUMNS_WITH_CLIENTS : PEOPLE_COLUMNS;
 
@@ -473,6 +476,31 @@ export function TeamSettings({ view }: { view: View }) {
                     />
                   ) : (
                     <span className="tag blue">{ROLE_LABELS[m.role] ?? m.role}</span>
+                  )}
+                  {/* Who leads their role type, for the Dashboard's To Do (decided
+                      directly, 29 Dec 2026). */}
+                  {isTeamRole(m.user?.team_role) && LEAD_ROLES.includes(m.user.team_role) && !m.removed_at && (canSeeAccess || m.is_lead) && (
+                    <div className="tm-lead">
+                      Team lead
+                      {canSeeAccess && (
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={m.is_lead}
+                          aria-label={`${displayName(m)} leads ${teamRoleLabel(m.user.team_role)}`}
+                          title={
+                            m.is_lead
+                              ? "Their To Do also has their team’s checks, busy comments and late work"
+                              : "Their To Do has their own work only"
+                          }
+                          className="pr-switch"
+                          disabled={setLead.isPending}
+                          onClick={() => setLead.mutate({ membershipId: m.id, lead: !m.is_lead })}
+                        >
+                          <span />
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
                 <div>
