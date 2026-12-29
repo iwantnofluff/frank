@@ -6897,7 +6897,13 @@ select.sort:hover {
    as fits, a neutral margin where the shapes differ. Its box is the
    image's own, so pins stay on it. --screen-w, --screen-h and --art-r
    (its shape) come from the iPad (PhoneFrame, the table's preview). */
+/* One under the other: a project's Board (.board, above) is columns side by
+   side, and shares the name (found 29 Dec 2026: the copy sat to the right
+   of the picture, or out of sight past it). */
 .tb.board {
+  display: block;
+  padding: 0;
+  overflow: visible;
   background: #e9eaec;
 }
 .pf-screen:has(.tb.board) {
@@ -11940,6 +11946,11 @@ button.avatar {
 }
 .car-dots i.on {
   background: #fff;
+}
+/* On a board (Other Creative Set) they're often on the iPad's own grey, not
+   the picture: a dark edge, so they show on either. */
+.tb.board .car-dots i {
+  box-shadow: 0 0 0 1.5px rgba(20, 22, 26, 0.4);
 }
 /* A carousel's next slide slides in from the side its arrow points to. */
 @keyframes car-in-next {

@@ -204,8 +204,10 @@ export function ReviewMedia({
             className={dir ? `car-in-${dir}` : undefined}
             src={slide.signed_url}
             alt={active.name}
-            // The format's shape until the image's own is known.
-            style={{ width: "100%", aspectRatio: `auto ${aspectRatioCss(format, active.sizes)}` }}
+            // The format's shape until the image's own is known. Its width is
+            // the stylesheet's, full, or on an iPad's board as large as fits
+            // whole (found 29 Dec 2026: set here, it won over that).
+            style={{ aspectRatio: `auto ${aspectRatioCss(format, active.sizes)}` }}
           />
           {/* Comment, over the top right, on a phone (QuickComment). */}
           <QuickCommentButton className="over-image" />
