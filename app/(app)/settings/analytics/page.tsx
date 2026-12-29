@@ -12,7 +12,7 @@ import { formatById } from "@/lib/formats";
 import { seesAllClients } from "@/lib/roles";
 import { errorMessage } from "@/lib/errors";
 import { Explain } from "@/components/settings/Explain";
-import { SortHead, type ColumnSort } from "@/components/ui/SortHead";
+import { SortHead, type ColumnSort, inOrder } from "@/components/ui/SortHead";
 import { threeLetterMonth } from "@/lib/short-date";
 import type { ExplainKey } from "@/lib/analytics-explain";
 import { COMPARED, GROUP_COMPARED, verdict } from "@/lib/analytics-compare";
@@ -495,18 +495,6 @@ function Th<K extends string>({ k, children, by }: { k: ExplainKey; children: st
       {by ? <SortHead k={by.key} label={children} first="desc" sort={by.sort} onSort={by.onSort} /> : children}
     </Explain>
   );
-}
-
-// Rows in a column's order, one with no figure last either way; as they
-// came until a heading's pressed.
-function inOrder<T, K extends string>(rows: T[], sort: ColumnSort<K> | null, at: (r: T, key: K) => string | number | null): T[] {
-  if (!sort) return rows;
-  const turn = sort.dir === "asc" ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const [x, y] = [at(a, sort.key), at(b, sort.key)];
-    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
-    return turn * (typeof x === "number" ? x - (y as number) : x.localeCompare(y as string));
-  });
 }
 
 function Bars({ rows }: { rows: { label: string; value: number; tone?: "good" | "bad" }[] }) {

@@ -2,7 +2,8 @@
 
 import { BillingPage } from "@/components/settings/BillingPage";
 import { useMyAgency } from "@/hooks/use-my-agency";
-import { useChangeCard, usePaymentMethod, type PaymentMethod } from "@/hooks/use-billing";
+import { useChangeCard, usePaymentMethod } from "@/hooks/use-billing";
+import { paidWith } from "@/lib/billing/payment-names";
 import { errorMessage } from "@/lib/errors";
 
 // Settings → Billing → Payment Methods (decided directly, 2 Nov 2026): the
@@ -15,23 +16,6 @@ export default function PaymentMethodsPage() {
     </BillingPage>
   );
 }
-
-const BRANDS: Record<string, string> = {
-  visa: "Visa",
-  mastercard: "Mastercard",
-  american_express: "American Express",
-  discover: "Discover",
-  diners_club: "Diners Club",
-  jcb: "JCB",
-  maestro: "Maestro",
-  union_pay: "UnionPay",
-};
-const METHODS: Record<string, string> = { paypal: "PayPal", apple_pay: "Apple Pay", google_pay: "Google Pay" };
-
-const describe = (m: PaymentMethod) =>
-  m.type === "card"
-    ? `${m.brand ? (BRANDS[m.brand] ?? m.brand) : "Card"} ending ${m.last4}`
-    : (METHODS[m.type] ?? m.type.replace(/_/g, " "));
 
 // Only mounted once BillingPage knows the workspace pays through Paddle.
 function CardOnFile() {
@@ -55,7 +39,7 @@ function CardOnFile() {
       )}
       <div className="srow">
         <span className="sl">
-          <b>{m ? describe(m) : "No card on file"}</b>
+          <b>{m ? paidWith(m) : "No card on file"}</b>
           <span>
             {m?.expiry ? `Expires ${m.expiry}` : "Used for each payment"}
             {m?.name ? ` · ${m.name}` : ""}

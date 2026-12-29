@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { openCheckout } from "@/lib/billing/paddle-js";
+import type { Invoice } from "@/lib/billing/invoice-list";
 import type { BillingRow } from "@/lib/billing/rules";
 import type { Interval } from "@/lib/billing/prices";
 
@@ -96,16 +97,7 @@ export function useUndoPlanChange(agencyId: string | undefined) {
 }
 
 // The workspace's invoices (decided directly, 2 Nov 2026), from Paddle,
-// newest first. `total` is in the currency's minor units, as Paddle gives it.
-export interface Invoice {
-  id: string;
-  number: string;
-  billedAt: string | null;
-  total: string;
-  currency: string;
-  status: "paid" | "due" | "overdue";
-}
-
+// newest first.
 export function useInvoices(agencyId: string | undefined) {
   return useQuery({
     queryKey: ["invoices", agencyId],
@@ -120,13 +112,13 @@ export function useInvoices(agencyId: string | undefined) {
   });
 }
 
-// One invoice's PDF, in a new tab opened on the click (as the portal is,
+// One invoice's PDF, to read (`view`) or download, in a new tab opened on the click (as the portal is,
 // below), pointed at Paddle's short-lived link once it arrives.
 export function useDownloadInvoice(agencyId: string | undefined) {
   return useMutation({
-    mutationFn: async ({ transactionId, tab }: { transactionId: string; tab: Window | null }) => {
+    mutationFn: async ({ transactionId, view, tab }: { transactionId: string; view?: boolean; tab: Window | null }) => {
       try {
-        const { url } = await post<{ url: string }>("/api/billing/invoices", { agencyId, transactionId }, "Couldn't get the invoice");
+        const { url } = await post<{ url: string }>("/api/billing/invoices", { agencyId, transactionId, view }, "Couldn't get the invoice");
         if (tab) tab.location.href = url;
         else window.location.href = url;
       } catch (e) {

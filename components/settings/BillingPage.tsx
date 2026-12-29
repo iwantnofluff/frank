@@ -20,11 +20,14 @@ export function BillingPage({
   title,
   description,
   overview = false,
+  table = false,
   children,
 }: {
   title: string;
   description: string;
   overview?: boolean;
+  // Its part is a table: wider, and with no panel round it.
+  table?: boolean;
   // The page's own part, once the workspace pays through Paddle.
   children?: React.ReactNode;
 }) {
@@ -99,12 +102,16 @@ export function BillingPage({
   const topUps = overview && isAdmin && !!agency && !isLoading && agency.plan !== "free";
 
   return (
-    <div className="pad" style={{ maxWidth: 760 }}>
+    <div className="pad" style={{ maxWidth: table ? 1100 : 760 }}>
       <SettingsHead title={title} description={description} />
-      <div className="panel">
-        {body}
-        {topUps && <TopUpRow agencyId={agency.agencyId} />}
-      </div>
+      {table && billing?.paddle_customer_id && isAdmin ? (
+        children
+      ) : (
+        <div className="panel">
+          {body}
+          {topUps && <TopUpRow agencyId={agency.agencyId} />}
+        </div>
+      )}
     </div>
   );
 }

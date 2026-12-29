@@ -40,3 +40,15 @@ export function SortHead<K extends string>({
     </button>
   );
 }
+
+// Rows in a column's order, one with no figure last either way; as they
+// came until a heading's pressed.
+export function inOrder<T, K extends string>(rows: T[], sort: ColumnSort<K> | null, at: (r: T, key: K) => string | number | null): T[] {
+  if (!sort) return rows;
+  const turn = sort.dir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const [x, y] = [at(a, sort.key), at(b, sort.key)];
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+    return turn * (typeof x === "number" ? x - (y as number) : x.localeCompare(y as string));
+  });
+}

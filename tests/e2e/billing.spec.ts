@@ -191,6 +191,49 @@ test("paying through Paddle: renewal, a waiting downgrade, and the billing pages
   await expect(card(page, "Agency").getByRole("button", { name: "Choose Agency" })).toBeDisabled();
 });
 
+// Paddle's own list is stood in for; lib/billing/invoice-list.test.ts reads
+// its transactions.
+test("Invoices is a table that sorts, with what's on each one by its number", async ({ page, frank }) => {
+  await seedPaying(frank);
+  await frank.loginAsStaff(page);
+  const invoice = (n: number, over: Record<string, unknown> = {}) => ({
+    id: `txn_${n}`, number: `9-${n}`, billedAt: `2026-0${n}-03T10:00:00Z`, plan: "Growth", kind: "Monthly",
+    periodStart: `2026-0${n}-03T10:00:00Z`, periodEnd: `2026-0${n + 1}-03T10:00:00Z`, paidWith: "Visa ending 4242", billedTo: "E2E Ltd",
+    lines: [{ label: "Growth", amount: "12627" }], subtotal: "12627", discount: "0", tax: "2273", credit: "0", total: "14900",
+    currency: "USD", status: "paid", ...over,
+  });
+  const asked: unknown[] = [];
+  await page.route("**/api/billing/invoices**", async (route) => {
+    if (route.request().method() === "GET") {
+      return route.fulfill({ json: { invoices: [invoice(8, { total: "21900", plan: "1,000 AI requests", kind: "One-time", periodStart: null, periodEnd: null }), invoice(7, { status: "overdue", paidWith: null })] } });
+    }
+    asked.push(route.request().postDataJSON());
+    return route.fulfill({ status: 502, json: { error: "Not in a test" } });
+  });
+  await page.goto(`${APP_URL}/settings/billing/invoices`);
+  const rows = page.locator(".invtbl tbody tr");
+  await expect(rows).toHaveCount(2);
+  await expect(page.locator(".invtbl thead th")).toHaveText(["Invoice", "Date", "Plan", "Billing Period", "Paid With", "Amount", "Status", ""]);
+  await expect(rows.nth(0)).toContainText("9-8");
+  await expect(rows.nth(1)).toContainText("3 Jul 2026 to 3 Aug 2026");
+  await expect(rows.nth(1)).toContainText("Overdue");
+  await page.getByRole("button", { name: "Sort by Plan" }).click();
+  await expect(rows.nth(0)).toContainText("1,000 AI requests");
+  await page.getByRole("button", { name: "Sort by Plan" }).click();
+  await expect(rows.nth(0)).toContainText("9-7");
+
+  await page.getByRole("button", { name: "Open invoice 9-7" }).hover();
+  const card = page.locator(".invcard");
+  await expect(card).toContainText("E2E Ltd");
+  await expect(card).toContainText("Tax$22.73");
+  await expect(card).toContainText("Total$149.00");
+  await page.getByRole("button", { name: "Open invoice 9-7" }).click();
+  await expect(card).toHaveCount(0);
+  await expect(page.getByText("Not in a test")).toBeVisible();
+  await page.getByRole("button", { name: "Download invoice 9-7" }).click();
+  await expect.poll(() => asked).toMatchObject([{ transactionId: "txn_7", view: true }, { transactionId: "txn_7", view: false }]);
+});
+
 test("a User can't see billing, and the billing routes refuse them", async ({ page, frank }) => {
   await seedPaying(frank);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;

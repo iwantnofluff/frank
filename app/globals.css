@@ -17545,29 +17545,76 @@ button.hbrand-add:hover {
   flex: 1;
 }
 
-/* Settings → Invoices: each invoice a row, its amount, whether it's paid,
-   and Download (not in the prototype). */
-.invlist-r {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
+/* Settings → Invoices: a table, and pointing at an invoice's number shows
+   what's on it (not in the prototype). */
+.invtbl td {
+  vertical-align: middle;
+  font-size: 13.2px;
 }
-.invlist-amt {
-  font-size: 13.7px;
+.invnum {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.invlist-st {
-  font-size: 12.2px;
+.invnum:hover {
+  text-decoration: underline;
+}
+.invamt {
   font-weight: 500;
   min-width: 52px;
   color: var(--green);
 }
-.invlist-st.due {
-  color: var(--amber);
+.invcard {
+  padding: 16px 18px;
+  font-size: 12.7px;
+  color: var(--ink);
 }
-.invlist-st.overdue {
-  color: var(--rose);
+.invcard-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.invcard-h b {
+  margin: 0;
+  font-size: 14.2px;
+}
+.invcard dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 14px;
+  margin: 0;
+}
+.invcard dt {
+  color: var(--muted);
+}
+.invcard dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.invcard-r {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.invcard-lines {
+  margin: 12px 0 7px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.invcard-total {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 13.7px;
+  font-weight: 600;
 }
 .invlist-note {
   padding: var(--d-set-y) 15px;
