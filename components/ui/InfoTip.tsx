@@ -36,7 +36,7 @@ export function InfoTip({ about, children }: { about: string; children: ReactNod
       </svg>
       {at &&
         createPortal(
-          <div id={id} role="tooltip" className={`an-tip${at.above ? " above" : ""}`} style={{ left: at.left, top: at.top, width: WIDTH }}>
+          <div id={id} role="tooltip" className={`an-tip infonote${at.above ? " above" : ""}`} style={{ left: at.left, top: at.top, width: WIDTH }}>
             {children}
           </div>,
           document.body,

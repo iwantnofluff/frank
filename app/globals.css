@@ -23628,9 +23628,46 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   .home-block-h .tray:not(.actions) > button {
     justify-content: center;
   }
-  /* What to do, in full beside its button. */
-  .home-todo .home-what > b,
-  .home-todo .home-where > small {
+  /* The phone's own sizes, as its other pages (direct instruction, 29 Dec
+     2026): a section 18px, a name 16.5, what's under it 14, a message 16. */
+  .home-block-h h2 {
+    font-size: 18px;
+  }
+  .home-what > b,
+  .home-who,
+  .home-stats .stat b,
+  .home-week .board-h,
+  .home-week .board-t b {
+    font-size: 16.5px;
+  }
+  .home-said {
+    font-size: 16px;
+  }
+  .home-block-h .sub,
+  .home-stats .stat small,
+  .home-what > small,
+  .home-where > small,
+  .home-empty,
+  .home-miss,
+  .home-why,
+  .home-side,
+  .home-week .board-date,
+  .home-week .board-none,
+  .an-tip.infonote b,
+  .an-tip.infonote p {
+    font-size: 14px;
+  }
+  .home .fmtchip {
+    font-size: 12.5px;
+  }
+  .home .infotip svg {
+    width: 17px;
+    height: 17px;
+  }
+  /* Names in full, as the phone's other cards. */
+  .home-what > b,
+  .home-who,
+  .home-where > small {
     white-space: normal;
   }
   .home-places .starbtn {

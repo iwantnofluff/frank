@@ -33,6 +33,14 @@ test("the team's phone bar: Home, Clients, Notifications, Activity and Search", 
     await expect(bar.getByRole("link", { name: "Clients" })).toHaveAttribute("aria-current", "page");
     // No title on a phone.
     await expect(page.getByRole("heading", { name: "Clients", level: 1 })).toBeHidden();
+    // The Dashboard's text is the size of the other pages' (reported directly, 29 Dec 2026).
+    const size = (css: string) => page.locator(css).first().evaluate((e) => getComputedStyle(e).fontSize);
+    const clients = [await size(".secthead h2"), await size(".cname .t b"), await size(".cname .t span")];
+    await bar.getByRole("link", { name: "Dashboard" }).click();
+    await expect(page.locator(".home-stats .stat small").first()).toBeVisible();
+    expect([await size(".home-block-h h2"), await size(".home-stats .stat b"), await size(".home-block-h .sub")]).toEqual(clients);
+    await bar.getByRole("link", { name: "Clients" }).click();
+    await expect(page.locator(".cname .t b").first()).toBeVisible();
     // The bell's left the top bar.
     await expect(page.locator(".topbar > .bell[aria-label^='Notifications']")).toBeHidden();
     // The page ends above the bar.
