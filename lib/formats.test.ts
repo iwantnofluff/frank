@@ -2,10 +2,10 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, OFFERED_FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone } from "./formats.ts";
+import { FORMATS, OFFERED_FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone, withFormat } from "./formats.ts";
 
-test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel, with Google's 13 specs in place of its 3, 8 Stories and 7 Pins", () => {
-  assert.equal(FORMATS.length, 71);
+test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel, with Google's 13 specs in place of its 3, 8 Stories, 7 Pins and Other Creative Set", () => {
+  assert.equal(FORMATS.length, 72);
 });
 
 test("Performance marketing's formats each have a platform: Meta, Google or LinkedIn", () => {
@@ -155,6 +155,17 @@ test("a Content Planner offers social and performance formats, Other Content the
   assert.equal(offered.size, OFFERED_FORMATS.length);
   // A project of unknown kind is treated as a Content Planner, as elsewhere.
   assert.deepEqual(categoriesFor(null), categoriesFor("scheduled"));
+});
+
+test("Other Creative Set: 2 to 20 images, in every kind of project, with Other Creative's notes", () => {
+  for (const d of ["scheduled", "continuous"] as const) assert.ok(formatsFor(d).some((f) => f.id === "general_set"));
+  assert.deepEqual(frameLimits(["general_set"]), { min: 2, max: 20, noun: "Slide" });
+  assert.equal(artworkNoun(["general_set"]), "Creatives");
+  assert.deepEqual(copyFieldsFor(["general_set"]), copyFieldsFor(["general"]));
+  assert.equal(defaultSize("general_set"), null);
+  assert.deepEqual(withFormat(["general", "print"], "general_set"), ["general_set", "print"]);
+  assert.deepEqual(withFormat(["general_set"], "general"), ["general"]);
+  assert.deepEqual(withFormat(["general"], "print"), ["general", "print"]);
 });
 
 test("formatsOffLimits: a post's formats its project no longer offers", () => {

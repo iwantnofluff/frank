@@ -36,6 +36,13 @@ test("shape, single to carousel, and fewer slides each warn on their own", () =>
   ]);
 });
 
+test("Other Creative to its Set keeps the image; back only warns with several", () => {
+  assert.deepEqual(artworkChangeReasons(post(["general"]), post(["general_set"], 3), 1), []);
+  assert.deepEqual(artworkChangeReasons(post(["general_set"], 3), post(["general"]), 1), []);
+  assert.deepEqual(artworkChangeReasons(post(["general_set"], 3), post(["general"]), 3), ["Other Creative is a single piece, and 3 are uploaded."]);
+  assert.deepEqual(artworkChangeReasons(post(["general_set"], 5), post(["general_set"], 3), 5), ["The set goes down to 3 slides, and 5 are uploaded."]);
+});
+
 test("media kinds", () => {
   assert.equal(mediaKind("yt_video"), "video");
   assert.equal(mediaKind("ig_story"), "either");

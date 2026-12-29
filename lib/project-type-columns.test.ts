@@ -129,6 +129,7 @@ test("a Review type isn't offered a column its posts have no field for; a Create
   assert.deepEqual([...columnsWithoutField(web)].sort(), ["altText", "finalThumbnail", "imageOnText", "slides", "thumbnailText", "voiceover"]);
   // A post already in a format with one brings it back.
   assert.equal(columnsWithoutField(web, ["ig_carousel"]).has("slides"), false);
+  assert.equal(columnsWithoutField(web, ["general_set"]).has("slides"), false);
   assert.equal(columnsWithoutField(web, ["ig_feed"]).has("altText"), false);
   assert.equal(columnsWithoutField({ formatCategories: ["Amazon"] }).size, 0);
   assert.equal(columnsWithoutField(null).size, 0);

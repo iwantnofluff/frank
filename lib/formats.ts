@@ -218,6 +218,8 @@ export const FORMATS: FormatDefinition[] = [
 
   // General
   { id: "general", category: "General", label: "Other Creative", aspectRatio: "—", copyFields: ["notes"] },
+  // Several images in one (direct instruction, 29 Dec 2026).
+  { id: "general_set", category: "General", label: "Other Creative Set", aspectRatio: "—", copyFields: ["notes"] },
 ];
 
 // Formats that go out as video, so a post in any of them has a VO
@@ -319,6 +321,13 @@ export function formatsByCategory(category: string): FormatDefinition[] {
   return OFFERED_FORMATS.filter((f) => f.category === category);
 }
 
+// A post's formats with one more ticked. Other Creative and its Set are one
+// image or several, never both, so either takes the other's place.
+export function withFormat(ids: string[], id: string): string[] {
+  const swap = id === "general_set" ? "general" : id === "general" ? "general_set" : null;
+  return swap && ids.includes(swap) ? ids.map((x) => (x === swap ? id : x)) : [...ids, id];
+}
+
 // The groups each kind of project offers (direct instruction): a Content
 // Planner its social and performance formats, Other Content the rest, and
 // both Other Creative, the catch-all. A post already in a format outside
@@ -385,6 +394,7 @@ const CAROUSEL_MAX_SLIDES: Record<string, number> = {
   li_doc: 20,
   meta_carousel: 10,
   amz_gallery: 9,
+  general_set: 20,
 };
 export const CAROUSEL_MIN_SLIDES = 2;
 

@@ -144,7 +144,7 @@ test("matchesFilter — with or without artwork and copy; every post until it's 
 
 test("every format a planner offers has a platform and a format of its own, Other being Other Creative", () => {
   const other = formatsFor("scheduled").filter((f) => shapeOf(f.id) === "other" || platformsOf(f.id).includes("other")).map((f) => f.id);
-  assert.deepEqual(other, ["general"]);
+  assert.deepEqual(other, ["general", "general_set"]);
   const offered = formatsFor("scheduled").map((f) => f.id);
   assert.deepEqual(PLATFORM_OPTIONS.filter((o) => !offered.some((id) => platformsOf(id).includes(o.value))), []);
   assert.deepEqual(SHAPE_OPTIONS.filter((o) => !offered.some((id) => shapeOf(id) === o.value)), []);

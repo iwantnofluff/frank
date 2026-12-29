@@ -19,6 +19,22 @@ async function picture(page: Page, colour: string, name: string) {
   return { name, mimeType: "image/png", buffer: Buffer.from(b64, "base64") };
 }
 
+async function shape(page: Page, colour: string, w: number, h: number, name: string) {
+  const b64 = await page.evaluate(
+    ([c, w, h]) => {
+      const cv = document.createElement("canvas");
+      cv.width = w as number;
+      cv.height = h as number;
+      const g = cv.getContext("2d")!;
+      g.fillStyle = c as string;
+      g.fillRect(0, 0, cv.width, cv.height);
+      return cv.toDataURL("image/png").split(",")[1];
+    },
+    [colour, w, h] as const,
+  );
+  return { name, mimeType: "image/png", buffer: Buffer.from(b64, "base64") };
+}
+
 // A 1×1 PNG, enough for a slide to render and take pins.
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAEhgGAj4c+ZQAAAABJRU5ErkJggg==",
@@ -183,6 +199,123 @@ test("a multi-image post takes Notes for Designer for each image, on its Brief",
   await page.getByRole("button", { name: "Cancel" }).last().click();
   await page.getByRole("button", { name: "Brief", exact: true }).click();
   await expect(page.locator(".bsec", { hasText: "Notes for Designer" })).toContainText("Slide 2: Brighter crop, badge top right");
+});
+
+// Direct instruction, 29 Dec 2026: several images on an Other Creative.
+test("an Other Creative becomes a Set, keeping its image as the first, and shows each at its own shape", async ({ page, frank }) => {
+  test.setTimeout(120_000);
+  const other = await frank.createContinuousProject();
+  await admin.from("creatives").update({ project_id: other, format: "general", formats: ["general"] }).eq("id", frank.creativeId);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const first = await shape(page, "#0f766e", 1600, 2000, "tall.png");
+  const path = `${frank.agencyId}/${frank.creativeId}/${crypto.randomUUID()}-tall.png`;
+  await admin.storage.from("assets").upload(path, first.buffer, { contentType: "image/png" });
+  const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  const { data: asset } = await admin.from("assets").insert({ agency_id: frank.agencyId, storage_key: path, filename: "tall.png", mime_type: "image/png", bytes: first.buffer.length, created_by: staffId }).select("id").single();
+  await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: asset!.id, created_by: staffId });
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await page.click("#nbFmt");
+  const formats = page.getByRole("dialog", { name: "Formats" });
+  await formats.getByRole("checkbox", { name: "Other Creative Set", exact: true }).click();
+  // One or the other.
+  await expect(formats.getByRole("checkbox", { name: "Other Creative", exact: true })).toHaveAttribute("aria-checked", "false");
+  await formats.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator("#nbSlides option")).toHaveCount(19);
+  await page.selectOption("#nbSlides", "3");
+  // No warning that the artwork no longer fits.
+  await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
+  await expect
+    .poll(async () => (await admin.from("creatives").select("format, formats, slide_count, artwork_removed_at").eq("id", frank.creativeId).single()).data)
+    .toEqual({ format: "general_set", formats: ["general_set"], slide_count: 3, artwork_removed_at: null });
+
+  await page.getByRole("tab", { name: "Content" }).click();
+  await expect(page.locator(".cslot")).toHaveCount(3);
+  await expect(page.locator(".cslot.filled")).toHaveCount(1);
+  const two = [await shape(page, "#b45309", 900, 400, "wide.png"), await shape(page, "#7c3aed", 500, 500, "square.png")];
+  const chooser = page.waitForEvent("filechooser");
+  await page.locator(".cslot").nth(1).click();
+  await (await chooser).setFiles(two);
+  await expect(page.locator(".cslot.filled")).toHaveCount(3);
+  await page.getByRole("button", { name: "Save Creative V2" }).click();
+  await expect(page.getByText("Saved as version 2.")).toBeVisible({ timeout: 30_000 });
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/set-edit.png` });
+
+  const words = await admin.from("copy_versions").insert({ creative_id: frank.creativeId, version_no: 1, fields: { notes: "Three posters for the shop window" }, source: "upload", created_by: staffId });
+  expect(words.error).toBeNull();
+  await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+  const media = page.locator(".tb.board .ig-media");
+  for (const [i, ratio] of [400 / 500, 900 / 400, 1].entries()) {
+    await expect(media.locator(".car-count")).toHaveText(`${i + 1} / 3`);
+    // Whole, not cropped to the first one's shape.
+    await expect
+      .poll(async () => {
+        const b = await media.locator("img").first().boundingBox();
+        return b ? Math.abs(b.width / b.height - ratio) : 9;
+      })
+      .toBeLessThan(0.03);
+    // In the middle, once it has slid in.
+    await expect
+      .poll(async () => {
+        const b = (await media.locator("img").first().boundingBox())!;
+        const m = (await media.boundingBox())!;
+        return Math.abs(b.x + b.width / 2 - (m.x + m.width / 2));
+      })
+      .toBeLessThan(2.5);
+    // Its copy under it, not beside it (it shares a name with the Board).
+    const copy = (await page.locator(".tb.board .board-copy").boundingBox())!;
+    const box = (await media.boundingBox())!;
+    expect(copy.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+    expect(Math.abs(copy.x + copy.width / 2 - (box.x + box.width / 2))).toBeLessThan(3);
+    if (process.env.SHOT_DIR) await page.waitForTimeout(600);
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/set-${i + 1}.png` });
+    if (i < 2) {
+      await media.hover();
+      await media.locator(".car-arrow.next").click();
+    }
+  }
+  await page.goto(`${APP_URL}/projects/${other}`);
+  await expect(page.locator(".fmtchips", { hasText: "Other Creative Set" }).first()).toBeVisible();
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/set-table.png` });
+
+  // The client's review link, on a computer and a phone.
+  const token = `e2e-set-${crypto.randomUUID()}`;
+  const link = await admin.from("shared_links").insert({ agency_id: frank.agencyId, project_id: other, creative_id: frank.creativeId, token, scope: "one", requires_passcode: false, can_approve: false, created_by: staffId });
+  expect(link.error).toBeNull();
+  // An idea, with no date, isn't on a link.
+  await admin.from("creatives").update({ due_on: new Date().toISOString().slice(0, 10) }).eq("id", frank.creativeId);
+  for (const size of [{ width: 1440, height: 900 }, PHONE_VIEWPORT]) {
+    await page.setViewportSize(size);
+    await page.goto(`${APP_URL}/review/${token}`);
+    const shown = page.locator(".ig-media:visible").first();
+    await expect(shown.locator(".car-count")).toHaveText("1 / 3", { timeout: 20_000 });
+    await shown.locator(".car-arrow.next").click();
+    await expect(shown.locator(".car-count")).toHaveText("2 / 3");
+    await expect
+      .poll(async () => {
+        const b = await shown.locator("img").first().boundingBox();
+        return b ? Math.abs(b.width / b.height - 900 / 400) : 9;
+      })
+      .toBeLessThan(0.05);
+    if (process.env.SHOT_DIR) await page.waitForTimeout(600);
+    // As large as fits whole on the iPad, as on the post's page.
+    if (size.width === 1440) {
+      const fits = async () => {
+        const b = (await shown.locator("img").first().boundingBox())!;
+        const m = (await shown.boundingBox())!;
+        return Math.max(Math.min(Math.abs(b.width - m.width), Math.abs(b.height - m.height)), b.height - m.height, b.width - m.width);
+      };
+      await expect.poll(fits).toBeLessThan(2.5);
+      await shown.locator(".car-arrow.prev").click();
+      await expect(shown.locator(".car-count")).toHaveText("1 / 3");
+      await expect.poll(fits).toBeLessThan(2.5);
+    }
+    await expect(page.locator(".board-copy:visible")).toHaveText("Three posters for the shop window");
+    if (process.env.SHOT_DIR) await page.locator(".board-copy:visible").scrollIntoViewIfNeeded();
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/set-link-${size.width}.png` });
+  }
 });
 
 test("carousel artwork is saved as a set, and replacing one slide keeps the rest", async ({ page, frank }) => {

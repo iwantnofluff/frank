@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.184.0",
+    date: "2026-12-29",
+    title: "Other Creative Set",
+    changes: [
+      "A new format, Other Creative Set: 2 to 20 images on one post, for work that isn't a carousel or a listing. Each image takes its own Text on Image, notes and comments, as a carousel's slides do. You'll find it under General, by Other Creative.",
+      "Changing an Other Creative to a Set keeps the image already on it as the first.",
+      "Fixed: on Other Creative, Print, Presentation Slide, Hoarding / OOH and Packaging, the copy shows under the picture again. It had moved to its right, sometimes out of sight. On a review link, their picture fits the screen whole.",
+    ],
+  },
+  {
     version: "1.183.2",
     date: "2026-12-28",
     title: "Platform and Format follow each other",

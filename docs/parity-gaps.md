@@ -8076,6 +8076,21 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Other Creative Set (1.184.0)
+
+Asked: in a Project, a format called Other Creative Set, taking more than one image as a carousel does.
+
+- **general_set**, in General beside Other Creative, so in every Project and, as Other Creative is, in Content Planners too. 2 to 20 slides (`CAROUSEL_MAX_SLIDES`), with a carousel's slots, Text on Image, Notes for Designer, pins and comments for each. No set size: each image shows whole at its own shape, on Other Creative's iPad, which is turned to suit the image showing. Its copy is Notes.
+- **From Other Creative and back:** ticking either takes the other's place (`withFormat`), as a piece is one image or several. Going to a Set keeps the image as slide 1, with no warning; going back warns only when more than one is uploaded. Any other format to or from a Set warns as a carousel does.
+- **Slides column:** a Web project's table doesn't offer it until a post there is a Set (`columnsWithoutField`), or every such project would have gained it.
+- **Filters:** Other, as Other Creative is.
+- **Copy back under the picture (found while checking):** `.tb.board`, the iPad screen for Other Creative, Print, Presentation Slide, Hoarding / OOH and Packaging, shared its class with the project's Board, so since 12 Dec 2026 took its side-by-side columns: the copy sat to the right of the picture, or past the screen's edge. It's one under the other again.
+- **Whole on a review link too (found while checking):** the link's picture had its width set in place, over the iPad's own sizing, so a small one wasn't enlarged and a large tall one ran past the screen. It's as large as fits, as on the post's page.
+- **The slide dots** have a dark edge on these screens, where white alone didn't show on the grey.
+- No database change.
+
+**Verified**: unit tests of its limits, the swap and the warnings; `carousel` turns an Other Creative with one image into a Set of 3 in a Project, finds the image kept, adds two of other shapes, and steps through all three on the post, each at its own shape with its copy under it, then on a review link on a computer and a phone. Looked at in the window, on the post, on the link and in the table.
+
 ## Platform and Format grey each other out (1.183.2)
 
 Asked: with a platform unticked, its formats should be greyed; with all of a platform's formats unticked, the platform should be.

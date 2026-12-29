@@ -185,6 +185,8 @@ export function columnHint(columnKey: string, typeAdded: Record<string, DraftCol
 // instruction, 26 Dec 2026: a column with nowhere to fill it in isn't
 // offered): Production's, as its window has no Production tab, and any that
 // none of its formats take. `alsoIn` is formats its posts are already in.
+// Other Creative Set, offered to every type, doesn't bring Slides to them
+// all: a project's first post in it does.
 // A Create type offers them all, its window saying what each is for.
 export function columnsWithoutField(stored: unknown, alsoIn: string[] = []): Set<string> {
   if (typeWorkflow(stored) !== "review") return new Set();
@@ -196,7 +198,7 @@ export function columnsWithoutField(stored: unknown, alsoIn: string[] = []): Set
     "imageOnText",
     "thumbnailText",
     ...(hasVideoFormat(formats) ? [] : ["finalThumbnail"]),
-    ...(formats.some((f) => frameLimits([f])) ? [] : ["slides"]),
+    ...(formats.some((f) => frameLimits([f]) && (f !== "general_set" || alsoIn.includes(f))) ? [] : ["slides"]),
     ...(copy.includes("alt") ? [] : ["altText"]),
     ...(copy.length ? [] : ["copy"]),
   ]);

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
-import { categoriesFor, defaultSize, formatById, formatsByCategory, formatsLabel, formatsOffLimits, TEXT_ONLY_FORMAT_IDS, type FormatDefinition } from "@/lib/formats";
+import { categoriesFor, defaultSize, formatById, formatsByCategory, formatsLabel, formatsOffLimits, TEXT_ONLY_FORMAT_IDS, type FormatDefinition, withFormat } from "@/lib/formats";
 
 // The New/Edit Post window's Format field: tick any number of formats, from
 // any content type. Replaces the prototype's Content Type + Format selects
@@ -70,7 +70,7 @@ export function FormatPicker({
     if (value.includes(fid)) {
       if (value.length > 1 || allowEmpty) onChange(value.filter((x) => x !== fid));
     } else {
-      onChange([...value, fid]);
+      onChange(withFormat(value, fid));
     }
   }
 

@@ -5,7 +5,7 @@ import { EITHER_STORY_IDS, carouselMaxSlides, formatById, frameLimits, TEXT_ONLY
 // Performance Max, Other Creative) never conflicts, and "text" is the
 // formats with no artwork at all. docs/parity-gaps.md.
 const VIDEO = new Set(["ig_reel", "fb_reel", "fb_video_carousel", "li_video", "yt_video", "yt_short", "g_video_landscape", "g_video_square", "g_video_vertical", "ig_story_video", "fb_story_video", "pin_model_video", "pin_product_video", "pin_mix_video"]);
-const EITHER = new Set([...EITHER_STORY_IDS, "general"]);
+const EITHER = new Set([...EITHER_STORY_IDS, "general", "general_set"]);
 const TEXT = TEXT_ONLY_FORMAT_IDS;
 
 export type MediaKind = "image" | "video" | "either" | "text";
@@ -33,6 +33,11 @@ function pieces(ids: string[]): string {
   return (frameLimits(ids)?.min ?? 1) > 1 ? "a set of stories" : "a single piece";
 }
 
+// Other Creative and its Set are the same thing, one or several: going to
+// the Set keeps the image as its first (direct instruction, 29 Dec 2026),
+// and back only matters with more than one uploaded.
+const LOOSE = new Set(["general", "general_set"]);
+
 // Why a post's uploaded artwork no longer fits after a format change —
 // empty when it still fits. Decided directly, each of these warns before
 // the artwork is removed: carousel to single or back, image to video or
@@ -49,15 +54,16 @@ export function artworkChangeReasons(
   const b = after.formats[0];
   const wasCarousel = carouselMaxSlides(before.formats) !== null;
   const isCarousel = carouselMaxSlides(after.formats) !== null;
+  const loose = LOOSE.has(a) && LOOSE.has(b);
 
-  if (wasCarousel !== isCarousel) {
+  if (wasCarousel !== isCarousel && !loose) {
     reasons.push(
       wasCarousel
         ? `${label(a)} is a carousel and ${label(b)} is ${pieces(after.formats)}.`
         : `${label(a)} is ${pieces(before.formats)} and ${label(b)} is a carousel.`,
     );
   } else if (isCarousel && after.slideCount !== null && uploadedSlides > after.slideCount) {
-    reasons.push(`The carousel goes down to ${after.slideCount} slides, and ${uploadedSlides} are uploaded.`);
+    reasons.push(`The ${b === "general_set" ? "set" : "carousel"} goes down to ${after.slideCount} slides, and ${uploadedSlides} are uploaded.`);
   } else if (!isCarousel) {
     // Stories (direct instruction): fewer than are uploaded, or a single
     // piece after several.

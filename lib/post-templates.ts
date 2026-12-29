@@ -113,6 +113,7 @@ const TEMPLATES: Record<string, Def> = {
   print: { platform: "board", textField: "headline", device: "tablet" },
   packaging: { platform: "board", textField: "headline", device: "tablet" },
   general: { platform: "board", textField: "notes", device: "tablet" },
+  general_set: { platform: "board", textField: "notes", device: "tablet" },
 };
 
 export function postTemplate(format: string | null | undefined): PostTemplate {
