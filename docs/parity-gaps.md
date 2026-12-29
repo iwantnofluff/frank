@@ -8076,6 +8076,17 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A set's iPad: steady, and its picture in the middle (1.184.1)
+
+Reported directly, on a set of two upright posters: the padding is off, and the iPad was on its side for a moment going from one to the other.
+
+- **On its side for a moment:** the iPad turns by the artwork's own shape (PhoneFrame `artRatio`), which went back to unknown, so on its side, while the next image loaded. It now keeps the last shape until the next is known. On first opening, before any is known, the iPad's room is held empty rather than shown and then turned.
+- **Loaded ahead:** the slides either side of the one showing, in the size an iPad shows. The post's page loaded the phone's lighter copies ahead and then fetched the large ones on each press.
+- **The padding:** 22px was kept at the top for a status bar a board doesn't show, so the picture sat that much below the middle. It's centred in the whole screen, and reaches a pixel past its edges, where the scaled frame's rounding left a hairline.
+- **Still so:** a grey margin above and below, or at the sides, where the picture isn't an iPad's shape: the iPad is a fixed size (decided directly, 4 Nov 2026).
+
+**Verified**: `carousel` steps through three upright images, each made slow to load, on the post's page and a review link, watching every frame: the iPad is never seen on its side, and each picture has the same space above and below. Both fail on the code before. Looked at.
+
 ## Other Creative Set (1.184.0)
 
 Asked: in a Project, a format called Other Creative Set, taking more than one image as a carousel does.

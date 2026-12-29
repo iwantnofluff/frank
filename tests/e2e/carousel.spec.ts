@@ -318,6 +318,73 @@ test("an Other Creative becomes a Set, keeping its image as the first, and shows
   }
 });
 
+// Reported directly, 29 Dec 2026: the iPad was on its side for a moment
+// between two upright slides, and the picture sat below the middle.
+for (const where of ["the post's page", "a review link"] as const) {
+  test(`an upright set stays upright from slide to slide, the picture in the middle, on ${where}`, async ({ page, frank }) => {
+    test.setTimeout(90_000);
+    await frank.loginAsStaff(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+    const ids: string[] = [];
+    for (const [i, colour] of ["#0f766e", "#b45309", "#7c3aed"].entries()) {
+      const pic = await shape(page, colour, 800, 1000, `${i + 1}.png`);
+      const path = `${frank.agencyId}/${frank.creativeId}/${crypto.randomUUID()}-${i + 1}.png`;
+      await admin.storage.from("assets").upload(path, pic.buffer, { contentType: "image/png" });
+      const { data } = await admin.from("assets").insert({ agency_id: frank.agencyId, storage_key: path, filename: pic.name, mime_type: "image/png", bytes: pic.buffer.length, created_by: staffId }).select("id").single();
+      ids.push(data!.id);
+    }
+    const { data: v } = await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: ids[0], created_by: staffId }).select("id").single();
+    const put = await admin.from("creative_version_slides").insert(ids.map((asset_id, i) => ({ creative_version_id: v!.id, position: i + 1, asset_id })));
+    expect(put.error).toBeNull();
+    await admin.from("creatives").update({ format: "general_set", formats: ["general_set"], slide_count: 3 }).eq("id", frank.creativeId);
+    const to = where === "a review link" ? `/review/${await frank.createSharedLink()}` : `/creatives/${frank.creativeId}`;
+
+    // Every picture slow to come, and each moment an iPad is seen on its side.
+    await page.route(/\/storage\/v1\/object\/sign\/assets\/.*\.png/, async (route) => {
+      if (route.request().method() === "GET") await new Promise((r) => setTimeout(r, 700));
+      await route.continue().catch(() => {});
+    });
+    await page.addInitScript(() => {
+      const w = window as unknown as { onSide: number; seen: number };
+      w.onSide = 0;
+      w.seen = 0;
+      const look = () => {
+        const f = document.querySelector(".phoneframe.tablet");
+        if (f && getComputedStyle(f).visibility === "visible") {
+          w.seen++;
+          if (!f.classList.contains("portrait")) w.onSide++;
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.goto(`${APP_URL}${to}`);
+    const media = page.locator(".tb.board .ig-media");
+    for (const n of [1, 2, 3]) {
+      await expect(media.locator(".car-count")).toHaveText(`${n} / 3`, { timeout: 20_000 });
+      await expect.poll(() => media.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(800);
+      await expect
+        .poll(async () => {
+          const s = (await page.locator(".pf-screen").boundingBox())!;
+          const b = (await media.locator("img").boundingBox())!;
+          return Math.abs(b.y - s.y - (s.y + s.height - b.y - b.height));
+        })
+        // The scaled frame rounds to whole pixels.
+        .toBeLessThan(2.5);
+      if (process.env.SHOT_DIR && n === 2) await page.waitForTimeout(500);
+      if (process.env.SHOT_DIR && n === 2) await page.screenshot({ path: `${process.env.SHOT_DIR}/upright-${where === "a review link" ? "link" : "post"}.png` });
+      if (n < 3) await media.locator(".car-arrow.next").click();
+    }
+    const { onSide, seen } = await page.evaluate(() => {
+      const w = window as unknown as { onSide: number; seen: number };
+      return { onSide: w.onSide, seen: w.seen };
+    });
+    expect(seen).toBeGreaterThan(10);
+    expect(onSide).toBe(0);
+  });
+}
+
 test("carousel artwork is saved as a set, and replacing one slide keeps the rest", async ({ page, frank }) => {
   test.setTimeout(90_000);
   await admin.from("creatives").update({ formats: ["ig_carousel"], slide_count: 3 }).eq("id", frank.creativeId);

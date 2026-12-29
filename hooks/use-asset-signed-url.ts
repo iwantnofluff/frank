@@ -140,11 +140,12 @@ export function useAssetSignedUrl(storageKey: string | undefined) {
 // Signs, and loads, every slide of a carousel up front — through the same
 // cache useArtworkUrl reads — so moving to the next slide shows it
 // straight away instead of a blank moment while its link is fetched.
-export function usePreloadAssets(storageKeys: (string | undefined)[]) {
+// full: the copy an iPad or a desktop window shows (useArtworkUrl's own).
+export function usePreloadAssets(storageKeys: (string | undefined)[], full = false) {
   const results = useQueries({
     queries: storageKeys.map((key) => ({
-      queryKey: ["artwork-url", key],
-      queryFn: () => artworkUrlFor(key!),
+      queryKey: [full ? "artwork-url-full" : "artwork-url", key],
+      queryFn: () => artworkUrlFor(key!, full ? "full" : "preview"),
       enabled: !!key,
       retry: false,
       staleTime: SIGNED_URL_FRESH_MS,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { TabletOrientation } from "@/lib/post-templates";
 
 // The phone's drawn size and the most it's scaled on screen: 10% up from
@@ -102,20 +102,32 @@ export function PhoneFrame({
   // The artwork's own shape, read from its image: which way the iPad turns
   // for it, and how large it can be drawn whole (--art-r).
   const [artRatio, setArtRatio] = useState<number | null>(null);
+  // Turned to suit artwork that hasn't loaded yet: which way isn't known.
+  const turns = tablet && !desktop && !!orientation && orientation(0.5) !== orientation(2);
+  const [loading, setLoading] = useState(true);
   // The desktop window's screen height, as drawn: the room it has, at its zoom.
   const [desktopH, setDesktopH] = useState(DESKTOP_SCREEN_H);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const frame = ref.current;
     if (!tablet || !frame) return;
     const read = () => {
       const img = frame.querySelector<HTMLImageElement>(".ig-media img");
       const next = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : null;
-      setArtRatio((prev) => (prev === next ? prev : next));
+      // On its way: its link being signed, or the file itself. Until it's
+      // here the iPad stays as it was, not back on its side for a moment
+      // between two upright slides (reported directly, 29 Dec 2026).
+      const coming = next === null && (img ? !img.complete : !!frame.querySelector(".ig-media .ig-hold"));
+      setLoading(coming);
+      if (!coming) setArtRatio(next);
     };
     read();
-    // load doesn't bubble, but is seen on its way down.
+    // load and error don't bubble, but are seen on their way down.
     frame.addEventListener("load", read, true);
-    return () => frame.removeEventListener("load", read, true);
+    frame.addEventListener("error", read, true);
+    return () => {
+      frame.removeEventListener("load", read, true);
+      frame.removeEventListener("error", read, true);
+    };
   });
   const portrait = !desktop && tablet && orientation?.(artRatio) === "portrait";
   const screen = desktop
@@ -208,7 +220,12 @@ export function PhoneFrame({
               // The room under the status bar, and the artwork's shape.
               "--screen-w": `${screen.w}px`,
               "--screen-h": `${screen.h - (desktop ? 0 : TABLET_STATUS)}px`,
+              // A board's, which has no status bar: the whole of it.
+              "--screen-full": `${screen.h}px`,
               "--art-r": artRatio ?? 1,
+              // The first artwork's shape not known yet: its room held,
+              // rather than an iPad that then turns.
+              visibility: turns && loading && artRatio === null ? "hidden" : undefined,
             }
           : {}) } as CSSProperties}
     >

@@ -6916,6 +6916,14 @@ select.sort:hover {
   display: block;
   width: 100%;
 }
+/* No status bar over a board: its room was kept above the picture, which
+   sat lower than the middle (reported directly, 29 Dec 2026). */
+.phoneframe.tablet:not(.desktop) .pf-screen:has(.tb.board) {
+  padding-top: 0;
+}
+.phoneframe.tablet:not(.desktop) .tb.board {
+  --screen-h: var(--screen-full);
+}
 .phoneframe.tablet .tb.board .ig-media,
 .tabletpop .tb.board .ig-media {
   height: var(--screen-h);
@@ -6927,6 +6935,12 @@ select.sort:hover {
 .tabletpop .tb.board .ig-media img {
   width: min(var(--screen-w), calc(var(--screen-h) * var(--art-r, 1)));
   height: auto;
+}
+/* A pixel, as seen, over each edge it reaches: the scaled frame's rounding left a
+   hairline of the screen down its sides. */
+.phoneframe.tablet .tb.board .ig-media img {
+  --over: calc(2px / var(--pf-zoom, 1));
+  width: min(calc(var(--screen-w) + var(--over)), calc((var(--screen-h) + var(--over)) * var(--art-r, 1)));
 }
 .phoneframe.tablet .tb.board .ig-noart,
 .tabletpop .tb.board .ig-noart {

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.184.1",
+    date: "2026-12-29",
+    title: "Steadier iPad for sets",
+    changes: [
+      "Moving between the images of an Other Creative Set, the iPad stays upright; it turned on its side for a moment while the next one loaded. The next image is loaded ahead now, so it shows sooner.",
+      "On Other Creative, Print, Presentation Slide, Hoarding / OOH and Packaging, the picture sits in the middle of the iPad, with the same space above and below.",
+    ],
+  },
+  {
     version: "1.184.0",
     date: "2026-12-29",
     title: "Other Creative Set",

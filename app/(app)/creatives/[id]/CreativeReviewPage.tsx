@@ -391,7 +391,13 @@ export function CreativeReviewPage({ id }: { id: string }) {
     (postFormats(creative).some((f) => postTemplate(f).device !== "phone") ||
       (postFormats(creative).length === 0 && creative.projects?.delivery === "continuous"));
   const { data: signedUrl, isLoading: signing } = useArtworkUrl(currentSlide?.asset.storage_key, shownLarge);
-  usePreloadAssets(slides.filter((s) => s.asset.mime_type.startsWith("image/")).map((s) => s.asset.storage_key));
+  // Every slide's ahead; the large ones, only those either side of this one.
+  usePreloadAssets(
+    slides
+      .filter((s) => s.asset.mime_type.startsWith("image/") && (!shownLarge || Math.abs(s.position - slidePosition) <= 1))
+      .map((s) => s.asset.storage_key),
+    shownLarge,
+  );
 
   // A video (phase34): the paused moment new comments are attached to, and
   // a request to jump to a comment's moment.
