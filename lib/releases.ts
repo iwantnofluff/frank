@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.185.1",
+    date: "2026-12-29",
+    title: "Tidier Team tables and Dashboard",
+    changes: [
+      "In Workspace Settings, Team, Team Lead has its own column, and the Users and Clients tables have smaller text, so more fits on a line and rows are shorter.",
+      "On the Dashboard, the choices beside each block's title are smaller, Next 7 Days is now 7 Days, and My Posts says what it lists. On a phone, those choices sit on one row that scrolls sideways.",
+    ],
+  },
+  {
     version: "1.185.0",
     date: "2026-12-29",
     title: "To Do for your position",

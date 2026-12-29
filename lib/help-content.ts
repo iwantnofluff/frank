@@ -198,13 +198,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
       },
       { kind: "p", text: "If nobody on the post holds the right position, everyone on it sees the step. Everyone's says who each one is for. The i beside To Do (Today) explains how your own list is made." },
-      { kind: "p", text: "A Team lead also sees their role's checks, busy comments and late work on every other post they can see, with who it's for. Owners and Admins switch Team lead on under a person's role in [Workspace Settings, under Team](/settings/team/users). It changes their To Do only, not what they can open." },
+      { kind: "p", text: "A Team lead also sees their role's checks, busy comments and late work on every other post they can see, with who it's for. Owners and Admins switch it on in the Team Lead column of [Workspace Settings, under Team](/settings/team/users). It changes their To Do only, not what they can open." },
       { kind: "p", text: "Hold, beside a step in To Do (Today), moves it to To Do (Hold) until tomorrow, on your own Dashboard only. Bring Back returns it sooner. It doesn't change the post's status, so it isn't the same as setting a post to Hold. Clear Up, a tab in To Do (Today), lists posts more than 14 days past their date, to move, cancel or mark live." },
       { kind: "h", text: "The blocks" },
       {
         kind: "list",
         items: [
-          "My Posts (Posts, on Everyone's): Overdue, Today, Next 7 Days, and Missed, with the current month beside it, as in Missed (Dec), which lists what wasn't approved by its date this month.",
+          "My Posts (Posts, on Everyone's): Overdue, Today, 7 Days (the next 7), and Missed, with the current month beside it, as in Missed (Dec), which lists what wasn't approved by its date this month.",
           "Clients & Projects: your Favourites, or your clients or projects, with how many of your unfinished posts each has. On the right, a building marks a client and a suitcase a project. Point at one and click its star to add it to Favourites and to the left rail. You can star a client on [Clients](/dashboard) too, after its name.",
           "Missing Content: every post due later today or in the next 7 days with no artwork or no copy yet, saying which, whoever's job it is. To Do has only the next step that's yours; this shows what a post is waiting on from others too. A website's or email's copy is optional, so it's never listed as missing, and its link counts as its artwork.",
           "Client Feedback: your clients' comments that nobody has marked done or closed. Sort, as in the tables, orders them by Reply (the ones nobody has answered first, to begin with), Date or Client, either way round. Click one to open the post at it; mark it Done there and it leaves the list. Approving a post clears what was said before.",

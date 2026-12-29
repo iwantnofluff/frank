@@ -46,10 +46,12 @@ import {
 // lines, and the last three as wide as what they hold.
 // The last three share the width too (down to what they hold), so on a
 // narrower screen they give room to the names rather than sit half empty.
-const PEOPLE_COLUMNS_WITH_CLIENTS =
-  "minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.5fr) minmax(96px, 0.55fr) minmax(112px, 0.7fr) minmax(84px, 0.55fr)";
-const PEOPLE_COLUMNS = "minmax(0, 1fr) minmax(0, 1.2fr) minmax(96px, 0.55fr) minmax(112px, 0.7fr) minmax(84px, 0.6fr)";
-const PEOPLE_GAP = "clamp(16px, 1.8vw, 28px)";
+// Team Lead a column of its own (direct instruction, 29 Dec 2026: under the
+// role it looked messy), the text smaller to make room for it, and the last
+// four only as wide as what they hold.
+const PEOPLE_COLUMNS_WITH_CLIENTS = "minmax(130px, 1fr) minmax(0, 1.3fr) minmax(0, 1.1fr) 80px 100px 72px 84px";
+const PEOPLE_COLUMNS = "minmax(130px, 1fr) minmax(0, 1.4fr) 80px 100px 72px 84px";
+const PEOPLE_GAP = "clamp(12px, 1.4vw, 24px)";
 // Total Members a little in from the edge, and more room between the two
 // lists of members (direct instruction).
 const CLIENT_VIEW_COLUMNS = "1fr 1.5fr 1.5fr 130px";
@@ -402,13 +404,14 @@ export function TeamSettings({ view }: { view: View }) {
           people, with pills for either and a sort. Clients' people only for
           Admins and above, who can read them (as Team, Clients). */}
       {view === "people" && !isError && members && members.length > 0 && (
-        <div className="clients">
+        <div className="clients teamtbl">
           <div className="crow head" style={{ gridTemplateColumns: peopleColumns, columnGap: PEOPLE_GAP }}>
             <div>Name</div>
             <div>Email</div>
             {canSeeAccess && <div>Clients</div>}
             <div>Date Added</div>
             <div>Role</div>
+            <div>Team Lead</div>
             <div>Status</div>
           </div>
           {peopleRows.map((row) => {
@@ -426,23 +429,23 @@ export function TeamSettings({ view }: { view: View }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                   <PersonAvatar
                     className="who"
-                    style={{ width: 32, height: 32, fontSize: 12.2, background: avatarColour(m.user?.name ?? "?") }}
+                    style={{ width: 28, height: 28, fontSize: 11.2, background: avatarColour(m.user?.name ?? "?") }}
                     initials={initials(m.user?.name, m.user?.email ?? "?")}
                     photoUrl={m.user?.avatar_asset_id ? photos?.[m.user.avatar_asset_id] : null}
                     hasPhoto={!!m.user?.avatar_asset_id}
                   />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 14.7, fontWeight: 500 }}>{m.user?.name ?? "—"}</div>
+                    <div className="nm">{m.user?.name ?? "—"}</div>
                     {/* Their role type alone, not their designation as well
                         (direct instruction, 8 Dec 2026). */}
                     {teamRoleLabel(m.user?.team_role) && (
-                      <div style={{ fontSize: 13.2, color: "var(--muted)" }}>{teamRoleLabel(m.user?.team_role)}</div>
+                      <div className="teamrole">{teamRoleLabel(m.user?.team_role)}</div>
                     )}
                   </div>
                 </div>
-                <div style={{ fontSize: 14.2, color: "var(--muted)", minWidth: 0, overflowWrap: "anywhere" }}>{m.user?.email ?? "—"}</div>
-                {canSeeAccess && <div style={{ fontSize: 14.2 }}>{clientsCell(m)}</div>}
-                <div style={{ fontSize: 14.2, color: "var(--muted)" }}>{addedOn(m)}</div>
+                <div style={{ color: "var(--muted)", minWidth: 0, overflowWrap: "anywhere" }}>{m.user?.email ?? "—"}</div>
+                {canSeeAccess && <div>{clientsCell(m)}</div>}
+                <div style={{ color: "var(--muted)" }}>{addedOn(m)}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                   {actions ? (
                     <RoleMenu
@@ -477,30 +480,27 @@ export function TeamSettings({ view }: { view: View }) {
                   ) : (
                     <span className="tag blue">{ROLE_LABELS[m.role] ?? m.role}</span>
                   )}
-                  {/* Who leads their role type, for the Dashboard's To Do (decided
-                      directly, 29 Dec 2026). */}
-                  {isTeamRole(m.user?.team_role) && LEAD_ROLES.includes(m.user.team_role) && !m.removed_at && (canSeeAccess || m.is_lead) && (
-                    <div className="tm-lead">
-                      Team lead
-                      {canSeeAccess && (
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={m.is_lead}
-                          aria-label={`${displayName(m)} leads ${teamRoleLabel(m.user.team_role)}`}
-                          title={
-                            m.is_lead
-                              ? "Their To Do also has their team’s checks, busy comments and late work"
-                              : "Their To Do has their own work only"
-                          }
-                          className="pr-switch"
-                          disabled={setLead.isPending}
-                          onClick={() => setLead.mutate({ membershipId: m.id, lead: !m.is_lead })}
-                        >
-                          <span />
-                        </button>
-                      )}
-                    </div>
+                </div>
+                <div>
+                  {/* Who leads their role type, for the Dashboard's To Do
+                      (decided directly, 29 Dec 2026). */}
+                  {!isTeamRole(m.user?.team_role) || !LEAD_ROLES.includes(m.user.team_role) || m.removed_at || (!canSeeAccess && !m.is_lead) ? (
+                    <span className="none">—</span>
+                  ) : canSeeAccess ? (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={m.is_lead}
+                      aria-label={`${displayName(m)} leads ${teamRoleLabel(m.user.team_role)}`}
+                      title={m.is_lead ? "Their To Do also has their team’s checks, busy comments and late work" : "Their To Do has their own work only"}
+                      className="pr-switch"
+                      disabled={setLead.isPending}
+                      onClick={() => setLead.mutate({ membershipId: m.id, lead: !m.is_lead })}
+                    >
+                      <span />
+                    </button>
+                  ) : (
+                    "Yes"
                   )}
                 </div>
                 <div>
@@ -559,15 +559,15 @@ export function TeamSettings({ view }: { view: View }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                   <PersonAvatar
                     className="who"
-                    style={{ width: 32, height: 32, fontSize: 12.2, background: avatarColour(name) }}
+                    style={{ width: 28, height: 28, fontSize: 11.2, background: avatarColour(name) }}
                     initials={initials(m.user?.name, email || "?")}
                     photoUrl={null}
                     hasPhoto={false}
                   />
-                  <div style={{ fontSize: 14.7, fontWeight: 500, minWidth: 0 }}>{m.user?.name ?? "—"}</div>
+                  <div className="nm" style={{ minWidth: 0 }}>{m.user?.name ?? "—"}</div>
                 </div>
-                <div style={{ fontSize: 14.2, color: "var(--muted)", minWidth: 0, overflowWrap: "anywhere" }}>{email || "—"}</div>
-                <div style={{ fontSize: 14.2, display: "flex", flexDirection: "column", gap: 2 }}>
+                <div style={{ color: "var(--muted)", minWidth: 0, overflowWrap: "anywhere" }}>{email || "—"}</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                   {ms.map((x) => (
                     <span key={x.id}>
                       <Link className="clientlink" href={`/clients/${x.client_id}`}>
@@ -577,9 +577,12 @@ export function TeamSettings({ view }: { view: View }) {
                     </span>
                   ))}
                 </div>
-                <div style={{ fontSize: 14.2, color: "var(--muted)" }}>{row.added ? addedOn(ms.find((x) => addedAt(x) === row.added) ?? m) : addedOn(m)}</div>
+                <div style={{ color: "var(--muted)" }}>{row.added ? addedOn(ms.find((x) => addedAt(x) === row.added) ?? m) : addedOn(m)}</div>
                 <div>
                   <RoleMenu name={name} value="client" current="Client" options={[]} onPick={() => {}} extra={extra} />
+                </div>
+                <div>
+                  <span className="none">—</span>
                 </div>
                 <div>
                   <span className={`tag ${joined ? "green" : "grey"}`}>{joined ? "Active" : "Invited"}</span>
@@ -611,7 +614,7 @@ export function TeamSettings({ view }: { view: View }) {
               <b>No clients yet</b>
             </div>
           ) : (
-            <div className="clients">
+            <div className="clients teamtbl">
               <div className="crow head" style={{ gridTemplateColumns: CLIENT_VIEW_COLUMNS }}>
                 <div>Name</div>
                 {/* Named as members (direct instruction). */}
@@ -637,12 +640,12 @@ export function TeamSettings({ view }: { view: View }) {
                     style={{ gridTemplateColumns: CLIENT_VIEW_COLUMNS, cursor: "default" }}
                   >
                     {/* Opens the client's page, its projects (direct instruction). */}
-                    <div style={{ fontSize: 14.7, fontWeight: 500 }}>
+                    <div className="nm">
                       <Link className="clientlink" href={`/clients/${c.id}`}>
                         {c.name}
                       </Link>
                     </div>
-                    <div style={{ fontSize: 14.2, paddingRight: 24 }}>
+                    <div style={{ paddingRight: 24 }}>
                       {withAccess.length === 0 ? (
                         <span style={{ color: "var(--muted)" }}>No Users</span>
                       ) : (
@@ -651,7 +654,7 @@ export function TeamSettings({ view }: { view: View }) {
                           .join(", ")
                       )}
                     </div>
-                    <div style={{ fontSize: 14.2 }}>
+                    <div>
                       {theirs.length === 0 ? (
                         <span style={{ color: "var(--muted)" }}>No Clients</span>
                       ) : (

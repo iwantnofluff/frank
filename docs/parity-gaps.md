@@ -8076,6 +8076,26 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Dashboard's choices beside each title: smaller, and one row on a phone (1.185.1)
+
+Asked: the selections in the blocks' headers about 25% smaller, Next 7 Days without Next, a line under My Posts, and on a phone a row that scrolls, the size of Clients & Projects', in place of the grid.
+
+- **On a computer:** 28px high to 22, with less room at the sides, Sort with them. The words go from 13.2px to 11.2, 15%: a full quarter would be under 10px. Mine and Everyone's, the page's own, stay as they were.
+- **On a phone:** one row at the full size, scrolled sideways where it's longer than the block. The one picked is brought into view, also when a number at the top picks it.
+- **My Posts:** "Posts you're on, by when they're due."
+
+**Verified**: `home` checks the phone's row is one line, scrolls, matches Clients & Projects' height, and shows Missed when Approved on Time is tapped. Looked at 1440, 1180, 390 and 360 wide.
+
+## Settings, Team: Team Lead its own column, and smaller text (1.185.1)
+
+Reported directly: the Team lead switch under each role looked messy, and the tables' text could be smaller to tidy them.
+
+- **Team Lead** has its own column, a smaller switch in it, and a dash where it doesn't apply (a client's person, Leadership, Marketing, Other or no role type). Someone who can't change it reads Yes or a dash.
+- **Text:** names 13.2px, the rest 12.7, role types, pills and + Add Clients 11.7 (from 14.7, 14.2 and 12.7 to 13.2), on Users and Clients both. Email has more of the width.
+- **Narrow windows:** under about 1180px the table scrolls sideways. Names ran over the emails before.
+
+**Verified**: looked at with eight people and six clients at 1440, 1180 and 1000 wide. The team, settings and To Do specs pass.
+
 ## To Do by the position a person holds (1.185.0)
 
 Asked: To Do should follow the position you hold (a production head looks at videos, a content head at copy and concepts), with a post that has a lot of comments weighted up, and an i saying how the list is made. Planned first and approved; Leadership's and Strategy's lists by client are the second step.
