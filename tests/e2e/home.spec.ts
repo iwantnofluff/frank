@@ -272,3 +272,25 @@ test("a client's people have no Home, and can't read what's behind it", async ({
   expect((await theirs.from("starred_clients").select("client_id")).data).toEqual([]);
   expect((await admin.from("starred_clients").select("agency_id").eq("user_id", staffId)).data).toEqual([{ agency_id: frank.agencyId }]);
 });
+
+// Asked directly (29 Dec 2026): on a phone, one row that scrolls, not a grid.
+test("on a phone My Posts' choices are one row, and the one picked is in view", async ({ page, frank }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/home`);
+  const tray = page.getByRole("group", { name: "Which posts" });
+  await expect(tray.getByRole("button")).toHaveText([/^Overdue/, /^Today/, /^7 Days/, /^Missed/], { timeout: 15_000 });
+  const boxes = await tray.getByRole("button").evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().toJSON() as DOMRect));
+  expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+  const places = await page.locator(".home-block", { hasText: "Clients & Projects" }).locator(".tray button").first().boundingBox();
+  expect(boxes[0].height).toBeCloseTo(places!.height, 0);
+  // Sort too, there and on a computer.
+  const heights = () => page.locator(".home-block-h .tray").evaluateAll((ts) => [...new Set(ts.map((t) => Math.round(t.getBoundingClientRect().height)))]);
+  expect(await heights()).toHaveLength(1);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(heights).toEqual([28]);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(tray.getByRole("button", { name: /^Missed/ })).not.toBeInViewport({ ratio: 0.99 });
+  await page.locator(".home-stats .stat", { hasText: "Approved on Time" }).click();
+  await expect(tray.getByRole("button", { name: /^Missed/ })).toBeInViewport({ ratio: 0.99 });
+});

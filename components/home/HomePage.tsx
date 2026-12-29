@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Loading from "@/app/(app)/home/loading";
@@ -105,6 +105,15 @@ function StartedPage() {
 
   const [pickedDue, setPickedDue] = useState<Due | null>(null);
   const due: Due = pickedDue ?? (["overdue", "today", "next"] as const).find((k) => view?.due[k].length) ?? "next";
+  // On a phone these scroll: the one picked, by a number above too, is brought in.
+  const dueTray = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const tray = dueTray.current;
+    const on = tray?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!tray || !on || tray.scrollWidth <= tray.clientWidth) return;
+    const [t, b] = [tray.getBoundingClientRect(), on.getBoundingClientRect()];
+    if (b.left < t.left || b.right > t.right) tray.scrollBy({ left: b.left - t.left - (t.width - b.width) / 2, behavior: "smooth" });
+  }, [due]);
   const postsBox = useRef<HTMLElement>(null);
   const waitingBox = useRef<HTMLElement>(null);
   const [review, setReview] = useState<"client" | "check">("client");
@@ -178,14 +187,15 @@ function StartedPage() {
 
         <Block
           title={scope === "mine" ? "My Posts" : "Posts"}
+          sub={scope === "mine" ? "Posts you’re on, by when they’re due." : "Every post you can see, by when it’s due."}
           boxRef={postsBox}
           side={
-            <div className="tray" role="group" aria-label="Which posts">
+            <div className="tray" role="group" aria-label="Which posts" ref={dueTray}>
               {(
                 [
                   ["overdue", "Overdue"],
                   ["today", "Today"],
-                  ["next", `Next ${NEXT_DAYS} Days`],
+                  ["next", `${NEXT_DAYS} Days`],
                   ["missed", `Missed (${new Date().toLocaleDateString("en-US", { month: "short" })})`],
                 ] as const
               ).map(([k, label]) => (

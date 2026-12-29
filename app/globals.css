@@ -23452,6 +23452,27 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
 .home-block-h .filtersbtn .fb-label {
   display: inline;
 }
+/* About a quarter smaller than a page's own (direct instruction, 29 Dec
+   2026): they're a block's. A phone keeps them full size, to tap. */
+@media (min-width: 900px) {
+  .home-block-h .tray {
+    padding: 2px;
+  }
+  .home-block-h .tray > button {
+    height: 22px;
+    min-height: 0;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 11.2px;
+  }
+  .home-block-h .tray .home-n {
+    font-size: 10.4px;
+  }
+  .home-block-h .filtersbtn svg {
+    width: 12px;
+    height: 12px;
+  }
+}
 .home-n {
   font-size: 12.2px;
   color: var(--muted);
@@ -23660,16 +23681,26 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 14px 0 16px;
   }
+  /* One row the block's width, scrolled sideways when it's longer (direct
+     instruction, 29 Dec 2026), never a grid. */
   .home-block-h .tray:not(.actions) {
-    display: grid;
+    display: flex;
     width: 100%;
-    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
-  .home-block-h .tray:has(> :nth-child(4)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .home-block-h .tray:not(.actions)::-webkit-scrollbar {
+    display: none;
   }
   .home-block-h .tray:not(.actions) > button {
+    flex: 1 0 auto;
     justify-content: center;
+  }
+  /* Sort, as tall as the choices beside the other titles. */
+  .home-block-h .tray > button.filtersbtn {
+    min-height: 0;
+    font-size: 13.2px;
   }
   /* The phone's own sizes, as its other pages (direct instruction, 29 Dec
      2026): a section 18px, a name 16.5, what's under it 14, a message 16. */
