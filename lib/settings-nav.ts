@@ -21,9 +21,11 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     key: "general",
     label: "General",
     pages: [
-      // Workspace, not Account (direct instruction); the addresses stay.
-      { href: "/settings/general/account-name", label: "Workspace Name" },
-      { href: "/settings/general/account-url", label: "Workspace URL" },
+      // The logo, name and URL, three pages until 29 Dec 2026; and the
+      // colours, from a Customisation section of their own (direct
+      // instruction).
+      { href: "/settings/general/workspace", label: "Workspace Profile" },
+      { href: "/settings/general/customisation", label: "Customisation" },
       // How long read notifications are kept (phase90) and how far back
       // review links list Approved posts (phase92).
       { href: "/settings/general/preferences", label: "Preferences" },
@@ -40,14 +42,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       { href: "/settings/general/support-activity", label: "Support Activity" },
       // Every version of Frank and what changed (direct instruction).
       { href: "/settings/general/updates", label: "Updates" },
-    ],
-  },
-  {
-    key: "customisation",
-    label: "Customisation",
-    pages: [
-      { href: "/settings/customisation/logo", label: "Logo" },
-      { href: "/settings/customisation/brand-colours", label: "Brand Colours" },
     ],
   },
   {

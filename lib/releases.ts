@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.185.3",
+    date: "2026-12-29",
+    title: "Invoices in a table",
+    changes: [
+      "Billing's Invoices is a table, with each invoice's plan, billing period, card, amount and status, sorted by its headings. Point at an invoice's number to see what's on it, or click it to open the PDF.",
+      "Workspace Name, Workspace URL and Logo are one page in Settings, General: Workspace Profile. Customisation, your brand colours, is under it.",
+      "Users and Clients, in Settings' Team, have Reset beside Sort once you've sorted or narrowed the list.",
+    ],
+  },
+  {
     version: "1.185.2",
     date: "2026-12-29",
     title: "Settings tables you can sort",

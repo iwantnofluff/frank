@@ -8076,6 +8076,19 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Invoices a table, and Workspace Profile one page (1.185.3)
+
+Asked: Billing's Invoices a table with headers and more on each (the plan, a look at the invoice on hover); Workspace Name and Workspace URL merged. Then: the logo there too, named Workspace Profile; Customisation under it in General; and a Reset by Sort in Settings' Team.
+
+- **Invoices:** Invoice, Date, Plan, Billing Period, Paid With, Amount and Status, all from the same one request to Paddle as before (`lib/billing/invoice-list.ts`). Newest first. Billing Period and Paid With don't sort: the period follows the date, and the card is nearly always one.
+- **On hover:** pointing at the number shows who it's billed to, its lines, tax and total, drawn by Frank, so it's there at once. Paddle's PDF would take a request to Paddle each time. A click opens the PDF; Download saves it.
+- **A plan change** is named for the new plan, with the old plan's unused time a line below zero.
+- **Workspace Profile:** `/settings/general/workspace`, the logo, name and URL; their old addresses lead to it. On a plan without branding the logo's row says so. The name and the URL save separately, as an Admin may change the name but only an Owner, on Agency or up, the URL.
+- **Customisation** is Brand Colours renamed, at `/settings/general/customisation`: with the logo gone it was that section's only page.
+- **Reset** shows on Users and Clients once the list is sorted or narrowed, and puts back both, to the left of Sort so nothing moves.
+
+**Verified**: `billing` checks the headings, sorting, the hover and both PDF buttons with a stand-in list; unit tests read a plan month, a plan change, AI requests and an unpaid one. Looked at with real invoices from Paddle's test mode, whose PDFs opened and downloaded. `settings`, `plan-enforcement`, `user-rights`, `tenancy` and `branding` pass. Settings doesn't open on a phone, as before.
+
 ## Settings' tables: one heading, kept in view and sorting (1.185.2)
 
 Asked: a sort by role type, alphabetical with people alphabetical in it; then the headings the colour and style of the project tables', frozen, on every table in Settings; the pills a dropdown; sort arrows as on Planned Date; months in three letters.

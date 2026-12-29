@@ -70,14 +70,14 @@ test("settings — a real client-role session is redirected away", async ({ page
 test("settings — the left menu: sections open one at a time, pages have their own addresses", async ({ page, frank }) => {
   await frank.loginAsStaff(page);
   await page.goto("/settings");
-  await page.waitForURL(/\/settings\/general\/account-name$/);
+  await page.waitForURL(/\/settings\/general\/workspace$/);
   const nav = page.getByRole("navigation", { name: "Settings sections" });
   await expect(nav.getByRole("button", { name: "General" })).toHaveAttribute("aria-expanded", "true");
-  await expect(nav.getByRole("link", { name: "Workspace Name" })).toHaveAttribute("aria-current", "true");
+  await expect(nav.getByRole("link", { name: "Workspace Profile" })).toHaveAttribute("aria-current", "true");
 
   // Opening another section closes the first.
   await nav.getByRole("button", { name: "Billing" }).click();
-  await expect(nav.getByRole("link", { name: "Workspace Name" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Workspace Profile" })).toHaveCount(0);
   // Plans is Billing's, straight after Overview (2 Nov 2026); nothing is
   // marked Soon any more.
   await expect(nav.locator(".setnav-item")).toHaveText(["Overview", "Plans", "Invoice Settings", "Invoices", "Payment Methods"]);
@@ -91,8 +91,8 @@ test("settings — the left menu: sections open one at a time, pages have their 
 
   // Colour Presets and Interface Colours are one page now.
   await page.goto("/settings/customisation/colour-presets");
-  await page.waitForURL(/\/settings\/customisation\/brand-colours$/);
-  await expect(page.getByRole("heading", { name: "Brand Colours" })).toBeVisible();
+  await page.waitForURL(/\/settings\/general\/customisation$/);
+  await expect(page.getByRole("heading", { name: "Customisation" })).toBeVisible();
   await expect(page.locator(".panel-h", { hasText: "Colour Presets" })).toBeVisible();
   await expect(page.locator(".panel-h", { hasText: "Interface Colours" })).toBeVisible();
 
@@ -115,6 +115,14 @@ test("settings — Account URL shows the agency's own address", async ({ page, f
   await admin.from("agencies").update({ subdomain: sub }).eq("id", frank.agencyId);
   await frank.loginAsStaff(page);
   await page.goto("/settings/general/account-url");
-  await expect(page.locator(".srow")).toContainText(`${sub}.beingfrank.app`);
+  // The name and the address are one page; the old addresses lead to it.
+  await page.waitForURL(/\/settings\/general\/workspace$/);
+  await expect(page.locator(".srow", { hasText: "Workspace URL" })).toContainText(`${sub}.beingfrank.app`);
   await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
+  // The name saves on its own.
+  await page.getByLabel("Workspace name", { exact: true }).fill("E2E Renamed Agency");
+  await page.getByRole("button", { name: "Save workspace name" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved");
+  expect((await admin.from("agencies").select("name").eq("id", frank.agencyId).single()).data!.name).toBe("E2E Renamed Agency");
+  await admin.from("agencies").update({ name: "E2E Test Agency" }).eq("id", frank.agencyId);
 });

@@ -66,6 +66,8 @@ export type View = "people" | "clients";
 // The Users list's orders: its columns', and the role type under a name.
 type PeopleSort = "name" | "type" | "email" | "date" | "role" | "lead" | "status";
 const USUAL_SORT: ColumnSort<PeopleSort> = { key: "date", dir: "asc" };
+const USUAL_CLIENT_SORT: ColumnSort<ClientSort> = { key: "name", dir: "asc" };
+const sameSort = (a: { key: string; dir: string }, b: { key: string; dir: string }) => a.key === b.key && a.dir === b.dir;
 const PEOPLE_SORTS: { key: PeopleSort; label: string; short: [string, string]; names: [string, string] }[] = [
   { key: "name", label: "Name", short: ["A–Z", "Z–A"], names: ["A to Z", "Z to A"] },
   { key: "type", label: "Role Type", short: ["A–Z", "Z–A"], names: ["A to Z", "Z to A"] },
@@ -143,7 +145,7 @@ export function TeamSettings({ view }: { view: View }) {
   const [peopleFilter, setPeopleFilter] = useState<"all" | "team" | "client">("all");
   // Oldest first to begin with (direct instruction).
   const [peopleSort, setPeopleSort] = useState<ColumnSort<PeopleSort>>(USUAL_SORT);
-  const [clientSort, setClientSort] = useState<ColumnSort<ClientSort>>({ key: "name", dir: "asc" });
+  const [clientSort, setClientSort] = useState<ColumnSort<ClientSort>>(USUAL_CLIENT_SORT);
   const [notice, setNotice] = useState<string | null>(null);
   // A team member, or a Client, whose own client is named in the window.
   const [removeTarget, setRemoveTarget] = useState<{ id: string; name: string; client?: string } | null>(null);
@@ -347,6 +349,8 @@ export function TeamSettings({ view }: { view: View }) {
     });
   })();
   const peopleHead = (k: PeopleSort) => <SortHead k={k} label={PEOPLE_SORTS.find((r) => r.key === k)!.label} sort={peopleSort} onSort={setPeopleSort} />;
+  const changed =
+    view === "people" ? peopleFilter !== "all" || !sameSort(peopleSort, USUAL_SORT) : !sameSort(clientSort, USUAL_CLIENT_SORT);
   const SHOW = {
     all: `All (${teamCount + clientCount})`,
     team: `${agency?.name ?? "Workspace"} (${teamCount})`,
@@ -416,6 +420,21 @@ export function TeamSettings({ view }: { view: View }) {
           </>
         )}
         <div className="filters">
+          {/* Back to how the list opens (direct instruction, 29 Dec 2026),
+              while it's sorted or narrowed. Left of Sort, so nothing moves. */}
+          {changed && (
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => {
+                setPeopleFilter("all");
+                setPeopleSort(USUAL_SORT);
+                setClientSort(USUAL_CLIENT_SORT);
+              }}
+            >
+              Reset
+            </button>
+          )}
           {view === "people" && (
             // The tables' own Sort; its columns' headings do the same.
             <SortBy sort={peopleSort} usual={USUAL_SORT} onChange={setPeopleSort} rows={PEOPLE_SORTS} />

@@ -1,5 +1,6 @@
-import { BrandPartPage } from "@/components/settings/BrandPartPage";
+import { redirect } from "next/navigation";
 
-export default function AccountNamePage() {
-  return <BrandPartPage part="name" title="Workspace Name" description="Your workspace's name, shown across Frank and to your clients." />;
+// The name's old page, now part of Workspace Profile.
+export default function Page() {
+  redirect("/settings/general/workspace");
 }

@@ -1,13 +1,6 @@
-import { BrandPartPage } from "@/components/settings/BrandPartPage";
+import { redirect } from "next/navigation";
 
-// Colour presets and every interface and status colour, on one page
-// (direct instruction), saved together.
-export default function BrandColoursPage() {
-  return (
-    <BrandPartPage
-      part="colours"
-      title="Brand Colours"
-      description="Pick a ready-made look or set each colour yourself. Changes preview across the app until you save."
-    />
-  );
+// An old address: now General's Customisation.
+export default function Page() {
+  redirect("/settings/general/customisation");
 }

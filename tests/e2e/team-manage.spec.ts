@@ -451,6 +451,14 @@ test("Users lists each client's people, invited ones with Resend and Revoke", as
     await expect(dateHead.locator("svg")).toHaveCount(0);
     await expect(page.locator(".crow:not(.head)").first()).toContainText("Ivy Invitee");
     await expect(page.locator(".crow.head")).toContainText("Date Added");
+    // Reset, only while it's sorted or narrowed, puts both back.
+    await show.click();
+    await page.getByRole("option", { name: "Client (2)" }).click();
+    const reset = page.locator(".filters").getByRole("button", { name: "Reset", exact: true });
+    await reset.click();
+    await expect(show).toHaveText("All (3)");
+    await expect(dateHead.locator("svg")).toHaveAttribute("data-dir", "asc");
+    await expect(reset).toHaveCount(0);
     const joined = page.locator(".crow", { hasText: frank.clientEmail });
     await expect(joined).toContainText("Active");
     await expect(joined.getByRole("link", { name: "E2E Test Client" })).toHaveAttribute("href", `/clients/${frank.clientId}`);

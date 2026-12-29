@@ -30,7 +30,7 @@ test("a preset previews live, reverts if not saved, and applies everywhere once 
 }) => {
   test.setTimeout(90_000);
   await frank.loginAsStaff(page);
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   const harbour = page.getByRole("button", { name: "Harbour" });
   await expect(page.getByRole("button", { name: "No Fluff" })).toHaveAttribute("aria-pressed", "true");
 
@@ -44,7 +44,7 @@ test("a preset previews live, reverts if not saved, and applies everywhere once 
   await page.waitForURL(`${APP_URL}/dashboard`);
   await waitForVar(page, "--action", "#007BFF");
 
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   await harbour.click();
   await page.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByRole("status")).toHaveText("Saved");
@@ -73,8 +73,8 @@ test("a preset previews live, reverts if not saved, and applies everywhere once 
 test("hex edits, saved presets and Reset to Default", async ({ page, frank }) => {
   test.setTimeout(60_000);
   await frank.loginAsStaff(page);
-  // Colours are edited on Brand Colours…
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  // Colours are edited on Customisation…
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   const hex = page.getByLabel("Primary Action hex");
   await hex.fill("not a colour");
   await hex.blur();
@@ -86,7 +86,7 @@ test("hex edits, saved presets and Reset to Default", async ({ page, frank }) =>
   await expect(page.getByRole("status")).toHaveText("Saved");
 
   // …and kept as a preset on the same page.
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   await expect(page.getByRole("button", { name: "No Fluff" })).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Save current as preset" }).click();
   const dialog = page.getByRole("dialog", { name: "Save Colour Preset" });
@@ -130,7 +130,7 @@ test("the agency logo shows on the rail, for clients, and on review links", asyn
   let storageKey: string | null = null;
   try {
     await frank.loginAsStaff(page);
-    await page.goto(`${APP_URL}/settings/customisation/logo`);
+    await page.goto(`${APP_URL}/settings/general/workspace`);
     const b64 = await page.evaluate(() => {
       const c = document.createElement("canvas");
       c.width = 600;
@@ -190,7 +190,7 @@ test("a User can see the agency's look but not change it", async ({ page, frank 
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   await admin.from("memberships").update({ role: "user" }).eq("agency_id", frank.agencyId).eq("user_id", staffId);
   await frank.loginAsStaff(page);
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   await expect(page.getByText("Only Admins, Owners and the Primary Owner can change this.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Save Changes" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Harbour" })).toBeDisabled();
@@ -205,7 +205,7 @@ test("the green and red of table rows are defaults here, and can be changed", as
     .insert({ project_id: frank.projectId, name: "Row colour", format: "ig_feed", stage: 5, position: 11, created_by, scheduled_at: new Date().toISOString() });
   if (error) throw error;
   await frank.loginAsStaff(page);
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   const done = page.getByLabel("Approved and Live Rows hex");
   await expect(done).toHaveValue("#FBFEFC");
   await expect(page.getByLabel("Cancelled Rows hex")).toHaveValue("#FFFBFB");
@@ -230,7 +230,7 @@ test("the green and red of table rows are defaults here, and can be changed", as
   await cell.hover();
   await expect(cell).toHaveCSS("background-color", "rgb(197, 226, 255)");
 
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   await expect(done).toHaveValue("#E0F0FF");
   await page.getByRole("button", { name: "Reset to Default" }).click();
   await expect(done).toHaveValue("#FBFEFC");

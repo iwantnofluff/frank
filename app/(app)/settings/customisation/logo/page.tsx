@@ -1,5 +1,6 @@
-import { BrandPartPage } from "@/components/settings/BrandPartPage";
+import { redirect } from "next/navigation";
 
-export default function LogoPage() {
-  return <BrandPartPage part="logo" title="Logo" description="Shown in the sidebar and on the review links your clients open." />;
+// An old address: now General's Workspace Profile.
+export default function Page() {
+  redirect("/settings/general/workspace");
 }

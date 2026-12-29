@@ -209,7 +209,7 @@ test("branding: Frank's own look below Growth, the agency's from Growth", async 
   const action = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--action").trim());
 
   await frank.loginAsStaff(page); // Starter
-  await page.goto(`${APP_URL}/settings/customisation/brand-colours`);
+  await page.goto(`${APP_URL}/settings/general/customisation`);
   await expect(page.locator(".note")).toContainText("Growth and up");
   await expect(page.getByRole("button", { name: "Harbour" })).toBeDisabled();
   await expect.poll(action).not.toBe("#047857");
@@ -235,7 +235,7 @@ test("Account URL: an Owner on Agency changes it, the old address redirects, and
   await admin.from("agencies").update({ subdomain: old }).eq("id", frank.agencyId);
   await frank.loginAsStaff(page); // an Admin, on Starter
 
-  await page.goto(`${APP_URL}/settings/general/account-url`);
+  await page.goto(`${APP_URL}/settings/general/workspace`);
   await expect(page.getByText("comes with the Agency plan")).toBeVisible();
   await expect(page.locator("#acctSub")).toHaveCount(0);
 

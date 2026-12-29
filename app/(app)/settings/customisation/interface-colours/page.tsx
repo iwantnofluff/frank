@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Merged into Brand Colours.
-export default function OldColoursPage() {
-  redirect("/settings/customisation/brand-colours");
+// An old address: now General's Customisation.
+export default function Page() {
+  redirect("/settings/general/customisation");
 }

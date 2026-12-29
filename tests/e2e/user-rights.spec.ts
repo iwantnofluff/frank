@@ -45,8 +45,8 @@ test("a User can't change Format Directions, Reference Material, or archive or m
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("button", { name: "Move to Client" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Archive", exact: true })).toHaveCount(0);
-  await page.goto(`${APP_URL}/settings/general/account-name`);
-  await expect(page.locator(".srow-val")).toHaveText("E2E Test Agency");
+  await page.goto(`${APP_URL}/settings/general/workspace`);
+  await expect(page.locator(".srow", { hasText: "Workspace Name" }).locator(".srow-val")).toHaveText("E2E Test Agency");
   await expect(page.getByLabel("Workspace name")).toHaveCount(0);
   await page.goto(`${APP_URL}/settings/knowledge/format-directions`);
   await expect(page.getByText("Only Owners and Admins can change them.")).toBeVisible();

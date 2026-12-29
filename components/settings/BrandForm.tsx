@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useAgencySettings, type AgencySettingsRow } from "@/hooks/use-agency-settings";
+import { useEffect, useState } from "react";
+import type { AgencySettingsRow } from "@/hooks/use-agency-settings";
 import { useSaveBranding } from "@/hooks/use-save-branding";
-import { useSetAgencyLogo } from "@/hooks/use-agency-logo";
-import { useAvatarUrls } from "@/hooks/use-avatar-urls";
 import { Modal } from "@/components/ui/Modal";
-import { PhotoCropModal } from "@/components/profile/PhotoCropModal";
 import { errorMessage } from "@/lib/errors";
-import { AVATAR_TYPES, validateAvatarSource } from "@/lib/upload-avatar";
 import {
   BUILT_IN_PRESETS,
   DEFAULT_THEME,
@@ -42,16 +38,6 @@ const ROW_COLOURS: [ThemeKey, string, string][] = [
   ["doneRow", "Approved and Live Rows", "Posts that are approved or have gone live"],
   ["closedRow", "Cancelled Rows", "Posts that aren't going ahead"],
 ];
-
-function UploadIcon() {
-  return (
-    <svg viewBox="0 0 24 24">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <path d="M7 10l5-5 5 5" />
-      <path d="M12 5v13" />
-    </svg>
-  );
-}
 
 function PresetDots({ preset }: { preset: Partial<Theme> }) {
   const t = presetTheme(preset);
@@ -117,23 +103,15 @@ function Swatch({
   );
 }
 
-// What used to be the single Branding page, now shown one part at a time
-// across Settings → General and Customisation (direct instruction). Each
-// page saves only its own part: the name, or the brand colours (the presets
-// and every colour, together). The logo saves on its own, as before.
-export type BrandPart = "name" | "logo" | "colours";
-
+// The workspace's colours: the presets and every colour, saved together.
+// Its logo is on Workspace Profile, with the name (WorkspaceLogo).
 export function BrandForm({
-  part,
   agencyId,
-  agencyName,
   settings,
   canEdit,
   locked = false,
 }: {
-  part: BrandPart;
   agencyId: string;
-  agencyName: string;
   settings: AgencySettingsRow | null;
   canEdit: boolean;
   // Not on this plan (phase41): the page says so, not the role note.
@@ -141,20 +119,13 @@ export function BrandForm({
 }) {
   const savedTheme = normaliseTheme(settings?.theme);
   const savedPresets = settings?.custom_presets ?? {};
-  const [name, setName] = useState(agencyName);
   const [theme, setTheme] = useState<Theme>(savedTheme);
   const [presets, setPresets] = useState<Record<string, Partial<Theme>>>(savedPresets);
   const [savingPreset, setSavingPreset] = useState(false);
   const [presetName, setPresetName] = useState("");
   const [presetError, setPresetError] = useState<string | null>(null);
-  const [cropping, setCropping] = useState<File | null>(null);
-  const [logoProblem, setLogoProblem] = useState<string | null>(null);
-  const logoInput = useRef<HTMLInputElement>(null);
 
   const save = useSaveBranding(agencyId);
-  const setLogo = useSetAgencyLogo(agencyId);
-  const { data: logoUrls } = useAvatarUrls([settings?.logo_asset_id]);
-  const logoUrl = settings?.logo_asset_id ? logoUrls?.[settings.logo_asset_id] : undefined;
   const setDraft = useThemeDraft((s) => s.setDraft);
 
   // Edits preview across the whole app while on this page; leaving it
@@ -166,12 +137,7 @@ export function BrandForm({
   }, [theme, setDraft, canEdit]);
   useEffect(() => () => setDraft(null), [setDraft]);
 
-  const dirty =
-    part === "name"
-      ? name.trim() !== agencyName
-      : part === "colours"
-        ? !sameColours(theme, savedTheme) || !sameColours(presets, savedPresets)
-        : false;
+  const dirty = !sameColours(theme, savedTheme) || !sameColours(presets, savedPresets);
   const active = matchPreset(theme, { ...BUILT_IN_PRESETS, ...presets });
 
   function setColour(k: ThemeKey, v: string) {
@@ -198,103 +164,6 @@ export function BrandForm({
         </p>
       )}
 
-      {part === "name" && (
-      <div className="panel">
-        <div className="panel-h">
-          <b>Workspace Name</b>
-        </div>
-        <div className="srow">
-          <span className="sl">
-            <b>Name</b>
-            <span>Shown across Frank and to your clients</span>
-          </span>
-          {/* Plain text for anyone who can't change it (direct instruction:
-              a disabled box still read as editable to a User). */}
-          {!canEdit ? (
-            <b className="srow-val">{name}</b>
-          ) : (
-          <input
-            className="bin one"
-            aria-label="Workspace name"
-            style={{ width: 290 }}
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              save.reset();
-            }}
-          />
-          )}
-        </div>
-      </div>
-
-      )}
-
-      {part === "logo" && (
-      <div className="panel">
-        <div className="panel-h">
-          <b>Logo</b>
-          <span className="sync">PNG, JPG or WebP — shown round</span>
-        </div>
-        <div className="logo-up">
-          <button
-            type="button"
-            className={logoUrl ? "logo-box has" : "logo-box"}
-            aria-label="Upload workspace logo"
-            disabled={!canEdit || setLogo.isPending}
-            onClick={() => logoInput.current?.click()}
-          >
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- short-lived signed storage URL
-              <img src={logoUrl} alt="" />
-            ) : (
-              <UploadIcon />
-            )}
-          </button>
-          <span className="sl">
-            <b>Workspace Logo</b>
-            <span>Shown in the sidebar and on the Share for Review pages your clients open</span>
-          </span>
-          {canEdit &&
-            (logoUrl ? (
-              <button type="button" className="btn sm" disabled={setLogo.isPending} onClick={() => setLogo.mutate(null)}>
-                Remove
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn sm"
-                disabled={setLogo.isPending}
-                onClick={() => logoInput.current?.click()}
-              >
-                {setLogo.isPending ? "Uploading…" : "Upload"}
-              </button>
-            ))}
-          <input
-            ref={logoInput}
-            type="file"
-            accept={AVATAR_TYPES.join(",")}
-            aria-label="Workspace logo file"
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              const bad = validateAvatarSource(file);
-              setLogoProblem(bad);
-              if (!bad) setCropping(file);
-            }}
-          />
-        </div>
-        {(logoProblem || setLogo.error) && (
-          <p className="autherr" style={{ padding: "0 15px 12px" }}>
-            {logoProblem ?? errorMessage(setLogo.error, "Couldn't update the logo")}
-          </p>
-        )}
-      </div>
-
-      )}
-
-      {part === "colours" && (
       <div className="panel">
         <div className="panel-h">
           <b>Colour Presets</b>
@@ -374,10 +243,6 @@ export function BrandForm({
         </div>
       </div>
 
-      )}
-
-      {part === "colours" && (
-      <>
       <div className="panel">
         <div className="panel-h">
           <b>Interface Colours</b>
@@ -406,37 +271,27 @@ export function BrandForm({
           <Swatch key={k} k={k} label={label} desc={desc} value={theme[k]} disabled={!canEdit} onChange={setColour} />
         ))}
       </div>
-      </>
-      )}
 
-      {canEdit && part !== "logo" && (
+      {canEdit && (
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 24 }}>
           <button
             type="button"
             className="btn primary"
-            disabled={save.isPending || (part === "name" && !name.trim()) || !dirty}
-            onClick={() =>
-              save.mutate(
-                part === "name"
-                  ? { agencyName: name }
-                  : { theme, customPresets: presets },
-              )
-            }
+            disabled={save.isPending || !dirty}
+            onClick={() => save.mutate({ theme, customPresets: presets })}
           >
             {save.isPending ? "Saving…" : "Save Changes"}
           </button>
-          {part !== "name" && (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                setTheme({ ...DEFAULT_THEME });
-                save.reset();
-              }}
-            >
-              Reset to Default
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setTheme({ ...DEFAULT_THEME });
+              save.reset();
+            }}
+          >
+            Reset to Default
+          </button>
           {save.isSuccess && !dirty && (
             <span className="sub" role="status" style={{ margin: 0 }}>
               Saved
@@ -488,19 +343,6 @@ export function BrandForm({
           </div>
           {presetError && <p className="autherr">{presetError}</p>}
         </Modal>
-      )}
-
-      {cropping && (
-        <PhotoCropModal
-          file={cropping}
-          detectFaces={false}
-          title="Position the workspace logo"
-          onCancel={() => setCropping(null)}
-          onConfirm={(cropped) => {
-            setCropping(null);
-            setLogo.mutate(cropped);
-          }}
-        />
       )}
     </>
   );
