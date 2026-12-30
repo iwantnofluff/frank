@@ -3035,7 +3035,8 @@ input[type="checkbox"]:disabled::after {
   height: 72px;
   min-height: 0;
 }
-.board-art.artmini.tablet {
+.board-art.artmini.tablet,
+.board-art.artmini.plain:not(.tall) {
   height: auto;
   width: 64px;
 }
@@ -3215,7 +3216,8 @@ input[type="checkbox"]:disabled::after {
   min-height: 0;
   background: var(--surface);
 }
-.ev .eart.artmini.tablet {
+.ev .eart.artmini.tablet,
+.ev .eart.artmini.plain:not(.tall) {
   height: auto;
   width: 40px;
 }
@@ -6566,8 +6568,8 @@ select.sort:hover {
    Fullscreen (direct instruction: that size on the user's laptop). Never
    below 11px as seen (direct instruction), where it then wraps onto more
    lines than in a larger window. */
-.phoneframe:not(.tablet) .ig-cap,
-.phoneframe:not(.tablet) .pp-text {
+.phoneframe:not(.tablet, .plain) .ig-cap,
+.phoneframe:not(.tablet, .plain) .pp-text {
   font-size: max(calc(13.7px / 0.79475), calc(11px / var(--pf-zoom, 1)));
 }
 /* In the iPad, read at 13.7px whatever its scale (direct instruction: the
@@ -6619,194 +6621,7 @@ select.sort:hover {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* A product page. */
-.amz-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 24px;
-  background: #131921;
-}
-.amz-search {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fff;
-  color: #6b7280;
-  font-size: 13.2px;
-}
-.amz-search svg {
-  width: 16px;
-  height: 16px;
-}
-.amz-listing {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28px;
-  padding: 24px;
-}
-.amz-info h3 {
-  font-size: 21.2px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.amz-store {
-  display: block;
-  margin: 6px 0 14px;
-  color: #007185;
-  font-size: 13.7px;
-}
-.amz-about {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 15.2px;
-}
-.amz-info ul {
-  padding-left: 18px;
-}
-.amz-info li {
-  margin-bottom: 6px;
-}
-.amz-desc {
-  margin-top: 12px;
-  white-space: pre-wrap;
-}
-.amz-aplus,
-.amz-storefront {
-  padding: 24px;
-}
-.amz-from {
-  display: block;
-  margin-bottom: 14px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 19.2px;
-}
-.amz-aplus h3,
-.amz-storefront h3 {
-  margin-top: 14px;
-  font-size: 18.2px;
-  font-weight: 600;
-}
-.amz-aplus p {
-  margin-top: 6px;
-  white-space: pre-wrap;
-}
-.amz-results {
-  padding: 18px 24px;
-}
-.amz-sb {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.amz-sb-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.amz-sb-copy b {
-  font-size: 17.2px;
-}
-.amz-shop {
-  color: #007185;
-}
-.amz-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-.amz-tile > i {
-  display: block;
-  aspect-ratio: 1 / 1;
-  border-radius: 6px;
-  background: #f3f4f6;
-}
-.amz-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 19.2px;
-}
-.amz-brand .ig-av {
-  width: 48px;
-  height: 48px;
-  background: none;
-  padding: 0;
-}
-.amz-nav {
-  display: flex;
-  gap: 22px;
-  margin: 14px 0 18px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  font-size: 13.7px;
-}
-/* An email open in the iPad's Mail, the iPad upright: the subject and
-   sender in a 96px head, then the email the screen's full width, scrolled
-   down. */
-.mail-head {
-  height: 96px;
-  box-sizing: border-box;
-  padding: 12px 18px 0;
-  border-bottom: 1px solid var(--line);
-  background: #fff;
-  overflow: hidden;
-}
-.mail-head h3 {
-  font-size: 19.2px;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mail-from {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  font-size: 13.2px;
-}
-.mail-from > div:not(.ig-av) {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-}
-.mail-from .ig-av {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  background: none;
-  padding: 0;
-}
-.tb.mail .ig-media img {
-  display: block;
-  width: 100%;
-}
-.mail-body {
-  padding: 14px 18px;
-}
-.mail-body p {
-  white-space: pre-wrap;
-}
-/* No artwork yet: the stand-in fills the room under the head. */
-.phoneframe.tablet .tb.mail .ig-noart {
-  aspect-ratio: auto !important;
-  height: calc(var(--screen-h, 820px) - 96px);
-}
-/* A web page in the iPad's browser. */
+/* A web page in its window's browser. */
 .web-bar {
   display: flex;
   align-items: center;
@@ -6898,87 +6713,76 @@ select.sort:hover {
 .web-more {
   padding: 8px 24px 20px;
 }
-/* Print, slides, out of home, packaging and Other Creative: the artwork
-   whole and centred, as when an image is opened on an iPad (decided
-   directly: the iPad a fixed size, turned to suit the artwork), as large
-   as fits, a neutral margin where the shapes differ. Its box is the
-   image's own, so pins stay on it. --screen-w, --screen-h and --art-r
-   (its shape) come from the iPad (PhoneFrame, the table's preview). */
-/* One under the other: a project's Board (.board, above) is columns side by
-   side, and shares the name (found 29 Dec 2026: the copy sat to the right
-   of the picture, or out of sight past it). */
-.tb.board {
-  display: block;
-  padding: 0;
-  overflow: visible;
-  background: #e9eaec;
+/* Work that isn't a phone's or a web page's (direct instruction, 30 Dec
+   2026): no template, just the work in a thin grey border, any copy under
+   it. PlainFrame gives the width (--plain-w) and the height it can take
+   (--plain-h); a long one scrolls within its border. */
+.tb.plain {
+  min-height: 0;
+  background: none;
+  color: var(--ink);
 }
-.pf-screen:has(.tb.board) {
-  background: #e9eaec;
+.plain-art {
+  box-sizing: border-box;
+  width: var(--plain-w, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  overflow: hidden;
 }
-.tb.board .ig-media {
+.long .plain-art {
+  max-height: var(--plain-h);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tb.plain .ig-media {
   background: none;
 }
-.tb.board .ig-media img {
-  display: block;
-  width: 100%;
-}
-/* No status bar over a board: its room was kept above the picture, which
-   sat lower than the middle (reported directly, 29 Dec 2026). */
-.phoneframe.tablet:not(.desktop) .pf-screen:has(.tb.board) {
-  padding-top: 0;
-}
-.phoneframe.tablet:not(.desktop) .tb.board {
-  --screen-h: var(--screen-full);
-}
-.phoneframe.tablet .tb.board .ig-media,
-.tabletpop .tb.board .ig-media {
-  height: var(--screen-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.phoneframe.tablet .tb.board .ig-media img,
-.tabletpop .tb.board .ig-media img {
-  width: min(var(--screen-w), calc(var(--screen-h) * var(--art-r, 1)));
-  height: auto;
-}
-/* A pixel, as seen, over each edge it reaches: the scaled frame's rounding left a
-   hairline of the screen down its sides. */
-.phoneframe.tablet .tb.board .ig-media img {
-  --over: calc(2px / var(--pf-zoom, 1));
-  width: min(calc(var(--screen-w) + var(--over)), calc((var(--screen-h) + var(--over)) * var(--art-r, 1)));
-}
-.phoneframe.tablet .tb.board .ig-noart,
-.tabletpop .tb.board .ig-noart {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto !important;
-}
-.board-copy {
+.plain-foot {
   max-width: 640px;
-  margin: 14px auto;
-  padding: 14px 18px;
-  border-radius: 8px;
-  background: #fff;
 }
-.board-copy p {
-  margin-top: 4px;
-  white-space: pre-wrap;
+.plain-copy {
+  padding-top: 14px;
+}
+.tb.plain .ig-time {
+  padding: 10px 0 4px;
+}
+.phoneframe.plain {
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.phoneframe.plain .pf-screen {
+  position: static;
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+}
+.phoneframe.plain .pf-scroll {
+  overflow: visible;
+}
+/* As the slide before it was, until the next is here. */
+.phoneframe.plain.waiting .ig-hold,
+.phoneframe.plain.waiting .ig-media img {
+  aspect-ratio: var(--plain-r) !important;
+}
+/* In Fullscreen, over the dark: its copy on white, all of it scrolling. */
+.pexpand.on .phoneframe.plain {
+  max-height: var(--plain-room);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.pexpand.on .plain-foot {
+  max-width: none;
+  padding: 0 16px;
+  background: var(--surface);
 }
 /* In a phone's card: one column. */
 @container (max-width: 700px) {
-  .amz-listing,
-  .amz-sb {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .amz-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .amz-listing,
-  .amz-aplus,
-  .amz-storefront,
-  .amz-results,
   .web-article,
   .web-copy,
   .web-more {
@@ -12073,9 +11877,9 @@ button.avatar {
 .car-dots i.on {
   background: #fff;
 }
-/* On a board (Other Creative Set) they're often on the iPad's own grey, not
-   the picture: a dark edge, so they show on either. */
-.tb.board .car-dots i {
+/* On work of its own (Other Creative Set): a dark edge, so they show on a
+   white picture too. */
+.tb.plain .car-dots i {
   box-shadow: 0 0 0 1.5px rgba(20, 22, 26, 0.4);
 }
 /* A carousel's next slide slides in from the side its arrow points to. */
@@ -14234,32 +14038,9 @@ a.profproject:hover .pp-t b {
   box-sizing: border-box;
   flex-shrink: 0;
 }
-/* An iPad on its side (PhoneFrame device="tablet"): an 11-inch iPad's 1180
-   × 820 screen inside an 18px frame, the camera in the frame's top edge. */
-.phoneframe.tablet {
-  width: 1216px;
-  height: 856px;
-  border-width: 18px;
-  border-radius: 40px;
-}
-.phoneframe.tablet .pf-screen {
-  border-radius: 22px;
-  padding-top: 22px;
-}
-.phoneframe.tablet .pf-notch {
-  top: -13px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2a2a2a;
-}
-.phoneframe.tablet .pf-btn {
-  display: none;
-}
-/* A web page or an email (PhoneFrame device="desktop", decided directly,
-   19 Dec 2026): a desktop window, a fixed 1440 × 900, its edge a fine
-   line, no camera or status bar; the page scrolls within it. Laid out as
-   an iPad otherwise (it carries .tablet). */
+/* A web page (PhoneFrame device="desktop", decided directly, 19 Dec 2026): a
+   desktop window, a fixed 1440 × 900, its edge a fine line, no camera or
+   status bar; the page scrolls within it. */
 .phoneframe.desktop {
   border: 1px solid #c9ced6;
   border-radius: 12px;
@@ -14270,7 +14051,8 @@ a.profproject:hover .pp-t b {
   border-radius: 11px;
   padding-top: 0;
 }
-.phoneframe.desktop .pf-notch {
+.phoneframe.desktop .pf-notch,
+.phoneframe.desktop .pf-btn {
   display: none;
 }
 /* The browser's bar stays at the top as the page scrolls under it. */
@@ -14279,22 +14061,7 @@ a.profproject:hover .pp-t b {
   top: 0;
   z-index: 2;
 }
-/* An email at its real width, 600px, in the middle of the mail window,
-   under the subject and sender. */
-.phoneframe.desktop .tb.mail {
-  background: #f2f3f5;
-}
-.phoneframe.desktop .tb.mail .ig-media,
-.phoneframe.desktop .tb.mail .mail-body,
-.phoneframe.desktop .tb.mail .ig-noart {
-  width: 600px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.phoneframe.desktop .tb.mail .mail-body {
-  background: #fff;
-}
-/* An iPad between them: the posts either side are just their arrows. */
+/* Not a phone between them: the posts either side are just their arrows. */
 .pnav-row.wide .pnav {
   width: 40px;
   min-width: 40px;
@@ -14335,7 +14102,7 @@ a.profproject:hover .pp-t b {
 /* The phone's screen exactly 393 wide, centred: at some scales the
    browser rounds the 12px frame down to whole pixels, which widened the
    screen by up to 3px and moved the caption's line breaks. */
-.phoneframe:not(.tablet) > .pf-screen {
+.phoneframe:not(.tablet, .plain) > .pf-screen {
   left: calc(50% - 196.5px);
   right: auto;
   width: 393px;
@@ -15574,16 +15341,37 @@ button.feedgrid-live {
   border: 0;
   box-shadow: none;
 }
-/* Other Content's formats: an iPad on its side, as on the Review page,
-   as tall as the post up to most of the window. */
+/* Work on its own (direct instruction, 30 Dec 2026): no phone, the work in a
+   thin border, its width set inline. */
+.evpop.phonepop.plainpop {
+  height: auto;
+  max-height: min(680px, calc(100vh - 24px));
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+}
+.plainpop .plain-art {
+  border-width: 0 0 1px;
+  max-width: none;
+}
+.plainpop .plain-foot {
+  padding: 0 12px;
+}
+.plainpop .pp-pending,
+.plainpop .pp-published {
+  padding-left: 0;
+}
+.plainpop .phonepop-scroll {
+  padding-bottom: 4px;
+}
+/* A web page's window, as on the Review page. */
 .evpop.phonepop.tabletpop {
   height: auto;
   border-width: 10px;
   border-radius: 22px;
   padding-top: 8px;
 }
-/* The iPad's screen a fixed size (its width set inline): 540 × 375 on its
-   side, 380 × 547 upright. */
+/* Its screen a fixed size (its width set inline): 540 × 375. */
 .tabletpop .phonepop-scroll {
   flex: none;
   height: var(--screen-h);
@@ -20147,16 +19935,19 @@ button.sortbtn:hover {
   background: var(--canvas);
   flex-shrink: 0;
 }
-/* Other Content's: a small iPad, on its side or upright (set inline); a
-   board's artwork whole, an email from its top. */
+/* A web page's small window. */
 .artmini.tablet {
   max-width: 100%;
   border-radius: 3px;
 }
-.artmini.whole img {
-  object-fit: contain;
+/* Work on its own: a thin border, its own shape (set inline); a very long
+   one from its top. */
+.artmini.plain {
+  max-width: 100%;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
 }
-.artmini.top img {
+.artmini.plain img {
   object-position: top;
 }
 .artmini img,
@@ -20188,6 +19979,11 @@ button.sortbtn:hover {
 .artcell-td .artmini {
   height: 56px;
   min-height: 0;
+}
+/* A wide one by its width, whole, not cut to the cell. */
+.artcell-td .artmini.plain.wide {
+  width: 100px;
+  height: auto;
 }
 .asset-open {
   text-decoration: none;

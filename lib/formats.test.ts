@@ -145,11 +145,11 @@ test("LinkedIn Text Post: words only, a caption and nothing to upload or size", 
   assert.equal(wordsOnly([]), false);
 });
 
-test("a Content Planner offers social and performance formats, Other Content the rest, both Other Creative", () => {
+test("a Content Planner offers social and performance formats, a Project the rest and social, both Other Creative", () => {
   const planner = formatsFor("scheduled").map((f) => f.category);
   const other = formatsFor("continuous").map((f) => f.category);
   assert.deepEqual([...new Set(planner)], ["Social — organic", "Performance marketing", "General"]);
-  assert.deepEqual([...new Set(other)], ["Amazon", "Email and messaging", "Web and print", "General"]);
+  assert.deepEqual([...new Set(other)], ["Social — organic", "Amazon", "Email and messaging", "Web and print", "General"]);
   // Every format is offered somewhere, but the retired.
   const offered = new Set([...formatsFor("scheduled"), ...formatsFor("continuous")].map((f) => f.id));
   assert.equal(offered.size, OFFERED_FORMATS.length);

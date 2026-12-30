@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { DEFAULT_CTA, postTemplate } from "@/lib/post-templates";
-import { copyFieldsFor, defaultSize } from "@/lib/formats";
+import { copyFieldsFor, copySummaryParts, defaultSize } from "@/lib/formats";
+import { CopyFieldsPreview } from "./CopyFieldsPreview";
 import { StoryReplyBar } from "./StoryReplyBar";
 import { IgComment, IgHeart, IgRepost, IgSave, IgSend } from "./ig-icons";
 import { SafeZoneContext, SafeZoneOverlay } from "./SafeZoneOverlay";
@@ -405,134 +406,32 @@ export function PlatformPost({
     );
   }
 
-  // Other Content's, in an iPad (decided directly).
-  const lines = (key: string) =>
-    field(key)
-      .split("\n")
-      .map((l) => l.replace(/^[-•*]\s*/, "").trim())
-      .filter(Boolean);
+  // Not a phone's or a web page's (direct instruction, 30 Dec 2026): the work
+  // alone in a thin border, no template, and any copy that goes with it
+  // under it, each part by name (a listing's title and bullets, an email's
+  // subject).
+  if (t.device === "plain") {
+    const formatIds = [format ?? "general"];
+    const written = copySummaryParts(fields ?? {}, formatIds).others.length > 0;
+    return (
+      <div className="tb plain" data-platform="plain">
+        <div className="plain-art">
+          <div className="ig-media">{media}</div>
+        </div>
+        <div className="plain-foot">
+          {(written || fallback) && (
+            <div className="plain-copy">{written ? <CopyFieldsPreview fields={fields} formatIds={formatIds} /> : fallback}</div>
+          )}
+          {footer}
+        </div>
+      </div>
+    );
+  }
+
   const skeleton = (n: number) =>
     Array.from({ length: n }, (_, i) => <i key={i} className={`tb-line${i === n - 1 ? " short" : ""}`} />);
 
-  // An Amazon product page: the listing's images beside its title and
-  // bullets; an A+ module under "From the brand"; a Sponsored Brands banner
-  // over search results; a Storefront tile in the brand's store.
-  if (t.platform === "amazon") {
-    const listing = format === "amz_main" || format === "amz_info" || format === "amz_gallery";
-    const bullets = lines("bullets");
-    const description = field("description");
-    const body = field("body");
-    return (
-      <div className="tb amz" data-platform="amazon">
-        <div className="amz-top">
-          <span className="amz-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
-            Search
-          </span>
-        </div>
-        {listing ? (
-          <div className="amz-listing">
-            <div className="ig-media">{media}</div>
-            <div className="amz-info">
-              <h3>{text ?? <span className="tb-muted">The listing&rsquo;s title</span>}</h3>
-              <span className="amz-store">Visit the {accountName} Store</span>
-              {bullets.length > 0 && (
-                <>
-                  <b className="amz-about">About this item</b>
-                  <ul>
-                    {bullets.map((b, i) => (
-                      <li key={i}>{b}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {description && <p className="amz-desc">{description}</p>}
-              {!text && !bullets.length && !description && fallback}
-            </div>
-          </div>
-        ) : format === "amz_sb" ? (
-          <div className="amz-results">
-            <div className="amz-sb">
-              <div className="ig-media">{media}</div>
-              <div className="amz-sb-copy">
-                <span className="tb-muted">Sponsored</span>
-                <b>{headline ? (headlineNode ?? headline) : accountName}</b>
-                <span className="amz-shop">Shop {accountName}</span>
-              </div>
-            </div>
-            <div className="amz-tiles">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="amz-tile">
-                  <i />
-                  {skeleton(2)}
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : format === "amz_store" ? (
-          <div className="amz-storefront">
-            <div className="amz-brand">
-              {avatar}
-              <b>{accountName}</b>
-            </div>
-            <div className="amz-nav">
-              <span>Home</span>
-              <span>Products</span>
-              <span>About</span>
-            </div>
-            <div className="ig-media">{media}</div>
-            {text && <h3>{text}</h3>}
-          </div>
-        ) : (
-          <div className="amz-aplus">
-            <b className="amz-from">From the brand</b>
-            <div className="ig-media">{media}</div>
-            {text && <h3>{text}</h3>}
-            {body && <p>{body}</p>}
-            {!text && !body && fallback}
-          </div>
-        )}
-        {footer}
-      </div>
-    );
-  }
-
-  // An email, open in the iPad's mail (reported directly: just the
-  // message, no inbox): its subject and sender, then the artwork edge to
-  // edge, the screen in its shape (screenFit), then any body copy.
-  if (t.platform === "email") {
-    const preview = field("preview");
-    const body = field("body");
-    return (
-      <div className="tb mail" data-platform="email">
-        <div className="mail-head">
-          {/* Only where the format has a subject: a header banner has none. */}
-          {(text || copyFieldsFor(format ? [format] : []).includes("subject")) && <h3>{text ?? <span className="tb-muted">No subject yet</span>}</h3>}
-          <div className="mail-from">
-            {avatar}
-            <div>
-              <b>{accountName}</b>
-              <span className="tb-muted">{preview || "To: you"}</span>
-            </div>
-            <span className="tb-muted">now</span>
-          </div>
-        </div>
-        <div className="ig-media">{media}</div>
-        {(body || (!text && fallback)) && (
-          <div className="mail-body">
-            {body && <p>{body}</p>}
-            {!text && !body && fallback}
-          </div>
-        )}
-        {footer}
-      </div>
-    );
-  }
-
-  // A web page in the iPad's browser: a hero at the top of a site, a blog
+  // A web page in the window's browser: a hero at the top of a site, a blog
   // post's header over its article, or a landing page.
   if (t.platform === "browser") {
     const body = field("body");
@@ -581,26 +480,6 @@ export function PlatformPost({
             </>
           )}
         </div>
-        {footer}
-      </div>
-    );
-  }
-
-  // Print, slides, out of home, packaging and Other Creative: the artwork
-  // edge to edge (reported directly), the iPad's screen in its shape
-  // (PhoneFrame screenRatio), and any copy under it.
-  if (t.platform === "board") {
-    const body = field("body");
-    return (
-      <div className="tb board" data-platform="board">
-        <div className="ig-media">{media}</div>
-        {(text || body || fallback) && (
-          <div className="board-copy">
-            {text && <b>{text}</b>}
-            {body && <p>{body}</p>}
-            {!text && !body && fallback}
-          </div>
-        )}
         {footer}
       </div>
     );

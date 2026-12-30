@@ -131,6 +131,12 @@ test("a Review type isn't offered a column its posts have no field for; a Create
   assert.equal(columnsWithoutField(web, ["ig_carousel"]).has("slides"), false);
   assert.equal(columnsWithoutField(web, ["general_set"]).has("slides"), false);
   assert.equal(columnsWithoutField(web, ["ig_feed"]).has("altText"), false);
+  // Social formats don't bring Print and Events its Copy until a post is in one.
+  const print = { workflow: "review", formatCategories: ["Web and print", "Social — organic", "General"] };
+  assert.equal(columnsWithoutField(print).has("slides"), true);
+  assert.equal(columnsWithoutField(print).has("altText"), true);
+  assert.equal(columnsWithoutField(print, ["ig_carousel"]).has("slides"), false);
+  assert.equal(columnsWithoutField(print, ["ig_carousel"]).has("altText"), false);
   assert.equal(columnsWithoutField({ formatCategories: ["Amazon"] }).size, 0);
   assert.equal(columnsWithoutField(null).size, 0);
   const t = withFieldsOnly({ order: ["creative", "imageOnText", "status"], labels: {}, added: {}, removed: ["copy"], workflow: "review" });

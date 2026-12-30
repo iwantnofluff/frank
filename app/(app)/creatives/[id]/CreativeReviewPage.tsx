@@ -14,7 +14,7 @@ import { dayMonth, ARTWORK_KEEP_DAYS } from "@/lib/artwork-removal";
 import { useClientPreferences } from "@/hooks/use-client-preferences";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
-import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, opensFullInPhone, isStoryFormat, postFormats, postSize, artworkNoun, variantCountsOf, hasCopyVariants } from "@/lib/formats";
+import { aspectRatioCss, copyFieldsFor, copySummaryParts, formatRatio, hasVideoFormat, opensFullInPhone, isStoryFormat, postFormats, artworkNoun, variantCountsOf, hasCopyVariants } from "@/lib/formats";
 import { CopyFieldsPreview } from "@/components/creative-review/CopyFieldsPreview";
 import { useCopyVersions } from "@/hooks/use-copy-versions";
 import { useArtworkUrl, usePreloadAssets } from "@/hooks/use-asset-signed-url";
@@ -39,7 +39,7 @@ import { ChecksPanel } from "@/components/creative-review/ChecksPanel";
 import { ALL_SECTIONS, type ReviewSection } from "@/components/creative-review/ReviewNav";
 import { SectionRail } from "@/components/creative-review/SectionRail";
 import { FeedPreviewGrid } from "@/components/creative-review/FeedPreviewGrid";
-import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
+import { PostFrame } from "@/components/creative-review/PlainFrame";
 import { useSaveThumbnail, useThumbnailVersions } from "@/hooks/use-thumbnails";
 import { FrameDialog } from "@/components/creative-review/FrameDialog";
 import { useProductionVersions } from "@/hooks/use-production-versions";
@@ -67,7 +67,7 @@ import { MobilePost } from "@/components/creative-review/MobilePost";
 import { CommentCountJump } from "@/components/review/mobile-gestures";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { LowResNote } from "@/components/creative-review/LowRes";
-import { postTemplate, tabletOrientation } from "@/lib/post-templates";
+import { postTemplate } from "@/lib/post-templates";
 import { publishDate } from "@/lib/publish-date";
 import { isOverdue, isPastDue } from "@/lib/post-live";
 import { FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
@@ -708,19 +708,15 @@ export function CreativeReviewPage({ id }: { id: string }) {
   // The format the post is shown as (FormatSwitch): its main one unless
   // another is picked.
   const shownFormat = viewFormat && postFormats(creative).includes(viewFormat) ? viewFormat : creative.format;
-  // A Project's piece with no format yet is drawn as Other Creative, in an
-  // iPad, not an Instagram post in a phone (19 Dec 2026).
+  // A Project's piece with no format yet is drawn as Other Creative, the work
+  // alone, not an Instagram post in a phone (19 Dec 2026).
   const drawnFormat = shownFormat ?? (creative.projects?.delivery === "continuous" ? "general" : null);
   // What a piece is called: a post in a planner, an asset in a Project.
   const word = itemWord(creative.projects?.delivery);
-  // Other Content's formats sit in an iPad (decided directly).
+  // In a phone, a web page's window, or on its own (PostFrame).
   const device = postTemplate(drawnFormat).device;
-  // An iPad or a desktop window (a web page or an email): wide, laid out as
-  // an iPad.
+  // Not a phone: wide, the posts either side just their arrows.
   const tablet = device !== "phone";
-  // Which way the iPad's held: an email upright, a board as its artwork
-  // is (tabletOrientation), the iPad a fixed size (decided directly).
-  const orientation = (artRatio: number | null) => tabletOrientation(drawnFormat, postSize(drawnFormat, creative.sizes), artRatio);
 
   const media = (
     <>
@@ -1374,9 +1370,9 @@ export function CreativeReviewPage({ id }: { id: string }) {
               {/* Scrolling the phone, said by a label that follows the
                   pointer over it (direct instruction), not a line under it. */}
               <ScrollHint formats={postFormats(creative)}>
-              <PhoneFrame device={device} orientation={orientation} reserveX={device === "desktop" ? 120 : tablet ? 320 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0)} fill={expanded}>
-              {/* The phone's "Posts" bar, back to the feed; not on an iPad
-                  (reported directly: it's Instagram's, not the iPad's). */}
+              <PostFrame format={drawnFormat} sizes={creative.sizes} reserveX={device === "desktop" ? 120 : tablet ? 200 : 0} scale={0.85} reserve={PNAV_CURRENT_H + (postFormats(creative).length > 3 ? 10 : 0)} fill={expanded}>
+              {/* The phone's "Posts" bar, back to the feed; only on a phone
+                  (reported directly: it's Instagram's). */}
               {!tablet && (
                 <div className="lpv-bar">
                   <button
@@ -1482,7 +1478,7 @@ export function CreativeReviewPage({ id }: { id: string }) {
                 }
               />
               </div>
-              </PhoneFrame>
+              </PostFrame>
               </ScrollHint>
               </div>
               </PostNeighbours>

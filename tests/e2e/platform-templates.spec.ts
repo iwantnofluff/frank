@@ -131,10 +131,10 @@ test("YouTube, Pinterest, messages and Google ads each have their own look", asy
   }
 });
 
-// Other Content's formats sit in an iPad (decided directly): an Amazon
-// product page, an email in the iPad's mail, a web page in its browser, and
-// print on a plain board; social formats stay in the phone.
-test("Other Content's formats are shown in an iPad", async ({ page, frank }) => {
+// Work that isn't a phone's or a web page's has no template (direct
+// instruction, 30 Dec 2026): the work alone in a thin border, its copy under
+// it. A web page keeps its browser window; social formats their phone.
+test("a listing, an email and print are shown on their own, a web page in its window", async ({ page, frank }) => {
   test.setTimeout(150_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const formats = ["amz_gallery", "em_full", "blog", "print"];
@@ -155,35 +155,26 @@ test("Other Content's formats are shown in an iPad", async ({ page, frank }) => 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   const post = page.locator(".pf-scroll [data-platform]");
-  await expect(post).toHaveAttribute("data-platform", "amazon", { timeout: 20_000 });
-  await expect(page.locator(".phoneframe")).toHaveClass(/tablet/);
-  // No phone "Posts" bar on an iPad.
+  await expect(post).toHaveAttribute("data-platform", "plain", { timeout: 20_000 });
+  await expect(page.locator(".phoneframe")).toHaveClass(/plain/);
+  await expect(post.locator(".plain-art")).toHaveCSS("border-top-width", "1px");
+  // No phone "Posts" bar.
   await expect(page.locator(".phoneframe .lpv-bar")).toHaveCount(0);
-  await expect(post.locator(".amz-info h3")).toHaveText("Whey Protein Isolate, 1kg");
-  await expect(post.locator(".amz-info li")).toHaveText(["27g protein a scoop", "No added sugar"]);
+  await expect(post.locator(".plain-copy .ig-field")).toHaveText(["TitleWhey Protein Isolate, 1kg", /^Bullet Points27g protein a scoop\s+No added sugar$/]);
   const sw = page.getByLabel("Show the post as");
   await sw.selectOption("em_full");
-  await expect(post).toHaveAttribute("data-platform", "email");
-  await expect(post.locator(".mail-head h3")).toHaveText("Your November box is here");
-  // Just the message: no inbox beside it.
-  await expect(post.locator(".mail-list")).toHaveCount(0);
+  await expect(post.locator(".plain-copy .ig-field")).toHaveText(["Subject LineYour November box is here"]);
   await sw.selectOption("blog");
   await expect(post).toHaveAttribute("data-platform", "browser");
+  await expect(page.locator(".phoneframe")).toHaveClass(/desktop/);
   await sw.selectOption("print");
-  await expect(post).toHaveAttribute("data-platform", "board");
-  // A4 (2480 × 3508) is upright: so is the iPad, a fixed size.
-  await expect(page.locator(".phoneframe")).toHaveClass(/portrait/);
-  // A slide (16:9) turns it on its side.
-  await admin.from("creatives").update({ format: "deck", formats: ["deck"] }).eq("id", frank.creativeId);
-  await page.reload();
-  await expect(post).toHaveAttribute("data-platform", "board", { timeout: 20_000 });
-  await expect(page.locator(".phoneframe")).not.toHaveClass(/portrait/);
+  await expect(post).toHaveAttribute("data-platform", "plain");
 
   // A social format is back in the phone.
   await admin.from("creatives").update({ format: "ig_feed", formats: ["ig_feed", "print"] }).eq("id", frank.creativeId);
   await page.reload();
   await expect(post).toHaveAttribute("data-platform", "instagram", { timeout: 20_000 });
-  await expect(page.locator(".phoneframe")).not.toHaveClass(/tablet/);
+  await expect(page.locator(".phoneframe")).not.toHaveClass(/plain|desktop/);
   await expect(page.locator(".phoneframe .lpv-bar")).toContainText("Posts");
 });
 
@@ -198,11 +189,10 @@ function png(w: number, h: number): Buffer {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", h0), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 
-// Other Creative has no set size: the iPad, a fixed size, turns to suit the
-// artwork (upright for tall, on its side for wide), and the artwork shows
-// whole and centred, as large as fits (decided directly).
+// Other Creative has no set size: its artwork whole, in its own shape, as
+// large as fits, the border straight round it.
 for (const [shape, w, h] of [["tall", 480, 600], ["wide", 900, 400]] as const) {
-  test(`Other Creative's ${shape} artwork shows whole on an iPad turned to suit it`, async ({ page, frank }) => {
+  test(`Other Creative's ${shape} artwork shows whole in its own shape`, async ({ page, frank }) => {
     test.setTimeout(120_000);
     const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
     await admin.from("creatives").update({ format: "general", formats: ["general"] }).eq("id", frank.creativeId);
@@ -213,34 +203,32 @@ for (const [shape, w, h] of [["tall", 480, 600], ["wide", 900, 400]] as const) {
     await admin.from("creative_versions").insert({ creative_id: frank.creativeId, version_no: 1, asset_id: asset!.id, created_by: staffId });
     await frank.loginAsStaff(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
-    const art = page.locator(".tb.board .ig-media img");
-    await expect(art).toBeVisible({ timeout: 20_000 });
-    const frame = page.locator(".phoneframe");
-    if (shape === "tall") await expect(frame).toHaveClass(/portrait/);
-    else await expect(frame).not.toHaveClass(/portrait/);
-    // Whole, centred, and as large as fits.
-    const room = page.locator(".tb.board .ig-media");
-    await expect
-      .poll(async () => {
-        const a = (await art.boundingBox())!;
-        const m = (await room.boundingBox())!;
-        // As large as fits: it reaches the screen's edges one way or the other.
-        const fills = Math.min(Math.abs(a.height - m.height), Math.abs(a.width - m.width));
-        const centred = Math.abs(a.x + a.width / 2 - (m.x + m.width / 2)) + Math.abs(a.y + a.height / 2 - (m.y + m.height / 2));
-        return Math.max(fills, centred);
-      })
-      // The frame is scaled to fit, so a pixel or two of rounding.
-      .toBeLessThan(2.5);
-    const box = (await art.boundingBox())!;
-    expect(Math.abs(box.width / box.height - w / h)).toBeLessThan(0.02);
+    const token = await frank.createSharedLink();
+    for (const [where, pane] of [[`/creatives/${frank.creativeId}`, ".canvas"], [`/review/${token}`, ".dk-main"]] as const) {
+      await page.goto(`${APP_URL}${where}`);
+      const art = page.locator(".plain-art img:visible");
+      await expect(art).toBeVisible({ timeout: 20_000 });
+      await expect
+        .poll(async () => {
+          const a = (await art.boundingBox())!;
+          const b = (await page.locator(".plain-art:visible").boundingBox())!;
+          return Math.max(Math.abs(b.width - a.width - 2), Math.abs(b.height - a.height - 2));
+        })
+        .toBeLessThan(2);
+      const box = (await art.boundingBox())!;
+      const room = (await page.locator(pane).boundingBox())!;
+      expect(Math.abs(box.width / box.height - w / h)).toBeLessThan(0.02);
+      expect(box.y + box.height).toBeLessThanOrEqual(room.y + room.height);
+      if (shape === "tall") expect(box.height).toBeGreaterThan(room.height * 0.6);
+      else expect(box.width).toBeGreaterThan(room.width * 0.55);
+    }
   });
 }
 
-// A web page or an email (decided directly, 19 Dec 2026): a desktop window
-// 1440 wide, as tall as the page allows, the page scrolling within it. An email is its real
-// 600px wide, centred under its subject and sender.
-test("an email and a landing page show in a desktop window that scrolls", async ({ page, frank }) => {
+// A web page (decided directly, 19 Dec 2026): a desktop window 1440 wide, as
+// tall as the page allows, the page scrolling within it. An email has no
+// window: its real 600px wide in a thin border, a long one scrolling in it.
+test("a long email scrolls in its border, and a landing page in a desktop window", async ({ page, frank }) => {
   test.setTimeout(120_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const addArt = async (w: number, h: number, versionNo: number) => {
@@ -256,37 +244,14 @@ test("an email and a landing page show in a desktop window that scrolls", async 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
   const frame = page.locator(".phoneframe");
-  const art = page.locator(".tb.mail .ig-media img");
+  const art = page.locator(".plain-art img");
   await expect(art).toBeVisible({ timeout: 20_000 });
-  await expect(frame).toHaveClass(/desktop/);
-  // As tall as the page allows (direct instruction, 19 Dec 2026), 40px
-  // clear of the canvas's foot.
-  await expect
-    .poll(async () => {
-      const f = (await frame.boundingBox())!;
-      const c = (await page.locator(".canvas").boundingBox())!;
-      return Math.round(c.y + c.height - (f.y + f.height));
-    })
-    .toBeGreaterThanOrEqual(30);
-  const gap = async () => {
-    const f = (await frame.boundingBox())!;
-    const c = (await page.locator(".canvas").boundingBox())!;
-    return Math.round(c.y + c.height - (f.y + f.height));
-  };
-  expect(await gap()).toBeLessThan(80);
-  await expect
-    .poll(async () => {
-      const a = (await art.boundingBox())!;
-      const sc = (await page.locator(".pf-screen").boundingBox())!;
-      const head = (await page.locator(".mail-head").boundingBox())!;
-      // The email 600 of the window's 1440, centred, straight under the head.
-      return Math.max(
-        Math.abs(a.width - (sc.width * 600) / 1440),
-        Math.abs(a.x + a.width / 2 - (sc.x + sc.width / 2)),
-        Math.abs(a.y - (head.y + head.height)),
-      );
-    })
-    .toBeLessThan(2);
+  await expect.poll(async () => Math.abs((await art.boundingBox())!.width - 600)).toBeLessThan(3);
+  const strip = page.locator(".plain-art");
+  await expect.poll(() => strip.evaluate((e) => e.scrollHeight > e.clientHeight * 2)).toBe(true);
+  const held = (await strip.boundingBox())!;
+  const canvas = (await page.locator(".canvas").boundingBox())!;
+  expect(held.y + held.height).toBeLessThanOrEqual(canvas.y + canvas.height);
 
   // A landing page its window's full width, longer than it, scrolling.
   await admin.from("creatives").update({ format: "lp", formats: ["lp"] }).eq("id", frank.creativeId);
@@ -360,24 +325,24 @@ test("the table's Creative cell and its preview take the post's look", async ({ 
   await page.goto(`${APP_URL}/projects/${frank.projectId}`);
   const cell = page.locator(".artcell").first();
   await expect(cell.locator("img")).toBeVisible({ timeout: 20_000 });
-  await expect(cell.locator(".artmini")).not.toHaveClass(/tablet/);
+  await expect(cell.locator(".artmini")).not.toHaveClass(/plain/);
   await cell.hover();
   await expect(page.locator(".evpop.phonepop [data-platform]")).toHaveAttribute("data-platform", "facebook", { timeout: 10_000 });
-  await expect(page.locator(".evpop.phonepop")).not.toHaveClass(/tabletpop/);
+  await expect(page.locator(".evpop.phonepop")).not.toHaveClass(/plainpop/);
 
   await page.goto(`${APP_URL}/projects/${other}`);
   await expect(cell.locator("img")).toBeVisible({ timeout: 20_000 });
-  // A small iPad, upright for tall artwork (480 × 600): 820 × 1180.
-  await expect(cell.locator(".artmini")).toHaveClass(/tablet/);
+  // On its own, in its own shape (480 × 600).
+  await expect(cell.locator(".artmini")).toHaveClass(/plain/);
   await expect
     .poll(async () => {
       const b = (await cell.locator(".artmini").boundingBox())!;
       return Math.round((b.width / b.height) * 10) / 10;
     })
-    .toBe(0.7);
+    .toBe(0.8);
   await cell.hover();
-  await expect(page.locator(".evpop.tabletpop [data-platform]")).toHaveAttribute("data-platform", "board", { timeout: 10_000 });
-  await expect(page.locator(".evpop.tabletpop")).toHaveClass(/portrait/);
+  await expect(page.locator(".evpop.plainpop [data-platform]")).toHaveAttribute("data-platform", "plain", { timeout: 10_000 });
+  await expect(page.locator(".evpop.plainpop .phonepop-notch")).toHaveCount(0);
 });
 
 // The caption scales with the phone (direct instruction, 10 Dec 2026), so

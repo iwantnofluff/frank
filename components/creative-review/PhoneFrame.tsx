@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { TabletOrientation } from "@/lib/post-templates";
 
 // The phone's drawn size and the most it's scaled on screen: 10% up from
 // the 0.85 it had (direct instruction). An iPhone 15 (direct instruction:
@@ -15,18 +14,8 @@ const BELOW = 16;
 // Full size (direct instruction: a video small on a laptop): as tall as the
 // window allows, less a margin, up to this.
 const FILL_MOST = 1.6;
-const FILL_MARGIN = 48;
-// An iPad (decided directly: Other Content's formats), a fixed size as a
-// real one is: an 11-inch iPad's 1180 × 820 screen inside an 18px frame, on
-// its side or upright. It also fits the width it has, and can go smaller
-// than a phone. The status bar takes the screen's top 22px.
-const TABLET_SCREEN_W = 1180;
-const TABLET_SCREEN_H = 820;
-const TABLET_BEZEL = 18;
-const TABLET_LEAST = 0.3;
-
-const TABLET_STATUS = 22;
-// A web page or an email (decided directly, 19 Dec 2026): a desktop
+export const FILL_MARGIN = 48;
+// A web page (decided directly, 19 Dec 2026): a desktop
 // window, a fixed 1440 × 900 as a laptop's browser is, inside a 1px edge,
 // scaled to fit; the page runs its full length and scrolls within it.
 const DESKTOP_SCREEN_W = 1440;
@@ -41,7 +30,7 @@ const DESKTOP_BELOW = 40;
 // Full size, the room it has: Fullscreen's own area (narrowed while its
 // comments are open beside it, direct instruction 19 Dec 2026), else the
 // window.
-function fillRoom(frame: HTMLElement | null): { w: number; h: number } {
+export function fillRoom(frame: HTMLElement | null): { w: number; h: number } {
   const area = frame?.closest(".pexpand");
   return area instanceof HTMLElement && area.clientWidth > 0
     ? { w: area.clientWidth, h: area.clientHeight }
@@ -50,7 +39,7 @@ function fillRoom(frame: HTMLElement | null): { w: number; h: number } {
 
 // Fits now, and again whenever the window or that area changes size (the
 // comments opened or closed).
-function watchFill(frame: HTMLElement | null, fit: () => void) {
+export function watchFill(frame: HTMLElement | null, fit: () => void) {
   fit();
   window.addEventListener("resize", fit);
   const area = frame?.closest(".pexpand");
@@ -75,7 +64,6 @@ export function PhoneFrame({
   fill = false,
   device = "phone",
   reserveX = 0,
-  orientation,
 }: {
   children: ReactNode;
   // Height kept free beside it in the space it fits (a title above, a note
@@ -86,60 +74,21 @@ export function PhoneFrame({
   scale?: number;
   // Shown full size over the page: fitted to the window instead.
   fill?: boolean;
-  // A phone, an iPad, or a desktop window.
-  device?: "phone" | "tablet" | "desktop";
-  // An iPad's: width kept free beside it (the arrows to the posts either
+  // A phone, or a web page's desktop window. Work shown with no template is
+  // PlainFrame's.
+  device?: "phone" | "desktop";
+  // A window's: width kept free beside it (the arrows to the posts either
   // side).
   reserveX?: number;
-  // Which way an iPad is held (lib/post-templates.ts tabletOrientation),
-  // given the shape of the artwork on it once that's loaded.
-  orientation?: (artRatio: number | null) => TabletOrientation;
 }) {
   const desktop = device === "desktop";
-  // Laid out as an iPad, the desktop window too: wide, fitted to the width.
-  const tablet = device === "tablet" || desktop;
   const ref = useRef<HTMLDivElement>(null);
-  // The artwork's own shape, read from its image: which way the iPad turns
-  // for it, and how large it can be drawn whole (--art-r).
-  const [artRatio, setArtRatio] = useState<number | null>(null);
-  // Turned to suit artwork that hasn't loaded yet: which way isn't known.
-  const turns = tablet && !desktop && !!orientation && orientation(0.5) !== orientation(2);
-  const [loading, setLoading] = useState(true);
   // The desktop window's screen height, as drawn: the room it has, at its zoom.
   const [desktopH, setDesktopH] = useState(DESKTOP_SCREEN_H);
-  useLayoutEffect(() => {
-    const frame = ref.current;
-    if (!tablet || !frame) return;
-    const read = () => {
-      const img = frame.querySelector<HTMLImageElement>(".ig-media img");
-      const next = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : null;
-      // On its way: its link being signed, or the file itself. Until it's
-      // here the iPad stays as it was, not back on its side for a moment
-      // between two upright slides (reported directly, 29 Dec 2026).
-      const coming = next === null && (img ? !img.complete : !!frame.querySelector(".ig-media .ig-hold"));
-      setLoading(coming);
-      if (!coming) setArtRatio(next);
-    };
-    read();
-    // load and error don't bubble, but are seen on their way down.
-    frame.addEventListener("load", read, true);
-    frame.addEventListener("error", read, true);
-    return () => {
-      frame.removeEventListener("load", read, true);
-      frame.removeEventListener("error", read, true);
-    };
-  });
-  const portrait = !desktop && tablet && orientation?.(artRatio) === "portrait";
-  const screen = desktop
-    ? { w: DESKTOP_SCREEN_W, h: desktopH }
-    : portrait
-      ? { w: TABLET_SCREEN_H, h: TABLET_SCREEN_W }
-      : { w: TABLET_SCREEN_W, h: TABLET_SCREEN_H };
-  const edge = desktop ? DESKTOP_EDGE : TABLET_BEZEL;
-  const frameW = screen.w + edge * 2;
-  const frameH = screen.h + edge * 2;
-  const height = tablet ? frameH : HEIGHT;
-  const least = desktop ? DESKTOP_LEAST : tablet ? TABLET_LEAST : LEAST;
+  const frameW = DESKTOP_SCREEN_W + DESKTOP_EDGE * 2;
+  const frameH = desktopH + DESKTOP_EDGE * 2;
+  const height = HEIGHT;
+  const least = desktop ? DESKTOP_LEAST : LEAST;
   const [zoom, setZoom] = useState(MOST * scale);
 
   useLayoutEffect(() => {
@@ -180,7 +129,6 @@ export function PhoneFrame({
             Math.min(
               FILL_MOST,
               (room.h - FILL_MARGIN * 2) / height,
-              tablet ? (room.w - FILL_MARGIN * 2) / frameW : Infinity,
             ),
           ),
         );
@@ -199,35 +147,20 @@ export function PhoneFrame({
         ABOVE -
         BELOW -
         reserve;
-      const across = (canvas as HTMLElement).clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - reserveX;
-      setZoom(Math.max(least * scale, Math.min(MOST * scale, room / height, tablet ? across / frameW : Infinity)));
+      setZoom(Math.max(least * scale, Math.min(MOST * scale, room / height)));
     }
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [reserve, reserveX, scale, height, frameW, least, tablet, desktop, fill]);
+  }, [reserve, reserveX, scale, height, frameW, least, desktop, fill]);
 
   return (
     // --pf-zoom lets text inside be sized as seen, not as drawn.
     <div
-      className={`phoneframe${tablet ? " tablet" : ""}${desktop ? " desktop" : ""}${portrait ? " portrait" : ""}`}
+      className={`phoneframe${desktop ? " tablet desktop" : ""}`}
       ref={ref}
-      style={{ zoom, "--pf-zoom": zoom, ...(tablet
-          ? {
-              width: frameW,
-              height: frameH,
-              // The room under the status bar, and the artwork's shape.
-              "--screen-w": `${screen.w}px`,
-              "--screen-h": `${screen.h - (desktop ? 0 : TABLET_STATUS)}px`,
-              // A board's, which has no status bar: the whole of it.
-              "--screen-full": `${screen.h}px`,
-              "--art-r": artRatio ?? 1,
-              // The first artwork's shape not known yet: its room held,
-              // rather than an iPad that then turns.
-              visibility: turns && loading && artRatio === null ? "hidden" : undefined,
-            }
-          : {}) } as CSSProperties}
+      style={{ zoom, "--pf-zoom": zoom, ...(desktop ? { width: frameW, height: frameH } : {}) } as CSSProperties}
     >
       <span className="pf-notch" aria-hidden="true" />
       {/* An iPhone 15's: the side button on the right; the Action button

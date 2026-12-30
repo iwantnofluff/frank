@@ -151,7 +151,7 @@ test("the Dashboard shows missing content, open client feedback and what's ready
     await list.locator("li b").first().hover();
     const card = page.locator(".phonepop");
     await expect(card).toBeVisible();
-    if (name === "Missing Content") await expect(card).toHaveClass(/tabletpop/);
+    if (name === "Missing Content") await expect(card).toHaveClass(/plainpop/);
     await expect
       .poll(async () => {
         const c = (await card.boundingBox())!;

@@ -186,12 +186,13 @@ export function columnHint(columnKey: string, typeAdded: Record<string, DraftCol
 // offered): Production's, as its window has no Production tab, and any that
 // none of its formats take. `alsoIn` is formats its posts are already in.
 // Other Creative Set, offered to every type, doesn't bring Slides to them
-// all: a project's first post in it does.
+// all: a project's first post in it does. Nor do social formats bring a
+// Review type (Print and Events) Copy or Alt Text until a post is in one.
 // A Create type offers them all, its window saying what each is for.
 export function columnsWithoutField(stored: unknown, alsoIn: string[] = []): Set<string> {
   if (typeWorkflow(stored) !== "review") return new Set();
   const cats = typeFormatCategories(stored);
-  const formats = [...formatsFor("continuous").filter((f) => !cats || cats.includes(f.category)).map((f) => f.id), ...alsoIn];
+  const formats = [...formatsFor("continuous").filter((f) => (!cats || cats.includes(f.category)) && f.category !== "Social — organic").map((f) => f.id), ...alsoIn];
   const copy = copyFieldsFor(formats);
   return new Set([
     "voiceover",

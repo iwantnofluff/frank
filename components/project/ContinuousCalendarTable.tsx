@@ -21,7 +21,7 @@ import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { columnHint, columnMaker, columnsWithoutField, hiddenWithOptIn } from "@/lib/project-type-columns";
 import { useDeleteCustomColumn } from "@/hooks/use-delete-custom-column";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ALL_STATUSES, samePicked, savedPlatforms, savedShapes, SHAPE_OPTIONS, hasNamedShape, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
+import { ALL_STATUSES, greyedPlatforms, PLATFORM_OPTIONS, platformsOf, samePicked, savedPlatforms, savedShapes, SHAPE_OPTIONS, hasNamedShape, matchesFilter, HAS_FILTERS, TYPE_FILTERS, type HasFilter, type PlatformKey, type PostFilter, type PostsShown, type StatusKey, type TypeFilter, type ShapeKey } from "@/lib/post-filters";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { FormatChips, useFormatColumnWidth } from "@/components/project/FormatChips";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
@@ -1275,8 +1275,14 @@ export function ContinuousCalendarTable({
               <span className="filters-k">Language</span>
               <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={thisProject?.client_id} />
             </div>
-            {/* No Platform here (19 Dec 2026): its choices are social
-                platforms, which a Project's pieces aren't. */}
+            {/* Platform only once the project has a social post: its choices
+                are social platforms, which its other pieces aren't. */}
+            {(platformFilter !== null || creatives.some((c) => postFormats(c).some((f) => !platformsOf(f).includes("other")))) && (
+              <div className="filters-row">
+                <span className="filters-k">Platform</span>
+                <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platformFilter} greyed={greyedPlatforms(formatFilter)} greyedWhy="None of its formats are ticked" onChange={setPlatformFilter} />
+              </div>
+            )}
             {showFormat && (
               <div className="filters-row">
                 <span className="filters-k">Format</span>

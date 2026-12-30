@@ -6,18 +6,14 @@ import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
 import { useArtworkThumbUrl } from "@/hooks/use-asset-signed-url";
 import { useState } from "react";
 import { postSize, type FormatSizes } from "@/lib/formats";
-import { postTemplate, tabletOrientation } from "@/lib/post-templates";
-
-// An iPad's screen: 1180 × 820, on its side or upright.
-const TABLET_RATIO = 1180 / 820;
+import { miniFrame } from "@/lib/post-templates";
 
 // The table's Creative cell (direct instruction): a small phone with the
 // post's thumbnail (phase118) or its artwork, a video's first frame, at
 // half the row's height and laid over the cell so the row is never taller
-// for it; the file name under it; hovering opens the larger preview. Other
-// Content's formats in a small iPad instead, held as the Review page holds
-// it (reported directly: the cell still showed the phone): an email
-// upright and from its top, a board's artwork whole.
+// for it; the file name under it; hovering opens the larger preview. Work
+// with no phone on its own in a thin border (direct instruction, 30 Dec
+// 2026), a web page in its window.
 export function ArtworkCell({
   artwork,
   thumbnail,
@@ -33,14 +29,9 @@ export function ArtworkCell({
   format?: string | null;
   sizes?: FormatSizes | null;
 }) {
-  // The artwork's own shape, once its image has loaded (which way a board
-  // with no set size turns).
+  // The artwork's own shape, once its image has loaded.
   const [natural, setNatural] = useState<number | null>(null);
-  const t = postTemplate(format);
-  const tablet = t.device !== "phone";
-  const portrait = tablet && tabletOrientation(format, postSize(format, sizes), natural) === "portrait";
-  const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
-  const fill = t.platform === "board" ? " whole" : t.platform === "email" ? " top" : "";
+  const mini = miniFrame(format, postSize(format, sizes), natural);
   const shown = thumbnail ?? artwork.first;
   const video = !thumbnail && artwork.first.mime_type.startsWith("video/");
   // The small copy (lib/artwork-preview.ts): the cell is a few dozen pixels.
@@ -51,7 +42,7 @@ export function ArtworkCell({
     <span className="artcell">
       {/* Its version, as Caption/Copy's (direct instruction). */}
       <span className="cc-v">V{artwork.versionNo}</span>
-      <span className={`artmini${tablet ? ` tablet${fill}` : ""}`} style={{ aspectRatio: String(ratio) }}>
+      <span className={`artmini${mini.className}`} style={{ aspectRatio: String(mini.ratio) }}>
         {lowRes && <LowResBadge />}
         {url &&
           (video ? (
@@ -96,16 +87,14 @@ export function EmptyArtworkCell({
   removed?: boolean;
   children?: React.ReactNode;
 }) {
-  const tablet = postTemplate(format).device !== "phone";
-  const portrait = tablet && tabletOrientation(format, postSize(format, sizes), null) === "portrait";
-  const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
+  const mini = miniFrame(format, postSize(format, sizes), null);
   return (
     <span className="artcell artcell-empty">
       {/* The "No artwork yet" picture, small, in it (13 Dec 2026). */}
       <span
-        className={`artmini artmini-none${tablet ? " tablet" : ""}`}
+        className={`artmini artmini-none${mini.className}`}
         title={removed ? "Artwork removed after it went live" : undefined}
-        style={{ aspectRatio: String(ratio) }}
+        style={{ aspectRatio: String(mini.ratio) }}
       >
         {removed ? <RemovedArtIcon /> : <NoArtIcon />}
       </span>

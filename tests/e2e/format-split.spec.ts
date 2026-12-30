@@ -6,8 +6,8 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SU
 });
 
 // Formats by kind of project (direct instruction): a Content Planner offers
-// social and performance formats, Other Content the rest, both Other
-// Creative. A post already in a format its project no longer offers keeps
+// social and performance formats, a Project the rest and social too (30 Dec
+// 2026), both Other Creative. A post already in a format its project no longer offers keeps
 // it, shown first so it can be unticked.
 test("the Format picker offers the project's own formats, and keeps one a post already has", async ({ page, frank }) => {
   test.setTimeout(120_000);
@@ -25,12 +25,13 @@ test("the Format picker offers the project's own formats, and keeps one a post a
   expect(await groups()).toEqual(["Social — organic", "Meta", "Google", "LinkedIn", "General"]);
   await page.keyboard.press("Escape");
 
-  // An Other Content post made in Instagram Post, before the split.
+  // A Project's post in a paid ad's format, which only planners offer.
   const other = await frank.createContinuousProject();
   const postId = await frank.createContinuousCreative(other, { name: "Older format post" });
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
   const mem = (await admin.from("memberships").select("id").eq("user_id", staffId).eq("agency_id", frank.agencyId).single()).data!;
   await admin.from("project_access").insert({ membership_id: mem.id, project_id: other });
+  await admin.from("creatives").update({ format: "meta_feed", formats: ["meta_feed"] }).eq("id", postId).throwOnError();
   await page.goto(`${APP_URL}/creatives/${postId}`);
   await expect(async () => {
     await page.getByRole("button", { name: "Edit", exact: true }).first().click();
@@ -39,9 +40,9 @@ test("the Format picker offers the project's own formats, and keeps one a post a
   await page.getByRole("tab", { name: "Brief" }).click();
   await page.click("#nbFmt");
   await expect(pop).toBeVisible();
-  expect(await groups()).toEqual(["No longer offered here", "Amazon", "Email and messaging", "Web and print", "General"]);
-  await expect(pop.getByRole("group", { name: "No longer offered here" }).getByRole("checkbox", { name: "Instagram Post" })).toBeChecked();
+  expect(await groups()).toEqual(["No longer offered here", "Amazon", "Email and messaging", "Web and print", "Social — organic", "General"]);
+  await expect(pop.getByRole("group", { name: "No longer offered here" }).getByRole("checkbox", { name: "Meta Feed Ad" })).toBeChecked();
   // A planner format isn't offered to pick.
-  await pop.getByPlaceholder("Find a format").fill("meta");
+  await pop.getByPlaceholder("Find a format").fill("google");
   await expect(pop.getByRole("checkbox")).toHaveCount(0);
 });

@@ -16,12 +16,15 @@ import { useClientLogoUrl } from "@/hooks/use-client-logo-url";
 import { useClientInstagramFeed, useInstagramConnections } from "@/hooks/use-instagram";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
 import { LowResNote } from "@/components/creative-review/LowRes";
-import { postTemplate, tabletOrientation } from "@/lib/post-templates";
+import { postTemplate } from "@/lib/post-templates";
+import { plainFit } from "@/lib/plain-fit";
 
-// The iPad's screen in the preview, a fixed size as on the Review page:
-// 540 × 375 on its side, 380 × 547 upright.
+// A web page's window in the preview, a fixed size.
 const POP_LONG = 540;
 const POP_SHORT = 375;
+// Work on its own: the most it's drawn at.
+const PLAIN_W = 480;
+const PLAIN_H = 520;
 
 function relativeTime(iso: string): string {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
@@ -114,14 +117,16 @@ export function CreativePreviewPopover({
   // A Story fills the phone's screen, its account laid over it, as the
   // Review page draws one (direct instruction); everything else as there too.
   const story = isStoryFormat(creative.format);
-  // Other Content's formats in an iPad, the rest in the phone, each in its
-  // platform's look, as the Review page draws them (reported directly).
-  const tablet = postTemplate(creative.format).device !== "phone";
-  // Held as on the Review page (tabletOrientation): an email upright, a
-  // board as its artwork is, by its chosen size else the image's own shape.
+  // As the Review page draws them: a web page in its window, work with no
+  // phone on its own (direct instruction, 30 Dec 2026), the rest in the phone.
+  const template = postTemplate(creative.format);
+  const tablet = template.device === "desktop";
+  const plain = template.device === "plain";
   const [natural, setNatural] = useState<number | null>(null);
-  const portrait = tablet && tabletOrientation(creative.format, postSize(creative.format, creative.sizes), natural) === "portrait";
-  const screen = portrait ? { w: 380, h: 547 } : { w: POP_LONG, h: POP_SHORT };
+  const size = postSize(creative.format, creative.sizes);
+  const fit = plain
+    ? plainFit({ ratio: natural ?? (size ? size.w / size.h : 1), w: PLAIN_W, h: PLAIN_H, email: template.platform === "email", longW: 380 })
+    : null;
 
   // Positioned from its real measured size, re-measured as the caption and
   // comments load in — a fixed 340px guess ran it off the bottom of the
@@ -196,23 +201,25 @@ export function CreativePreviewPopover({
     // Preview's frame, the stage strip at the top of its screen.
     <div
       ref={ref}
-      className={`evpop on phonepop${story ? " story" : ""}${tablet ? " tabletpop" : ""}${portrait ? " portrait" : ""}${through ? " through" : ""}`}
-      // The iPad's width, from its screen's (and 10px of frame each side),
-      // and the room a board's artwork is drawn whole in.
+      className={`evpop on phonepop${story ? " story" : ""}${tablet ? " tabletpop" : ""}${plain ? ` plainpop${fit?.long ? " long" : ""}` : ""}${through ? " through" : ""}`}
+      // The window's width, from its screen's (and 10px of frame each side);
+      // work on its own, in its own shape.
       style={
         tablet
-          ? ({ width: screen.w + 20, "--screen-w": `${screen.w}px`, "--screen-h": `${screen.h}px`, "--art-r": natural ?? 1 } as CSSProperties)
-          : undefined
+          ? ({ width: POP_LONG + 20, "--screen-h": `${POP_SHORT}px` } as CSSProperties)
+          : fit
+            ? ({ width: Math.max(fit.w, 240) + 2, "--plain-w": `${fit.w}px`, "--plain-h": `${PLAIN_H}px` } as CSSProperties)
+            : undefined
       }
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <span className="phonepop-notch" aria-hidden="true" />
+      {!plain && <span className="phonepop-notch" aria-hidden="true" />}
       {/* No stage strip (direct instruction, 12 Dec 2026): the hover is to
           see the post at a glance; its stage is beside it already. */}
       {/* Everything under the stage strip scrolls inside the phone, which
           keeps a fixed height (direct instruction). */}
-      {/* On an iPad, the post's name stays put above its screen. */}
+      {/* On a web page's window, the post's name stays put above its screen. */}
       {tablet && header}
       <div className="phonepop-scroll">
         {/* In a phone, the platform's own post alone: no name-and-logo

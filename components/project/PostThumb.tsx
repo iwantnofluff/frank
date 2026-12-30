@@ -5,16 +5,14 @@ import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
 import { useArtworkThumbUrl } from "@/hooks/use-asset-signed-url";
 import { NoArtIcon } from "@/components/project/ArtworkCell";
 import { LowResBadge, RemovedArtIcon } from "@/components/creative-review/LowRes";
-import { postTemplate, tabletOrientation } from "@/lib/post-templates";
+import { useState } from "react";
+import { miniFrame } from "@/lib/post-templates";
 import { postSize, type FormatSizes } from "@/lib/formats";
-
-// An iPad's screen: 1180 × 820 (ArtworkCell's).
-const TABLET_RATIO = 1180 / 820;
 
 // A post's latest artwork, or a video's thumbnail, on a Board card and
 // beside a post in the Calendar (direct instruction, 12 Dec 2026): in the
 // Table's small phone, the picture its full height (direct instruction, 13
-// Dec 2026; it was a square), or its small iPad for Other Content. Empty
+// Dec 2026; it was a square), or on its own for work with no phone. Empty
 // grey with none yet. The small copy (lib/artwork-preview).
 export function PostThumb({
   artwork,
@@ -46,15 +44,12 @@ export function PostThumb({
   const shown = other ? undefined : kept;
   const video = !thumbnail && !!artwork?.first.mime_type.startsWith("video/");
   const { data: url } = useArtworkThumbUrl(shown?.storage_key);
-  const t = postTemplate(format);
-  const tablet = t.device !== "phone";
-  const portrait = tablet && tabletOrientation(format, postSize(format, sizes), null) === "portrait";
-  const ratio = !tablet ? 9 / 16 : portrait ? 1 / TABLET_RATIO : TABLET_RATIO;
-  const fill = t.platform === "board" ? " whole" : t.platform === "email" ? " top" : "";
+  const [natural, setNatural] = useState<number | null>(null);
+  const mini = miniFrame(format, postSize(format, sizes), natural);
   return (
     <span
-      className={`${className} artmini${shown || other ? "" : " artmini-none"}${tablet ? ` tablet${fill}` : ""}`}
-      style={{ aspectRatio: String(ratio) }}
+      className={`${className} artmini${shown || other ? "" : " artmini-none"}${mini.className}`}
+      style={{ aspectRatio: String(mini.ratio) }}
       title={!shown && !other && removed ? "Artwork removed after it went live" : undefined}
     >
       {!shown && !other && removed && <RemovedArtIcon />}
@@ -67,7 +62,16 @@ export function PostThumb({
           <video src={`${url}#t=0.1`} muted playsInline preload="metadata" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL
-          <img src={url} alt="" loading="lazy" draggable={false} />
+          <img
+            src={url}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (img.naturalWidth && img.naturalHeight) setNatural(img.naturalWidth / img.naturalHeight);
+            }}
+          />
         ))}
     </span>
   );

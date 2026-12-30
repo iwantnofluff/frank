@@ -271,7 +271,7 @@ test("an Other Creative becomes a Set, keeping its image as the first, and shows
   const words = await admin.from("copy_versions").insert({ creative_id: frank.creativeId, version_no: 1, fields: { notes: "Three posters for the shop window" }, source: "upload", created_by: staffId });
   expect(words.error).toBeNull();
   await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
-  const media = page.locator(".tb.board .ig-media");
+  const media = page.locator(".tb.plain .ig-media");
   for (const [i, ratio] of [400 / 500, 900 / 400, 1].entries()) {
     await expect(media.locator(".car-count")).toHaveText(`${i + 1} / 3`);
     // Whole, not cropped to the first one's shape.
@@ -290,10 +290,10 @@ test("an Other Creative becomes a Set, keeping its image as the first, and shows
       })
       .toBeLessThan(2.5);
     // Its copy under it, not beside it (it shares a name with the Board).
-    const copy = (await page.locator(".tb.board .board-copy").boundingBox())!;
+    const copy = (await page.locator(".tb.plain .plain-copy").boundingBox())!;
     const box = (await media.boundingBox())!;
     expect(copy.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
-    expect(Math.abs(copy.x + copy.width / 2 - (box.x + box.width / 2))).toBeLessThan(3);
+    expect(Math.abs(copy.x - box.x)).toBeLessThan(3);
     if (process.env.SHOT_DIR) await page.waitForTimeout(600);
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/set-${i + 1}.png` });
     if (i < 2) {
@@ -325,28 +325,29 @@ test("an Other Creative becomes a Set, keeping its image as the first, and shows
       })
       .toBeLessThan(0.05);
     if (process.env.SHOT_DIR) await page.waitForTimeout(600);
-    // As large as fits whole on the iPad, as on the post's page.
+    // Whole, straight in its border, as on the post's page.
     if (size.width === 1440) {
       const fits = async () => {
         const b = (await shown.locator("img").first().boundingBox())!;
         const m = (await shown.boundingBox())!;
-        return Math.max(Math.min(Math.abs(b.width - m.width), Math.abs(b.height - m.height)), b.height - m.height, b.width - m.width);
+        return Math.max(Math.abs(b.width - m.width), Math.abs(b.height - m.height));
       };
       await expect.poll(fits).toBeLessThan(2.5);
       await shown.locator(".car-arrow.prev").click();
       await expect(shown.locator(".car-count")).toHaveText("1 / 3");
       await expect.poll(fits).toBeLessThan(2.5);
     }
-    await expect(page.locator(".board-copy:visible")).toHaveText("Three posters for the shop window");
-    if (process.env.SHOT_DIR) await page.locator(".board-copy:visible").scrollIntoViewIfNeeded();
+    await expect(page.locator(".plain-copy:visible")).toContainText("Three posters for the shop window");
+    if (process.env.SHOT_DIR) await page.locator(".plain-copy:visible").scrollIntoViewIfNeeded();
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/set-link-${size.width}.png` });
   }
 });
 
-// Reported directly, 29 Dec 2026: the iPad was on its side for a moment
-// between two upright slides, and the picture sat below the middle.
+// Reported directly, 29 Dec 2026: the frame turned on its side for a moment
+// between two upright slides. It has none now, and keeps its shape between
+// them.
 for (const where of ["the post's page", "a review link"] as const) {
-  test(`an upright set stays upright from slide to slide, the picture in the middle, on ${where}`, async ({ page, frank }) => {
+  test(`an upright set keeps its shape from slide to slide, on ${where}`, async ({ page, frank }) => {
     test.setTimeout(90_000);
     await frank.loginAsStaff(page);
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -365,7 +366,7 @@ for (const where of ["the post's page", "a review link"] as const) {
     await admin.from("creatives").update({ format: "general_set", formats: ["general_set"], slide_count: 3 }).eq("id", frank.creativeId);
     const to = where === "a review link" ? `/review/${await frank.createSharedLink()}` : `/creatives/${frank.creativeId}`;
 
-    // Every picture slow to come, and each moment an iPad is seen on its side.
+    // Every picture slow to come, and each moment the frame isn't upright.
     await page.route(/\/storage\/v1\/object\/sign\/assets\/.*\.png/, async (route) => {
       if (route.request().method() === "GET") await new Promise((r) => setTimeout(r, 700));
       await route.continue().catch(() => {});
@@ -375,27 +376,28 @@ for (const where of ["the post's page", "a review link"] as const) {
       w.onSide = 0;
       w.seen = 0;
       const look = () => {
-        const f = document.querySelector(".phoneframe.tablet");
+        const f = document.querySelector(".plain-art");
         if (f && getComputedStyle(f).visibility === "visible") {
           w.seen++;
-          if (!f.classList.contains("portrait")) w.onSide++;
+          const b = f.getBoundingClientRect();
+          if (b.width >= b.height) w.onSide++;
         }
         requestAnimationFrame(look);
       };
       requestAnimationFrame(look);
     });
     await page.goto(`${APP_URL}${to}`);
-    const media = page.locator(".tb.board .ig-media");
+    const media = page.locator(".tb.plain .ig-media");
     for (const n of [1, 2, 3]) {
       await expect(media.locator(".car-count")).toHaveText(`${n} / 3`, { timeout: 20_000 });
       await expect.poll(() => media.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(800);
       await expect
         .poll(async () => {
-          const s = (await page.locator(".pf-screen").boundingBox())!;
+          const s = (await page.locator(".plain-art").boundingBox())!;
           const b = (await media.locator("img").boundingBox())!;
           return Math.abs(b.y - s.y - (s.y + s.height - b.y - b.height));
         })
-        // The scaled frame rounds to whole pixels.
+        // Its border straight round it.
         .toBeLessThan(2.5);
       if (process.env.SHOT_DIR && n === 2) await page.waitForTimeout(500);
       if (process.env.SHOT_DIR && n === 2) await page.screenshot({ path: `${process.env.SHOT_DIR}/upright-${where === "a review link" ? "link" : "post"}.png` });

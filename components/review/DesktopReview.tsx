@@ -18,10 +18,10 @@ import { reviewGroup } from "./review-group";
 import { STAGE } from "@/lib/stage-labels";
 import { type ReviewSection } from "@/components/creative-review/ReviewNav";
 import { SectionRail } from "@/components/creative-review/SectionRail";
-import { copySummaryParts, formatsLabel, postFormats, postSize, variantCountsOf } from "@/lib/formats";
+import { copySummaryParts, formatsLabel, postFormats, variantCountsOf } from "@/lib/formats";
 import { FormatSwitch } from "@/components/creative-review/FormatSwitch";
 import { PlatformPost } from "@/components/creative-review/PlatformPost";
-import { postTemplate, tabletOrientation } from "@/lib/post-templates";
+import { postTemplate } from "@/lib/post-templates";
 import { ReviewMedia, hasPictures } from "./ReviewMedia";
 import { ReviewBrief } from "./ReviewBrief";
 import { MomentBadge, pickComment, pickFromCard } from "./MomentBadge";
@@ -30,6 +30,7 @@ import { SharedCommentText } from "./SharedCommentText";
 import { LinkReactions } from "./LinkReactions";
 import { GuestComposer } from "./GuestComposer";
 import { PhoneFrame } from "@/components/creative-review/PhoneFrame";
+import { PostFrame } from "@/components/creative-review/PlainFrame";
 import { ScrollHint } from "@/components/creative-review/ScrollHint";
 import { publishDate } from "@/lib/publish-date";
 
@@ -68,13 +69,8 @@ export function DesktopReview({
   // Signed in, and on the workspace's team: the post's name links into Frank.
   // The project's kind, for each post's date after its name.
   const projectDelivery = controller.data?.status === "ok" ? controller.data.project.delivery : null;
-  // Other Content's formats sit in an iPad (decided directly).
-  const device = postTemplate(controller.shownFormat).device;
-  // An iPad or a desktop window: wide, laid out as an iPad.
-  const tablet = device !== "phone";
-  // Which way the iPad's held: an email upright, a board as its artwork
-  // is (tabletOrientation), the iPad a fixed size (decided directly).
-  const orientation = (artRatio: number | null) => tabletOrientation(controller.shownFormat, active ? postSize(controller.shownFormat, active.sizes) : null, artRatio);
+  // Not in a phone (a web page's window, or the work on its own): wide.
+  const tablet = postTemplate(controller.shownFormat).device !== "phone";
   const clientLogoUrl = controller.data?.status === "ok" ? controller.data.client_logo_url : null;
   // An Instagram post under the client's Instagram handle and picture once
   // it's connected, as Instagram shows it (direct instruction, 13 Dec
@@ -238,8 +234,8 @@ export function DesktopReview({
                   desktop only; the phone layout is the phone itself). It
                   fits the window, and the post scrolls inside it. */}
               <ScrollHint formats={active ? postFormats(active) : []}>
-              <PhoneFrame device={device} orientation={orientation} reserve={RESERVE}>
-                {/* The phone's "Posts" bar; not on an iPad. */}
+              <PostFrame format={controller.shownFormat} sizes={active?.sizes} reserve={RESERVE}>
+                {/* The phone's "Posts" bar. */}
                 {!tablet && (
                   <div className="lpv-bar">
                     {/* Back to the feed, as on the post's page. */}
@@ -272,7 +268,7 @@ export function DesktopReview({
                     }
                   />
                 </div>
-              </PhoneFrame>
+              </PostFrame>
               </ScrollHint>
             </div>
           )}

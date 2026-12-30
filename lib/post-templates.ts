@@ -1,6 +1,7 @@
 // How each format is drawn on the review screen (decided directly: a post
 // looks as it will on its own platform). Social and performance formats,
-// and messages, sit in a phone; Other Content's sit in an iPad. Formats not
+// and messages, sit in a phone; web pages in a browser's window; the rest are
+// the work alone in a thin border (it was an iPad until 30 Dec 2026). Formats not
 // given their own look yet are drawn as an Instagram post, as every format
 // was before.
 export type PostPlatform =
@@ -15,11 +16,12 @@ export type PostPlatform =
   | "push"
   | "google-search"
   | "web-ad"
-  // Other Content's, in an iPad.
-  | "amazon"
-  | "email"
+  // A web page, in a browser's window.
   | "browser"
-  | "board";
+  // Everything else (direct instruction, 30 Dec 2026): the work alone, no
+  // template around it. An email's kept apart for its width.
+  | "email"
+  | "plain";
 
 export interface PostTemplate {
   platform: PostPlatform;
@@ -31,10 +33,10 @@ export interface PostTemplate {
   textField: string;
   // Words only: no artwork to show.
   textOnly: boolean;
-  // A phone, an iPad (Other Content's formats, decided directly), or a
-  // desktop window for a web page or an email (decided directly, 19 Dec
-  // 2026: a fixed window the page scrolls in, as pages run long).
-  device: "phone" | "tablet" | "desktop";
+  // A phone; a desktop window for a web page (decided directly, 19 Dec
+  // 2026: a fixed window the page scrolls in, as pages run long); or none,
+  // the work alone (PlainFrame).
+  device: "phone" | "desktop" | "plain";
 }
 
 type Def = Partial<Omit<PostTemplate, "platform">> & { platform: PostPlatform };
@@ -96,24 +98,24 @@ const TEMPLATES: Record<string, Def> = {
   g_wide_skyscraper: { platform: "web-ad", ad: true },
   g_half_page: { platform: "web-ad", ad: true },
   g_mobile_banner: { platform: "web-ad", ad: true },
-  apl_module: { platform: "amazon", textField: "headline", device: "tablet" },
-  apl_premium: { platform: "amazon", textField: "headline", device: "tablet" },
-  amz_main: { platform: "amazon", textField: "title", device: "tablet" },
-  amz_info: { platform: "amazon", textField: "title", device: "tablet" },
-  amz_gallery: { platform: "amazon", textField: "title", device: "tablet" },
-  amz_sb: { platform: "amazon", ad: true, textField: "headline", device: "tablet" },
-  amz_store: { platform: "amazon", textField: "headline", device: "tablet" },
-  em_full: { platform: "email", textField: "subject", device: "desktop" },
-  em_banner: { platform: "email", textField: "subject", device: "desktop" },
+  apl_module: { platform: "plain", textField: "headline", device: "plain" },
+  apl_premium: { platform: "plain", textField: "headline", device: "plain" },
+  amz_main: { platform: "plain", textField: "title", device: "plain" },
+  amz_info: { platform: "plain", textField: "title", device: "plain" },
+  amz_gallery: { platform: "plain", textField: "title", device: "plain" },
+  amz_sb: { platform: "plain", ad: true, textField: "headline", device: "plain" },
+  amz_store: { platform: "plain", textField: "headline", device: "plain" },
+  em_full: { platform: "email", textField: "subject", device: "plain" },
+  em_banner: { platform: "email", textField: "subject", device: "plain" },
   lp: { platform: "browser", textField: "headline", device: "desktop" },
   web_hero: { platform: "browser", textField: "headline", device: "desktop" },
   blog: { platform: "browser", textField: "title", device: "desktop" },
-  deck: { platform: "board", textField: "headline", device: "tablet" },
-  ooh: { platform: "board", textField: "headline", device: "tablet" },
-  print: { platform: "board", textField: "headline", device: "tablet" },
-  packaging: { platform: "board", textField: "headline", device: "tablet" },
-  general: { platform: "board", textField: "notes", device: "tablet" },
-  general_set: { platform: "board", textField: "notes", device: "tablet" },
+  deck: { platform: "plain", textField: "headline", device: "plain" },
+  ooh: { platform: "plain", textField: "headline", device: "plain" },
+  print: { platform: "plain", textField: "headline", device: "plain" },
+  packaging: { platform: "plain", textField: "headline", device: "plain" },
+  general: { platform: "plain", textField: "notes", device: "plain" },
+  general_set: { platform: "plain", textField: "notes", device: "plain" },
 };
 
 export function postTemplate(format: string | null | undefined): PostTemplate {
@@ -129,22 +131,21 @@ export function isTextOnlyFormat(format: string | null | undefined): boolean {
 // What a call-to-action button says when the copy has none.
 export const DEFAULT_CTA = "Learn more";
 
-// Which way the iPad is held (decided directly: the iPad a fixed size, as
-// a real one is). A plain board (print, slides, Other Creative) turns to suit the artwork:
-// portrait when it's taller than wide, by its chosen size, else by the
-// artwork's own shape once loaded. Whole pages (Amazon) stay landscape,
-// as does a web page's or an email's desktop window.
-export type TabletOrientation = "landscape" | "portrait";
+// A desktop window's shape.
+const WINDOW_RATIO = 1180 / 820;
 
-export function tabletOrientation(
+// The small picture of a post in the table, the Board and the Calendar: a
+// phone, a window for a web page, or the work alone in its own shape, by
+// its picture once loaded, else its chosen size. A very long or wide one is
+// cut to a shape that can still be seen.
+export function miniFrame(
   format: string | null | undefined,
   size: { w: number; h: number } | null,
   artRatio: number | null,
-): TabletOrientation {
-  const t = postTemplate(format);
-  if (t.platform === "board") {
-    const r = size ? size.w / size.h : artRatio;
-    return r !== null && r < 1 ? "portrait" : "landscape";
-  }
-  return "landscape";
+): { ratio: number; className: string } {
+  const { device } = postTemplate(format);
+  if (device === "phone") return { ratio: 9 / 16, className: "" };
+  if (device === "desktop") return { ratio: WINDOW_RATIO, className: " tablet" };
+  const r = artRatio ?? (size ? size.w / size.h : 1);
+  return { ratio: Math.min(3.5, Math.max(0.5, r)), className: ` plain${r < 1 ? " tall" : r > 2 ? " wide" : ""}` };
 }

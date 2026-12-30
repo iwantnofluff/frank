@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.186.0",
+    date: "2026-12-30",
+    title: "Just the creative, and social posts in Projects",
+    changes: [
+      "Amazon, email, print, slides and Other Creative no longer sit in an iPad or a mail window. The creative shows on its own, whole, in a thin grey border, with its copy underneath: on the post's page, in Fullscreen, on review links and in the tables. Social posts keep their phone and web pages their browser window.",
+      "Amazon, Print and Events and Other projects can now have social posts: Instagram, Facebook, LinkedIn, YouTube, Pinterest and WhatsApp Status are in their Format list. Web and Email projects keep to their own formats.",
+      "A Project with a social post in it has Platform in its table's Filters.",
+    ],
+  },
+  {
     version: "1.185.6",
     date: "2026-12-30",
     title: "No Slide 1 on a single image",

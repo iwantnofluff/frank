@@ -8076,6 +8076,19 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Just the creative, and social posts in Projects (1.186.0)
+
+Asked: in other projects, anything not shown in a phone has no template, just the creative with a thin 1px grey border; and those projects offer social formats too. Web stays as it is (decided directly).
+
+- **Without a template:** Amazon, email, print, slides, out of home, packaging and Other Creative (`device: "plain"` in `lib/post-templates.ts`, drawn by `PlainFrame`). The iPad, the Amazon page, the mail window and their styles are gone. Work is drawn whole, in its own shape, as large as fits; one too long for that keeps a readable width (an email its real 600px) and scrolls in its border (`lib/plain-fit.ts`).
+- **Copy** is under the artwork, each part by its name.
+- **Everywhere it was:** the post's page, Fullscreen, the review link, a phone, the table's cell and hover, the Board and the Calendar.
+- **Web pages** (Landing Page, Website Banner, Blog Header) keep their window, and Web and Email projects their formats. An Other Creative in a Web project is not a web page, so it's plain.
+- **Social formats** are offered in Amazon, Print and Events and Other (phase259 for the first two; staging 30 Dec 2026). Paid ads stay with planners and Paid Campaign. Print and Events has no Production tab, so a video there has no VO or Text on Image field. Its Copy, Alt Text and Slides columns are offered once a post in it takes them.
+- **Platform** is in a Project's Filters once it has a social post.
+
+**Verified**: screenshots of a listing, a long email, a wide hoarding, a tall flyer, an empty Other Creative and a landing page, on the post's page, Fullscreen, the table with its hover, the review link and a phone. `platform-templates`, `carousel` and `format-split` were rewritten for it, and `projects-social` (new) checks each type's Format list, a social post's caption in Print and Events, its phone, and the Platform filter. `plain-fit` is unit tested. The specs for the post's page, tables, review links, project types, stories, video and thumbnails pass (207). Not tried: a video in Other Creative.
+
 ## No "Slide 1" on a single image (1.185.6)
 
 Asked: a post with one slide needn't say "Slide 1" before its Text on Image.

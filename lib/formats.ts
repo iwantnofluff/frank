@@ -329,12 +329,14 @@ export function withFormat(ids: string[], id: string): string[] {
 }
 
 // The groups each kind of project offers (direct instruction): a Content
-// Planner its social and performance formats, Other Content the rest, and
-// both Other Creative, the catch-all. A post already in a format outside
+// Planner its social and performance formats, a Project the rest and social
+// too (direct instruction, 30 Dec 2026: a launch or an event has posts of
+// its own; Web and Email keep to theirs by type), and both Other Creative,
+// the catch-all. A post already in a format outside
 // its project's list keeps it (see formatsOffLimits).
 const DELIVERY_CATEGORIES: Record<"scheduled" | "continuous", readonly string[]> = {
   scheduled: ["Social — organic", "Performance marketing", "General"],
-  continuous: ["Amazon", "Email and messaging", "Web and print", "General"],
+  continuous: ["Amazon", "Email and messaging", "Web and print", "Social — organic", "General"],
 };
 
 export function categoriesFor(delivery: "scheduled" | "continuous" | null | undefined): readonly string[] {
