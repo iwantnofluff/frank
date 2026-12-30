@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, OFFERED_FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone, withFormat } from "./formats.ts";
+import { FORMATS, OFFERED_FORMATS, FORMAT_CATEGORIES, formatById, formatsByCategory, postFormats, formatsLabel, copyFieldsFor, copySummary, copySummaryParts, VIDEO_FORMAT_IDS, hasVideoFormat, frameLimits, expectedContent, categoriesFor, formatsFor, formatsOffLimits, defaultSize, postSize, sizePresets, sizeLabel, hasSize, aspectRatioCss, formatRatio, artworkNoun, copyNoun, storedSlideCount, wordsOnly, onGrid, carouselMaxSlides, isReelFormat, formatKind, CAPTION_VARIANTS, HEADLINE_VARIANTS, copyFieldLabel, copyVariantsNote, hasCopyVariants, opensFullInPhone, withFormat, numberSlides } from "./formats.ts";
 
 test("FORMATS has the prototype's 41 entries, plus Listing Image Set, LinkedIn Text Post and Facebook's carousels and Reel, with Google's 13 specs in place of its 3, 8 Stories, 7 Pins and Other Creative Set", () => {
   assert.equal(FORMATS.length, 72);
@@ -335,4 +335,12 @@ test("the retired Story and Pin are kept on a post, and never offered", () => {
     assert.ok(!formatsFor("scheduled").some((f) => f.id === id));
     assert.deepEqual(formatsOffLimits([id], "scheduled"), [id]);
   }
+});
+
+test("slides are numbered only when there's more than one", () => {
+  assert.equal(numberSlides(["Big sale"], null), false);
+  assert.equal(numberSlides(["Big sale", ""], null), false);
+  assert.equal(numberSlides([], undefined), false);
+  assert.equal(numberSlides(["Big sale"], 3), true);
+  assert.equal(numberSlides(["", "Half off"], null), true);
 });

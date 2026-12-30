@@ -164,6 +164,31 @@ test("a Listing Image Set takes up to 9 images, Text on Image for each, and the 
   await expect(labels.filter({ hasText: /^Caption$/ })).toHaveCount(0);
 });
 
+// One slide's words aren't called Slide 1 (direct instruction, 30 Dec 2026);
+// a carousel with one slide written still says which.
+test("the Brief and the table name slides only when there's more than one", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const set = (over: Record<string, unknown>) => admin.from("creatives").update({ scheduled_at: new Date().toISOString(), slide_text: ["Big sale this weekend"], ...over }).eq("id", frank.creativeId).throwOnError();
+  await set({ format: "ig_feed", formats: ["ig_feed"], slide_count: null });
+  await frank.loginAsStaff(page);
+  const text = page.locator(".bsec", { hasText: "Text on image" });
+  const openBrief = async () => {
+    await page.goto(`${APP_URL}/creatives/${frank.creativeId}`);
+    await page.getByRole("button", { name: "Brief", exact: true }).click();
+    await expect(text).toContainText("Big sale this weekend");
+  };
+  await openBrief();
+  await expect(text).not.toContainText("Slide 1");
+  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  const cell = page.locator("td", { hasText: "Big sale this weekend" }).first();
+  await expect(cell).toBeVisible({ timeout: 20_000 });
+  await expect(cell).not.toContainText("Slide 1");
+
+  await set({ format: "ig_carousel", formats: ["ig_carousel"], slide_count: 3 });
+  await openBrief();
+  await expect(text).toContainText("Slide 1: Big sale this weekend");
+});
+
 test("a multi-image post takes Notes for Designer for each image, on its Brief", async ({ page, frank }) => {
   test.setTimeout(60_000);
   await admin.from("creatives").update({ format: "amz_gallery", formats: ["amz_gallery"], slide_count: 3 }).eq("id", frank.creativeId);

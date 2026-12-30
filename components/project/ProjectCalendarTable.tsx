@@ -934,6 +934,7 @@ export function ProjectCalendarTable({
     <td key={key} className="cellw">
       <NotesCell
         notes={designerNotes?.[c.id]}
+        slideCount={c.slide_count}
         expanded={expandedRow === c.id}
         onToggle={() => toggleRow(c.id)}
         onFill={fill(c, "notes").onFill}
@@ -2213,7 +2214,7 @@ export function ProjectCalendarTable({
                                         onToggle={() => toggleRow(c.id)}
                                         after={<EditContent onFill={fill(c, "imageOnText").onFill} label="Text on Image" />}
                                       >
-                                        <SlideTextCell texts={c.slide_text ?? []} multi={(c.slide_count ?? 0) > 1 || (c.slide_text ?? []).filter((t) => t.trim()).length > 1} />
+                                        <SlideTextCell texts={c.slide_text ?? []} slideCount={c.slide_count} />
                                       </ClampText>
                                       <EarlierVersions
 
@@ -2226,7 +2227,7 @@ export function ProjectCalendarTable({
 
                                           text: v.slides.filter((t) => t.trim()).join(" · "),
 
-                                          node: <SlideTextCell texts={v.slides} multi={v.slides.filter((t) => t.trim()).length > 1} />,
+                                          node: <SlideTextCell texts={v.slides} slideCount={c.slide_count} />,
 
                                         }))}
 

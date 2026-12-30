@@ -8076,6 +8076,15 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## No "Slide 1" on a single image (1.185.6)
+
+Asked: a post with one slide needn't say "Slide 1" before its Text on Image.
+
+- **Now:** each slide is named only when the post has more than one (`numberSlides` in `lib/formats.ts`), in Text on Image and Notes for Designer, on the Brief, the review link, both tables and their earlier versions, and in Proofread.
+- **Kept:** a carousel with only one slide written still names it, since that says which slide the words are for.
+
+**Verified**: unit tests cover the rule, and `carousel` checks the Brief with one slide and with three, and the table with one. `text-on-image-comments`, `designer-note-versions`, `production-versions`, `proofread`, `shared-review`, `quick-add-row`, `continuous-calendar` and `copy-variants` pass. Looked at on the Brief and the planner's table, single and carousel. The review link and Proofread's label weren't looked at by hand.
+
 ## A client's Team: a shorter note on Approves (1.185.5)
 
 Asked: the i beside Approves without its second sentence, about a project setting its own. That's still in Help, and in the i on a project's People.

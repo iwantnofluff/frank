@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { numberSlides } from "@/lib/formats";
 import type { PostNotes } from "@/hooks/use-designer-notes";
 import { ClampText } from "@/components/project/ClampText";
 import { EditContent, MissingContent } from "@/components/project/MissingContent";
@@ -14,11 +15,13 @@ import { NotesText } from "@/components/creative-review/NotesText";
 // "+N earlier", as the Caption column shows its copy (phase117).
 export function NotesCell({
   notes,
+  slideCount,
   expanded,
   onToggle,
   onFill,
 }: {
   notes: PostNotes | undefined;
+  slideCount: number | null | undefined;
   expanded: boolean;
   onToggle: () => void;
   onFill?: () => void;
@@ -52,7 +55,8 @@ export function NotesCell({
             {slides.map((n, i) =>
               n.trim() ? (
                 <span key={i} className="nt-p">
-                  <b>Slide {i + 1}:</b> {n}
+                  {numberSlides(slides, slideCount) && <b>Slide {i + 1}: </b>}
+                  {n}
                 </span>
               ) : null,
             )}

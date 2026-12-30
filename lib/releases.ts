@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.185.6",
+    date: "2026-12-30",
+    title: "No Slide 1 on a single image",
+    changes: ["Text on Image and Notes for Designer name each slide only when a post has more than one. A single image shows just its words, on the Brief, the review link, the table and in Proofread."],
+  },
+  {
     version: "1.185.5",
     date: "2026-12-29",
     title: "Shorter note on Approves",

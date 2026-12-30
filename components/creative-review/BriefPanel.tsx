@@ -1,7 +1,7 @@
 "use client";
 
 import type { CreativeRow } from "@/hooks/use-creative";
-import { formatById, postFormats } from "@/lib/formats";
+import { formatById, numberSlides, postFormats } from "@/lib/formats";
 import { FormatChips } from "@/components/project/FormatChips";
 import { MissingContent } from "@/components/project/MissingContent";
 import { ReferenceLinks } from "@/components/project/ReferenceLinks";
@@ -46,6 +46,7 @@ export function BriefPanel({
       onAddConcept={onAddConcept}
       referenceUrls={creative.reference_urls}
       slideText={creative.slide_text ?? []}
+      slideCount={creative.slide_count}
     >
       {(overallNote || slideNotes.some((n) => n.trim())) && (
         <div className="bsec">
@@ -58,7 +59,7 @@ export function BriefPanel({
           {slideNotes.map((note, i) =>
             note.trim() ? (
               <p className="fd-d" key={i}>
-                <b>Slide {i + 1}: </b>
+                {numberSlides(slideNotes, creative.slide_count) && <b>Slide {i + 1}: </b>}
                 {note}
               </p>
             ) : null,
@@ -83,6 +84,7 @@ export function BriefFields({
   onAddConcept,
   referenceUrls,
   slideText,
+  slideCount,
   children,
 }: {
   name: string;
@@ -97,6 +99,7 @@ export function BriefFields({
   referenceUrls: string[] | null | undefined;
   // On the post itself (phase57), not a copy version.
   slideText: string[];
+  slideCount: number | null | undefined;
   children?: React.ReactNode;
 }) {
   // Each content type once, in the order its formats were chosen.
@@ -193,7 +196,9 @@ export function BriefFields({
 
       <div className="bsec">
         <div className="bl">Text on image</div>
-        {slideText.length > 0 ? (
+        {slideText.length > 0 && !numberSlides(slideText, slideCount) ? (
+          <p className="fd-d">{slideText[0] || "—"}</p>
+        ) : slideText.length > 0 ? (
           slideText.map((text, i) => (
             <p className="fd-d" key={i}>
               <b>Slide {i + 1}: </b>

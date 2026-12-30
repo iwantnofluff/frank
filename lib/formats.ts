@@ -427,6 +427,13 @@ export function frameLimits(ids: string[]): { min: number; max: number; noun: "S
   return limits.length ? { min: series ? SERIES_MIN_FRAMES : STORY_MIN_FRAMES, max: Math.min(...limits), noun: "Story" } : null;
 }
 
+// Whether words kept per slide are named by their slide (Slide 1, Slide 2):
+// only when there's more than one (direct instruction, 30 Dec 2026). A
+// carousel with one slide written still says which.
+export function numberSlides(texts: string[], slideCount: number | null | undefined): boolean {
+  return (slideCount ?? 0) > 1 || texts.some((t, i) => i > 0 && !!t?.trim());
+}
+
 // The count as saved: a post of one piece (a single story) keeps none, as
 // every other single-piece post does — the database takes 2 to 20, the
 // carousel's range — and is read back as one (frameLimits' min).

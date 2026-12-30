@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runAiTask } from "@/lib/ai/run-ai-task";
-import { COPY_FIELD_LABELS, copyFieldLabel, postFormats } from "@/lib/formats";
+import { COPY_FIELD_LABELS, copyFieldLabel, numberSlides, postFormats } from "@/lib/formats";
 import { buildProofreadPrompt, paragraphSuggestions, parseProofread, type ProofreadSuggestion } from "@/lib/proofread";
 import { aiRules, checkedApart, proofreadField, resolveRules, type ProofreadRuleRow } from "@/lib/proofread-rules";
 import { isPendingNote } from "@/lib/knowledge-sections";
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
 
   const { data: creative } = await supabase
     .from("creatives")
-    .select("agency_id, format, formats, project:projects(client_id, clients(name))")
+    .select("agency_id, format, formats, slide_count, project:projects(client_id, clients(name))")
     .eq("id", creativeId)
     .maybeSingle();
   if (!creative) return NextResponse.json({ error: "Post not found" }, { status: 404 });
@@ -76,6 +76,10 @@ export async function POST(request: Request) {
   if (kind === "copy") {
     const formats = postFormats({ format: creative.format as string | null, formats: creative.formats as string[] | null });
     for (const f of fields) f.label = copyFieldLabel(f.key, formats);
+  }
+  // One slide's words aren't numbered.
+  if (kind !== "copy" && fields.every((f) => f.key === "slide_1") && !numberSlides([], creative.slide_count as number | null)) {
+    for (const f of fields) f.label = "Text on Image";
   }
   const { data: membership } = await supabase
     .from("memberships")

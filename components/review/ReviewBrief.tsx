@@ -19,6 +19,7 @@ export function ReviewBrief({ active, delivery }: { active: SharedCreative; deli
       concept={active.brief?.concept}
       referenceUrls={active.brief?.reference_urls}
       slideText={active.slide_text ?? []}
+      slideCount={active.slide_count}
     />
   );
 }
