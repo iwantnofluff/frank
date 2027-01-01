@@ -5,7 +5,7 @@ import { useState, type DragEvent } from "react";
 // Dragging a project's view tabs into another order (phase231, decided
 // directly 21 Dec 2026): anyone on the team, one order for everyone. Main
 // stays first and isn't dragged, nor is a person's pinned view, which sits
-// first for them alone. Dropped on a tab's left half it goes before it,
+// straight after Main for them alone. Dropped on a tab's left half it goes before it,
 // on the right half after.
 export function useViewTabDrag(ids: string[], onOrder: (ids: string[]) => void, enabled: boolean) {
   const [drag, setDrag] = useState<string | null>(null);

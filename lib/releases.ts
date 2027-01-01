@@ -15,8 +15,13 @@ export const RELEASES: Release[] = [
   {
     version: "1.188.3",
     date: "2027-01-01",
-    title: "Escape in a table's date window",
-    changes: ["Pressing Escape the instant a date window opens from a table now closes only its calendar, not the whole window."],
+    title: "Small fixes",
+    changes: [
+      "A view you pin now sits just after Main, not before it. The project still opens on it.",
+      "Pressing Escape the instant a date window opens from a table now closes only its calendar, not the whole window.",
+      "In the feedback columns, Show All is on its own line under All done, as it is under a comment.",
+      "Scroll for more, on the Board and the Dashboard, has the same pair of arrows as a heading that sorts.",
+    ],
   },
   {
     version: "1.188.2",

@@ -589,8 +589,8 @@ export function ProjectCalendarTable({
   // view, if any (phase216).
   const rememberedRaw = useProjectViewStore((s) => s.byProject[projectId]);
   const rememberedViewId = rememberedRaw ?? null;
-  // My pinned view here (phase216, decided directly 12 Dec 2026): first in
-  // the tabs, with a pin, and where the table opens.
+  // My pinned view here (phase216, decided directly 12 Dec 2026): after
+  // Main in the tabs, with a pin, and where the table opens.
   const { data: pinnedViewId, isFetched: pinFetched } = usePinnedView(projectId, isStaff);
   const setPinnedView = useSetPinnedView(projectId);
   const rememberView = useProjectViewStore((s) => s.remember);
@@ -1181,8 +1181,9 @@ export function ProjectCalendarTable({
       </p>
 
       <div className="viewbar">
-        {/* My pinned view first, before Main Table (phase216). */}
-        {[...(savedViews ?? []).filter((v) => v.id === pinnedViewId), null, ...(savedViews ?? []).filter((v) => v.id !== pinnedViewId)].map((v) =>
+        {/* My pinned view straight after Main (phase216; direct
+            instruction, 1 Jan 2027: it went before). */}
+        {[null, ...(savedViews ?? []).filter((v) => v.id === pinnedViewId), ...(savedViews ?? []).filter((v) => v.id !== pinnedViewId)].map((v) =>
           v === null ? (
             <button
               type="button"
@@ -1261,7 +1262,7 @@ export function ProjectCalendarTable({
           style={{ width: scaled(180) }}
         >
           <div className="cp-b" style={{ padding: "4px 4px" }}>
-            {/* Mine alone (phase216): pinned, it's first and where the
+            {/* Mine alone (phase216): pinned, it's after Main and where the
                 table opens; another pinned here takes its place. */}
             <button
               type="button"

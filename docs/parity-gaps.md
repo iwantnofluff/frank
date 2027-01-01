@@ -8076,6 +8076,24 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A pinned view after Main (1.188.3)
+
+Asked: a pinned view always comes after Main. It went before it (1.164.0); now it's straight after, ahead of the other views, for whoever pinned it. The project still opens on it. Main and the pinned view still aren't dragged.
+
+**Verified**: `view-pin` checks the order pinned and unpinned, and that a new browser tab opens on it; `shared-views` passes.
+
+## Scroll for more's arrows (1.188.3)
+
+Asked: the same arrows as the sortable headings. The pair from `SortArrow`, on its side, one pointing left and one right, in the label on the Board and the Dashboard's Going Live. Scroll to read the caption, on a post, points down and is unchanged.
+
+**Verified**: `project-board` and `home` pass, and the label was looked at on the Board.
+
+## Show All under All done (1.188.3)
+
+Reported with a screenshot: in a feedback column, Show All ran straight on from "All done". A comment is a block, so Show All fell under it; "All done" wasn't. It is now, in both columns of both tables.
+
+**Verified**: `table-sort.spec.ts` checks Show All sits under All done, and it was looked at in the table.
+
 ## Escape the instant a date window opens (1.188.3)
 
 Asked: fix the fault where Escape in a table's Planned Date window closes the whole window. Measured first: it happened only when Escape came before the calendar had appeared, about a hundredth of a second after the click (2 of 15 with no pause, none of 30 with 50ms or more). So it was a test's fault in practice, not one a person would meet, and the earlier notes here overstated it. `DateField` now takes Escape from the moment it's about to open by itself.

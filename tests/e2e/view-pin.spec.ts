@@ -2,15 +2,15 @@ import { createClient } from "@supabase/supabase-js";
 import { test, expect, APP_URL } from "./fixtures";
 
 // Pinning a view (phase216, decided directly 12 Dec 2026): Pin View in a
-// view's ⋯ menu. Mine alone, one per project: first in the tabs, before
-// Main Table, with a pin, and where the table opens in a new browser tab;
+// view's ⋯ menu. Mine alone, one per project: straight after Main in
+// the tabs, with a pin, and where the table opens in a new browser tab;
 // a tab already on another view stays on it.
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-test("a pinned view goes first and opens the table, for whoever pinned it", async ({ page, context, frank }) => {
+test("a pinned view goes after Main and opens the table, for whoever pinned it", async ({ page, context, frank }) => {
   test.setTimeout(120_000);
   const staffId = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id as string;
   const make = async (name: string) => {
@@ -32,12 +32,12 @@ test("a pinned view goes first and opens the table, for whoever pinned it", asyn
   const tabs = page.locator(".viewbar .vtab");
   await expect(tabs).toHaveText(["Main", "Alpha View", "Beta View"], { timeout: 20_000 });
 
-  // Pinned from its menu: first, with its pin.
+  // Pinned from its menu: straight after Main, with its pin.
   await page.getByRole("tab", { name: "Beta View" }).click();
   await page.getByRole("tab", { name: "Beta View" }).getByTitle("View options").click();
   await page.getByRole("button", { name: "Pin View" }).click();
-  await expect(tabs).toHaveText(["Beta View", "Main", "Alpha View"]);
-  await expect(tabs.first().locator(".vtab-pin")).toBeVisible();
+  await expect(tabs).toHaveText(["Main", "Beta View", "Alpha View"]);
+  await expect(tabs.nth(1).locator(".vtab-pin")).toBeVisible();
   const pins = async () => (await admin.from("pinned_views").select("user_id, view_id, agency_id").eq("project_id", frank.projectId)).data;
   await expect.poll(pins).toEqual([{ user_id: staffId, view_id: beta, agency_id: frank.agencyId }]);
 
