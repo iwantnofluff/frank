@@ -3682,6 +3682,11 @@ a.fd-ref:hover {
   color: var(--rose);
   background: var(--canvas);
 }
+/* "All done" where a comment would be, on its own line as one is, so Show
+   All is under it (reported directly, 1 Jan 2027). */
+.cc-done {
+  display: block;
+}
 .cc-n {
   display: inline-block;
   margin-top: 4px;

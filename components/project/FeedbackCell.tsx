@@ -91,7 +91,7 @@ export function FeedbackCell({
           </ClampText>
         </>
       ) : (
-        <span className="tdim">All done</span>
+        <span className="tdim cc-done">All done</span>
       )}
       {(all.length > 1 || (!latest && all.length > 0)) && (
         <span

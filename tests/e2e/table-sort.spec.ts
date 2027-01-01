@@ -134,6 +134,14 @@ test("the table sorts by Internal and Client Feedback, by the latest open commen
   await page.goto(`${APP_URL}/projects/${frank.projectId}${month}`);
   await expect(page.locator(".wkband").first()).toBeVisible();
 
+  // With everything done, Show All is under All done, not beside it.
+  const done = page.locator(".cc-done").first();
+  const all = page.locator(".copyc", { has: page.locator(".cc-done") }).first().locator(".cc-n");
+  await done.scrollIntoViewIfNeeded();
+  const [above, below] = [(await done.boundingBox())!, (await all.boundingBox())!];
+  expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+  expect(Math.round(below.x)).toBe(Math.round(above.x));
+
   // The heading: newest first, then oldest; nothing open last both ways.
   const head = (label: string) => page.locator("th .th-sort", { hasText: label });
   await head("Client Feedback").click();
