@@ -3,6 +3,8 @@ import { HydrationBoundary, QueryClient, dehydrate } from "@tanstack/react-query
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
+import { asAppearance, appearanceScript } from "@/lib/appearance";
+import { AppearanceProvider } from "@/components/app-shell/Appearance";
 import { asDisplaySize } from "@/lib/display-size";
 import { DisplaySizeProvider } from "@/components/app-shell/DisplaySize";
 import { AppShell } from "@/components/app-shell/AppShell";
@@ -68,7 +70,7 @@ export default async function AppLayout({
   // And the starred clients and projects, so the rail is drawn with them in place.
   // Left to the browser if this fails, as before.
   const [{ data: profile }, seed, starred, starredClients, opening, team] = await Promise.all([
-    supabase.from("users").select("name, display_size").eq("id", user.id).maybeSingle(),
+    supabase.from("users").select("name, display_size, appearance").eq("id", user.id).maybeSingle(),
     railSeed(supabase, requestHeaders.get("x-frank-path")),
     fetchStarredProjects(supabase).catch((): StarredProject[] | null => null),
     fetchStarredClients(supabase).catch((): StarredClient[] | null => null),
@@ -91,14 +93,18 @@ export default async function AppLayout({
   if (starred) queryClient.setQueryData(STARRED_PROJECTS_KEY, starred);
   if (starredClients) queryClient.setQueryData(["starred-clients"], starredClients);
 
-  // How large Frank is for them (phase260), said before anything's drawn.
+  // How large Frank is for them (phase260), and light or dark (phase261),
+  // said before anything's drawn.
   const size = asDisplaySize(profile?.display_size);
+  const appearance = asAppearance(profile?.appearance);
+  const looks = (size === "compact" ? "" : `document.documentElement.dataset.size="${size}";`) + appearanceScript(appearance);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <SeedOnStart state={opening} />
-      {size !== "compact" && <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.size="${size}"` }} />}
+      {looks && <script dangerouslySetInnerHTML={{ __html: looks }} />}
       <DisplaySizeProvider initial={size}>
+      <AppearanceProvider initial={appearance}>
       <AppShell
         userInitials={userInitials}
         userName={profile?.name ?? null}
@@ -108,6 +114,7 @@ export default async function AppLayout({
       >
         {children}
       </AppShell>
+      </AppearanceProvider>
       </DisplaySizeProvider>
     </HydrationBoundary>
   );

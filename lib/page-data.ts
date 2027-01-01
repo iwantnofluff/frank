@@ -26,7 +26,7 @@ import type { ClientFeedback, HomePost, HomeProject, PostContent } from "@/lib/h
 // the time zone: the server's aren't the reader's.
 
 export const PROFILE_COLUMNS =
-  "id, email, name, first_name, last_name, designation, bio, avatar_asset_id, releases_seen, tips_every_hours, tips_seen, tips_last_at, tour_seen_at, team_role, display_size";
+  "id, email, name, first_name, last_name, designation, bio, avatar_asset_id, releases_seen, tips_every_hours, tips_seen, tips_last_at, tour_seen_at, team_role, display_size, appearance";
 
 export async function fetchMyAgency(supabase: SupabaseClient, userId: string): Promise<MyAgency | null> {
   const { data, error } = await supabase

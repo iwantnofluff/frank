@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.188.0",
+    date: "2027-01-01",
+    title: "Dark mode",
+    changes: [
+      "Preferences, in My Profile, has Appearance: Light, Dark, or Match My Device, which follows your computer or phone. It's your choice alone, and everyone starts on Light.",
+      "Posts, downloaded reports and review links are always light. Your workspace keeps its button, menu bar and status colours in Dark, adjusted to be easy to read.",
+    ],
+  },
+  {
     version: "1.187.0",
     date: "2027-01-01",
     title: "Choose how large Frank is",

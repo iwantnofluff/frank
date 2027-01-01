@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchMyProfile, PROFILE_COLUMNS } from "@/lib/page-data";
 import { useCurrentUser } from "./use-current-user";
+import type { Appearance } from "@/lib/appearance";
 import type { DisplaySize } from "@/lib/display-size";
 import { uploadAvatar } from "@/lib/upload-avatar";
 
@@ -28,6 +29,8 @@ export interface MyProfile {
   team_role: string | null;
   // How large Frank is for them (phase260).
   display_size: string;
+  // Light or dark (phase261).
+  appearance: string;
 }
 
 
@@ -97,26 +100,26 @@ export function useSetTeamRole() {
   });
 }
 
-// How large Frank is for you (phase260). Takes effect at once, and goes back
-// if it couldn't be saved.
-export function useSetDisplaySize() {
+// How large Frank is for you (phase260), and light or dark (phase261). Takes
+// effect at once, and goes back if it couldn't be saved.
+export function useSetPreference() {
   const queryClient = useQueryClient();
   const { data: user } = useCurrentUser();
   const key = ["my-profile", user?.id];
   return useMutation({
-    mutationFn: async (size: DisplaySize) => {
-      const { data, error } = await createClient().from("users").update({ display_size: size }).eq("id", user!.id).select("id");
+    mutationFn: async (change: { display_size: DisplaySize } | { appearance: Appearance }) => {
+      const { data, error } = await createClient().from("users").update(change).eq("id", user!.id).select("id");
       if (error) throw error;
       // A blocked update reports no error, only no rows.
-      if (!data?.length) throw new Error("Couldn't save your size");
+      if (!data?.length) throw new Error("Couldn't save your preference");
     },
-    onMutate: async (size) => {
+    onMutate: async (change) => {
       await queryClient.cancelQueries({ queryKey: key });
       const before = queryClient.getQueryData<MyProfile>(key);
-      if (before) queryClient.setQueryData<MyProfile>(key, { ...before, display_size: size });
+      if (before) queryClient.setQueryData<MyProfile>(key, { ...before, ...change });
       return before;
     },
-    onError: (_error, _size, before) => {
+    onError: (_error, _change, before) => {
       if (before) queryClient.setQueryData(key, before);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["my-profile"] }),

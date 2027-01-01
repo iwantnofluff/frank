@@ -37,7 +37,12 @@ export function displaySize(sizes) {
           const copy = at.clone({ params: `(min-width: 900px) and (max-width: ${Math.round(Number(width[1]) * scale)}px)` });
           copy.walkRules((rule) => {
             // :where adds no weight, so the copy overrides just what the original does.
-            rule.selectors = rule.selectors.map((s) => `:where([data-size="${name}"]) ${s}`);
+            rule.selectors = rule.selectors.map((s) =>
+              // Both are on the page itself, so a dark rule (dark-mode.mjs) takes the two together.
+              s.startsWith(':where([data-theme="dark"]) ')
+                ? s.replace('[data-theme="dark"]', `[data-theme="dark"][data-size="${name}"]`)
+                : `:where([data-size="${name}"]) ${s}`,
+            );
           });
           after.after(copy);
           after = copy;

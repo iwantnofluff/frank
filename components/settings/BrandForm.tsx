@@ -1,5 +1,6 @@
 "use client";
 
+import { useDark } from "@/components/app-shell/Appearance";
 import { scaled } from "@/lib/display-size";
 import { useEffect, useState } from "react";
 import type { AgencySettingsRow } from "@/hooks/use-agency-settings";
@@ -126,6 +127,7 @@ export function BrandForm({
   const [presetName, setPresetName] = useState("");
   const [presetError, setPresetError] = useState<string | null>(null);
 
+  const dark = useDark();
   const save = useSaveBranding(agencyId);
   const setDraft = useThemeDraft((s) => s.setDraft);
 
@@ -162,6 +164,12 @@ export function BrandForm({
       {!canEdit && !locked && (
         <p className="sub" style={{ marginTop: 0 }}>
           Only Admins, Owners and the Primary Owner can change this.
+        </p>
+      )}
+
+      {dark && canEdit && (
+        <p className="note" style={{ marginBottom: 14 }}>
+          You&rsquo;re in Dark, which keeps your buttons, menu bar and status colours but has its own page, cards and text. Switch to Light in My Profile → Preferences to see them all as you change them.
         </p>
       )}
 

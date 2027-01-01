@@ -111,35 +111,100 @@ export function deeper(hex: string): string {
   return `#${part(1)}${part(3)}${part(5)}`.toUpperCase();
 }
 
-// The prototype's applyTheme(): the base tokens, plus the tints derived from
-// them (soft backgrounds behind tags, the second rail shade), and the light
-// rail theme when the rail colour is light enough to need dark text.
-export function applyTheme(theme: Theme) {
-  const r = document.documentElement.style;
-  r.setProperty("--action", theme.action);
-  r.setProperty("--ink", theme.ink);
-  r.setProperty("--canvas", theme.canvas);
-  r.setProperty("--surface", theme.surface);
-  r.setProperty("--line", theme.line);
-  r.setProperty("--rail", theme.rail);
-  r.setProperty("--amber", theme.amber);
-  r.setProperty("--green", theme.green);
-  r.setProperty("--rose", theme.rose);
-  r.setProperty("--hl", theme.hl);
-  r.setProperty("--done-row", theme.doneRow);
-  r.setProperty("--done-on", deeper(theme.doneRow));
-  r.setProperty("--closed-row", theme.closedRow);
-  r.setProperty("--closed-on", deeper(theme.closedRow));
-  r.setProperty("--private", theme.private);
-  r.setProperty("--private-bg", theme.private + "14");
-  r.setProperty("--action-soft", theme.action + "14");
-  r.setProperty("--blue", theme.action);
-  r.setProperty("--blue-bg", theme.action + "14");
-  r.setProperty("--amber-bg", theme.amber + "16");
-  r.setProperty("--green-bg", theme.green + "1E");
-  r.setProperty("--rose-bg", theme.rose + "16");
-  r.setProperty("--rail-2", theme.rail + "CC");
-  document.body.classList.toggle("lightrail", !isDark(theme.rail));
+const parts = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (rgb: number[]) => `#${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+const mix = (a: string, b: string, share: number) => toHex(parts(a).map((v, i) => v * (1 - share) + parts(b)[i] * share));
+
+function luminance(hex: string) {
+  const [r, g, b] = parts(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+
+// Dark (phase261): Frank's own page, cards, words and lines, the same as
+// globals.css's.
+const DARK_SURFACE = "#1F2731";
+const DARK_RAIL = "#0B1118";
+
+// A workspace's colour as words on a dark card: lighter, until it reads.
+export function readableOnDark(hex: string): string {
+  let out = hex;
+  for (let share = 0.05; contrast(out, DARK_SURFACE) < 4.5 && share <= 1; share += 0.05) out = mix(hex, "#FFFFFF", share);
+  return out;
+}
+// Its menu bar, much darker but still its own; a light one, near black.
+export function darkRail(hex: string): string {
+  return isDark(hex) ? mix(hex, DARK_RAIL, 0.55) : "#141B24";
+}
+
+// The tokens a workspace's colours set, plus the tints derived from them
+// (soft backgrounds behind tags, the second rail shade), as the
+// prototype's applyTheme() did. On a screen in Dark, its button, menu bar
+// and status colours are kept, made to read; the page, cards and words are
+// Frank's own, as a workspace's were chosen for light. The light ones are
+// kept too (--light-*), for the posts drawn on a dark page.
+export function themeCss(theme: Theme): string {
+  const light: Record<string, string> = {
+    action: theme.action,
+    ink: theme.ink,
+    canvas: theme.canvas,
+    surface: theme.surface,
+    line: theme.line,
+    rail: theme.rail,
+    amber: theme.amber,
+    green: theme.green,
+    rose: theme.rose,
+    hl: theme.hl,
+    "done-row": theme.doneRow,
+    "done-on": deeper(theme.doneRow),
+    "closed-row": theme.closedRow,
+    "closed-on": deeper(theme.closedRow),
+    private: theme.private,
+    "private-bg": theme.private + "14",
+    "action-soft": theme.action + "14",
+    blue: theme.action,
+    "blue-bg": theme.action + "14",
+    "amber-bg": theme.amber + "16",
+    "green-bg": theme.green + "1E",
+    "rose-bg": theme.rose + "16",
+    "rail-2": theme.rail + "CC",
+  };
+  const rail = darkRail(theme.rail);
+  const dark: Record<string, string> = { rail, "rail-2": mix(rail, "#FFFFFF", 0.1) };
+  for (const k of ["action", "amber", "green", "rose", "private"] as const) {
+    const own = readableOnDark(theme[k]);
+    dark[k] = own;
+    dark[`${k}-fill`] = theme[k];
+    dark[k === "action" ? "action-soft" : `${k}-bg`] = own + "26";
+  }
+  dark.blue = dark.action;
+  dark["blue-bg"] = dark["action-soft"];
+  const set = (tokens: Record<string, string>, prefix = "") =>
+    Object.entries(tokens)
+      .map(([k, v]) => `--${prefix}${k}:${v};`)
+      .join("");
+  // html:root, to come before globals.css's own whichever loads last.
+  return `html:root{${set(light)}${set(light, "light-")}}@media screen{html:root[data-theme="dark"]{${set(dark)}}}`;
+}
+
+// Onto the page, in a style element of its own rather than on the page's
+// element, so what's printed is light whatever's on screen. A light rail
+// has dark words on it, except in Dark, where every rail is dark.
+export function applyTheme(theme: Theme, dark = false) {
+  let el = document.getElementById("agency-theme");
+  if (!el) {
+    el = document.createElement("style");
+    el.id = "agency-theme";
+    document.head.append(el);
+  }
+  el.textContent = themeCss(theme);
+  document.body.classList.toggle("lightrail", !dark && !isDark(theme.rail));
 }
 
 // Equality for theme/preset objects that ignores key order — jsonb gives

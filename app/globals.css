@@ -23611,3 +23611,104 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
 .sizepick-note {
   margin: 0 15px 15px;
 }
+
+/* Dark (phase261, My Profile's Preferences), on a screen only, so what's
+   printed is always light. Frank's shared colours again; those written
+   straight into a rule get their dark version as this file is built
+   (scripts/css/dark-mode.mjs). A workspace's own buttons, menu bar and
+   statuses come over these (lib/theme.ts). */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #161c24;
+    --art-empty: #2a333f;
+    --surface: #1f2731;
+    --rail: #06253b;
+    --rail-2: #1f3b4f;
+    --ink: #e8ecf1;
+    --muted: #98a4b3;
+    --line: #2e3844;
+    --line-2: #3c4856;
+    --done-bg: #1d2f27;
+    --done-line: #2c4a3a;
+    --done-row: #1e2b2a;
+    --done-on: #22332f;
+    --closed-bg: #33242a;
+    --closed-line: #50333a;
+    --closed-row: #2a252d;
+    --closed-on: #332a32;
+    --action: #3d9aff;
+    --action-fill: #007bff;
+    --action-soft: #3d9aff26;
+    --blue: #3d9aff;
+    --blue-bg: #3d9aff26;
+    --amber: #ffa33d;
+    --amber-fill: #ff8a00;
+    --amber-bg: #ffa33d26;
+    --green: #4cc97a;
+    --green-fill: #2bb65b;
+    --green-bg: #4cc97a26;
+    --rose: #ff6b6b;
+    --rose-fill: #ff0000;
+    --rose-bg: #ff6b6b26;
+    --private: #ff78a8;
+    --private-fill: #ff5590;
+    --hl: #2e2a1d;
+    --hl-line: #f0a04b;
+    --stage-concept-ink: #ff9c84;
+    --stage-concept-bg: #e3533638;
+    --stage-review-ink: #ffc078;
+    --stage-review-bg: #f4a46030;
+    --stage-approved-ink: #7fd694;
+    --stage-approved-bg: #4caf5033;
+  }
+  /* What stays light: a post as it will be seen, with the workspace's own
+     colours on its buttons. */
+  [data-theme="dark"] :is(.phoneframe, .phonepop, .artmini) {
+    color-scheme: light;
+    --canvas: var(--light-canvas, #edf1f6);
+    --art-empty: #e2e7ee;
+    --surface: #ffffff;
+    --ink: var(--light-ink, #14161a);
+    --muted: #6b7280;
+    --line: var(--light-line, #e3e6ea);
+    --line-2: #d5dae0;
+    --action: var(--light-action, #007bff);
+    --action-soft: var(--light-action-soft, #007bff14);
+    --blue: var(--light-blue, #007bff);
+    --blue-bg: var(--light-blue-bg, #e6f2ff);
+    --amber: var(--light-amber, #ff8a00);
+    --amber-bg: var(--light-amber-bg, #fff4e5);
+    --green: var(--light-green, #2bb65b);
+    --green-bg: var(--light-green-bg, #e4f7eb);
+    --rose: var(--light-rose, #ff0000);
+    --rose-bg: var(--light-rose-bg, #ffecec);
+    --private: var(--light-private, #ff5590);
+    --hl: var(--light-hl, #fffbf0);
+    --hl-line: #d97706;
+    color: var(--ink);
+  }
+  /* A box with no colour of its own is the browser's: white in Light, a
+     brownish grey in Dark without this. No weight, so any other rule wins. */
+  :where([data-theme="dark"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select):where(:not(.phoneframe *, .phonepop *)) {
+    background-color: var(--surface);
+  }
+  /* A black frame on a dark page has an edge. */
+  [data-theme="dark"] .phoneframe:not(.plain) {
+    box-shadow: 0 0 0 1px #4a5666;
+  }
+  /* Black is a status's colour too (Cancel). */
+  [data-theme="dark"] :is(.callegend i, .sfdot) {
+    box-shadow: 0 0 0 1px #6b7888;
+  }
+  /* A switch's knob, and a logo's backing, are white in both. */
+  [data-theme="dark"] :is(.pr-switch span, .tog i, .hbrand-initial) {
+    background: #fff;
+  }
+  [data-theme="dark"] .hbrand-initial {
+    color: #003c61;
+  }
+  [data-theme="dark"] .logo:has(> img) {
+    background: #fff;
+  }
+}
