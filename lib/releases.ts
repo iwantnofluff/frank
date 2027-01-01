@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.188.1",
+    date: "2027-01-01",
+    title: "Sort by feedback",
+    changes: ["A project's table sorts by Internal Feedback and Client Feedback: by when the latest open comment was left, newest first, then oldest. Click the heading, or use Sort. Posts with nothing open come last."],
+  },
+  {
     version: "1.188.0",
     date: "2027-01-01",
     title: "Dark mode",

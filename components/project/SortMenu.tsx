@@ -1,15 +1,17 @@
 "use client";
 
 import { FiltersMenu } from "./FiltersMenu";
-import { DEFAULT_SORT, directionLabels, directionNames, type SortKey, type TableSort } from "@/lib/table-sort";
+import { DEFAULT_SORT, directionLabels, directionNames, firstWay, type SortKey, type TableSort } from "@/lib/table-sort";
 
 // A project table's Sort, beside Filters (direct instruction, 15 Dec 2026):
-// its date (the default, earliest first), its post's name or its status.
+// its date (the default, earliest first), its post's name, its status, or
+// when its feedback was left (direct instruction, 1 Jan 2027).
 export function SortMenu({
   sort,
   onChange,
   dateLabel,
   nameLabel = "Post Name",
+  feedback,
 }: {
   sort: TableSort;
   onChange: (s: TableSort) => void;
@@ -17,9 +19,12 @@ export function SortMenu({
   // Asset Name).
   dateLabel: string;
   nameLabel?: string;
+  // The feedback columns this person has, as the project names them.
+  feedback: { key: string; label: string }[];
 }) {
-  const row = (key: SortKey, label: string) => ({ key, label, short: directionLabels(key), names: directionNames(key) });
-  return <SortBy sort={sort} usual={DEFAULT_SORT} onChange={onChange} rows={[row("date", dateLabel), row("name", nameLabel), row("status", "Status")]} />;
+  const row = (key: SortKey, label: string) => ({ key, label, short: directionLabels(key), names: directionNames(key), first: firstWay(key) });
+  const said = (["internalFeedback", "clientFeedback"] as const).flatMap((key) => feedback.filter((c) => c.key === key).map((c) => row(key, c.label)));
+  return <SortBy sort={sort} usual={DEFAULT_SORT} onChange={onChange} rows={[row("date", dateLabel), row("name", nameLabel), row("status", "Status"), ...said]} />;
 }
 
 interface Order<K extends string> {
@@ -40,8 +45,9 @@ export function SortBy<K extends string>({
   sort: Order<K>;
   usual: Order<K>;
   onChange: (s: Order<K>) => void;
-  // Each way round's few letters, and its name in full.
-  rows: { key: K; label: string; short: [string, string]; names: [string, string] }[];
+  // Each way round's few letters, and its name in full; which it starts on
+  // (ascending, unless said).
+  rows: { key: K; label: string; short: [string, string]; names: [string, string]; first?: "asc" | "desc" }[];
 }) {
   return (
     <FiltersMenu
@@ -63,7 +69,7 @@ export function SortBy<K extends string>({
                 type="button"
                 className="sortpop-opt"
                 aria-pressed={on}
-                onClick={() => onChange({ key: r.key, dir: on ? sort.dir : "asc" })}
+                onClick={() => onChange({ key: r.key, dir: on ? sort.dir : (r.first ?? "asc") })}
               >
                 {r.label}
               </button>

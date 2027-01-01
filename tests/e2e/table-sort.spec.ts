@@ -98,5 +98,65 @@ test("Other Content's table sorts by Asset Name", async ({ page, frank }) => {
   await page.locator("th .th-sort", { hasText: "Asset Name" }).click();
   expect(await names()).toEqual(["apple banner", "Mango poster", "Zebra flyer"]);
   await page.getByRole("button", { name: /^Sort(, some on)?$/ }).click();
-  await expect(page.locator(".sortpop-opt")).toHaveText(["Due Date", "Asset Name", "Status"]);
+  await expect(page.locator(".sortpop-opt")).toHaveText(["Due Date", "Asset Name", "Status", "Internal Feedback", "Client Feedback"]);
+});
+
+test("the table sorts by Internal and Client Feedback, by the latest open comment's date", async ({ page, browser, frank }) => {
+  test.setTimeout(120_000);
+  const now = new Date();
+  const at = (n: number) => new Date(now.getFullYear(), now.getMonth(), n, 12).toISOString();
+  const id = async (email: string) => (await admin.from("users").select("id").eq("email", email).single()).data!.id as string;
+  const [staff, client] = [await id(frank.staffEmail), await id(frank.clientEmail)];
+  const posts: Record<string, string> = {};
+  for (const [name, d] of [["Alpha", 5], ["Bravo", 10], ["Charlie", 15], ["Delta", 20]] as const) {
+    posts[name] = await frank.createCreativeAtStage(4, name);
+    await admin.from("creatives").update({ scheduled_at: at(d) }).eq("id", posts[name]);
+  }
+  await admin.from("creatives").update({ scheduled_at: at(25) }).eq("id", frank.creativeId);
+  // Delta's newest is done, so it goes by nothing; Alpha has none.
+  const say = async (name: string, author_id: string, daysAgo: number, done = false) => {
+    const { error } = await admin.from("comments").insert({
+      agency_id: frank.agencyId, creative_id: posts[name], author_id, visibility: "public", body: `About ${name}`,
+      created_at: new Date(now.getTime() - daysAgo * 86_400_000).toISOString(), resolved_at: done ? now.toISOString() : null,
+    });
+    expect(error).toBeNull();
+  };
+  await say("Bravo", client, 2);
+  await say("Charlie", client, 6);
+  await say("Delta", client, 1, true);
+  await say("Bravo", staff, 9);
+  await say("Delta", staff, 3);
+
+  const month = `?month=${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const names = (p = page) => p.locator(".tbl tbody .pname").allTextContents();
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${APP_URL}/projects/${frank.projectId}${month}`);
+  await expect(page.locator(".wkband").first()).toBeVisible();
+
+  // The heading: newest first, then oldest; nothing open last both ways.
+  const head = (label: string) => page.locator("th .th-sort", { hasText: label });
+  await head("Client Feedback").click();
+  await expect(head("Client Feedback").locator("svg")).toHaveAttribute("data-dir", "desc");
+  await expect(page.locator(".wkband")).toHaveCount(0);
+  await expect.poll(() => names()).toEqual(["Bravo", "Charlie", "Alpha", "Delta", "E2E Test Creative"]);
+  await head("Client Feedback").click();
+  await expect.poll(() => names()).toEqual(["Charlie", "Bravo", "Alpha", "Delta", "E2E Test Creative"]);
+
+  // The menu, for the team's own.
+  await page.getByRole("button", { name: /^Sort(, some on)?$/ }).click();
+  await page.locator(".sortpop-opt", { hasText: "Internal Feedback" }).click();
+  await expect(page.getByRole("button", { name: "Internal Feedback, Latest first" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect.poll(() => names()).toEqual(["Delta", "Bravo", "Alpha", "Charlie", "E2E Test Creative"]);
+
+  // A client sorts by their own, and isn't offered the team's.
+  const other = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await frank.loginAsClient(other);
+  await other.goto(`${APP_URL}/projects/${frank.projectId}${month}`);
+  await other.getByRole("button", { name: /^Sort(, some on)?$/ }).click();
+  await expect(other.locator(".sortpop-opt")).toHaveText(["Planned Date", "Post Name", "Status", "Client Feedback"]);
+  await other.locator(".sortpop-opt", { hasText: "Client Feedback" }).click();
+  await expect.poll(() => names(other)).toEqual(["Bravo", "Charlie", "Alpha", "Delta", "E2E Test Creative"]);
+  await other.close();
 });

@@ -8076,6 +8076,17 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Sort by Internal and Client Feedback (1.188.1)
+
+Asked: sort for the Internal and Client Feedback columns, by date. Both project tables, from the heading or the Sort menu.
+
+- **By the date in the cell:** the latest open comment from that side. Posts with none open ("All done", or no feedback) come last either way round, in date order.
+- **Newest first** on the first press, unlike the other columns, since the newest feedback is what's looked for.
+- **Internal Feedback** is the team's only. A view saved in its order opens by date for a client.
+- As with name and status, the month shows as one list without its weeks, and a saved view keeps it.
+
+**Verified**: 506 unit tests, types, lint and the build pass. `table-sort.spec.ts` now sorts a planner by each, both ways, from the heading and the menu, with a post whose only feedback is done and one with none, and checks a client is offered Client Feedback only. Other Content's menu is checked for both; its order, from the same code, wasn't tried by itself. The specs for the tables, views and columns pass (106), except `project-calendar`'s Idea test, the known Escape fault. The menu and headings were looked at 1440 and 1000 wide.
+
 ## Dark mode (1.188.0)
 
 Asked: explore a dark mode. Previewed on six screens, then agreed for the whole app. The prototype has none.

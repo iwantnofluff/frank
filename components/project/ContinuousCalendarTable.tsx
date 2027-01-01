@@ -4,7 +4,7 @@ import { useDisplayScale } from "@/components/app-shell/DisplaySize";
 import { scaled } from "@/lib/display-size";
 import { itemWord } from "@/lib/item-word";
 import { SortMenu } from "@/components/project/SortMenu";
-import { DEFAULT_SORT, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
+import { DEFAULT_SORT, pressed, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
 import { useProjectTypes } from "@/hooks/use-project-types";
 import { usePeopleNames } from "@/hooks/use-people-names";
 import { useSetColumnSection } from "@/hooks/use-custom-columns";
@@ -243,7 +243,7 @@ export const TOGGLABLE_COLUMNS = [
 
 // The columns whose heading sorts the table, and by what (direct
 // instruction, 15 Dec 2026).
-const SORTABLE: Record<string, SortKey | undefined> = { date: "date", creative: "name", status: "status" };
+const SORTABLE: Record<string, SortKey | undefined> = { date: "date", creative: "name", status: "status", internalFeedback: "internalFeedback", clientFeedback: "clientFeedback" };
 
 // Hidden in a new project's Main Table until turned on (decided directly);
 // phase140 set every existing project's to the same.
@@ -406,7 +406,10 @@ export function ContinuousCalendarTable({
   // Its order (direct instruction, 15 Dec 2026): saved with a view. A
   // heading sorts by its own, and flips it when it's already that.
   const [sort, setSort] = useState<TableSort>(DEFAULT_SORT);
-  const sortBy = (key: SortKey) => setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
+  // A view kept by Internal Feedback is by date for a client, who never sees
+  // it.
+  const order = !isStaff && sort.key === "internalFeedback" ? DEFAULT_SORT : sort;
+  const sortBy = (key: SortKey) => setSort(pressed(order, key));
   // On the Board, Idea is left out to start with (direct instruction, 12
   // Dec 2026), ticked back in its Status menu: the Board's own, so the
   // view's filter, the Table and Save are untouched by it.
@@ -947,24 +950,24 @@ export function ContinuousCalendarTable({
   // section under the weeks whatever the month, while Idea is among the
   // statuses shown. Only the team ever gets them (phase106).
   const ideas = useMemo(() => creatives.filter((c) => isIdea(c) && matchesFilter(c, shownFilter)), [creatives, shownFilter]);
-  // By date, its weeks (latest first, flipped); by name or status, the
-  // month as one list, no weeks (direct instruction, 15 Dec 2026). Ideas
+  // By date, its weeks (latest first, flipped); by anything else,
+  // the month as one list, no weeks (direct instruction, 15 Dec 2026). Ideas
   // stay under them either way.
   const sections = useMemo(
     () => [
-      ...(sort.key === "date"
-        ? (sort.dir === "asc" ? weeks : [...weeks].reverse()).map((w) => ({
+      ...(order.key === "date"
+        ? (order.dir === "asc" ? weeks : [...weeks].reverse()).map((w) => ({
             key: dateKey(w.days[0]),
             days: w.days as Date[] | null,
             flat: false,
-            items: sortPosts(w.items as { c: CreativeListRow; dt: Date | null }[], sort, projectStatuses),
+            items: sortPosts(w.items as { c: CreativeListRow; dt: Date | null }[], order, projectStatuses),
           }))
         : weeks.length
-          ? [{ key: "sorted", days: null, flat: true, items: sortPosts(weeks.flatMap((w) => w.items) as { c: CreativeListRow; dt: Date | null }[], sort, projectStatuses) }]
+          ? [{ key: "sorted", days: null, flat: true, items: sortPosts(weeks.flatMap((w) => w.items) as { c: CreativeListRow; dt: Date | null }[], order, projectStatuses, { internalFeedback, clientFeedback: latestFeedback }) }]
           : []),
       ...(ideas.length ? [{ key: "ideas", days: null, flat: false, items: ideas.map((c) => ({ c, dt: null })) }] : []),
     ],
-    [weeks, ideas, sort, projectStatuses],
+    [weeks, ideas, order, projectStatuses, internalFeedback, latestFeedback],
   );
 
   const totalShown = weeks.reduce((n, w) => n + w.items.length, 0);
@@ -1266,7 +1269,7 @@ export function ContinuousCalendarTable({
         {/* Sort, Filters and Columns in one tray (direct instruction, 18 Dec
             2026). */}
         <div className="tray actions">
-        {viewMode === "table" && <SortMenu sort={sort} onChange={setSort} dateLabel="Due Date" nameLabel="Asset Name" />}
+        {viewMode === "table" && <SortMenu sort={order} onChange={setSort} feedback={shownColumns} dateLabel="Due Date" nameLabel="Asset Name" />}
         {/* Status, Language, Platform, Format, Media and Active/Archived in one
             Filters button at every width (direct instruction, 3 Dec 2026:
             less clutter). */}
@@ -1586,20 +1589,21 @@ export function ContinuousCalendarTable({
                     >
                       {/* The Columns window's grip (decided directly, 7 Dec 2026), on hover. */}
                       {c.draggable && <GripIcon className="th-grip" />}
-                      {/* Due Date, Asset Name and Status sort the table
+                      {/* Due Date, Asset Name, Status and the feedback
+                          columns sort the table
                           (direct instruction, 15 Dec 2026): the label, not
                           the heading, so it still drags. */}
                       {SORTABLE[c.key] ? (
                         <button
                           type="button"
-                          className={`th-sort${sort.key === SORTABLE[c.key] ? " on" : ""}`}
+                          className={`th-sort${order.key === SORTABLE[c.key] ? " on" : ""}`}
                           onMouseDown={(e) => e.stopPropagation()}
                           onClick={() => sortBy(SORTABLE[c.key]!)}
                           title={`Sort by ${c.label}`}
                           aria-label={`Sort by ${c.label}`}
                         >
                           {c.label}
-                          <SortArrow dir={sort.key === SORTABLE[c.key] ? sort.dir : null} />
+                          <SortArrow dir={order.key === SORTABLE[c.key] ? order.dir : null} />
                         </button>
                       ) : (
                         c.label

@@ -2,7 +2,7 @@
 // (or `npm run test:unit`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sortOf, sortPosts } from "./table-sort.ts";
+import { pressed, sortOf, sortPosts } from "./table-sort.ts";
 
 const statuses = [
   { id: "s2a", stage: 2, label: "In Progress (Content)" },
@@ -38,4 +38,20 @@ test("a saved view's sort, else the default", () => {
   assert.deepEqual(sortOf(undefined), { key: "date", dir: "asc" });
   assert.deepEqual(sortOf({ key: "status", dir: "desc" }), { key: "status", dir: "desc" });
   assert.deepEqual(sortOf({ key: "nonsense" }), { key: "date", dir: "asc" });
+});
+
+test("by feedback: the latest open comment's date, none open last either way", () => {
+  const posts = ["none", "older", "done", "newer"].map((id) => ({ c: { id, name: id, stage: 2, status_id: null } }));
+  const at = (createdAt: string) => ({ latest: { createdAt } });
+  const clientFeedback = { older: at("2026-12-01T09:00:00+00:00"), newer: at("2026-12-20T09:00:00.5+00:00"), done: { latest: null } };
+  const order = (dir: "asc" | "desc") => sortPosts(posts, { key: "clientFeedback", dir }, statuses, { clientFeedback }).map((x) => x.c.id);
+  assert.deepEqual(order("desc"), ["newer", "older", "none", "done"]);
+  assert.deepEqual(order("asc"), ["older", "newer", "none", "done"]);
+});
+
+test("a heading pressed: feedback newest first, the rest from the top, then turned round", () => {
+  const byDate = { key: "date", dir: "asc" } as const;
+  assert.deepEqual(pressed(byDate, "clientFeedback"), { key: "clientFeedback", dir: "desc" });
+  assert.deepEqual(pressed({ key: "clientFeedback", dir: "desc" }, "clientFeedback"), { key: "clientFeedback", dir: "asc" });
+  assert.deepEqual(pressed(byDate, "name"), { key: "name", dir: "asc" });
 });
