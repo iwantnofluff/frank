@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
@@ -78,7 +79,7 @@ export function StatusFilterMenu({
         {showHidden ? " + Hidden" : ""}
       </button>
       {pop.shown && (
-        <div className={`colpop on fmtpop tickpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Statuses" style={{ width: 240 }}>
+        <div className={`colpop on fmtpop tickpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Statuses" style={{ width: scaled(240) }}>
           <div className="cp-b">
             <button type="button" className="cpr" role="checkbox" aria-checked={all} onClick={() => onChange(all ? [] : ALL_STATUSES)}>
               {tick(all)}

@@ -8076,6 +8076,26 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Compact, Standard and Comfortable (1.187.0)
+
+Asked: make the whole app a little larger, or leave it compact, as each person's own setting, on any screen size, with nothing different until someone switches. Measured from the user's Slack screenshots, Slack's text is 15px; most of Frank's is 13.2px. Standard is 1.07 times Compact (14.1px) and Comfortable 1.14 (15px). The middle one was asked for as "Default"; agreed as Standard, since everyone starts on Compact.
+
+- **The setting:** `users.display_size` (phase260, default compact), picked in My Profile's new Preferences page by anyone, clients' people too. The server puts it on the page before anything's drawn, so it never opens at the wrong size.
+- **How:** globals.css stays in plain px. A small step of our own (`postcss.config.mjs`, `scripts/css/display-size.mjs`, no new dependency) multiplies every size by `--ts` as the stylesheet is built, so new styles follow by themselves. Borders, corners and shadows stay. Rules for narrower windows apply that much sooner. Sizes set in code use `scaled()` or `useDisplayScale()`. The stylesheet is about 5KB larger to download.
+- **Not the whole page zoomed:** menus placed from measurements would have landed in the wrong spot, and the narrow-window rules wouldn't have followed.
+- **Table columns** are wider too, which the plan had said they wouldn't be: at their old widths headings were cut off. Widths set by hand are saved as at Compact, so a shared view is the same for everyone.
+- **Narrow windows step down:** a larger size is used only where it leaves the room a 920px window has at Compact. So Comfortable is from 1049px, Standard from 985px, Compact below. Before this, at 920px, Save was cut off in Client Settings and the post's buttons met the phone.
+- **Left at their own size:** drawn posts, print and the Report's PDF, review links, sign-in, the admin pages, and phones, whose text is already larger.
+- This is the first thing in Preferences; the rest planned for it is still parked, below.
+
+**Verified**: a unit test takes the scale back out of the built stylesheet and finds it identical to the one written, so Compact is unchanged; `display-size.spec.ts` picks each size, checks it's at once, in the page the server sends, in the table's columns, not in a drawn post, a phone or a colleague's Frank. Thirteen pages at all three sizes, from 920 to 1920px, compared for cut-off or wrapped buttons, and the screens looked at, with Filters, Columns, the status menu, Share, the Edit window, the Board, the Calendar, the post hover, resizing a column and print at Comfortable. 500 unit tests pass. Full suite, local: 637 passed, 11 failed; nine passed on rerun, and two were tests that hadn't allowed for a new year (now fixed). The printed PDF itself and Safari were not looked at.
+
+## An up and down arrow on columns that sort (1.186.1)
+
+Asked: a column that can be sorted by shows an up and down arrow while the table isn't in its order, and the one arrow once it is. One piece, `components/ui/SortArrow.tsx`, for the project tables, Settings' tables, a project's People and the admin list. The pair is lighter until pointed at.
+
+**Verified**: types, lint, 496 unit tests and the specs for every table that sorts pass, now checking the pair, then the single arrow after a press. Looked at the planner, Users, Clients and Analytics at 1440 and 1000 wide: no heading wraps. The Users baseline was redrawn for the arrows, and the calendar's for January's wider month name. The admin list was not opened by eye.
+
 ## Just the creative, and social posts in Projects (1.186.0)
 
 Asked: in other projects, anything not shown in a phone has no template, just the creative with a thin 1px grey border; and those projects offer social formats too. Web stays as it is (decided directly).

@@ -5,6 +5,10 @@
 /* Every font size is 0.2px up on the prototype's (direct instruction,
    5 Oct 2026): px sizes here, inline fontSize in components, and --d-fs. */
 :root {
+  /* How much larger everything is than written in this file: the person's
+     display size (phase260). scripts/css/display-size.mjs multiplies the
+     sizes by it as the file is built, so nothing here mentions it. */
+  --ts: 1;
   --canvas: #edf1f6;
   /* Where a post's artwork goes before there is any (direct instruction:
      a shade apart from the page, which it merged with on a phone). */
@@ -4348,7 +4352,8 @@ a.fd-ref:hover {
 .sortpop-opt[aria-pressed="true"] {
   font-weight: 600;
 }
-.th-sort svg {
+.th-sort svg,
+.adminsort svg {
   width: 14px;
   height: 14px;
   fill: none;
@@ -4428,9 +4433,19 @@ a.fd-ref:hover {
 .th-sort:hover {
   text-decoration: underline;
 }
-.th-sort svg {
+.th-sort svg,
+.adminsort svg {
   width: 12px;
   height: 12px;
+}
+/* Not in its order: both ways, lighter. */
+.th-sort svg.unsorted,
+.adminsort svg.unsorted {
+  opacity: 0.55;
+}
+.th-sort:hover svg.unsorted,
+.adminsort:hover svg.unsorted {
+  opacity: 1;
 }
 .filters-row {
   display: flex;
@@ -12735,6 +12750,7 @@ body.qcomment .m-bar .rv-account {
 /* A heading that sorts its column: the heading's own look, clickable. */
 .adminsort {
   display: inline-flex;
+  align-items: center;
   gap: 4px;
   font: inherit;
   color: inherit;
@@ -23540,4 +23556,58 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   .home-side {
     min-width: 0;
   }
+}
+
+/* Display size (phase260, My Profile's Preferences): Standard and
+   Comfortable make everything that much larger on a screen. Only where it
+   leaves the room a 920px window has at Compact, the least the layout is
+   made for: a narrower window steps down a size. A phone has its own larger
+   text, and print its own sizes. The same numbers as lib/display-size.ts. */
+@media screen and (min-width: 985px) {
+  :root[data-size="standard"],
+  :root[data-size="comfortable"] {
+    --ts: 1.07;
+  }
+}
+@media screen and (min-width: 1049px) {
+  :root[data-size="comfortable"] {
+    --ts: 1.14;
+  }
+}
+/* A larger trail in a narrower window gives way sooner, short of Search. */
+:root[data-size] .crumb > button:not(:first-child) {
+  min-width: 2em;
+}
+:root[data-size] .crumb > b {
+  min-width: 3.5em;
+}
+/* A drawn post is its platform's size, whatever Frank's is. */
+.phoneframe,
+.phonepop,
+.artmini {
+  --ts: 1;
+}
+.sizepick {
+  padding: 15px 15px 8px;
+}
+.sizepick .radio {
+  align-items: center;
+}
+.sizepick .radio .rd {
+  margin-top: 0;
+}
+.sizepick-t {
+  flex: 1;
+  min-width: 0;
+}
+.sizepick .sizepick-t b {
+  color: var(--ink);
+}
+.radio .sizepick-aa {
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1;
+}
+.sizepick-note {
+  margin: 0 15px 15px;
 }

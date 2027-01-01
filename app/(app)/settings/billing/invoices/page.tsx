@@ -1,5 +1,6 @@
 "use client";
 
+import { useDisplayScale } from "@/components/app-shell/DisplaySize";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { BillingPage } from "@/components/settings/BillingPage";
@@ -43,6 +44,8 @@ function InvoiceTable() {
   const { data: invoices, isLoading, error } = useInvoices(agency?.agencyId);
   const pdf = useDownloadInvoice(agency?.agencyId);
   const [sort, setSort] = useState<ColumnSort<Column> | null>({ key: "date", dir: "desc" });
+  const scale = useDisplayScale();
+  const width = WIDTH * scale;
   const [card, setCard] = useState<{ invoice: Invoice; left: number; top: number } | null>(null);
 
   const note = isLoading
@@ -63,10 +66,10 @@ function InvoiceTable() {
   // Beside the number, moved up where it would run off the foot.
   const show = (invoice: Invoice, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
-    const height = 270 + invoice.lines.length * 24;
+    const height = (270 + invoice.lines.length * 24) * scale;
     setCard({
       invoice,
-      left: Math.max(12, Math.min(r.right + 14, window.innerWidth - WIDTH - 12)),
+      left: Math.max(12, Math.min(r.right + 14, window.innerWidth - width - 12)),
       top: Math.max(12, Math.min(r.top - 12, window.innerHeight - height - 12)),
     });
   };
@@ -137,7 +140,7 @@ function InvoiceTable() {
       {pdf.error && <p className="autherr">{errorMessage(pdf.error, "Couldn't get the invoice")}</p>}
       {card &&
         createPortal(
-          <div id="invcard" role="tooltip" className="an-tip invcard" style={{ left: card.left, top: card.top, width: WIDTH }}>
+          <div id="invcard" role="tooltip" className="an-tip invcard" style={{ left: card.left, top: card.top, width }}>
             <InvoiceCard invoice={card.invoice} />
           </div>,
           document.body,

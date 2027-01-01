@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
@@ -90,7 +91,7 @@ export function RoleMenu<V extends string>({
           ref={ref}
           role="menu"
           aria-label={`${name}'s ${what}`}
-          style={{ width: 190 }}
+          style={{ width: scaled(190) }}
         >
           <div className="cp-b" style={{ padding: "4px 4px" }}>
             {options.map((o) => (

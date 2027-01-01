@@ -1,5 +1,6 @@
 "use client";
 
+import { SortArrow } from "@/components/ui/SortArrow";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -74,7 +75,7 @@ function SortHead({
     <th aria-sort={on ? (sort.desc ? "descending" : "ascending") : "none"}>
       <button type="button" className={`adminsort${on ? " on" : ""}`} onClick={() => onSort(k)}>
         {label}
-        <span aria-hidden="true">{on ? (sort.desc ? "↓" : "↑") : ""}</span>
+        <SortArrow dir={on ? (sort.desc ? "desc" : "asc") : null} />
       </button>
     </th>
   );

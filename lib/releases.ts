@@ -13,6 +13,21 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.187.0",
+    date: "2027-01-01",
+    title: "Choose how large Frank is",
+    changes: [
+      "My Profile has a new page, Preferences, with three sizes: Compact (as now), Standard and Comfortable. Text, buttons, icons and spacing all grow together.",
+      "It's your choice alone, and follows you to any computer. Everyone starts on Compact, so nothing changes until you pick another.",
+    ],
+  },
+  {
+    version: "1.186.1",
+    date: "2027-01-01",
+    title: "See which columns sort",
+    changes: ["In every table, a column you can sort by has an up and down arrow beside its name. Click it to sort, and the arrow shows which way; click again to turn it round."],
+  },
+  {
     version: "1.186.0",
     date: "2026-12-30",
     title: "Just the creative, and social posts in Projects",

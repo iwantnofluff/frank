@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
@@ -106,7 +107,7 @@ export function LanguageFilterMenu({
         {languageFilterLabel(value)}
       </button>
       {pop.shown && (
-        <div className={`colpop on fmtpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Languages" style={{ width: 220 }}>
+        <div className={`colpop on fmtpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label="Languages" style={{ width: scaled(220) }}>
           <div className="cp-b langpop-b">
             <button type="button" className="cpr" role="checkbox" aria-checked={all} onClick={() => onChange(all ? [] : ALL_LANGUAGE_KEYS)}>
               {tick(all)}

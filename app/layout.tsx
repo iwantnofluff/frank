@@ -22,7 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${urbanist.variable} ${onest.variable} ${sentient.variable}`}>
+    // The person's size is set on it before the page starts (phase260).
+    <html lang="en" suppressHydrationWarning className={`${urbanist.variable} ${onest.variable} ${sentient.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>

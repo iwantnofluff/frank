@@ -1,8 +1,11 @@
 "use client";
 
+import { SortArrow } from "./SortArrow";
+
 // A column heading that sorts its list, as the project tables' Planned Date
 // does (direct instruction, 29 Dec 2026: every Settings table too): its
-// words, and an arrow while the list is in its order.
+// words, and an arrow: which way while the list is in its order, both ways
+// while it isn't.
 export interface ColumnSort<K extends string> {
   key: K;
   dir: "asc" | "desc";
@@ -32,11 +35,7 @@ export function SortHead<K extends string>({
   return (
     <button type="button" className={`th-sort${on ? " on" : ""}`} aria-label={`Sort by ${label}`} onClick={() => onSort(pressed(sort, k, first))}>
       {label}
-      {on && (
-        <svg viewBox="0 0 24 24" aria-hidden="true" data-dir={sort.dir}>
-          <path d={sort.dir === "asc" ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6"} />
-        </svg>
-      )}
+      <SortArrow dir={on ? sort.dir : null} />
     </button>
   );
 }

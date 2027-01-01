@@ -1,5 +1,6 @@
 "use client";
 
+import { useDisplayScale } from "@/components/app-shell/DisplaySize";
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { EXPLAIN, type ExplainKey } from "@/lib/analytics-explain";
@@ -22,7 +23,7 @@ export function Explain({
 }) {
   const [at, setAt] = useState<{ left: number; top: number; above: boolean } | null>(null);
   const e = EXPLAIN[k];
-  const width = 300;
+  const width = 300 * useDisplayScale();
 
   function show(el: HTMLElement) {
     const r = el.getBoundingClientRect();

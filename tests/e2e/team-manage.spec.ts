@@ -448,7 +448,7 @@ test("Users lists each client's people, invited ones with Resend and Revoke", as
     await nameHead.click();
     await nameHead.click();
     await expect(nameHead.locator("svg")).toHaveAttribute("data-dir", "desc");
-    await expect(dateHead.locator("svg")).toHaveCount(0);
+    await expect(dateHead.locator("svg")).toHaveAttribute("data-dir", "none");
     await expect(page.locator(".crow:not(.head)").first()).toContainText("Ivy Invitee");
     await expect(page.locator(".crow.head")).toContainText("Date Added");
     // Reset, only while it's sorted or narrowed, puts both back.

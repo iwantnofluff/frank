@@ -34,7 +34,12 @@ test("the table sorts by date, name or status, and a view keeps it", async ({ pa
   expect(await names()).toEqual(["Charlie post", "Bravo post", "post 9", "alpha post", "post 10", "E2E Test Creative"]);
   await expect(page.locator(".wkband").first()).toBeVisible();
   // Planned Date's heading shows it's sorted already.
-  await expect(page.locator("th .th-sort", { hasText: "Planned Date" }).locator("svg")).toBeVisible();
+  const arrow = (label: string) => page.locator("th .th-sort", { hasText: label }).locator("svg");
+  await expect(arrow("Planned Date")).toHaveAttribute("data-dir", "asc");
+  // The others, both ways: they can be sorted by.
+  await expect(arrow("Post Name")).toHaveAttribute("data-dir", "none");
+  await expect(arrow("Post Name")).toBeVisible();
+  await expect(arrow("Status")).toHaveAttribute("data-dir", "none");
 
   // The menu: Planned Date, Earliest, picked; another row's two choices
   // only on hover.
@@ -49,6 +54,8 @@ test("the table sorts by date, name or status, and a view keeps it", async ({ pa
   // Post Name's heading: A to Z, numbers in order, one list; again, Z to A.
   await page.locator("th .th-sort", { hasText: "Post Name" }).click();
   await expect(page.locator(".wkband")).toHaveCount(0);
+  await expect(arrow("Post Name")).toHaveAttribute("data-dir", "asc");
+  await expect(arrow("Planned Date")).toHaveAttribute("data-dir", "none");
   expect(await names()).toEqual(["alpha post", "Bravo post", "Charlie post", "E2E Test Creative", "post 9", "post 10"]);
   await page.locator("th .th-sort", { hasText: "Post Name" }).click();
   expect(await names()).toEqual(["post 10", "post 9", "E2E Test Creative", "Charlie post", "Bravo post", "alpha post"]);

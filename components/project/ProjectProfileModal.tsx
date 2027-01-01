@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useProjectApprovalRights, useSetProjectApprover } from "@/hooks/use-approval-rights";
 import { itemWord } from "@/lib/item-word";
 import { useState } from "react";
@@ -333,7 +334,7 @@ function ProjectPeople({
     <div className="pt-name" role="cell">
       <PersonAvatar
         className="who"
-        style={{ width: 28, height: 28, fontSize: 11.2, background: avatarColour(name) }}
+        style={{ width: scaled(28), height: scaled(28), fontSize: scaled(11.2), background: avatarColour(name) }}
         initials={initials(name, email)}
         photoUrl={asset ? photos?.[asset] : null}
         hasPhoto={!!asset}

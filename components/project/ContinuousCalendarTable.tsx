@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayScale } from "@/components/app-shell/DisplaySize";
+import { scaled } from "@/lib/display-size";
 import { itemWord } from "@/lib/item-word";
 import { SortMenu } from "@/components/project/SortMenu";
 import { DEFAULT_SORT, sameSort, sortOf, sortPosts, type SortKey, type TableSort } from "@/lib/table-sort";
@@ -47,6 +49,7 @@ import { canApproveConcept } from "@/hooks/use-approve-concept";
 import { useProjectDesignerNotes } from "@/hooks/use-designer-notes";
 import { NotesCell } from "@/components/project/NotesCell";
 import { ReferenceLinks } from "@/components/project/ReferenceLinks";
+import { SortArrow } from "@/components/ui/SortArrow";
 import { ClampText } from "@/components/project/ClampText";
 import { ContinuousCalendarGrid } from "@/components/project/ContinuousCalendarGrid";
 import { ColumnsPopover, type ToggleableColumn } from "@/components/project/ColumnsPopover";
@@ -501,6 +504,8 @@ export function ContinuousCalendarTable({
   const projectOrder = defaultOrder?.length ? defaultOrder : (DEFAULT_COLUMN_ORDER as unknown as string[]);
   const [columnOrder, setColumnOrder] = useState<string[]>(projectOrder);
   const renameColumn = useRenameColumn(projectId, columnLabels);
+  // Columns are that much wider when Frank is larger (phase260).
+  const scale = useDisplayScale();
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>({});
 
   // Saved Views — agency-wide (hooks/use-calendar-views.ts), scoped to
@@ -785,9 +790,10 @@ export function ContinuousCalendarTable({
     // The table redrawn at most once a frame while dragging, with the
     // latest width (the whole table re-renders for each).
     let frame = 0;
-    let latest = startWidth;
+    let latest = startWidth / scale;
     function onMove(moveEvent: MouseEvent) {
-      latest = Math.max(60, startWidth + (moveEvent.clientX - startX));
+      // Kept as it is at Compact, whatever size it's dragged at.
+      latest = Math.max(60, (startWidth + (moveEvent.clientX - startX)) / scale);
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
@@ -1030,19 +1036,19 @@ export function ContinuousCalendarTable({
   // Frozen columns' left offsets shift right by the checkbox column's own
   // width whenever it's shown, so both keep sitting flush against each
   // other rather than the checkbox overlapping Due Date.
-  const skOffset = isStaff ? CHECKBOX_COL_WIDTH : 0;
+  const skOffset = isStaff ? CHECKBOX_COL_WIDTH * scale : 0;
   // The Format column wide enough for the longest format on the project's
   // posts (direct instruction), unless its width was set by hand.
   const formatWidth = useFormatColumnWidth(creatives.flatMap((c) => postFormats(c)));
   const widthOf = (key: string) =>
     columnWidths[key] ?? (key === "type" ? Math.max(allColumnDefs[key].width, formatWidth) : allColumnDefs[key].width);
   const columns = [
-    ...FROZEN_COLUMNS.map((c) => ({ ...c, draggable: false, left: c.left + skOffset })),
+    ...FROZEN_COLUMNS.map((c) => ({ ...c, draggable: false, width: c.width * scale, left: c.left * scale + skOffset })),
     ...visibleOrderedKeys.map((key) => ({
       key,
       label: allColumnDefs[key].label,
       sub: allColumnDefs[key].sub,
-      width: widthOf(key),
+      width: widthOf(key) * scale,
       stickyClass: "",
       left: 0,
       draggable: true,
@@ -1160,7 +1166,7 @@ export function ContinuousCalendarTable({
         <div
           className={`colpop on motion${viewMenu.isOpen ? " is-open" : ""}`}
           ref={viewMenuRef}
-          style={{ width: 180 }}
+          style={{ width: scaled(180) }}
         >
           <div className="cp-b" style={{ padding: "4px 4px" }}>
             {/* Mine alone (phase216): pinned, it's first and where the
@@ -1388,7 +1394,7 @@ export function ContinuousCalendarTable({
               <div
                 className={`colpop on motion${saveDropdown.isOpen ? " is-open" : ""}`}
                 ref={saveDropdownRef}
-                style={{ width: 210 }}
+                style={{ width: scaled(210) }}
               >
                 <div className="cp-b" style={{ padding: "4px 4px" }}>
                   {ownView(activeView) && (
@@ -1544,7 +1550,7 @@ export function ContinuousCalendarTable({
         <div className="tblwrap">
           <table className="tbl" style={{ width: tableWidth }}>
             <colgroup>
-              {isStaff && <col style={{ width: CHECKBOX_COL_WIDTH }} />}
+              {isStaff && <col style={{ width: CHECKBOX_COL_WIDTH * scale }} />}
               {columns.map((c) => (
                 <col key={c.key} style={{ width: c.width }} />
               ))}
@@ -1593,11 +1599,7 @@ export function ContinuousCalendarTable({
                           aria-label={`Sort by ${c.label}`}
                         >
                           {c.label}
-                          {sort.key === SORTABLE[c.key] && (
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d={sort.dir === "asc" ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6"} />
-                            </svg>
-                          )}
+                          <SortArrow dir={sort.key === SORTABLE[c.key] ? sort.dir : null} />
                         </button>
                       ) : (
                         c.label

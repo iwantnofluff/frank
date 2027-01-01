@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useEffect, useState } from "react";
 import type { AgencySettingsRow } from "@/hooks/use-agency-settings";
 import { useSaveBranding } from "@/hooks/use-save-branding";
@@ -234,7 +235,7 @@ export function BrandForm({
                 setSavingPreset(true);
               }}
             >
-              <svg viewBox="0 0 24 24" style={{ width: 13, height: 13, stroke: "currentColor", fill: "none", strokeWidth: 2 }}>
+              <svg viewBox="0 0 24 24" style={{ width: scaled(13), height: scaled(13), stroke: "currentColor", fill: "none", strokeWidth: 2 }}>
                 <path d="M12 5v14M5 12h14" />
               </svg>
               Save current as preset

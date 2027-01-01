@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { useCreateClient } from "@/hooks/use-create-client";
@@ -146,7 +147,7 @@ export function ClientModal(props: { agencyId: string; activeClientCount: number
           <label htmlFor="ncTeam">
             Team <span className="hint opt">(optional)</span>
           </label>
-          <div style={{ fontSize: 12.7, color: "var(--muted)", marginBottom: 8 }}>
+          <div style={{ fontSize: scaled(12.7), color: "var(--muted)", marginBottom: 8 }}>
             Users on your team who&rsquo;ll work on this client. Owners and Admins see every client already. To bring
             someone new onto Frank, invite them from Workspace Settings &rarr; Team.
           </div>

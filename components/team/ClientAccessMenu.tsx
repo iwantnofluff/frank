@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
@@ -85,7 +86,7 @@ export function ClientAccessMenu({
           ref={ref}
           role="dialog"
           aria-label={`${name}'s clients`}
-          style={{ width: 240 }}
+          style={{ width: scaled(240) }}
         >
           <div className="cp-b" style={{ padding: "4px 4px", maxHeight: 320, overflowY: "auto" }}>
             {clients.length > 1 && (

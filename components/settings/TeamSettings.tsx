@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import Link from "next/link";
 import { useState } from "react";
 import { useClients } from "@/hooks/use-clients";
@@ -462,7 +463,7 @@ export function TeamSettings({ view }: { view: View }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                   <PersonAvatar
                     className="who"
-                    style={{ width: 28, height: 28, fontSize: 11.2, background: avatarColour(m.user?.name ?? "?") }}
+                    style={{ width: scaled(28), height: scaled(28), fontSize: scaled(11.2), background: avatarColour(m.user?.name ?? "?") }}
                     initials={initials(m.user?.name, m.user?.email ?? "?")}
                     photoUrl={m.user?.avatar_asset_id ? photos?.[m.user.avatar_asset_id] : null}
                     hasPhoto={!!m.user?.avatar_asset_id}
@@ -592,7 +593,7 @@ export function TeamSettings({ view }: { view: View }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                   <PersonAvatar
                     className="who"
-                    style={{ width: 28, height: 28, fontSize: 11.2, background: avatarColour(name) }}
+                    style={{ width: scaled(28), height: scaled(28), fontSize: scaled(11.2), background: avatarColour(name) }}
                     initials={initials(m.user?.name, email || "?")}
                     photoUrl={null}
                     hasPhoto={false}

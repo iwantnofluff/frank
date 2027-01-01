@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
@@ -82,7 +83,7 @@ export function RowActionsMenu({
         <div
           className={`colpop on motion${pop.isOpen ? " is-open" : ""}`}
           ref={ref}
-          style={{ width: POPOVER_WIDTH }}
+          style={{ width: scaled(POPOVER_WIDTH) }}
           onClick={(e) => {
             e.stopPropagation();
             e.preventDefault();

@@ -9,7 +9,7 @@ import { clientSettingsSections } from "./client-settings-nav.ts";
 // page in Settings' menu (or Clients, or My Profile), a client's page or a
 // Client Settings page, a project, or another topic.
 test("every help link's target exists", () => {
-  const workspace = new Set(["/home", "/dashboard", "/profile", ...SETTINGS_SECTIONS.flatMap((s) => s.pages.filter((p) => !p.soon).map((p) => p.href))]);
+  const workspace = new Set(["/home", "/dashboard", "/profile", "/profile/preferences", ...SETTINGS_SECTIONS.flatMap((s) => s.pages.filter((p) => !p.soon).map((p) => p.href))]);
   const client = new Set(["", ...clientSettingsSections("ID", true).flatMap((s) => s.pages.map((p) => p.href.replace("/clients/ID", "")))]);
   const topics = new Set(HELP_ARTICLES.map((a) => a.id));
   const wrong: string[] = [];

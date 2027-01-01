@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePresence } from "@/hooks/use-presence";
 import { useViewportFit } from "@/hooks/use-viewport-fit";
@@ -65,7 +66,7 @@ export function SplitButton({
         </svg>
       </button>
       {pop.shown && (
-        <div className={`colpop on motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="menu" aria-label={menuLabel} style={{ width: 230 }}>
+        <div className={`colpop on motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="menu" aria-label={menuLabel} style={{ width: scaled(230) }}>
           <div className="cp-b" style={{ padding: "4px 4px" }}>
             {items.map((item) => (
               <button

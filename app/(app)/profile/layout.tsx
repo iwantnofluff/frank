@@ -18,6 +18,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
       label: "My Profile",
       pages: [
         { href: "/profile", label: "Profile" },
+        { href: "/profile/preferences", label: "Preferences" },
         ...(isStaff && !isPending ? [{ href: "/profile/notifications", label: "Notifications" }] : []),
         // The views you've made, and the projects each is on (phase199).
         ...(isStaff && !isPending ? [{ href: "/profile/views", label: "My Views" }] : []),

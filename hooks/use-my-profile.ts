@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchMyProfile, PROFILE_COLUMNS } from "@/lib/page-data";
 import { useCurrentUser } from "./use-current-user";
+import type { DisplaySize } from "@/lib/display-size";
 import { uploadAvatar } from "@/lib/upload-avatar";
 
 export interface MyProfile {
@@ -25,6 +26,8 @@ export interface MyProfile {
   tour_seen_at: string | null;
   // Their role type (phase205); null until picked.
   team_role: string | null;
+  // How large Frank is for them (phase260).
+  display_size: string;
 }
 
 
@@ -91,6 +94,32 @@ export function useSetTeamRole() {
       if (!data?.length) throw new Error("Couldn't save your role type");
     },
     onSuccess: () => invalidateProfileViews(queryClient),
+  });
+}
+
+// How large Frank is for you (phase260). Takes effect at once, and goes back
+// if it couldn't be saved.
+export function useSetDisplaySize() {
+  const queryClient = useQueryClient();
+  const { data: user } = useCurrentUser();
+  const key = ["my-profile", user?.id];
+  return useMutation({
+    mutationFn: async (size: DisplaySize) => {
+      const { data, error } = await createClient().from("users").update({ display_size: size }).eq("id", user!.id).select("id");
+      if (error) throw error;
+      // A blocked update reports no error, only no rows.
+      if (!data?.length) throw new Error("Couldn't save your size");
+    },
+    onMutate: async (size) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const before = queryClient.getQueryData<MyProfile>(key);
+      if (before) queryClient.setQueryData<MyProfile>(key, { ...before, display_size: size });
+      return before;
+    },
+    onError: (_error, _size, before) => {
+      if (before) queryClient.setQueryData(key, before);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["my-profile"] }),
   });
 }
 

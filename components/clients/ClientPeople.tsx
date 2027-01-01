@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { useState } from "react";
 import Link from "next/link";
 import { PersonProjectsModal } from "@/components/clients/PersonProjectsModal";
@@ -239,7 +240,7 @@ export function ClientPeople({
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <PersonAvatar
                   className="who"
-                  style={{ width: 28, height: 28, fontSize: 11.2, background: avatarColour(r.name) }}
+                  style={{ width: scaled(28), height: scaled(28), fontSize: scaled(11.2), background: avatarColour(r.name) }}
                   initials={initials(r.name, r.email)}
                   photoUrl={r.asset ? photos?.[r.asset] : null}
                   hasPhoto={!!r.asset}

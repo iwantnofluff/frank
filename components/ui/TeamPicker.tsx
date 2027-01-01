@@ -1,5 +1,6 @@
 "use client";
 
+import { useDisplayScale } from "@/components/app-shell/DisplaySize";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TEAM_ROLES } from "@/lib/team-roles";
@@ -89,10 +90,11 @@ export function TeamPicker({
   // there's more room there. Again as anything scrolls, so it stays with
   // the button (a window still scrolling to its section as it opened shut
   // it before).
+  const scale = useDisplayScale();
   const placeIt = () => {
     if (!button.current) return;
     const r = button.current.getBoundingClientRect();
-    const width = Math.max(r.width, 280);
+    const width = Math.max(r.width, 280 * scale);
     const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
     const below = window.innerHeight - r.bottom - 16;
     const above = r.top - 16;

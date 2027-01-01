@@ -1,5 +1,6 @@
 "use client";
 
+import { scaled } from "@/lib/display-size";
 import { use, useState, type ReactNode } from "react";
 import { SettingsHead } from "@/components/settings/SettingsHead";
 import { useMyAgency } from "@/hooks/use-my-agency";
@@ -310,7 +311,7 @@ function ContractPosts({ value, disabled, onSave }: { value: number | null; disa
       inputMode="numeric"
       placeholder="Not set"
       aria-label="Posts a month (contract)"
-      style={{ width: 110 }}
+      style={{ width: scaled(110) }}
       value={draft}
       disabled={disabled}
       onChange={(e) => setDraft(e.target.value)}
