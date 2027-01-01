@@ -8076,6 +8076,18 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Light, dark and size from your picture's menu (1.188.2)
+
+Asked, with a picture of a sun and moon switch: a quick light and dark switch in the menu under your picture, then the sizes beside it, and "Appearance" reworded. Both sit above Sign out, for everyone.
+
+- **Named Light/Dark,** here and in My Profile's Preferences, which was Appearance. The sizes are three As, each larger, named on hover.
+- **The same settings** as Preferences. The menu stays open, and stays under the picture as the size changes.
+- **Size is above Light/Dark,** because a smaller size draws the menu up under the pointer, and below it that landed on Sign out.
+- **Match My Device** stays in Preferences. The switch shows what's on screen; pressing the other one leaves Match My Device.
+- **On a phone** Light/Dark is there, so dark no longer has to be set on a computer. Size isn't, nor in a window under 985px, where a larger one wouldn't show.
+
+**Verified**: `appearance.spec.ts` switches to dark and back from the menu as a client, on a computer and a phone, checks it's kept after a reload, that Size isn't on a phone, that picking one is at once with the menu still under the picture, and that the pointer isn't left on Sign out. Looked at in both modes, at each size and on a phone, with Preferences. The menu is taller, so its height limit was raised to keep the version line in view. 506 unit tests, types, lint, the build and the specs that open this menu pass. Not tried by hand with several workspaces listed in the menu.
+
 ## Sort by Internal and Client Feedback (1.188.1)
 
 Asked: sort for the Internal and Client Feedback columns, by date. Both project tables, from the heading or the Sort menu.
@@ -8095,7 +8107,7 @@ Asked: explore a dark mode. Previewed on six screens, then agreed for the whole 
 - **How:** the shared colours are set again for `[data-theme="dark"]` at the end of globals.css. Colours written directly into a rule get a dark version as the stylesheet is built (`scripts/css/dark-mode.mjs`, no new dependency), so new styles follow by themselves. About 4.5KB more to download. Where the result isn't right, a rule naming `[data-theme="dark"]` wins.
 - **A workspace's colours:** its button, menu bar and status colours are kept, lightened where needed to read as words, and the bar darkened (a light one becomes near black). The page, cards and text are Frank's own in Dark; Customisation says so to someone using it in Dark.
 - **Always light:** drawn posts, print and the Report's PDF, review links, emails, sign-in.
-- **On a phone:** it applies, but is set on a computer, since My Profile isn't opened on a phone (decided directly, 6 Dec 2026).
+- **On a phone:** it applies, but Preferences is only on a computer, since My Profile isn't opened on a phone (decided directly, 6 Dec 2026). Switched on a phone from the menu since 1.188.2.
 - `applyTheme` now writes a style element, not styles on the page itself, so print can be light while the screen is dark.
 
 **Verified**: a unit test takes the dark rules back out of the built stylesheet and finds it identical to the one written, so Light is unchanged; another checks every built-in preset's colours read on a dark card. `appearance.spec.ts` picks each choice and checks it's at once, in the page the server sends, and not in a drawn post, print, a review link, sign-in or a colleague's Frank. About 57 pages, windows and menus compared in both modes for text that stopped being readable, and looked at, with seven phone screens, a client's login, a light-bar workspace, a generated Report and its print view, and Dark at Comfortable from 1000px. 504 unit tests and the build pass. Full suite, local: 646 passed, 3 failed. `check-creative` passed on four reruns. `review-link-pins` fails now and then, when the draft pin and the saved one are both there for a moment. `project-calendar`'s Idea test fails now and then because Escape in the Planned Date window can close the whole window, an older fault still to fix. Safari and a real downloaded PDF were not looked at.

@@ -38,3 +38,12 @@ export function useDisplayScale(): number {
     () => DISPLAY_SCALES[size],
   );
 }
+
+// Whether this window has room for any size above Compact.
+export function useRoomForSizes(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => scaleAt("standard", window.innerWidth) > 1,
+    () => true,
+  );
+}

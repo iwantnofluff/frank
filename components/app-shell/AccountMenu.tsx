@@ -18,6 +18,8 @@ import { useMyAgency } from "@/hooks/use-my-agency";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { usePhoneScreen } from "@/hooks/use-phone-screen";
 import { startTour, tourKind } from "@/lib/tour";
+import { useDisplayScale } from "./DisplaySize";
+import { LightDarkSwitch, SizeSwitch } from "./LookSwitches";
 
 // Your picture at the top right of the header (direct instruction, moved
 // from the foot of the rail): My Profile, Settings for the agency's team
@@ -60,7 +62,14 @@ export function AccountMenu({
   const { data: profile, isPending: profilePending } = useMyProfile();
   const { data: photos } = useAvatarUrls([profile?.avatar_asset_id]);
   const photoUrl = profile?.avatar_asset_id ? photos?.[profile.avatar_asset_id] : undefined;
-  useViewportFit(ref, pop.shown, { side: "below", gap: 6, align: "end" });
+  // Picking a size in the menu moves the picture it hangs from.
+  const [moved, setMoved] = useState<DOMRect | null>(null);
+  const scale = useDisplayScale();
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setMoved(trigger.current?.getBoundingClientRect() ?? null));
+    return () => cancelAnimationFrame(frame);
+  }, [scale]);
+  useViewportFit(ref, pop.shown && (moved ?? pop.shown), { side: "below", gap: 6, align: "end" });
   const { data: mine } = useMyWorkspaces(true);
   const workspaces = mine?.switchable && mine.workspaces.length > 1 ? mine.workspaces : [];
 
@@ -105,6 +114,7 @@ export function AccountMenu({
         style={photoUrl ? { overflow: "hidden" } : undefined}
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
+          setMoved(null);
           setAnchor((prev) => (prev ? null : rect));
         }}
       >
@@ -187,6 +197,10 @@ export function AccountMenu({
                 <span className="cn">Frank Admin</span>
               </a>
             )}
+            {/* Size above Light/Dark: a smaller one draws the menu up under the
+                pointer, which mustn't land on Sign out. */}
+            <SizeSwitch />
+            <LightDarkSwitch />
             <div className="menusep" role="separator" />
             <button
               type="button"

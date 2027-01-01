@@ -17,7 +17,7 @@ export default function PreferencesPage() {
       {profile && (
         <>
           <Picker
-            title="Appearance"
+            title="Light/Dark"
             options={APPEARANCES}
             value={asAppearance(profile.appearance)}
             change={(key) => ({ appearance: key })}

@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.188.2",
+    date: "2027-01-01",
+    title: "Light, dark and size from your picture",
+    changes: [
+      "The menu under your picture has a sun and a moon: press one to switch Frank to light or dark at once, on a computer or a phone.",
+      "It has your three sizes too, on a computer: Compact, Standard and Comfortable.",
+    ],
+  },
+  {
     version: "1.188.1",
     date: "2027-01-01",
     title: "Sort by feedback",
