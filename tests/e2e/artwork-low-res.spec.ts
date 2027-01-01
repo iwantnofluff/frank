@@ -59,7 +59,8 @@ test("removing a live post's artwork keeps a low-res copy, marked as one", async
   expect((await check.json()).error).toContain("original artwork was removed");
 
   // A badge in the Table and on the Board; the note in the hover.
-  await page.goto(`${APP_URL}/projects/${frank.projectId}`);
+  // In its own month: ten days ago can be last month.
+  await page.goto(`${APP_URL}/projects/${frank.projectId}?month=${tenDaysAgo.slice(0, 7)}`);
   await page.waitForSelector(".tblwrap, .empty");
   await expect(page.locator(".artcell .lowres-badge")).toHaveCount(1, { timeout: 15_000 });
   await page.getByRole("button", { name: "Board", exact: true }).click();
