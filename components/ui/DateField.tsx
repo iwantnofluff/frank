@@ -36,6 +36,8 @@ function useDrop(autoOpen: boolean | undefined) {
     if (input.current) setAnchor(input.current.getBoundingClientRect());
   };
   const close = () => setAnchor(null);
+  // About to open by itself, a frame from now: Escape is its own already.
+  const [opening, setOpening] = useState(!!autoOpen);
 
   // Measured a frame later, once whatever holds the field has moved into
   // place: the table's date popover positions itself after its fields
@@ -43,14 +45,17 @@ function useDrop(autoOpen: boolean | undefined) {
   // measurement straight away found the field where the popover started
   // (reported directly: the calendar opened at the top of the page).
   useEffect(() => {
-    if (!autoOpen) return;
+    if (!opening) return;
     input.current?.focus();
-    const frame = requestAnimationFrame(open);
+    const frame = requestAnimationFrame(() => {
+      open();
+      setOpening(false);
+    });
     return () => cancelAnimationFrame(frame);
-  }, [autoOpen]);
+  }, [opening]);
 
   useEffect(() => {
-    if (!anchor) return;
+    if (!anchor && !opening) return;
     function onDown(e: MouseEvent) {
       const t = e.target as Node;
       if (drop.current?.contains(t) || input.current?.contains(t)) return;
@@ -61,13 +66,14 @@ function useDrop(autoOpen: boolean | undefined) {
       if (e.key === "Escape") {
         e.stopPropagation();
         setAnchor(null);
+        setOpening(false);
       } else if (e.key === "Tab") setAnchor(null);
     }
     // A window scrolling under it (as one does to bring the field into
     // view) carries it along with the field.
     function onScroll(e: Event) {
       if (drop.current?.contains(e.target as Node) || !input.current) return;
-      setAnchor(input.current.getBoundingClientRect());
+      if (anchor) setAnchor(input.current.getBoundingClientRect());
     }
     document.addEventListener("mousedown", onDown);
     window.addEventListener("keydown", onKey, true);
@@ -77,7 +83,7 @@ function useDrop(autoOpen: boolean | undefined) {
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("scroll", onScroll, true);
     };
-  }, [anchor]);
+  }, [anchor, opening]);
 
   // The browser's own picker kept shut: clicking the field opens Frank's.
   const inputProps = {

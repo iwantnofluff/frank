@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.188.3",
+    date: "2027-01-01",
+    title: "Escape in a table's date window",
+    changes: ["Pressing Escape the instant a date window opens from a table now closes only its calendar, not the whole window."],
+  },
+  {
     version: "1.188.2",
     date: "2027-01-01",
     title: "Light, dark and size from your picture",

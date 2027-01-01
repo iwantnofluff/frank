@@ -8076,6 +8076,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Escape the instant a date window opens (1.188.3)
+
+Asked: fix the fault where Escape in a table's Planned Date window closes the whole window. Measured first: it happened only when Escape came before the calendar had appeared, about a hundredth of a second after the click (2 of 15 with no pause, none of 30 with 50ms or more). So it was a test's fault in practice, not one a person would meet, and the earlier notes here overstated it. `DateField` now takes Escape from the moment it's about to open by itself.
+
+Unchanged: with the calendar already closed, Escape closes the window without saving, as Cancel does.
+
+**Verified**: Escape straight after the click, 40 times with no pause and 40 with 50ms: the window stayed open every time, its calendar closed. `project-calendar`'s Idea test, which failed about a third of the time, passed 13 of 13. All specs using a date field pass (84), with 506 unit tests, types, lint and the build.
+
 ## Light, dark and size from your picture's menu (1.188.2)
 
 Asked, with a picture of a sun and moon switch: a quick light and dark switch in the menu under your picture, then the sizes beside it, and "Appearance" reworded. Both sit above Sign out, for everyone.
