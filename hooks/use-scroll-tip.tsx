@@ -36,8 +36,10 @@ export function useScrollTip(over: (target: Element, row: HTMLElement) => boolea
       createPortal(
         <span ref={label} className="scrollhint-tip" aria-hidden="true" style={{ transform: `translate(${at.x + 14}px, ${at.y + 16}px)` }}>
           Scroll
+          {/* A sortable heading's two arrows (SortArrow), on their side
+              (direct instruction, 1 Jan 2027). */}
           <svg viewBox="0 0 24 24">
-            <path d="M5 12h14M9 8l-4 4 4 4M15 8l4 4-4 4" />
+            <path d="M19 7.5H5M9.5 3L5 7.5 9.5 12M5 16.5h14M14.5 12l4.5 4.5-4.5 4.5" />
           </svg>
           for more
         </span>,
