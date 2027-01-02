@@ -675,7 +675,7 @@ test("project calendar — Table, Board and Calendar, never moving; Today only a
   const bar = page.locator(".calbar");
   // Board, the team's (decided directly, 12 Dec 2026), before Calendar
   // (direct instruction, 13 Dec 2026).
-  await expect(bar.locator(".tray[aria-label=View] button")).toHaveText(["Table", "Board", "Calendar"]);
+  await expect(bar.locator(".tray[aria-label=View] button")).toHaveText(["Table", "Timeline", "Board", "Calendar"]);
   await expect(bar.locator(".tray[aria-label=View] button[aria-pressed=true]")).toHaveText("Table");
   const today = bar.getByRole("button", { name: "Today", exact: true });
   const month = page.locator(".calmonth");

@@ -97,10 +97,10 @@ export function MobileProject({
     creativeFilter !== "all" ||
     copyFilter !== "all" ||
     showHidden;
-  // A Project's Timeline, as on a computer (direct instruction, 2 Jan 2027);
+  // The Timeline, as on a computer (direct instruction, 2 Jan 2027);
   // the tab keeps which it was on.
   const rememberMode = useProjectViewStore((s) => s.rememberMode);
-  const [timeline, setTimeline] = useState(() => !planner && useProjectViewStore.getState().modes[projectId] === "timeline");
+  const [timeline, setTimeline] = useState(() => useProjectViewStore.getState().modes[projectId] === "timeline");
   const show = (on: boolean) => {
     setTimeline(on);
     rememberMode(projectId, on ? "timeline" : "table");
@@ -273,16 +273,14 @@ export function MobileProject({
             </select>
           </div>
         </FiltersMenu>
-        {!planner && (
-          <div className="tray mproj-modes" role="group" aria-label="View">
-            <button type="button" aria-pressed={!timeline} onClick={() => show(false)}>
-              List
-            </button>
-            <button type="button" aria-pressed={timeline} onClick={() => show(true)}>
-              Timeline
-            </button>
-          </div>
-        )}
+        <div className="tray mproj-modes" role="group" aria-label="View">
+          <button type="button" aria-pressed={!timeline} onClick={() => show(false)}>
+            List
+          </button>
+          <button type="button" aria-pressed={timeline} onClick={() => show(true)}>
+            Timeline
+          </button>
+        </div>
       </div>
 
       {posts.length === 0 && (
@@ -295,6 +293,8 @@ export function MobileProject({
       {timeline && posts.length > 0 && (
         <ProjectTimeline
           items={dated.filter(({ c }) => ids.includes(c.id))}
+          posts={creatives}
+          delivery={planner ? "scheduled" : "continuous"}
           month={anchor}
           statuses={isStaff ? statuses : undefined}
           artwork={artwork}

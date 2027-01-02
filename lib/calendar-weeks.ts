@@ -93,3 +93,8 @@ export function isoWeekNumber(date: Date): number {
 export function dateKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
+
+// A post's time, as the planner shows it: 09:30.
+export function timeOf(dt: Date) {
+  return `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+}

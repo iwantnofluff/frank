@@ -20811,7 +20811,9 @@ tr.rowflash > td,
   gap: 24px 26px;
   box-sizing: border-box;
   width: 100%;
-  margin-top: 4px;
+  /* Clear of the date as the cards behind come up, pointed at (direct
+     instruction, 2 Jan 2027). */
+  margin-top: 14px;
   padding-left: var(--tl-in);
 }
 .tl-none {
@@ -20838,7 +20840,7 @@ tr.rowflash > td,
 .tl-stack {
   position: relative;
   z-index: 0;
-  transition: z-index 0s 0.3s;
+  transition: z-index 0s 0.45s;
 }
 .tl-post.open .tl-stack {
   z-index: 30;
@@ -20848,7 +20850,7 @@ tr.rowflash > td,
   position: relative;
   display: block;
   border-radius: 4px;
-  transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.06), box-shadow var(--dur-fast) var(--ease-std);
+  transition: transform 0.5s cubic-bezier(0.35, 0.55, 0.25, 1), box-shadow var(--dur-fast) var(--ease-std);
 }
 .tl-card + .tl-card {
   position: absolute;
@@ -20863,12 +20865,12 @@ tr.rowflash > td,
 .tl-card:not([data-depth="0"]) {
   visibility: hidden;
   pointer-events: none;
-  transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.06), visibility 0s 0.3s;
+  transition: transform 0.5s cubic-bezier(0.35, 0.55, 0.25, 1), visibility 0s 0.45s;
 }
 .tl-post.open .tl-card {
   visibility: visible;
   pointer-events: auto;
-  transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.06), visibility 0s;
+  transition: transform 0.5s cubic-bezier(0.35, 0.55, 0.25, 1), visibility 0s;
 }
 /* Once out, they're on a strip as far as the row's end, which scrolls
    sideways when they run past it (direct instruction), 10px clear of them
@@ -20919,7 +20921,7 @@ tr.rowflash > td,
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 1px 4px rgba(20, 22, 26, 0.2);
-  animation: fade-in 0.16s 0.28s var(--ease-std) backwards;
+  animation: fade-in 0.16s 0.45s var(--ease-std) backwards;
 }
 .tl-close:hover {
   background: var(--action);
@@ -20992,6 +20994,11 @@ tr.rowflash > td,
 .tl-art.artmini.plain {
   background: #fff;
 }
+/* A social post's, in its work's own shape (direct instruction, 2 Jan 2027:
+   a phone's cut the sides off a carousel), as the cards behind it are. */
+.tl-art.artmini.fit {
+  border-radius: 4px;
+}
 /* Its number on the left, clear of the next one where they have to
    overlap; Overdue on the right, under it on a card too narrow for both. */
 .tl-tags {
@@ -21061,6 +21068,12 @@ tr.rowflash > td,
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+}
+/* When a planner's post goes out, before its name. */
+.tl-time {
+  margin-right: 5px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .tl-name:hover {
   text-decoration: underline;

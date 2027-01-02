@@ -68,3 +68,9 @@ export function artworkByCreativeQuery(creativeIds: string[]) {
 export function useArtworkByCreative(creativeIds: string[]) {
   return useQuery({ ...artworkByCreativeQuery(creativeIds), placeholderData: keepPreviousData });
 }
+
+// A post's artwork as one of its versions has it.
+export const atVersion = (art: PostArtwork | undefined, version: number | null | undefined) => {
+  const at = version == null ? undefined : art?.versions.find((v) => v.versionNo === version);
+  return art && at ? { ...art, versionNo: at.versionNo, first: at.first } : art;
+};

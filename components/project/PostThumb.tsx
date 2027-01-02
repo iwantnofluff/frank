@@ -23,6 +23,7 @@ export function PostThumb({
   sizes,
   removed = false,
   instead,
+  fit = false,
 }: {
   artwork: PostArtwork | undefined;
   thumbnail: ThumbnailAsset | undefined;
@@ -37,6 +38,8 @@ export function PostThumb({
   removed?: boolean;
   // A picture for when there's none here to show: the post's on Instagram.
   instead?: string | null;
+  // The whole of it, in its own shape, whatever the format (the Timeline's).
+  fit?: boolean;
 }) {
   const kept = thumbnail ?? artwork?.first;
   // A picture reads better than a video's first moment, too.
@@ -45,7 +48,7 @@ export function PostThumb({
   const video = !thumbnail && !!artwork?.first.mime_type.startsWith("video/");
   const { data: url } = useArtworkThumbUrl(shown?.storage_key);
   const [natural, setNatural] = useState<number | null>(null);
-  const mini = miniFrame(format, postSize(format, sizes), natural);
+  const mini = miniFrame(format, postSize(format, sizes), natural, fit);
   return (
     <span
       className={`${className} artmini${shown || other ? "" : " artmini-none"}${mini.className}`}
@@ -59,7 +62,16 @@ export function PostThumb({
       {other && <img src={other} alt="" loading="lazy" draggable={false} />}
       {url && shown &&
         (video ? (
-          <video src={`${url}#t=0.1`} muted playsInline preload="metadata" />
+          <video
+            src={`${url}#t=0.1`}
+            muted
+            playsInline
+            preload="metadata"
+            onLoadedMetadata={(e) => {
+              const { videoWidth: w, videoHeight: h } = e.currentTarget;
+              if (fit && w && h) setNatural(w / h);
+            }}
+          />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL
           <img

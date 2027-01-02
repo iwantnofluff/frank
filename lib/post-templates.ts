@@ -142,10 +142,12 @@ export function miniFrame(
   format: string | null | undefined,
   size: { w: number; h: number } | null,
   artRatio: number | null,
+  // The Timeline's: a social post in its work's own shape too, no phone.
+  fit = false,
 ): { ratio: number; className: string } {
   const { device } = postTemplate(format);
-  if (device === "phone") return { ratio: 9 / 16, className: "" };
+  if (device === "phone" && !fit) return { ratio: 9 / 16, className: "" };
   if (device === "desktop") return { ratio: WINDOW_RATIO, className: " tablet" };
   const r = artRatio ?? (size ? size.w / size.h : 1);
-  return { ratio: Math.min(3.5, Math.max(0.5, r)), className: ` plain${r < 1 ? " tall" : r > 2 ? " wide" : ""}` };
+  return { ratio: Math.min(3.5, Math.max(0.5, r)), className: ` plain${r < 1 ? " tall" : r > 2 ? " wide" : ""}${device === "phone" ? " fit" : ""}` };
 }

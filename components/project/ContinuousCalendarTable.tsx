@@ -66,7 +66,7 @@ import { getMonthWeeks, isoWeekNumber, dateKey } from "@/lib/calendar-weeks";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { isOwnerOrAbove } from "@/lib/roles";
-import { useArtworkByCreative, type PostArtwork } from "@/hooks/use-artwork-by-creative";
+import { atVersion, useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 import { ArtworkCell, EmptyArtworkCell } from "@/components/project/ArtworkCell";
 import { SlideTextCell } from "@/components/project/SlideTextCell";
@@ -158,11 +158,6 @@ const MONTH_ABBR = MONTH_NAMES.map((m) => m.slice(0, 3));
 // 3 Dec 2026: Week went; Table is the old Month).
 // Board: the team's (decided directly, 12 Dec 2026).
 type ViewMode = ProjectMode;
-// A post's artwork as one of its versions has it.
-const atVersion = (art: PostArtwork | undefined, version: number | null | undefined) => {
-  const at = version == null ? undefined : art?.versions.find((v) => v.versionNo === version);
-  return art && at ? { ...art, versionNo: at.versionNo, first: at.first } : art;
-};
 
 // One frozen date column — no Week-number/Day-of-week split the way
 // Scheduled has, since that's not part of the 13-field template this
@@ -1614,6 +1609,8 @@ export function ContinuousCalendarTable({
         <ProjectTimeline
           // In date order whatever the Table's sort.
           items={[...weeks.flatMap((w) => w.items), ...ideas.map((c) => ({ c, dt: null }))]}
+          posts={creatives}
+          delivery="continuous"
           month={anchor}
           statuses={projectStatuses}
           artwork={artworkByCreative}

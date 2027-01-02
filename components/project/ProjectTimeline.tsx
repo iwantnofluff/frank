@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import type { PostArtwork } from "@/hooks/use-artwork-by-creative";
 import type { ThumbnailAsset } from "@/hooks/use-thumbnails";
@@ -9,20 +9,25 @@ import { useScrollTip } from "@/hooks/use-scroll-tip";
 import { PostThumb } from "@/components/project/PostThumb";
 import { postFormats } from "@/lib/formats";
 import { postStatusText, type StatusLike } from "@/lib/project-statuses";
-import { isPastDue } from "@/lib/post-live";
+import { isOverdue, isPastDue } from "@/lib/post-live";
 import { IDEA, isIdea, stageColor } from "@/lib/stage-labels";
-import { dateKey } from "@/lib/calendar-weeks";
+import { isCancelled } from "@/lib/client-report";
+import { dateKey, timeOf } from "@/lib/calendar-weeks";
 import { SHOWN_VERSIONS, fanOut, timelineDays, type Fan } from "@/lib/timeline";
 
 // A Project's Timeline (direct instruction, 2 Jan 2027, from a sketch): the
 // month the Table shows, its days with something due one under another on a
 // line, each day's posts side by side under its date, a little in from it. Every
-// creative has two plain cards behind it. Pointing at it shows the latest in
+// creative with more than one version has two plain cards behind it. Pointing at it shows the latest in
 // the table's preview. With more than one version, a click (or tap) opens
 // them (direct instruction; it was the hover, which got in the way of going
 // from one to the next): the oldest stays where it is and the newer ones
 // slide out to its right, till closed, scrolling sideways when they'd run
 // past the row's end; a click on any opens the post.
+//
+// A planner's too (direct instruction, 2 Jan 2027): by Planned Date, a day's
+// posts in the order they go out with their times, late by the planner's own
+// rule, and three days or more with nothing planned said, to the team.
 
 type Item = { c: CreativeListRow; dt: Date | null };
 export type TimelineHover = (c: CreativeListRow, version: number | null, around: DOMRect, now?: boolean) => void;
@@ -34,10 +39,12 @@ const BEHIND = 16;
 // A deliberate move, in pixels.
 const MOVED = 8;
 // The last of six to set off, and its slide (.tl-card).
-const SLIDE_MS = 520;
+const SLIDE_MS = 720;
 
 export function ProjectTimeline({
   items,
+  posts,
+  delivery,
   month,
   statuses,
   artwork,
@@ -51,8 +58,11 @@ export function ProjectTimeline({
 }: {
   // In date order; those with no date at the end.
   items: Item[];
+  // Every one there is, the filters' or not: what a day has on it.
+  posts: CreativeListRow[];
+  delivery: "scheduled" | "continuous";
   month: Date;
-  statuses: StatusLike[] | undefined;
+  statuses: (StatusLike & { hides_post?: boolean })[] | undefined;
   artwork: Record<string, PostArtwork> | undefined;
   thumbnails: Record<string, ThumbnailAsset> | undefined;
   // The post whose preview is open: the version it shows is outlined.
@@ -68,10 +78,19 @@ export function ProjectTimeline({
   onOpen: (item: Item) => void;
 }) {
   const [now] = useState(() => new Date());
-  const { days, undated } = timelineDays(items, month, now);
+  const planner = delivery === "scheduled";
+  const taken = useMemo(() => {
+    const off = (c: CreativeListRow) => {
+      const own = statuses?.find((s) => s.id === c.status_id);
+      return !!c.archived_at || isCancelled(c.stage, own && { label: own.label, hides_post: !!own.hides_post });
+    };
+    const on = posts.filter((c) => !off(c)).map((c) => (planner ? c.scheduled_at : c.due_on && `${c.due_on}T00:00:00`));
+    return new Set(on.flatMap((at) => (at ? [dateKey(new Date(at))] : [])));
+  }, [posts, planner, statuses]);
+  const { days, undated } = timelineDays(items, month, now, planner ? taken : undefined);
   // A day's posts by name: a due date has no time, and they'd otherwise
-  // change places as they're edited.
-  const byName = (list: Item[]) => [...list].sort((a, b) => a.c.name.localeCompare(b.c.name, undefined, { numeric: true, sensitivity: "base" }));
+  // change places as they're edited. A planner's by time first.
+  const inOrder = (list: Item[]) => [...list].sort((a, b) => (planner && a.dt && b.dt ? a.dt.getTime() - b.dt.getTime() : 0) || a.c.name.localeCompare(b.c.name, undefined, { numeric: true, sensitivity: "base" }));
   // Once the pictures are known, so what's above has its height.
   const root = useRef<HTMLDivElement>(null);
   const went = useRef<number | null>(null);
@@ -89,12 +108,13 @@ export function ProjectTimeline({
     <TimelinePost
       key={item.c.id}
       item={item}
+      delivery={delivery}
       statuses={statuses}
       artwork={artwork?.[item.c.id]}
       artworkKnown={!!artwork}
       thumbnail={thumbnails?.[item.c.id]}
       previewed={previewing === item.c.id}
-      late={team && !item.c.archived_at && isPastDue(item.c, now.getTime())}
+      late={team && !item.c.archived_at && (planner ? isOverdue : isPastDue)(item.c, now.getTime())}
       onHover={onHover}
       onHoverEnd={onHoverEnd}
       onOpen={() => onOpen(item)}
@@ -107,18 +127,24 @@ export function ProjectTimeline({
         const short = date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
         return (
           <section key={dateKey(date)} className={`tl-day${today ? " today" : ""}`} aria-label={date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}>
-            {gap && <p className="tl-gap">{gap} days</p>}
+            {gap && (!planner || team) && (
+              <p className="tl-gap">{planner ? `${gap} day${gap === 1 ? "" : "s"} with nothing planned` : `${gap} days`}</p>
+            )}
             <header className="tl-date">
               {today ? "Today" : date.toLocaleDateString("en-GB", { weekday: "short" })}, {short}
             </header>
-            <div className="tl-posts">{due.length ? byName(due).map(post) : <p className="tl-none">Nothing due today</p>}</div>
+            <div className="tl-posts">{due.length ? (
+                inOrder(due).map(post)
+              ) : (
+                <p className="tl-none">{taken.has(dateKey(now)) ? "No posts match the filters today" : planner ? "Nothing planned today" : "Nothing due today"}</p>
+              )}</div>
           </section>
         );
       })}
       {undated.length > 0 && (
-        <section className="tl-day undated" aria-label="No Due Date">
-          <header className="tl-date">No Due Date</header>
-          <div className="tl-posts">{byName(undated).map(post)}</div>
+        <section className="tl-day undated" aria-label={planner ? "No Planned Date" : "No Due Date"}>
+          <header className="tl-date">{planner ? "No Planned Date" : "No Due Date"}</header>
+          <div className="tl-posts">{inOrder(undated).map(post)}</div>
         </section>
       )}
     </div>
@@ -126,7 +152,8 @@ export function ProjectTimeline({
 }
 
 function TimelinePost({
-  item: { c },
+  item: { c, dt },
+  delivery,
   statuses,
   artwork,
   artworkKnown,
@@ -138,6 +165,7 @@ function TimelinePost({
   onOpen,
 }: {
   item: Item;
+  delivery: "scheduled" | "continuous";
   statuses: StatusLike[] | undefined;
   artwork: PostArtwork | undefined;
   artworkKnown: boolean;
@@ -166,6 +194,7 @@ function TimelinePost({
   const [lit, setLit] = useState<number | null>(null);
   const on = useRef<number | null>(null);
   const at = useRef<{ x: number; y: number } | null>(null);
+  const spot = useRef<{ x: number; y: number } | null>(null);
   // Till then they're sliding, and one passing under the pointer isn't the
   // one it's on.
   const settled = useRef(0);
@@ -216,12 +245,22 @@ function TimelinePost({
     };
   }, [out, close]);
 
+  const settling = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (settling.current && clearTimeout(settling.current)), []);
   const openOut = (e: React.MouseEvent) => {
     const f = measure();
     setDrawn(true);
     setFan(f);
     setOut(true);
     settled.current = e.timeStamp + SLIDE_MS;
+    // Gone to one as they slid, and resting there: its preview once they're
+    // still.
+    const from = { x: e.clientX, y: e.clientY };
+    if (settling.current) clearTimeout(settling.current);
+    settling.current = setTimeout(() => {
+      const here = spot.current;
+      if (here && Math.hypot(here.x - from.x, here.y - from.y) >= MOVED) beneath.current();
+    }, SLIDE_MS);
     // Its preview out of their way at once, if it's showing, and of the
     // latest still till the pointer moves; of the one there, the oldest,
     // when the latest's off the end.
@@ -243,11 +282,10 @@ function TimelinePost({
     const rect = f
       ? new DOMRect(box.left - PAD, box.top + (box.height - f.height) / 2 - PAD, Math.min(f.width, f.room) + PAD * 2, f.height + PAD * 2)
       : // With the two behind it, as far as they go when pointed at.
-        new DOMRect(box.left, box.top, box.width + BEHIND, box.height);
+        new DOMRect(box.left, box.top, box.width + (stacked ? BEHIND : 0), box.height);
     onHover(c, i ? shown[i].versionNo : null, rect, out);
   };
 
-  const spot = useRef<{ x: number; y: number } | null>(null);
   const point = (e: React.PointerEvent, i: number) => {
     if (e.pointerType !== "mouse") return;
     spot.current = { x: e.clientX, y: e.clientY };
@@ -258,6 +296,21 @@ function TimelinePost({
     setLit(i);
     preview(i);
   };
+  // Whichever card is under the pointer, moved to it or not.
+  const beneath = useRef(() => {});
+  useEffect(() => {
+    beneath.current = () => {
+      const here = spot.current;
+      if (!open || !here || !rail.current) return;
+      const card = document.elementFromPoint(here.x, here.y)?.closest(".tl-card");
+      const i = card ? [...rail.current.querySelectorAll(".tl-card")].indexOf(card) : -1;
+      if (i < 0 || i === on.current) return;
+      at.current = here;
+      on.current = i;
+      setLit(i);
+      preview(i);
+    };
+  });
   // Placed again once all of them are out.
   const replace = useRef(() => {});
   useEffect(() => {
@@ -277,22 +330,13 @@ function TimelinePost({
   const scrolled = () => {
     tip.area.onScroll();
     if (scrolling.current) clearTimeout(scrolling.current);
-    scrolling.current = setTimeout(() => {
-      const here = spot.current;
-      if (on.current === null || !here || !rail.current) return;
-      const card = document.elementFromPoint(here.x, here.y)?.closest(".tl-card");
-      const i = card ? [...rail.current.querySelectorAll(".tl-card")].indexOf(card) : -1;
-      if (i < 0 || i === on.current) return;
-      at.current = here;
-      on.current = i;
-      setLit(i);
-      preview(i);
-    }, 120);
+    scrolling.current = setTimeout(() => on.current !== null && beneath.current(), 120);
   };
 
   const art = (i: number) => (
     <PostThumb
       className="tl-art"
+      fit
       artwork={shown[i] ? { ...artwork!, first: shown[i].first } : artwork}
       // The latest's; an earlier version is shown as it was.
       thumbnail={i === 0 ? thumbnail : undefined}
@@ -318,12 +362,12 @@ function TimelinePost({
             onHoverEnd?.();
           }}
         >
-          {/* Plain, and always two behind a creative however many versions it
-              has: how the view looks, not a count (direct instruction). */}
-          {versions.length > 0 && (
+          {/* Plain, and two however many versions there are, from two up: one
+              has none behind it (direct instruction, 2 Jan 2027). */}
+          {stacked && (
             <>
-              <span className="tl-behind" aria-hidden="true" onClick={stacked ? openOut : onOpen} />
-              <span className="tl-behind" aria-hidden="true" onClick={stacked ? openOut : onOpen} />
+              <span className="tl-behind" aria-hidden="true" onClick={openOut} />
+              <span className="tl-behind" aria-hidden="true" onClick={openOut} />
             </>
           )}
           <div
@@ -340,7 +384,7 @@ function TimelinePost({
               className={`tl-card${open && previewed && lit === i ? " lit" : ""}`}
               data-depth={i}
               style={{ zIndex: cards.length - i, transform: open && fan ? `translateX(${fan.x[i] ?? 0}px)` : undefined, // The latest, with furthest to go, sets off first.
-                transitionDelay: open ? `${i * 30}ms` : undefined }}
+                transitionDelay: open ? `${i * 40}ms` : undefined }}
               aria-label={stacked && !open ? `${c.name}, show ${versions.length} versions` : v ? `${c.name}, V${v.versionNo}` : c.name}
               aria-expanded={stacked && !i ? open : undefined}
               // Behind, they're a picture until they're out.
@@ -378,13 +422,14 @@ function TimelinePost({
         </div>
       </div>
       <button type="button" className="tl-name" onClick={onOpen}>
+        {delivery === "scheduled" && dt && <span className="tl-time">{timeOf(dt)}</span>}
         {c.name}
       </button>
       {/* As the table's Format column has them (direct instruction). */}
       {postFormats(c).length > 0 && <FormatChips ids={postFormats(c)} />}
       <div className="tl-state">
         <span className="stg" style={{ background: isIdea(c) ? IDEA.color : stageColor(c.stage, c.exception) }}>
-          {isIdea(c) ? `0. ${IDEA.label}` : postStatusText(c, statuses, "continuous")}
+          {isIdea(c) ? `0. ${IDEA.label}` : postStatusText(c, statuses, delivery)}
         </span>
       </div>
     </article>

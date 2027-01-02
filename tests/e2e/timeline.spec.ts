@@ -83,11 +83,16 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   await expect(cards("One version")).toHaveCount(1);
   await expect(post("One version").locator(".tl-v")).toHaveCount(0);
   await expect(cards("Three versions").first().locator(".tl-v")).toHaveText("V3");
+  // Each in its work's own shape, a social post's too, none of it cut off.
+  const ratio = (name: string) => cards(name).first().locator(".tl-art").evaluate((e) => Math.round((e.clientWidth / e.clientHeight) * 10) / 10);
+  await expect.poll(() => ratio("Three versions")).toBe(0.8);
+  await expect.poll(() => ratio("Two versions")).toBe(1.5);
 
-  // Behind a creative, two plain cards however many versions it has.
+  // Behind a creative, two plain cards however many versions it has, from
+  // two up.
   await expect(post("Three versions").locator(".tl-behind")).toHaveCount(2);
   await expect(post("Two versions").locator(".tl-behind")).toHaveCount(2);
-  await expect(post("One version").locator(".tl-behind")).toHaveCount(2);
+  await expect(post("One version").locator(".tl-behind")).toHaveCount(0);
   await expect(post("None yet").locator(".tl-behind")).toHaveCount(0);
   await expect(cards("Three versions").nth(1)).toBeHidden();
   // Creatives and names from one edge, in from the dates; each name close
@@ -116,6 +121,11 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   const front = (await cards("Three versions").first().boundingBox())!;
   await page.mouse.move(front.x + front.width + 5, front.y + 40, { steps: 3 });
   await expect.poll(edgeColour).toBe("rgb(0, 123, 255)");
+  // Up as they come, still clear of the date.
+  await page.waitForTimeout(250);
+  const behindTop = await post("Three versions").locator(".tl-behind").last().evaluate((e) => e.getBoundingClientRect().top);
+  const dateBox = (await day.first().locator(".tl-date").boundingBox())!;
+  expect(behindTop - (dateBox.y + dateBox.height)).toBeGreaterThan(8);
   expect(plain).not.toBe("rgb(0, 123, 255)");
   await cards("Three versions").first().hover();
   await expect.poll(edgeColour).toBe(plain);
@@ -162,7 +172,7 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   await expect(page.locator(".evpop")).toHaveCount(0);
 
   // The latest six of eight, and how many more.
-  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.setViewportSize({ width: 1200, height: 900 });
   await cards("Many versions").first().click();
   await expect(cards("Many versions")).toHaveCount(6);
   await expect(post("Many versions").locator(".tl-more")).toHaveText("+2");
@@ -227,15 +237,12 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   await page.goto(`${APP_URL}/projects/${project}?month=2027-03`);
   await expect(page.locator(".timeline")).toBeVisible();
 
-  // A client has it too, without the one with no date; a planner hasn't.
+  // A client has it too, without the one with no date.
   const other = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   await frank.loginAsClient(other);
   await other.goto(`${APP_URL}/projects/${project}?month=2027-03`);
   await other.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
   await expect(other.locator(".tl-name")).toHaveText(["Three versions", "One version", "Two versions", "Many versions", "None yet"]);
-  await other.goto(`${APP_URL}/projects/${frank.projectId}`);
-  await expect(other.getByRole("button", { name: "Calendar", exact: true })).toBeVisible();
-  await expect(other.getByRole("button", { name: "Timeline", exact: true })).toHaveCount(0);
   await other.close();
 });
 
@@ -305,10 +312,13 @@ test("the Timeline on a phone: a tap slides the versions out, the next opens the
   await post.locator(".tl-card").first().tap();
   await expect(post).toHaveClass(/open/);
   await expect(page.locator(".evpop")).toHaveCount(0);
-  // All of them on the screen.
+  // The strip on the screen, the page no wider, and the latest a swipe away.
   await page.waitForTimeout(500);
-  const ends = await post.locator(".tl-card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
-  expect(Math.max(...ends)).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
+  const rail = post.locator(".tl-rail");
+  expect(await rail.evaluate((e) => e.getBoundingClientRect().right)).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
+  await rail.evaluate((e) => e.scrollTo({ left: 9999 }));
+  await expect(post.locator(".tl-card").first()).toBeInViewport({ ratio: 0.95 });
   // A tap elsewhere puts them back.
   await page.locator(".tl-date").nth(1).tap();
   await expect(post).not.toHaveClass(/open/);
@@ -317,5 +327,115 @@ test("the Timeline on a phone: a tap slides the versions out, the next opens the
   await page.waitForTimeout(400);
   await post.locator(".tl-card").nth(1).tap();
   await page.waitForURL(new RegExp(`/creatives/${three}`));
+  await context.close();
+});
+
+// A planner's (direct instruction, 2 Jan 2027).
+async function plan(frank: Frank, posts: { name: string; at: string | null; stage?: number; format?: string }[]) {
+  const by = (await admin.from("users").select("id").eq("email", frank.staffEmail).single()).data!.id;
+  // The fixture's own post out of the way.
+  await admin.from("creatives").delete().eq("project_id", frank.projectId);
+  const { data, error } = await admin
+    .from("creatives")
+    .insert(posts.map((p) => ({ project_id: frank.projectId, name: p.name, format: p.format ?? "ig_feed", stage: p.stage ?? 4, scheduled_at: p.at && new Date(p.at).toISOString(), created_by: by })))
+    .select("id, name");
+  expect(error).toBeNull();
+  return Object.fromEntries(data!.map((c) => [c.name, c.id as string]));
+}
+
+test("a planner's Timeline: by Planned Date and time, and its empty days to the team", async ({ page, browser, frank }) => {
+  test.setTimeout(120_000);
+  const ids = await plan(frank, [
+    { name: "Evening", at: "2027-03-01T18:30:00" },
+    { name: "Morning", at: "2027-03-01T09:00:00" },
+    { name: "Soon after", at: "2027-03-04T10:00:00" },
+    { name: "Carousel", at: "2027-03-08T10:00:00", format: "ig_carousel" },
+    { name: "Approved", at: "2027-03-15T10:00:00", stage: 5 },
+    { name: "An idea", at: null, stage: 1 },
+  ]);
+  await artwork(frank, ids.Morning, 3);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`${APP_URL}/projects/${frank.projectId}?month=2027-03`);
+  await page.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
+  await expect(page.locator(".tray[aria-label=View] button")).toHaveText(["Table", "Timeline", "Board", "Calendar"]);
+  await expect(page.locator(".tl-date")).toHaveText(["Mon, 1 Mar", "Thu, 4 Mar", "Mon, 8 Mar", "Mon, 15 Mar", "No Planned Date"]);
+  await expect(page.locator(".tl-name")).toHaveText(["09:00Morning", "18:30Evening", "10:00Soon after", "10:00Carousel", "10:00Approved", "An idea"]);
+  // Two days empty aren't said, three are.
+  const gaps = page.locator(".tl-gap");
+  await expect(gaps).toHaveText(["3 days with nothing planned", "6 days with nothing planned"]);
+  await expect(page.locator(".callegend")).toBeHidden();
+
+  // The versions and their previews, as a Project's.
+  const morning = page.locator(".tl-post", { hasText: "Morning" });
+  await morning.locator(".tl-card").first().click();
+  await expect(morning.locator(".tl-card .tl-v")).toHaveText(["V3", "V2", "V1"]);
+  await page.waitForTimeout(600);
+  await morning.locator(".tl-card").nth(2).hover({ position: { x: 20, y: 120 } });
+  await expect.poll(async () => decodeURIComponent((await page.locator(".evpop img[alt='Morning']").getAttribute("src")) ?? "")).toMatch(/-v1/);
+  await page.keyboard.press("Escape");
+  await page.mouse.move(1400, 990);
+
+  // A post the filters hide isn't nothing planned.
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page.getByRole("button", { name: "Format", exact: true }).or(page.getByLabel("Format", { exact: true })).first().click();
+  await page.getByRole("checkbox", { name: /^Carousel/ }).first().click();
+  await expect(page.locator(".tl-post", { hasText: "Soon after" })).toBeVisible();
+  await expect(page.locator(".tl-post", { hasText: "Carousel" })).toHaveCount(0);
+  await expect(gaps).toHaveCount(0);
+
+  // A post opens, and back is still the Timeline.
+  await page.locator(".tl-name", { hasText: "Soon after" }).click();
+  await page.waitForURL(new RegExp(`/creatives/${ids["Soon after"]}`));
+  await page.goto(`${APP_URL}/projects/${frank.projectId}?month=2027-03`);
+  await expect(page.locator(".timeline")).toBeVisible();
+
+  const client = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  await frank.loginAsClient(client);
+  await client.goto(`${APP_URL}/projects/${frank.projectId}?month=2027-03`);
+  await client.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
+  await expect(client.locator(".tray[aria-label=View] button")).toHaveText(["Table", "Timeline", "Calendar"]);
+  await expect(client.locator(".tl-name")).toHaveCount(5);
+  await expect(client.locator(".tl-gap")).toHaveCount(0);
+  await client.close();
+});
+
+test("a planner's Timeline says what's overdue, to the team, and not once live", async ({ page, browser, frank }) => {
+  test.setTimeout(90_000);
+  const last = monthOf(-1);
+  await plan(frank, [
+    { name: "Late one", at: `${last}-10T10:00:00` },
+    { name: "Approved one", at: `${last}-10T11:00:00`, stage: 5 },
+    { name: "Live one", at: `${last}-10T12:00:00`, stage: 6 },
+  ]);
+  await frank.loginAsStaff(page);
+  const open = async (p: typeof page) => {
+    await p.goto(`${APP_URL}/projects/${frank.projectId}?month=${last}`);
+    await p.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
+    await expect(p.locator(".tl-name")).toHaveText([/Late one/, /Approved one/, /Live one/]);
+  };
+  await open(page);
+  await expect(page.locator(".tl-late")).toHaveCount(1);
+  await expect(page.locator(".tl-post", { hasText: "Late one" }).locator(".tl-late")).toHaveText("Overdue");
+  await expect(page.locator(".tl-post", { hasText: "Live one" }).locator(".stg")).toHaveText(/Live/);
+  const client = await browser.newPage();
+  await frank.loginAsClient(client);
+  await open(client);
+  await expect(client.locator(".tl-late")).toHaveCount(0);
+  await client.close();
+});
+
+test("a planner's Timeline on a phone", async ({ browser, frank }) => {
+  test.setTimeout(90_000);
+  await plan(frank, [
+    { name: "Evening", at: "2027-03-01T18:30:00" },
+    { name: "Morning", at: "2027-03-01T09:00:00" },
+  ]);
+  const context = await browser.newContext({ viewport: PHONE_VIEWPORT, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await frank.loginAsStaff(page);
+  await page.goto(`${APP_URL}/projects/${frank.projectId}?month=2027-03`);
+  await page.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
+  await expect(page.locator(".tl-name")).toHaveText(["09:00Morning", "18:30Evening"]);
   await context.close();
 });

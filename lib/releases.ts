@@ -13,6 +13,28 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.1",
+    date: "2027-01-02",
+    title: "Whole creatives in Timeline",
+    changes: [
+      "Each creative in Timeline shows whole, its card in its own shape: a square, a 4:5 carousel or a landscape is no longer cut to a phone's.",
+      "More room between a date and its creatives in Timeline.",
+      "Only a post with more than one version has the cards behind it, and they slide out a little slower, so you can follow them.",
+      "In dark mode, the phone around a post is grey, not black, so you can see it: on the post's page, in the hover preview and in the small ones.",
+    ],
+  },
+  {
+    version: "1.191.0",
+    date: "2027-01-02",
+    title: "Timeline for planners",
+    changes: [
+      "Social Media planners have Timeline too, straight after Table, and on your phone: the month's days down one line, each day's posts side by side with their creatives and versions.",
+      "A day's posts run in the order they go out, each with its time beside its name.",
+      "Three days or more with nothing planned are counted between the dates, for your team only. A post that's late says Overdue, for your team only.",
+      "In a Project's Timeline, today no longer says nothing is due when your filters are hiding what is.",
+    ],
+  },
+  {
     version: "1.190.1",
     date: "2027-01-02",
     title: "Write Copy on its own line",

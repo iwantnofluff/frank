@@ -8076,6 +8076,26 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Whole creatives in Timeline, and the phone's outline in dark (1.191.1)
+
+Asked directly, from a live project: a carousel's card in Timeline cut its sides off, because a social post was drawn in a small phone's 9:16. In Timeline each card now takes its work's own shape (`miniFrame`'s `fit`), by its format's size till the picture has loaded; one with no artwork takes its format's. The Table, Board and Calendar keep the small phone. Wider cards mean a post's versions reach the row's end sooner and scroll: six 4:5 ones on a window under about 1,200px, three on a phone.
+
+The cards behind came within 2px of the date when pointed at; 10px more room leaves 12. In dark, the whole phone is grey, #566273, not black (direct instruction, in place of a lighter outline): the post page's with its buttons, the hover preview's, and the small ones' edges. The Dynamic Island stays black.
+
+Also direct instructions: a post with one version has no cards behind it, which replaces "always two" (1.189.0); and the cards' slide, reported as gone, is 0.5s, not 0.36s. It did still run, but most of it was over in about an eighth of a second, and the wider cards go further. One gone to while they slide gets its preview once they're still, without another move.
+
+**Verified**: `timeline` checks a 4:5 and a 3:2 card's shape, the room under the date with the cards up, and on a phone that the strip stays on the screen with the latest a swipe away. Looked at in dark at 1440px: 4:5, square, 9:16, landscape and none yet, the preview and a post's page; and at 360px in light. Safari not checked.
+
+## Timeline for planners (1.191.0)
+
+Asked directly, once a Project's Timeline had settled: the same view for Social Media planners, in the same place (Table, Timeline, Board, Calendar; clients without Board) and as List and Timeline on a phone. The same component (`ProjectTimeline`, told which by `delivery`). What differs was decided directly, from five suggestions: by Planned Date; a day's posts by time, the time before each name; Overdue by the rule the planner's table already uses (`isOverdue`), so never on a Live post, or an Approved one whose day has come; "3 days with nothing planned" from three empty days up; and ideas at the foot under No Planned Date. Overdue, the empty days and the ideas are the team's only.
+
+Empty days count every post there is, not only the filters': a day whose posts are filtered out isn't empty, and nothing is said across it. Cancelled and archived posts don't fill a day. Today with nothing on it splits a stretch in two and both parts are said, if three or more together. In a Project's Timeline too, an empty today under a filter now says "No posts match the filters today", where it said nothing was due. No database change.
+
+Not done: empty days before the month's first post or after its last aren't said; no dragging to another day, which is the Calendar's.
+
+**Verified**: `timeline`: the order and times, two empty days unsaid and three and six said, none across a filtered post, versions and each one's own preview, coming back to it from a post, Overdue on the late post and not on an Approved or Live one, a client with neither Overdue nor empty days, and a phone. `timeline.test` covers today inside a stretch. A month of 37 posts drew in 0.14s on the local test app, loading 20 images to begin with and the rest as they're scrolled to. Looked at at 1440px in light and dark, at 920px and on a phone. `project-calendar` baseline updated after looking (the new button). Safari not checked.
+
 ## Write Copy on its own line (1.190.1)
 
 Asked directly, from a live post: in the phone, "No copy yet." and its Write Copy sat side by side. Write Copy is now under it, from the caption's left edge, in the phone and the iPad alike.
@@ -8106,7 +8126,7 @@ Asked directly, from a sketch: another view for Projects, a vertical timeline wi
 
 A day's posts go by name: a due date has no time, and the list comes back in no fixed order, so two posts due the same day could change places between loads. No database change.
 
-Not done: Social Media planners don't have it, until this one has been used. A status too long for its post's width ends in dots.
+Not done: Social Media planners didn't have it until this one had been used (1.191.0). A status too long for its post's width ends in dots.
 
 Redrawn the same day (direct instruction: the date and its circle didn't look good, centre the date and the creatives, and bring the latest in last). The dates were down the left with a circle on a line; each is now a pill in the middle, today's in blue, with its posts centred under it and a short line down to the next. Versions read in the order they were made, the latest last: it stays where it is under the pointer and the earlier ones come out to its left, the oldest setting off first. Near the left edge they all move along; a card that slides under a pointer at rest doesn't change the preview. Creatives are a fifth larger. Each version's number is at its card's top left, clear of the next where six overlap on a phone.
 
