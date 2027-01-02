@@ -41,7 +41,7 @@ const CLOSE_GAP = 16;
 // A deliberate move, in pixels.
 const MOVED = 8;
 // The last of six to set off, and its slide (.tl-card).
-const SLIDE_MS = 720;
+const SLIDE_MS = 500;
 
 export function ProjectTimeline({
   items,
@@ -401,7 +401,7 @@ function TimelinePost({
               className={`tl-card${open && previewed && lit === i ? " lit" : ""}`}
               data-depth={i}
               style={{ zIndex: cards.length - i, transform: open && fan ? `translateX(${fan.x[i] ?? 0}px)` : undefined, // The latest, with furthest to go, sets off first.
-                transitionDelay: open ? `${i * 40}ms` : undefined }}
+                transitionDelay: open ? `${i * 22}ms` : undefined }}
               aria-label={stacked && !open ? `${c.name}, show ${versions.length} versions` : v ? `${c.name}, V${v.versionNo}` : c.name}
               aria-expanded={stacked && !i ? open : undefined}
               // Behind, they're a picture until they're out.

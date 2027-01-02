@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Timeline's versions slide faster (1.191.7)
+
+Decided directly: much faster off, and a short, soft stop. Each slides for 0.38 seconds (it was 0.5) on a curve that does most of it at once (`--tl-ease`), each setting off 22ms after the last (it was 40). Close Versions and the preview come sooner to match.
+
+**Verified**: frame by frame in the app with six versions: opening, the furthest is about 90% there at 0.16 seconds and still by 0.4; closing, much the same. `timeline` passes. Safari not checked.
+
 ## Close Versions, in place of the cross (1.191.6)
 
 Decided directly: with a Timeline creative's versions open, Close Versions sits after the last one, half way down, where the cross was. Pointing at it turns it blue and underlined, as See Versions, and outlines every version in blue. The row keeps room for it, so versions that run past the end scroll up to it, and the preview opens clear of it. A phone keeps the cross: the words would take a third of the row.
