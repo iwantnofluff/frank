@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Locator } from "@playwright/test";
 import { test, expect, APP_URL, PHONE_VIEWPORT, type Frank } from "./fixtures";
+import { overviewHash, sectionSource } from "@/lib/strategy-overview";
 
 // What scrolls behind something that stays put fades out under it (direct
 // instruction, 2 Jan 2027), and the Dashboard's numbers stay as its lists
@@ -38,7 +39,7 @@ test("the Dashboard's title and numbers stay as its lists scroll and fade under 
   await area.hover();
   await page.mouse.wheel(0, 300);
   await expect.poll(() => area.evaluate((e) => e.scrollTop)).toBeGreaterThan(200);
-  expect(await fade(area, "::before")).toBe(28);
+  expect(await fade(area, "::before")).toBe(36);
   expect(await places()).toEqual(was);
   // Its last block can be reached, and a number still brings its own to view,
   // clear of the fade.
@@ -47,7 +48,7 @@ test("the Dashboard's title and numbers stay as its lists scroll and fade under 
   await page.locator(".home-stats .stat", { hasText: "Due Soon" }).click();
   const posts = page.locator(".home-block", { has: page.getByRole("group", { name: "Which posts" }) });
   await expect(posts.locator(".home-block-h")).toBeInViewport({ ratio: 1 });
-  await expect.poll(async () => (await top(posts)) - (await top(area))).toBeGreaterThanOrEqual(28);
+  await expect.poll(async () => (await top(posts)) - (await top(area))).toBeGreaterThanOrEqual(36);
   // Back at the top there's no fade.
   await area.evaluate((e) => e.scrollTo(0, 0));
   await expect.poll(() => fade(area, "::before")).toBe(0);
@@ -73,7 +74,7 @@ test("a table's rows, a window and Settings' tables fade under what stays", asyn
   await expect(table.getByText("Tall 12", { exact: true })).toBeAttached({ timeout: 20_000 });
   expect(await fade(table, "::before")).toBe(0);
   await table.evaluate((e) => e.scrollTo(0, 200));
-  await expect.poll(() => fade(table, "::before")).toBe(28);
+  await expect.poll(() => fade(table, "::before")).toBe(36);
   // It starts where the headings end.
   const at = await table.evaluate((e) => [parseFloat(getComputedStyle(e, "::before").top), e.querySelector("thead")!.getBoundingClientRect().height]);
   expect(at[0]).toBeCloseTo(at[1], 0);
@@ -84,7 +85,7 @@ test("a table's rows, a window and Settings' tables fade under what stays", asyn
   await expect(tabs).toBeVisible();
   expect(await fade(tabs, "::after")).toBe(0);
   await page.locator(".modal-b").evaluate((e) => e.scrollTo(0, 150));
-  await expect.poll(() => fade(tabs, "::after")).toBe(28);
+  await expect.poll(() => fade(tabs, "::after")).toBe(36);
 
   await page.goto(`${APP_URL}/settings/team/users`);
   const head = page.locator(".teamtbl .crow.head");
@@ -92,7 +93,7 @@ test("a table's rows, a window and Settings' tables fade under what stays", asyn
   await page.setViewportSize({ width: 1300, height: 220 });
   expect(await fade(head, "::after")).toBe(0);
   await page.locator(".setmain").evaluate((e) => e.scrollTo(0, 9000));
-  await expect.poll(() => fade(head, "::after")).toBe(28);
+  await expect.poll(() => fade(head, "::after")).toBe(36);
 });
 
 test("Clients and a client's page: the title stays, then the row of buttons and the headings hold under it", async ({ page, frank }) => {
@@ -112,6 +113,9 @@ test("Clients and a client's page: the title stays, then the row of buttons and 
     const was = await top(title);
     expect(await fade(head, "::after")).toBe(0);
     await area.hover();
+    // What's above the list fades under the title as it goes.
+    await page.mouse.wheel(0, 40);
+    await expect.poll(() => fade(area, "::before")).toBe(36);
     await page.mouse.wheel(0, 2000);
     // What's above the list has gone; its buttons and headings are under
     // the title, one under the other, with the last row in sight.
@@ -122,7 +126,7 @@ test("Clients and a client's page: the title stays, then the row of buttons and 
     expect(await top(title)).toBe(was);
     // Never the page itself.
     expect(await page.locator(".view.on").evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
-    await expect.poll(() => fade(head, "::after")).toBe(28);
+    await expect.poll(() => fade(head, "::after")).toBe(36);
     // Both over the rows, whose Health opens a card, and still worked.
     for (const l of [head, bar]) {
       const box = (await l.boundingBox())!;
@@ -134,4 +138,34 @@ test("Clients and a client's page: the title stays, then the row of buttons and 
     await bar.getByRole("button", { name: /^Active/ }).click();
     await expect(head).toBeVisible();
   }
+});
+
+// Reported directly, 2 Jan 2027: what opens when pointed at, unseen till
+// then, made a page with nothing more to show scroll.
+test("a client's page that fits doesn't scroll, and a Health card opens inside the window", async ({ page, frank }) => {
+  const voice = { kind: "text", title: "Voice", body: "Warm and plain." };
+  await admin.from("knowledge_entries").insert({ ...voice, agency_id: frank.agencyId, client_id: frank.clientId, section: "tone" });
+  // Written already, so none is asked for.
+  const overview = Array.from({ length: 30 }, (_, i) => `Line ${i + 1} on how they sound.`).join("\n");
+  expect((await admin.from("client_strategy_overviews").insert({ client_id: frank.clientId, section: "tone", overview, source_hash: overviewHash(sectionSource([voice as never]), "tone") })).error).toBeNull();
+  await admin.from("creatives").update({ stage: 4, status_id: null, scheduled_at: new Date().toISOString() }).eq("id", frank.creativeId);
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1600, height: 800 });
+  await page.goto(`${APP_URL}/clients/${frank.clientId}`);
+  const health = page.locator(".pjhealth .health");
+  await expect(health.locator(".health-pill")).toHaveText(/\d/, { timeout: 20_000 });
+  const box = page.locator(".brandrem-box", { hasText: "Tone of Voice" });
+  await expect(box.locator(".brandrem-full")).toBeAttached();
+  const more = () => page.locator(".list-scroll").evaluate((e) => e.scrollHeight - e.clientHeight);
+  expect(await more()).toBe(0);
+  // Health, near the foot: all of its card in sight, and still no scroll.
+  await health.hover();
+  await expect(health.locator(".health-card")).toBeInViewport({ ratio: 1 });
+  await expect(health.locator(".health-card")).toHaveCSS("opacity", "1");
+  expect(await more()).toBe(0);
+  // The whole overview still opens over its box.
+  await box.hover();
+  await expect(box.locator(".brandrem-full li").nth(20)).toBeInViewport();
+  await page.mouse.move(700, 120);
+  await expect.poll(more).toBe(0);
 });

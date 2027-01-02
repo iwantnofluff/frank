@@ -8076,6 +8076,16 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A client's page that fits doesn't scroll (1.191.10)
+
+Reported directly: with two projects and room to spare, the page still scrolled. Each Health pill's card was there unseen, below its row, and the page made room for it; a long Strategy Overview card could do the same. Now a Health card isn't there until it's open, and an overview's is no longer than its box until it's pointed at. Near the foot of the window the Health card opens upwards, all of it in sight. On a computer the window itself no longer gives when there's nothing to scroll.
+
+The fades under what stays (1.191.4) were 28px and easy to miss, most of all in dark mode: now 36px, the comments' own. Bottom edges still have none, other than the comments'.
+
+An overview longer than the window still makes the page scroll while it's open, to read the rest.
+
+**Verified**: reproduced first (199px of scroll, most of it a hidden card). `sticky-fades` checks a page that fits has no scroll, before or with Health open, and that the card is all in the window. Measured across twelve other pages and views: each stops at its last visible content. `project-health` and `brand-reminder` pass. Safari not checked.
+
 ## A client's page never scrolls whole (1.191.9)
 
 Reported directly: 1.191.8 held only the headings, and the whole page still moved. Now the client's name, description and Settings stay, and what's below scrolls under them (`.list-scroll`). Strategy Overview goes first, then the All Projects row stops under the description, and the table's headings under that. Clients is the same: its numbers and search go, All Clients and the headings stay. Phones scroll the page as before.

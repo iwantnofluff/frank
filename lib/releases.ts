@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.10",
+    date: "2027-01-02",
+    title: "No scrolling past the end",
+    changes: ["A client's page that fits in the window no longer scrolls.", "A project's Health card opens upwards near the bottom of the window, so you see all of it.", "What scrolls behind a title or heading that stays fades out over a longer stretch, as the comments do."],
+  },
+  {
     version: "1.191.9",
     date: "2027-01-02",
     title: "Client pages stay in place",

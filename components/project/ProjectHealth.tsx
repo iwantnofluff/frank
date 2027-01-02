@@ -17,6 +17,17 @@ const PULSE = (
 const show = (p: HealthPart, n: number | null) =>
   n === null ? "—" : p.kind === "share" ? `${Math.round(n * 100)}%` : n < 1 ? n.toFixed(2) : n.toFixed(1);
 
+// Its card under the pill, or over it where the window ends first and there's
+// the room.
+const place = (e: React.SyntheticEvent<HTMLDivElement>) => {
+  const el = e.currentTarget;
+  const card = el.querySelector<HTMLElement>(".health-card");
+  if (!card) return;
+  const { top, bottom } = el.getBoundingClientRect();
+  const needs = card.offsetHeight + 16;
+  el.toggleAttribute("data-up", bottom + needs > window.innerHeight && top > needs);
+};
+
 // A project's health for the month shown (decided directly, 14 Dec 2026):
 // one score out of 100 beside the month, its colour green at or above the
 // workspace, amber a little under, red well under; pointing at it shows the
@@ -64,7 +75,7 @@ export function ProjectHealth({
   }
   if (!health || health.planned === 0) return <>{empty}</>;
   return (
-    <div className="health" tabIndex={0} aria-label={`Health for ${monthName}: ${health.score ?? "not yet measured"}`}>
+    <div className="health" tabIndex={0} onPointerEnter={place} onFocus={place} aria-label={`Health for ${monthName}: ${health.score ?? "not yet measured"}`}>
       <span className={`health-pill${health.tone ? ` ${health.tone}` : ""}`}>
         {PULSE}
         {inList ? health.score ?? "—" : `Health ${health.score ?? "—"}`}
