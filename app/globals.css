@@ -1176,7 +1176,6 @@ body.lightrail .search input::placeholder {
 .clients {
   border: 1px solid var(--line);
   border-radius: var(--r);
-  overflow: hidden;
   background: var(--surface);
   /* Per direct instruction, the Clients, Projects and Team tables sit 20px
      lower than before. 32px, not 20: this margin collapses with the 12px
@@ -1216,6 +1215,20 @@ body.lightrail .search input::placeholder {
 }
 .crow.head:hover {
   background: var(--surface);
+}
+/* The clients', and a client's projects': their headings stay as the page
+   scrolls (direct instruction, 2 Jan 2027). Clipped, not hidden, which
+   would hold them to the list. Over an open Health card (z 3). */
+.clients {
+  overflow: clip;
+}
+.clients > .crow.head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.clients > .crow.head[data-stuck] {
+  border-radius: 0;
 }
 .crow.head .ago {
   font-size: inherit;
@@ -24095,6 +24108,17 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   }
   .home-stats {
     margin-bottom: 20px;
+  }
+}
+/* A page's own edges are further in from here (.pad). */
+@media (min-width: 1700px) {
+  .pad.home > .home-scroll {
+    margin: 0 -42px -30px;
+    padding: 0 42px 30px;
+  }
+  .pad.projpage > .inplace:not(.calbox) {
+    margin-bottom: -30px;
+    padding-bottom: 30px;
   }
 }
 .home-top {

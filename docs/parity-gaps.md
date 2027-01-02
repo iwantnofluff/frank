@@ -8076,6 +8076,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Headings stay on Clients and a client's projects (1.191.8)
+
+Decided directly: on a computer the column headings of both lists hold at the top of the page as it scrolls, rows fading under them, as the tables in Settings do. The title, numbers and buttons above scroll away. A phone's lists have no headings.
+
+Also, in a window 1700px or wider the Dashboard's scrolling area (1.191.4) stopped 12px short of each side and 4px short of the foot, and the Timeline's 4px short of the foot: now to the edges.
+
+**Verified**: `sticky-fades` scrolls each list and checks the headings are at the top, over the rows, and fade only once held, and the Dashboard's edges at 1800px. The specs for both pages, folders, Health, Settings' people, the tour and phones pass. Looked at in light and dark. Safari not checked.
+
 ## Timeline's versions slide faster (1.191.7)
 
 Decided directly: much faster off, and a short, soft stop. Each slides for 0.38 seconds (it was 0.5) on a curve that does most of it at once (`--tl-ease`), each setting off 22ms after the last (it was 40). Close Versions and the preview come sooner to match.

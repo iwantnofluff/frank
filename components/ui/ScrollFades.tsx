@@ -32,7 +32,7 @@ const AREAS = [
   ".teamtbl",
   ".an-tablewrap",
 ].join();
-const HEADS = ".pt-row.pt-head, .teamtbl .crow.head, .an-table thead th";
+const HEADS = ".pt-row.pt-head, .clients > .crow.head, .an-table thead th";
 
 export function ScrollFades() {
   useEffect(() => {

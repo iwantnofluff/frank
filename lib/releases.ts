@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.8",
+    date: "2027-01-02",
+    title: "Headings stay on Clients and projects",
+    changes: ["On a computer, the column headings on Clients and on a client's list of projects stay at the top as you scroll."],
+  },
+  {
     version: "1.191.7",
     date: "2027-01-02",
     title: "Quicker versions in Timeline",

@@ -52,6 +52,12 @@ test("the Dashboard's title and numbers stay as its lists scroll and fade under 
   await area.evaluate((e) => e.scrollTo(0, 0));
   await expect.poll(() => fade(area, "::before")).toBe(0);
 
+  // To the window's edges, in a very wide one too.
+  await page.setViewportSize({ width: 1800, height: 800 });
+  const edges = (l: Locator) => l.evaluate((e) => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.bottom].map(Math.round); });
+  expect(await edges(area)).toEqual(await edges(page.locator(".view.on")));
+  await page.setViewportSize({ width: 1300, height: 640 });
+
   // A phone scrolls all of it, the numbers too.
   await page.setViewportSize(PHONE_VIEWPORT);
   expect(await area.evaluate((e) => getComputedStyle(e).overflowY)).toBe("visible");
@@ -87,4 +93,31 @@ test("a table's rows, a window and Settings' tables fade under what stays", asyn
   expect(await fade(head, "::after")).toBe(0);
   await page.locator(".setmain").evaluate((e) => e.scrollTo(0, 9000));
   await expect.poll(() => fade(head, "::after")).toBe(28);
+});
+
+test("the clients' and a client's projects' headings stay at the top of the page", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  await admin.from("clients").insert(Array.from({ length: 8 }, (_, i) => ({ agency_id: frank.agencyId, name: `Client ${i + 1}` })));
+  const { error } = await admin.from("projects").insert(Array.from({ length: 12 }, (_, i) => ({ agency_id: frank.agencyId, client_id: frank.clientId, name: `Project ${i + 1}`, delivery: "scheduled" })));
+  expect(error).toBeNull();
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1300, height: 560 });
+  for (const [path, row] of [["/dashboard", "Client 8"], [`/clients/${frank.clientId}`, "Project 12"]]) {
+    await page.goto(`${APP_URL}${path}`);
+    const head = page.locator(".clients > .crow.head");
+    await expect(page.locator(".crow", { hasText: row })).toBeAttached({ timeout: 20_000 });
+    const view = page.locator(".view.on");
+    expect(await fade(head, "::after")).toBe(0);
+    await page.locator(".clients .crow").nth(1).hover();
+    await page.mouse.wheel(0, 380);
+    await expect.poll(async () => (await top(head)) - (await top(view))).toBe(0);
+    await expect.poll(() => fade(head, "::after")).toBe(28);
+    // Over the rows, their Health too.
+    const box = (await head.boundingBox())!;
+    for (const x of [box.x + 60, box.x + box.width - 40])
+      expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".crow.head"), [x, box.y + box.height / 2])).toBe(true);
+    // Back where it was.
+    await view.evaluate((e) => e.scrollTo(0, 0));
+    await expect.poll(() => fade(head, "::after")).toBe(0);
+  }
 });
