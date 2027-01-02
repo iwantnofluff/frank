@@ -1829,14 +1829,15 @@ body.lightrail .search input::placeholder {
    scrolls, so its column headers (th, sticky at top 0) stay in view. The
    area is only as tall as the table, up to the room there is. The
    Calendar and the Timeline the same way (.inplace; direct instruction, 2
-   Jan 2027); the Board and the empty state scroll with the page. */
-.pad.projpage:has(> .tblwrap, > .inplace) {
+   Jan 2027), and the Board, each column on its own (below); the empty state
+   scrolls with the page. */
+.pad.projpage:has(> .tblwrap, > .inplace, > .board) {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-.pad.projpage:has(> .tblwrap, > .inplace) > * {
+.pad.projpage:has(> .tblwrap, > .inplace, > .board) > * {
   flex-shrink: 0;
 }
 /* Who else is on the table, 10px further from the Active/Archived pills
@@ -3156,6 +3157,29 @@ input[type="checkbox"]:disabled::after {
   flex-direction: column;
   padding: 8px;
   min-height: 64px;
+}
+/* A project's Board fits the window, each column's cards scrolling under
+   its own heading (direct instruction, 2 Jan 2027). Not the Dashboard's
+   Going Live, which has the same columns. */
+.pad.projpage > .board {
+  flex: 0 1 auto;
+  min-height: 200px;
+  overflow-y: hidden;
+}
+.pad.projpage > .board > .board-col {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+}
+.pad.projpage > .board .board-h {
+  flex-shrink: 0;
+}
+.pad.projpage > .board .board-b {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pad.projpage > .board .board-b > * {
+  flex-shrink: 0;
 }
 /* Cards under a stage's own heading, 6px apart. */
 .board-b > .board-card + .board-card {

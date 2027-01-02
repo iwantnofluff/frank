@@ -8076,11 +8076,17 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Board's columns scroll on their own (1.191.3)
+
+Decided directly, after Timeline and Calendar: the Board fits the window too, each column's cards scrolling under its own coloured heading, with the month, views and Filters in sight. A short column is only as tall as its cards. Styling only, and only a project's Board: the Dashboard's Going Live, which shares the columns, is as it was.
+
+**Verified**: `project-board` scrolls one column and checks its heading, the other columns and the buttons haven't moved, that the last card can be reached, and that a card still drags to another column once scrolled. `home`, `timeline` and `cancel-stage` pass. Looked at at 1440px in light. Safari not checked.
+
 ## Timeline and Calendar scroll in place (1.191.2)
 
 Reported directly: they weren't sticky. The Table's rows scrolled in their own area while the Calendar and Timeline took the whole page with them, the month, views and Filters out of sight. Both now scroll in place as the Table does (`.inplace`), the Calendar's weekdays staying at its top, for planners and Projects alike. Today counts as in sight only when it's below the buttons.
 
-Not done: the Board still scrolls with the page; its headings are each column's own, so it needs its columns to scroll. A phone scrolls its page as before.
+Not done here: the Board (1.191.3). A phone scrolls its page as before.
 
 **Verified**: `timeline` scrolls each, in a planner and a Project, and checks the buttons haven't moved, and the weekdays are at the top of the Calendar. `project-calendar`, `continuous-calendar`, `project-board` and `collections` pass. Looked at at 1440px in light. Safari not checked.
 

@@ -240,3 +240,34 @@ test("the Board's column width is the workspace's choice", async ({ page, frank 
     expect(await colWidth()).toBe(px);
   }
 });
+
+// Direct instruction, 2 Jan 2027.
+test("each Board column scrolls under its own heading, the page staying put", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const ids = await Promise.all(Array.from({ length: 14 }, (_, i) => frank.createCreativeAtStage(4, `Tall ${String(i + 1).padStart(2, "0")}`)));
+  await frank.createCreativeAtStage(5, "Short one");
+  await Promise.all(ids.map((id, i) => admin.from("creatives").update({ status_id: null, scheduled_at: `2027-03-${String(i + 1).padStart(2, "0")}T10:00:00Z` }).eq("id", id)));
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 760 });
+  await page.goto(`${APP_URL}/projects/${frank.projectId}?month=2027-03`);
+  await page.getByRole("button", { name: "Board", exact: true }).click({ timeout: 20_000 });
+  const col = (n: number) => page.locator(`section.board-col[aria-label^="${NAMES[n]}, "]`);
+  const card = (name: string) => page.locator(".board-card", { hasText: name });
+  await expect(card("Tall 14")).toBeAttached();
+  const top = async (l: ReturnType<typeof page.locator>) => Math.round((await l.boundingBox())!.y);
+  const places = async () => [await top(page.locator(".tray[aria-label=View]")), await top(col(4).locator(".board-h")), await top(card("Short one"))];
+  const was = await places();
+  // All of the column in the window; a short one only as tall as its cards.
+  const tall = (await col(4).boundingBox())!;
+  expect(tall.y + tall.height).toBeLessThanOrEqual(760);
+  expect((await col(5).boundingBox())!.height).toBeLessThan(tall.height / 2);
+  await expect(card("Tall 14")).not.toBeInViewport();
+  await col(4).locator(".board-b").hover();
+  await page.mouse.wheel(0, 4000);
+  await expect(card("Tall 14")).toBeInViewport({ ratio: 1 });
+  await expect(card("Tall 01")).not.toBeInViewport();
+  expect(await places()).toEqual(was);
+  // Dragged from there to the next column.
+  await card("Tall 14").dragTo(col(5).locator(".board-h"));
+  await expect(col(5)).toContainText("Tall 14");
+});

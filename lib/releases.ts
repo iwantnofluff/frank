@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.3",
+    date: "2027-01-02",
+    title: "Board stays in place",
+    changes: ["On the Board, each column scrolls under its own heading, and the month, the views and Filters stay at the top, as in Table, Timeline and Calendar."],
+  },
+  {
     version: "1.191.2",
     date: "2027-01-02",
     title: "Timeline and Calendar stay in place",
