@@ -496,6 +496,10 @@ a {
 .rail-stars::-webkit-scrollbar {
   display: none;
 }
+/* Inside its edges, which the list cuts off as it scrolls. */
+.rail-stars :focus-visible {
+  outline-offset: -2px;
+}
 .rbtn[aria-current="true"] .ric {
   background: rgba(255, 255, 255, 0.22);
 }
@@ -24051,7 +24055,7 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   background: linear-gradient(var(--fade, var(--surface)), transparent);
   pointer-events: none;
 }
-[data-fade-top]:is(.view, .setmain, .setnav, .inplace, .home-scroll, .canvas, .dk-main, .dk-items, .mprojpage) {
+[data-fade-top]:is(.view, .setmain, .setnav, .inplace, .home-scroll, .list-scroll, .canvas, .dk-main, .dk-items, .mprojpage) {
   --fade: var(--canvas);
 }
 /* Its row's one child beside it. */
@@ -24090,16 +24094,16 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
 /* On a computer the title and the numbers stay, and the rest scrolls under
    them to the window's edges (direct instruction, 2 Jan 2027). */
 @media (min-width: 900px) {
-  .pad.home {
+  .pad:is(.home, .listpage) {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
   }
-  .pad.home > * {
+  .pad:is(.home, .listpage) > * {
     flex-shrink: 0;
   }
-  .pad.home > .home-scroll {
+  .pad > :is(.home-scroll, .list-scroll) {
     flex: 1 1 auto;
     min-height: 200px;
     overflow-y: auto;
@@ -24109,10 +24113,30 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   .home-stats {
     margin-bottom: 20px;
   }
+  /* Clients, and a client's projects, the same way: their row of buttons
+     stops under the title, then the headings under that (direct
+     instruction, 2 Jan 2027). Its height is the headings' place, its own
+     room above and below taken from the gaps there were. */
+  .list-scroll > .secthead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    box-sizing: border-box;
+    height: 60px;
+    padding-top: 12px;
+    margin: -12px 0 0;
+    background: var(--canvas);
+  }
+  .list-scroll > .clients {
+    margin-top: 20px;
+  }
+  .list-scroll > .clients > .crow.head {
+    top: 60px;
+  }
 }
 /* A page's own edges are further in from here (.pad). */
 @media (min-width: 1700px) {
-  .pad.home > .home-scroll {
+  .pad > :is(.home-scroll, .list-scroll) {
     margin: 0 -42px -30px;
     padding: 0 42px 30px;
   }

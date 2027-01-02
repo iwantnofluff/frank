@@ -17,6 +17,7 @@ const AREAS = [
   ".inplace",
   ".board-b",
   ".home-scroll",
+  ".list-scroll",
   ".canvas",
   ".dk-main",
   ".dk-items",

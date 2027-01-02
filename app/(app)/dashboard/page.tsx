@@ -138,7 +138,7 @@ function StartedPage() {
   const { data: logoUrls } = useAvatarUrls((clients ?? []).map((c) => c.logo_asset_id));
 
   return (
-    <div className="pad dash-page">
+    <div className="pad dash-page listpage">
       {/* No title on a phone (direct instruction, 5 Dec 2026): its bar says
           where you are. */}
       <h1 className="h1 phone-hide">Clients</h1>
@@ -147,6 +147,9 @@ function StartedPage() {
           below already shows). */}
       <p className="sub greeting phone-hide">{greeting ?? "\u00a0"}</p>
 
+      {/* The title stays as the rest scrolls, All Clients and the headings
+          holding under it, as on a client's page (direct instruction). */}
+      <div className="list-scroll">
       {/* Not on a phone (direct instruction, 7 Dec 2026: not needed there). */}
       <div className="stats phone-hide">
         {/* The count, then under it what it counts in bold, a rule, and
@@ -317,6 +320,7 @@ function StartedPage() {
           })}
         </div>
       )}
+      </div>
 
       {newClientOpen && agency && (
         <ClientModal

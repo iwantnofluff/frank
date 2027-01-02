@@ -95,29 +95,43 @@ test("a table's rows, a window and Settings' tables fade under what stays", asyn
   await expect.poll(() => fade(head, "::after")).toBe(28);
 });
 
-test("the clients' and a client's projects' headings stay at the top of the page", async ({ page, frank }) => {
+test("Clients and a client's page: the title stays, then the row of buttons and the headings hold under it", async ({ page, frank }) => {
   test.setTimeout(90_000);
   await admin.from("clients").insert(Array.from({ length: 8 }, (_, i) => ({ agency_id: frank.agencyId, name: `Client ${i + 1}` })));
   const { error } = await admin.from("projects").insert(Array.from({ length: 12 }, (_, i) => ({ agency_id: frank.agencyId, client_id: frank.clientId, name: `Project ${i + 1}`, delivery: "scheduled" })));
   expect(error).toBeNull();
+  // The longest a description can be.
+  expect((await admin.from("clients").update({ description: "What they make, and for whom. ".repeat(20).slice(0, 500) }).eq("id", frank.clientId)).error).toBeNull();
   await frank.loginAsStaff(page);
-  await page.setViewportSize({ width: 1300, height: 560 });
-  for (const [path, row] of [["/dashboard", "Client 8"], [`/clients/${frank.clientId}`, "Project 12"]]) {
+  await page.setViewportSize({ width: 1300, height: 760 });
+  for (const [path, row, above] of [["/dashboard", "Client 8", ".stats"], [`/clients/${frank.clientId}`, "Project 12", ".brandrem-grid"]]) {
     await page.goto(`${APP_URL}${path}`);
-    const head = page.locator(".clients > .crow.head");
+    const [title, area, bar, head] = [page.locator(".listpage h1"), page.locator(".list-scroll"), page.locator(".list-scroll > .secthead"), page.locator(".clients > .crow.head")];
     await expect(page.locator(".crow", { hasText: row })).toBeAttached({ timeout: 20_000 });
-    const view = page.locator(".view.on");
+    await expect(page.locator(above)).toBeInViewport();
+    const was = await top(title);
     expect(await fade(head, "::after")).toBe(0);
-    await page.locator(".clients .crow").nth(1).hover();
-    await page.mouse.wheel(0, 380);
-    await expect.poll(async () => (await top(head)) - (await top(view))).toBe(0);
+    await area.hover();
+    await page.mouse.wheel(0, 2000);
+    // What's above the list has gone; its buttons and headings are under
+    // the title, one under the other, with the last row in sight.
+    await expect(page.locator(".crow", { hasText: row })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(above)).not.toBeInViewport();
+    await expect.poll(async () => (await top(bar)) - (await top(area))).toBe(0);
+    expect(Math.abs((await top(head)) - (await top(bar)) - (await bar.boundingBox())!.height)).toBeLessThanOrEqual(1);
+    expect(await top(title)).toBe(was);
+    // Never the page itself.
+    expect(await page.locator(".view.on").evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
     await expect.poll(() => fade(head, "::after")).toBe(28);
-    // Over the rows, their Health too.
-    const box = (await head.boundingBox())!;
-    for (const x of [box.x + 60, box.x + box.width - 40])
-      expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".crow.head"), [x, box.y + box.height / 2])).toBe(true);
-    // Back where it was.
-    await view.evaluate((e) => e.scrollTo(0, 0));
-    await expect.poll(() => fade(head, "::after")).toBe(0);
+    // Both over the rows, whose Health opens a card, and still worked.
+    for (const l of [head, bar]) {
+      const box = (await l.boundingBox())!;
+      for (const x of [box.x + 60, box.x + box.width - 40])
+        expect(await l.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [x, box.y + box.height / 2])).toBe(true);
+    }
+    await bar.getByRole("button", { name: /^Archived/ }).click();
+    await expect(page.locator(".list-scroll .empty")).toBeVisible();
+    await bar.getByRole("button", { name: /^Active/ }).click();
+    await expect(head).toBeVisible();
   }
 });

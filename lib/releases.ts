@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.9",
+    date: "2027-01-02",
+    title: "Client pages stay in place",
+    changes: ["On a computer, a client's name stays at the top of their page as the rest scrolls. All Projects, with its buttons, stops under it, then the column headings. Clients works the same way."],
+  },
+  {
     version: "1.191.8",
     date: "2027-01-02",
     title: "Headings stay on Clients and projects",

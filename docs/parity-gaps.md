@@ -8076,6 +8076,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## A client's page never scrolls whole (1.191.9)
+
+Reported directly: 1.191.8 held only the headings, and the whole page still moved. Now the client's name, description and Settings stay, and what's below scrolls under them (`.list-scroll`). Strategy Overview goes first, then the All Projects row stops under the description, and the table's headings under that. Clients is the same: its numbers and search go, All Clients and the headings stay. Phones scroll the page as before.
+
+Also, the blue outline round a starred client or project on the left, reached by the keyboard, was cut off at the sides: now drawn inside.
+
+**Verified**: `sticky-fades` scrolls both pages to the end and checks the title hasn't moved, the row of buttons and headings are under it in order and still work, the last row can be reached, and the page itself can't scroll, with the longest description allowed. The specs for both pages, folders, Health, the tour, stars and phones pass. Looked at in light and dark. Safari not checked.
+
 ## Headings stay on Clients and a client's projects (1.191.8)
 
 Decided directly: on a computer the column headings of both lists hold at the top of the page as it scrolls, rows fading under them, as the tables in Settings do. The title, numbers and buttons above scroll away. A phone's lists have no headings.

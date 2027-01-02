@@ -253,7 +253,7 @@ function StartedPage({ id }: { id: string }) {
   }
 
   return (
-    <div className="pad">
+    <div className="pad listpage">
       <SampleBanner clientId={client?.is_sample ? client.id : null} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
         <div>
@@ -290,6 +290,9 @@ function StartedPage({ id }: { id: string }) {
         )}
       </div>
 
+      {/* The client's name stays as the rest scrolls, All Projects and the
+          headings holding under it (direct instruction, 2 Jan 2027). */}
+      <div className="list-scroll">
       {/* The brand at a glance, before the work (direct instruction); the
           stage counts that sat above it went for it (direct instruction),
           each project's own row still counts its posts by stage. */}
@@ -450,6 +453,7 @@ function StartedPage({ id }: { id: string }) {
           })}
         </div>
       )}
+      </div>
 
       {newProjectOpen && (
         <NewProjectModal clientId={id} onClose={() => setNewProjectOpen(false)} />
