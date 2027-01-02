@@ -22,7 +22,7 @@ test("Amazon, Print and Events and Other offer social formats, Web and Email don
     await page.goto(`${APP_URL}/creatives/${post}`);
     await page.getByRole("button", { name: "Edit", exact: true }).first().click();
     await page.getByRole("tab", { name: "Brief" }).click();
-    await page.locator(".modal .fmtpick").click();
+    await page.locator(".modal #nbFmt").click();
     const list = page.getByRole("dialog", { name: "Formats" });
     await expect(list.getByRole("checkbox", { name: /Other Creative Set/ })).toBeVisible();
     await expect(list.getByRole("checkbox", { name: /^Instagram Carousel/ })).toHaveCount(social ? 1 : 0);
@@ -34,7 +34,7 @@ test("Amazon, Print and Events and Other offer social formats, Web and Email don
   const list = page.getByRole("dialog", { name: "Formats" });
   await list.getByRole("checkbox", { name: /^Instagram Post/ }).click();
   await list.getByRole("checkbox", { name: /Flyer or Poster/ }).click();
-  await page.locator(".modal .fmtpick").click();
+  await page.locator(".modal #nbFmt").click();
   await page.locator(".modal-f").getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await admin.from("creatives").select("formats").eq("id", post).single()).data).toEqual({ formats: ["ig_feed"] });
   await page.getByRole("tab", { name: "Content" }).click();

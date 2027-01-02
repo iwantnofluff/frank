@@ -141,7 +141,9 @@ test("an Owner takes a User off a project from its profile, and the User no long
     // No Delivery or Due Date (direct instruction).
     await expect(theirs.locator(".profdl")).not.toContainText("Delivery");
     await up.screenshot({ path: `${process.env.SHOT_DIR ?? "test-results"}/project-profile-user.png`, animations: "disabled" });
-    await expect(theirs.getByRole("textbox")).toHaveCount(0);
+    // But for the client's collections, which anyone on the team adds to.
+    await expect(theirs.getByRole("textbox")).toHaveCount(1);
+    await expect(theirs.getByRole("textbox", { name: "New collection" })).toBeVisible();
     await expect(theirs.getByRole("button", { name: "Save" })).toHaveCount(0);
     await expect(theirs).toContainText("Everyone on this project");
     await theirs.getByRole("button", { name: "About who's on this project" }).hover();
