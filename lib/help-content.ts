@@ -174,7 +174,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Approved on Time: of this month's posts due so far, the share approved by their date, with last month's beside it.",
         ],
       },
-      { kind: "p", text: "Click a count to see the posts behind it. Cancelled posts are left out of all four." },
+      { kind: "p", text: "Click a count to see the posts behind it. On a computer the counts stay at the top as you scroll, so they're always to hand. Cancelled posts are left out of all four." },
       { kind: "h", text: "To Do" },
       { kind: "p", text: "The next step on each post, most urgent first, with why it's there. Frank works it out from the posts, so there's nothing to type in, and it uses no AI requests. Click a step to open its post. Once it's done in Frank, it leaves the list." },
       {

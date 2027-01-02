@@ -1855,6 +1855,9 @@ body.lightrail .search input::placeholder {
 .pad.projpage > .inplace:not(.calbox) {
   overflow-x: hidden;
   padding-right: 12px;
+  /* To the window's edge, not cut short of it. */
+  margin-bottom: -26px;
+  padding-bottom: 26px;
 }
 /* The edge is the box's, not the heading's and the grid's, so it stays round
    the days as they scroll under the heading. */
@@ -1866,6 +1869,7 @@ body.lightrail .search input::placeholder {
   position: sticky;
   top: 0;
   z-index: 5;
+  overflow: visible;
   border: 0;
   border-radius: 0;
 }
@@ -23953,7 +23957,82 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   }
 }
 
+/* What scrolls behind something that stays put fades out under it (direct
+   instruction, 2 Jan 2027); which, and when, is ScrollFades'. Nothing is
+   there until an area has scrolled. --fade is what's behind it. */
+[data-fade-top]:not(.cmts-b, .calbox, .coled, .teamtbl, .an-tablewrap)::before {
+  content: "";
+  display: block;
+  position: sticky;
+  top: var(--fade-at, 0px);
+  left: 0;
+  z-index: 3;
+  flex: none;
+  align-self: stretch;
+  height: 28px;
+  margin-bottom: -28px;
+  background: linear-gradient(var(--fade, var(--surface)), transparent);
+  pointer-events: none;
+}
+[data-fade-top]:is(.view, .setmain, .setnav, .inplace, .home-scroll, .canvas, .dk-main, .dk-items, .mprojpage) {
+  --fade: var(--canvas);
+}
+/* Its row's one child beside it. */
+.canvas[data-fade-top]::before {
+  align-self: flex-start;
+  width: 100%;
+  margin-right: -100%;
+  z-index: 40;
+}
+/* Over the versions a Timeline post has open. */
+.inplace[data-fade-top]::before {
+  z-index: 31;
+}
+.modal-b[data-fade-top]::before {
+  z-index: 1;
+}
+/* Under a heading that's inside what scrolls: it carries the fade. */
+.calbox[data-fade-top] .calhead::after,
+.modal-b[data-fade-top] > .mtabs::after,
+.coled[data-fade-top] > .coled-head::after,
+:is(.pt-head, .crow.head, .an-table th)[data-stuck]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: linear-gradient(var(--surface), transparent);
+  pointer-events: none;
+}
+:is(.pt-head, .crow.head, .an-table th)[data-stuck] {
+  z-index: 4;
+}
+
 /* ---- Home (the team's, 27 Dec 2026) ---- */
+/* On a computer the title and the numbers stay, and the rest scrolls under
+   them to the window's edges (direct instruction, 2 Jan 2027). */
+@media (min-width: 900px) {
+  .pad.home {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .pad.home > * {
+    flex-shrink: 0;
+  }
+  .pad.home > .home-scroll {
+    flex: 1 1 auto;
+    min-height: 200px;
+    overflow-y: auto;
+    margin: 0 -30px -26px;
+    padding: 0 30px 26px;
+  }
+  .home-stats {
+    margin-bottom: 20px;
+  }
+}
 .home-top {
   display: flex;
   align-items: flex-end;
@@ -23999,7 +24078,7 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   border: 1px solid var(--line);
   border-radius: var(--r);
   padding: 14px 16px 16px;
-  scroll-margin: 16px;
+  scroll-margin: 32px 16px 16px;
 }
 .home-block-h {
   display: flex;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useButtonSwipe } from "@/components/ui/useButtonSwipe";
+import { ScrollFades } from "@/components/ui/ScrollFades";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   // What's been read stays fresh for 30 seconds: coming back to a screen,
@@ -18,6 +19,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   useButtonSwipe();
 
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <ScrollFades />
+      {children}
+    </QueryClientProvider>
   );
 }

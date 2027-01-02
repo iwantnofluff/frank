@@ -120,7 +120,8 @@ function StartedPage() {
   const show = (box: typeof postsBox, tab?: Due) => {
     if (tab) setPickedDue(tab);
     if (box === waitingBox) setReview("client");
-    box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Its top, however long its list.
+    box.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
   // One preview on hover for every list on the page.
@@ -182,110 +183,114 @@ function StartedPage() {
         />
       </div>
 
-      <div className="home-cols">
-        <TodoBlocks key={`todo-${scope}`} steps={view?.steps} putOff={putOff} me={user ? team?.[user.id] : undefined} people={team} everyone={scope === "all"} hover={onHover} />
+      {/* The numbers stay as the rest scrolls (direct instruction, 2 Jan
+          2027); a phone scrolls it all. */}
+      <div className="home-scroll">
+        <div className="home-cols">
+          <TodoBlocks key={`todo-${scope}`} steps={view?.steps} putOff={putOff} me={user ? team?.[user.id] : undefined} people={team} everyone={scope === "all"} hover={onHover} />
 
-        <Block
-          title={scope === "mine" ? "My Posts" : "Posts"}
-          sub={scope === "mine" ? "Posts you’re on, by when they’re due." : "Every post you can see, by when it’s due."}
-          boxRef={postsBox}
-          side={
-            <div className="tray" role="group" aria-label="Which posts" ref={dueTray}>
-              {(
-                [
-                  ["overdue", "Overdue"],
-                  ["today", "Today"],
-                  ["next", `${NEXT_DAYS} Days`],
-                  ["missed", `Missed (${new Date().toLocaleDateString("en-US", { month: "short" })})`],
-                ] as const
-              ).map(([k, label]) => (
-                <button key={k} type="button" aria-pressed={due === k} onClick={() => setPickedDue(k)}>
-                  {label}
-                  {lists && <span className="home-n">{lists[k].length}</span>}
-                </button>
-              ))}
-            </div>
-          }
-        >
-          <PostList
-            key={`${scope}-${due}`}
-            posts={lists?.[due]}
-            hover={onHover}
-            side={(p) => <span className={due === "overdue" || due === "missed" ? "home-late" : undefined}>{dayMonth(dueOf(p)!)}</span>}
-            empty={
-              due === "missed"
-                ? "Every post due so far this month was approved on time."
-                : due === "overdue"
-                  ? "Nothing overdue."
-                  : due === "today"
-                    ? "Nothing else due today."
-                    : `Nothing due in the next ${NEXT_DAYS} days.`
+          <Block
+            title={scope === "mine" ? "My Posts" : "Posts"}
+            sub={scope === "mine" ? "Posts you’re on, by when they’re due." : "Every post you can see, by when it’s due."}
+            boxRef={postsBox}
+            side={
+              <div className="tray" role="group" aria-label="Which posts" ref={dueTray}>
+                {(
+                  [
+                    ["overdue", "Overdue"],
+                    ["today", "Today"],
+                    ["next", `${NEXT_DAYS} Days`],
+                    ["missed", `Missed (${new Date().toLocaleDateString("en-US", { month: "short" })})`],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button key={k} type="button" aria-pressed={due === k} onClick={() => setPickedDue(k)}>
+                    {label}
+                    {lists && <span className="home-n">{lists[k].length}</span>}
+                  </button>
+                ))}
+              </div>
             }
-          />
-        </Block>
+          >
+            <PostList
+              key={`${scope}-${due}`}
+              posts={lists?.[due]}
+              hover={onHover}
+              side={(p) => <span className={due === "overdue" || due === "missed" ? "home-late" : undefined}>{dayMonth(dueOf(p)!)}</span>}
+              empty={
+                due === "missed"
+                  ? "Every post due so far this month was approved on time."
+                  : due === "overdue"
+                    ? "Nothing overdue."
+                    : due === "today"
+                      ? "Nothing else due today."
+                      : `Nothing due in the next ${NEXT_DAYS} days.`
+              }
+            />
+          </Block>
 
-        <Places yours={yours} scope={scope} unrestricted={seesAllClients(agency?.membership.role)} />
+          <Places yours={yours} scope={scope} unrestricted={seesAllClients(agency?.membership.role)} />
 
-        <Block title="Missing Content" sub={`Due in the next ${NEXT_DAYS} days without artwork or copy, whoever’s job it is.`}>
-          <PostList
-            key={scope}
-            posts={view?.attention ?? undefined}
-            hover={onHover}
-            note={(p) => missingText(missingContent(p, content?.[p.id]))}
-            side={(p) => dayMonth(dueOf(p)!)}
-            empty={`Everything due in the next ${NEXT_DAYS} days has its artwork and copy.`}
-          />
-        </Block>
-
-        <Feedback key={`feedback-${scope}`} list={view?.feedback} hover={onHover} />
-
-        <Block
-          title="In Review"
-          sub={review === "client" ? "Sent to the client, longest wait first." : "In Internal Review, soonest due first."}
-          boxRef={waitingBox}
-          side={
-            <div className="tray" role="group" aria-label="Whose review">
-              <button type="button" aria-pressed={review === "client"} onClick={() => setReview("client")}>
-                With Client
-                {view?.waiting && <span className="home-n">{view.waiting.length}</span>}
-              </button>
-              <button type="button" aria-pressed={review === "check"} onClick={() => setReview("check")}>
-                To Check
-                {view && <span className="home-n">{view.check.length}</span>}
-              </button>
-            </div>
-          }
-        >
-          {review === "client" ? (
+          <Block title="Missing Content" sub={`Due in the next ${NEXT_DAYS} days without artwork or copy, whoever’s job it is.`}>
             <PostList
               key={scope}
-              posts={view?.waiting?.map((w) => w.post)}
-              hover={onHover}
-              noStage
-              side={(p) => {
-                const days = view?.waiting?.find((w) => w.post.id === p.id)?.days;
-                return days == null ? "—" : days === 0 ? "Sent today" : plural(days, "day");
-              }}
-              empty="Nothing is with a client."
-            />
-          ) : (
-            <PostList
-              key={`check-${scope}`}
-              posts={view?.check}
+              posts={view?.attention ?? undefined}
               hover={onHover}
               note={(p) => missingText(missingContent(p, content?.[p.id]))}
-              side={(p) => (dueOf(p) ? dayMonth(dueOf(p)!) : "No date")}
-              empty="Nothing is waiting for your team to check."
+              side={(p) => dayMonth(dueOf(p)!)}
+              empty={`Everything due in the next ${NEXT_DAYS} days has its artwork and copy.`}
             />
-          )}
+          </Block>
+
+          <Feedback key={`feedback-${scope}`} list={view?.feedback} hover={onHover} />
+
+          <Block
+            title="In Review"
+            sub={review === "client" ? "Sent to the client, longest wait first." : "In Internal Review, soonest due first."}
+            boxRef={waitingBox}
+            side={
+              <div className="tray" role="group" aria-label="Whose review">
+                <button type="button" aria-pressed={review === "client"} onClick={() => setReview("client")}>
+                  With Client
+                  {view?.waiting && <span className="home-n">{view.waiting.length}</span>}
+                </button>
+                <button type="button" aria-pressed={review === "check"} onClick={() => setReview("check")}>
+                  To Check
+                  {view && <span className="home-n">{view.check.length}</span>}
+                </button>
+              </div>
+            }
+          >
+            {review === "client" ? (
+              <PostList
+                key={scope}
+                posts={view?.waiting?.map((w) => w.post)}
+                hover={onHover}
+                noStage
+                side={(p) => {
+                  const days = view?.waiting?.find((w) => w.post.id === p.id)?.days;
+                  return days == null ? "—" : days === 0 ? "Sent today" : plural(days, "day");
+                }}
+                empty="Nothing is with a client."
+              />
+            ) : (
+              <PostList
+                key={`check-${scope}`}
+                posts={view?.check}
+                hover={onHover}
+                note={(p) => missingText(missingContent(p, content?.[p.id]))}
+                side={(p) => (dueOf(p) ? dayMonth(dueOf(p)!) : "No date")}
+                empty="Nothing is waiting for your team to check."
+              />
+            )}
+          </Block>
+
+          <Mentions />
+        </div>
+
+        <Block title="Going Live" sub={`Today and the ${NEXT_DAYS - 1} days after.`}>
+          {view && <Week days={view.week} hover={onHover} />}
         </Block>
-
-        <Mentions />
       </div>
-
-      <Block title="Going Live" sub={`Today and the ${NEXT_DAYS - 1} days after.`}>
-        {view && <Week days={view.week} hover={onHover} />}
-      </Block>
 
       {!phone && view && (
         <PostPreview posts={shownPosts as unknown as NotifiedPost[]} pointed={pointed} hover={hover} onMouseEnter={hold} onMouseLeave={leave} />

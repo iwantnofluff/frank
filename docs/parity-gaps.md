@@ -8076,6 +8076,16 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Dashboard's numbers stay, and what scrolls fades (1.191.4)
+
+Decided directly: on a computer the Dashboard's title, Mine / Everyone's and the four numbers stay, and the blocks scroll under them (`.home-scroll`). A number now brings up the top of its block: before, a long list was scrolled to its end, its heading and tabs out of sight.
+
+Everywhere something stays put, what scrolls behind it fades over 28px, as the comments do: the Table, Timeline, Calendar and Board, Settings and its tables, windows with tabs, the Help, notifications and other panels. `ScrollFades` marks an area while it's scrolled, and the styles draw the fade over it. It isn't the comments' mask, because many menus open from inside these areas and a mask would cut them off.
+
+Left as they are: the comments (their own mask), the sticky header in an Instagram-style preview (it copies the platform), the Table's columns held at the side (they keep their line), and the bottom edges. A phone scrolls the whole Dashboard as before.
+
+**Verified**: `sticky-fades` checks the Dashboard's numbers don't move, its last block can be reached, a number brings its block up clear of the fade, and no fade shows before scrolling; then the Table, the Edit window and Settings' Users table. 31 spec files that use these areas pass (`home`'s now waits for a count's block to finish sliding up before pointing at Going Live). Looked at the Dashboard and Table in light and dark, and the Timeline, Calendar, Board, Edit window, Users and an open status menu in light. Safari not checked.
+
 ## The Board's columns scroll on their own (1.191.3)
 
 Decided directly, after Timeline and Calendar: the Board fits the window too, each column's cards scrolling under its own coloured heading, with the month, views and Filters in sight. A short column is only as tall as its cards. Styling only, and only a project's Board: the Dashboard's Going Live, which shares the columns, is as it was.

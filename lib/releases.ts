@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.4",
+    date: "2027-01-02",
+    title: "Dashboard stays in place",
+    changes: [
+      "On a computer, the Dashboard's title and four counts stay at the top as you scroll the blocks, so you can click a count from anywhere. It brings up the top of its block.",
+      "Wherever something stays at the top as you scroll, such as a table's headings or a window's tabs, what goes behind it now fades out softly.",
+    ],
+  },
+  {
     version: "1.191.3",
     date: "2027-01-02",
     title: "Board stays in place",

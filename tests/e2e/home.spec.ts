@@ -67,6 +67,11 @@ test("Home shows what's due, waiting and going live, yours or everyone's", async
   await expect(live).toContainText("Already Approved");
   // Scrolls sideways, and says so by the pointer until it has been.
   expect(await week.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  // Once the last count's block has finished sliding up, or the day moves
+  // out from under the pointer.
+  const area = page.locator(".home-scroll");
+  const at = () => area.evaluate((el) => el.scrollTop);
+  await expect.poll(async () => { const was = await at(); await page.waitForTimeout(150); return (await at()) - was; }).toBe(0);
   await week.locator(".board-h").first().hover();
   await expect(page.locator(".scrollhint-tip")).toBeVisible();
   await week.evaluate((el) => el.scrollBy({ left: 300 }));
