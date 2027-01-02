@@ -105,7 +105,8 @@ test("Clients and a client's page: the title stays, then the row of buttons and 
   expect((await admin.from("clients").update({ description: "What they make, and for whom. ".repeat(20).slice(0, 500) }).eq("id", frank.clientId)).error).toBeNull();
   await frank.loginAsStaff(page);
   await page.setViewportSize({ width: 1300, height: 760 });
-  for (const [path, row, above] of [["/dashboard", "Client 8", ".stats"], [`/clients/${frank.clientId}`, "Project 12", ".brandrem-grid"]]) {
+  // Each list's last row: projects made at the same moment run A to Z.
+  for (const [path, row, above] of [["/dashboard", "Client 8", ".stats"], [`/clients/${frank.clientId}`, "Project 9", ".brandrem-grid"]]) {
     await page.goto(`${APP_URL}${path}`);
     const [title, area, bar, head] = [page.locator(".listpage h1"), page.locator(".list-scroll"), page.locator(".list-scroll > .secthead"), page.locator(".clients > .crow.head")];
     await expect(page.locator(".crow", { hasText: row })).toBeAttached({ timeout: 20_000 });

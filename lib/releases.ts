@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.12",
+    date: "2027-01-02",
+    title: "Sort on Clients and projects",
+    changes: ["Clients and a client's projects have the same Sort as the Table, in the box with Active and Archived. Order by Last Activity, Name or Date Added, either way round."],
+  },
+  {
     version: "1.191.11",
     date: "2027-01-02",
     title: "End works in text boxes again",

@@ -36,7 +36,7 @@ test("a client's page shows the brand from its Knowledge, See All opening it", a
 
 // The projects' order, in place of searching them (direct instruction):
 // Latest activity, A–Z, Recently added or Deadline, remembered.
-test("a client's projects sort by latest activity, name, when added or deadline", async ({ page, frank }) => {
+test("a client's projects sort by last activity, name or when added", async ({ page, frank }) => {
   test.setTimeout(90_000);
   const mk = async (name: string, ago: number) => (await admin.from("projects").insert({ client_id: frank.clientId, name, delivery: "continuous", created_at: new Date(Date.now() - ago * 864e5).toISOString() }).select("id").single()).data!.id;
   await mk("Alpha Old", 30); await mk("Zulu New", 1); await mk("Middle", 10);
@@ -47,21 +47,24 @@ test("a client's projects sort by latest activity, name, when added or deadline"
   await expect(page.locator(".crow", { hasText: "Zulu New" })).toBeVisible({ timeout: 20_000 });
   // Each row's name is its first line (projects have no pictures now).
   const expectOrder = async (label: string, names: string[]) => {
-    await page.getByLabel("Sort projects").selectOption({ label });
+    await page.getByRole("button", { name: label, exact: true }).click();
     await expect
       .poll(async () => (await page.locator(".crow:not(.head)").allInnerTexts()).map((t) => t.split("\n")[0]))
       .toEqual(names);
   };
+  await page.getByRole("button", { name: /^Sort/ }).click();
   // The fixture's project has a post, so it's the latest; then newest made.
-  await expectOrder("Latest activity", ["E2E Test Project", "Zulu New", "Middle", "Alpha Old"]);
-  await expectOrder("A–Z", ["Alpha Old", "E2E Test Project", "Middle", "Zulu New"]);
-  await expectOrder("Recently added", ["Zulu New", "Middle", "Alpha Old", "E2E Test Project"]);
-  await page.getByLabel("Sort projects").selectOption({ label: "A–Z" });
+  await expectOrder("Last Activity", ["E2E Test Project", "Zulu New", "Middle", "Alpha Old"]);
+  await expectOrder("Name", ["Alpha Old", "E2E Test Project", "Middle", "Zulu New"]);
+  await expectOrder("Name, Z to A", ["Zulu New", "Middle", "E2E Test Project", "Alpha Old"]);
+  await expectOrder("Date Added", ["Zulu New", "Middle", "Alpha Old", "E2E Test Project"]);
+  await page.getByRole("button", { name: "Name", exact: true }).click();
   await page.reload();
   await expect(page.locator(".crow", { hasText: "Zulu New" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByLabel("Sort projects")).toHaveValue("name");
-  // The same three as Clients, Deadline gone (direct instruction, 7 Dec 2026).
-  expect(await page.getByLabel("Sort projects").locator("option").allTextContents()).toEqual(["Latest activity", "A–Z", "Recently added"]);
+  await page.getByRole("button", { name: "Sort, some on" }).click();
+  await expect(page.getByRole("button", { name: "Name, A to Z" })).toHaveAttribute("aria-pressed", "true");
+  // The same as Clients (direct instruction, 7 Dec 2026).
+  expect(await page.locator(".sortpop-opt").allTextContents()).toEqual(["Last Activity", "Name", "Date Added"]);
 });
 
 // A client's monthly strategy (phase78, direct instruction): written by the

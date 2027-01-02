@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The Table's Sort on Clients and a client's projects (1.191.12)
+
+Asked directly: the Table's Sort in the box with Active and Archived on a client's page. It replaces the "Latest activity" drop-down, and Clients has it too, so the two lists still can't drift apart. The menu is the Table's own (`SortBy`): Last Activity (the usual, newest first), Name and Date Added, each either way round, with a dot on the button when it isn't the usual. A choice made in the old drop-down is kept. Rows from the same moment now run A to Z on both lists. Below 1180px the button is its icon alone, as on the Table, so it fits beside Active and Archived on a 360px phone.
+
+**Verified**: looked at on both pages at 1440px in light and dark, 920px and 360px: one row of buttons, the whole menu in view, over the headings. `client-sort` checks all three orders, ways round, the choice surviving a reload and an old choice being kept; `brand-reminder` the same on a client's projects; `list-sort.test.ts` the ordering. `dashboard.png` and `client-workspace.png` updated after their diffs showed only this row changed. `sticky-fades` now looks for Project 9 as the last row, for the A to Z order above.
+
 ## The End key in text boxes (1.191.11)
 
 Found by the full test run after 1.191.10: `overscroll-behavior-y: none` on `html`, added there so the window wouldn't bounce, also stops End moving the caret in a text box in Chrome on a Mac. Taken out; the scrolling it was beside came from the hidden cards. Don't put it back on `html`.

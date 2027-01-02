@@ -1,6 +1,8 @@
 "use client";
 
-import { useClientSortStore, LIST_SORTS, type ListSort } from "@/store/project-sort-store";
+import { useClientSortStore } from "@/store/project-sort-store";
+import { LIST_SORT, LIST_SORTS, sortList } from "@/lib/list-sort";
+import { SortBy } from "@/components/project/SortMenu";
 import { useMemo, useState } from "react";
 import { useTouring } from "@/lib/use-touring";
 import Link from "next/link";
@@ -113,19 +115,14 @@ function StartedPage() {
       return matchesFilter && matchesQuery;
     });
   }, [clients, query, filter, touring]);
-  // In the order picked, the same three as a client's projects (direct
-  // instruction, 7 Dec 2026): the newest activity first (the Last Activity
-  // column, else when it was added), A to Z, or the newest added first.
+  // In the order picked, the same as a client's projects (direct
+  // instruction, 7 Dec 2026): by last activity (the Last Activity column,
+  // else when it was added, as a project's is), name, or when added.
   const { sort, setSort } = useClientSortStore();
-  const sorted = useMemo(() => {
-    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
-    const list = [...filtered];
-    if (sort === "name") return list.sort(byName);
-    if (sort === "added") return list.sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "") || byName(a, b));
-    // No activity yet: when it was added, as a project's is.
-    const latest = (c: { id: string; created_at?: string }) => clientListStats?.[c.id]?.lastActivityAt ?? c.created_at ?? "";
-    return list.sort((a, b) => latest(b).localeCompare(latest(a)) || byName(a, b));
-  }, [filtered, sort, clientListStats]);
+  const sorted = useMemo(
+    () => sortList(filtered, sort, (c) => clientListStats?.[c.id]?.lastActivityAt ?? c.created_at ?? ""),
+    [filtered, sort, clientListStats],
+  );
 
   const activeCount = clients?.filter((c) => !c.archived_at).length ?? 0;
   const { data: currentUser } = useCurrentUser();
@@ -179,14 +176,9 @@ function StartedPage() {
             <button aria-pressed={filter === "archived"} onClick={() => setFilter("archived")} type="button">
               Archived ({clients?.filter((c) => c.archived_at && !c.is_sample).length ?? 0})
             </button>
+            <span className="tray-div" aria-hidden="true" />
+            <SortBy sort={sort} usual={LIST_SORT} onChange={setSort} rows={LIST_SORTS} />
           </div>
-          <select className="sortsel" aria-label="Sort clients" value={sort} onChange={(e) => setSort(e.target.value as ListSort)}>
-            {LIST_SORTS.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
           {canAddClient && <span className="toolsep" />}
           {canAddClient && (
             <button

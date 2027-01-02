@@ -2840,6 +2840,18 @@ body.lightrail .search input::placeholder {
     0 1px 2px rgba(20, 22, 26, 0.08),
     0 0 0 1px rgba(20, 22, 26, 0.04);
 }
+/* Sort in the same box as Active / Archived (direct instruction, 2 Jan
+   2027), a fine line between what's picked and what opens. */
+.tray-div {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--line-2);
+}
+.tray > .filtersbtn[aria-expanded="true"] {
+  color: var(--stage-approved-ink);
+}
 .tray > button:disabled,
 .tray > .btn:disabled {
   opacity: 0.5;
@@ -18157,23 +18169,6 @@ button.hbrand-add:hover {
 .kb-section {
   scroll-margin-top: 16px;
 }
-/* The projects' order, beside Active and Archived and shaped like them. */
-.sortsel {
-  border: 1px solid var(--line-2);
-  border-radius: 20px;
-  padding: 3px 26px 3px 11px;
-  font: inherit;
-  font-size: 13.2px;
-  color: var(--ink);
-  background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 9px center / 12px;
-  appearance: none;
-  cursor: pointer;
-}
-.sortsel:hover {
-  border-color: var(--muted);
-}
 
 /* Client Settings → Knowledge → Strategy (phase78): each month a panel
    that folds open from its heading. */
@@ -23607,11 +23602,6 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   }
   .gsearch-kind {
     font-size: 13px;
-  }
-
-  /* Sorting a client's projects. */
-  .sortsel {
-    font-size: var(--m-btn);
   }
 
   /* A review link (direct instruction, 7 Dec 2026: the same scale): its

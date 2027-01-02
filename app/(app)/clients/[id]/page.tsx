@@ -16,7 +16,9 @@ import { errorMessage } from "@/lib/errors";
 import { KBadge } from "@/components/project/KBadge";
 import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { BrandReminder } from "@/components/clients/BrandReminder";
-import { useProjectSortStore, LIST_SORTS, type ListSort } from "@/store/project-sort-store";
+import { useProjectSortStore } from "@/store/project-sort-store";
+import { LIST_SORT, LIST_SORTS, sortList } from "@/lib/list-sort";
+import { SortBy } from "@/components/project/SortMenu";
 import { STAGE } from "@/lib/stage-labels";
 import { StarButton } from "@/components/project/StarButton";
 import { ProjectHealth } from "@/components/project/ProjectHealth";
@@ -132,15 +134,10 @@ function StartedPage({ id }: { id: string }) {
   const filtered = useMemo(() => {
     if (!projects) return [];
     const list = projects.filter((p) => (archiveFilter === "active" ? !p.archived_at : !!p.archived_at));
-    // The order picked (direct instruction), the same three as Clients
-    // (direct instruction, 7 Dec 2026; Deadline gone). Latest: the newest
-    // post or approval in it, else when it was made.
-    const latest = (p: ProjectListRow) => projectStats?.[p.id]?.latestActivityAt ?? p.created_at;
-    return [...list].sort((a, b) => {
-      if (sort === "name") return a.name.localeCompare(b.name);
-      if (sort === "added") return b.created_at.localeCompare(a.created_at);
-      return latest(b).localeCompare(latest(a));
-    });
+    // The order picked (direct instruction), the same as Clients (direct
+    // instruction, 7 Dec 2026). Last activity: the newest post or approval in
+    // it, else when it was made.
+    return sortList(list, sort, (p) => projectStats?.[p.id]?.latestActivityAt ?? p.created_at);
   }, [projects, projectStats, sort, archiveFilter]);
 
   // Unfiled projects show in the flat list above the folders, per direct
@@ -316,20 +313,11 @@ function StartedPage({ id }: { id: string }) {
             >
               Archived ({archivedCount})
             </button>
+            {/* The table's own Sort, in the same box (direct instruction, 2 Jan
+                2027). */}
+            <span className="tray-div" aria-hidden="true" />
+            <SortBy sort={sort} usual={LIST_SORT} onChange={chooseSort} rows={LIST_SORTS} />
           </div>
-          {/* In place of searching (direct instruction): the order. */}
-          <select
-            className="sortsel"
-            aria-label="Sort projects"
-            value={sort}
-            onChange={(e) => chooseSort(e.target.value as ListSort)}
-          >
-            {LIST_SORTS.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
           {confirmedStaff && <span className="toolsep" />}
           {confirmedStaff && (
             <div className="tray actions">
