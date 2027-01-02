@@ -8076,6 +8076,12 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Write Copy on its own line (1.190.1)
+
+Asked directly, from a live post: in the phone, "No copy yet." and its Write Copy sat side by side. Write Copy is now under it, from the caption's left edge, in the phone and the iPad alike.
+
+**Verified**: `copy-only-post` checks the button is below the words and starts at the caption's left edge; `copy-chat` that it opens the Content tab (a first try, the button as a block inside the caption's text, looked right but its clicks were caught by the text, so it's a line break). The full suite was run for 1.189.0 to 1.190.1: 651 passed and 10 failed, two from that first try, two screenshots and four specs to do with this and Collections' new column, field and box, and two that passed when run again (they failed as the styles were being edited). All pass now. `creative-review` and `upload-artwork-modal` baselines updated after looking. Looked at at 1700px in light. Safari not checked.
+
 ## Collections (1.190.0)
 
 Asked directly: an optional Collection name on a post, like a tag, and a filter by it, for Projects and Planners. Decided directly: one list a client, shared by all its projects and planners; one collection a post; the client sees it and filters by it but can't change it; anyone on the team adds one, and only Owners and Admins rename or delete one, a delete always asked about first. The prototype has no such field.

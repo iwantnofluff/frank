@@ -1454,12 +1454,15 @@ export function CreativeReviewPage({ id }: { id: string }) {
                           ? "No copy yet."
                           : `The agency hasn't written the copy for this ${word.lower} yet.`}
                       {isStaff && !copyVersions?.length && (
-                        <button type="button" className="tpending-btn frame-btn" onClick={() => setCreativeModalTab("upload")}>
-                          Write Copy
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M7 17L17 7M9 7h8v8" />
-                          </svg>
-                        </button>
+                        <>
+                          <br />
+                          <button type="button" className="tpending-btn frame-btn" onClick={() => setCreativeModalTab("upload")}>
+                            Write Copy
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M7 17L17 7M9 7h8v8" />
+                            </svg>
+                          </button>
+                        </>
                       )}
                     </span>
                   )

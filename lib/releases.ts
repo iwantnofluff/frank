@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.190.1",
+    date: "2027-01-02",
+    title: "Write Copy on its own line",
+    changes: ["On a post with no copy, Write Copy sits on its own line under \"No copy yet\"."],
+  },
+  {
     version: "1.190.0",
     date: "2027-01-02",
     title: "Collections",

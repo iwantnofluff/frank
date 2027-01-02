@@ -14100,10 +14100,12 @@ a.profproject:hover .pp-t b {
 }
 /* The review page's copy, before there is any (direct instruction). */
 .ig-nocopy {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
   color: var(--muted);
+}
+/* Write Copy on a line of its own under it, from the left edge (direct
+   instruction, 2 Jan 2027). */
+.ig-nocopy .tpending-btn {
+  margin: 8px 0 0;
 }
 /* Settings → Connections → Instagram (phase54). */
 .srow.igrow {
