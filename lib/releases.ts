@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.13",
+    date: "2027-01-02",
+    title: "My Clients & Projects",
+    changes: ["On the Dashboard, Clients & Projects is now called My Clients & Projects, as My Posts is. On Everyone's it's still Clients & Projects."],
+  },
+  {
     version: "1.191.12",
     date: "2027-01-02",
     title: "Sort on Clients and projects",

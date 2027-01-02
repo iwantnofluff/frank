@@ -232,8 +232,10 @@ test("clients and projects are starred into Favourites, each person's own", asyn
   await expect(rail.getByRole("link", { name: "E2E Test Client Projects" })).toHaveCount(1);
   // And a project, on Home itself.
   await page.goto(`${APP_URL}/home`);
+  await page.getByRole("button", { name: "Mine" }).click();
+  await expect(page.getByRole("region", { name: "My Clients & Projects", exact: true })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Everyone’s" }).click();
-  const places = page.getByRole("region", { name: "Clients & Projects" });
+  const places = page.getByRole("region", { name: "Clients & Projects", exact: true });
   await expect(places.locator("li")).toHaveCount(1, { timeout: 15_000 });
   // Each tab says what it lists, and each row which kind it is.
   await expect(places).toContainText("Your favourite clients and projects.");

@@ -579,7 +579,8 @@ function Places({ yours, scope, unrestricted }: { yours: HomePost[]; scope: "min
   const list = now === "stars" ? stars : now === "clients" ? clientList : projectList;
   return (
     <Block
-      title="Clients & Projects"
+      // As My Posts is (direct instruction, 2 Jan 2027).
+      title={scope === "mine" ? "My Clients & Projects" : "Clients & Projects"}
       sub={
         now === "stars"
           ? "Your favourite clients and projects."
