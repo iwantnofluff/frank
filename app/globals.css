@@ -24414,9 +24414,21 @@ body.lightrail .avatar.topavatar[aria-expanded="true"] {
   :where([data-theme="dark"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select):where(:not(.phoneframe *, .phonepop *)) {
     background-color: var(--surface);
   }
-  /* A black frame on a dark page has an edge. */
-  [data-theme="dark"] .phoneframe:not(.plain) {
-    box-shadow: 0 0 0 1px #4a5666;
+  /* A black phone is lost on a dark page: the whole of it grey (direct
+     instruction, 2 Jan 2027), its buttons, the preview's and the small ones
+     with it. The Dynamic Island stays black, as on a real one. */
+  [data-theme="dark"] :is(.phoneframe:not(.plain, .desktop), .evpop.phonepop:not(.plainpop)) {
+    border-color: var(--phone);
+    --phone: #566273;
+  }
+  [data-theme="dark"] .phoneframe:not(.plain, .desktop) {
+    background: var(--phone);
+  }
+  [data-theme="dark"] :is(.pf-btn, .evpop:not(.tabletpop) > .phonepop-notch) {
+    background: #566273;
+  }
+  [data-theme="dark"] .artmini:not(.plain) {
+    border-color: #566273;
   }
   /* Black is a status's colour too (Cancel). */
   [data-theme="dark"] :is(.callegend i, .sfdot) {
