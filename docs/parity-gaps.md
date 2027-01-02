@@ -8076,6 +8076,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Close Versions, in place of the cross (1.191.6)
+
+Decided directly: with a Timeline creative's versions open, Close Versions sits after the last one, half way down, where the cross was. Pointing at it turns it blue and underlined, as See Versions, and outlines every version in blue. The row keeps room for it, so versions that run past the end scroll up to it, and the preview opens clear of it. A phone keeps the cross: the words would take a third of the row.
+
+Also directly: See all versions (1.191.5) is renamed See Versions, and this Close Versions. The title under a creative with See Versions runs to where the link ends (it wrapped at 196px), its formats and status with it. A long one still wraps there, and never makes the post wider.
+
+**Verified**: `timeline` checks the words, the blue on the link and every version, that the preview leaves it clear, that it closes them, that it's on screen when they scroll, and the cross on a phone. Looked at in light and dark, and on a phone. Safari not checked.
+
 ## See all versions, beside a Timeline creative (1.191.5)
 
 Decided directly: a creative with more than one version has a See all versions link to its right, half way down. Pointing at it lifts the cards behind and turns them and the link blue, the link underlined; pointing at the cards does the same. A click opens the versions as before, and the link is out of the way while they're open. The hover preview now opens past the link, so it can be reached from the creative. Such a post is wider by the link; one with a single version is as it was.

@@ -36,6 +36,8 @@ export type TimelineHover = (c: CreativeListRow, version: number | null, around:
 const PAD = 10;
 // How far the cards behind reach, pointed at (.tl-behind).
 const BEHIND = 16;
+// From the last one out to Close Versions.
+const CLOSE_GAP = 16;
 // A deliberate move, in pixels.
 const MOVED = 8;
 // The last of six to set off, and its slide (.tl-card).
@@ -183,13 +185,15 @@ function TimelinePost({
   const shown = versions.slice(0, SHOWN_VERSIONS);
   const stack = useRef<HTMLDivElement>(null);
   const all = useRef<HTMLButtonElement>(null);
+  const shut = useRef<HTMLButtonElement>(null);
   const [out, setOut] = useState(false);
   // The ones further back are drawn the first time it's pointed at, to be
   // there by the click.
   const [drawn, setDrawn] = useState(false);
   // With the tallest card's height, the latest's own size (the stack keeps
-  // it while they're out), and the room to the row's end.
-  const [fan, setFan] = useState<(Fan & { height: number; room: number; front: { width: number; height: number } }) | null>(null);
+  // it while they're out), the room to the row's end, and what of it
+  // Close Versions takes, if it's in words.
+  const [fan, setFan] = useState<(Fan & { height: number; room: number; closing: number; front: { width: number; height: number } }) | null>(null);
   const rail = useRef<HTMLDivElement>(null);
   // Which card the preview shows (outlined once they're out), and where the
   // pointer was: it takes a real move to change it, not a card sliding
@@ -208,10 +212,13 @@ function TimelinePost({
     const posts = el?.closest(".tl-posts");
     if (!el || !posts) return null;
     const all = [...el.querySelectorAll<HTMLElement>(".tl-card")];
+    const words = shut.current?.querySelector("span")?.offsetWidth ?? 0;
+    const closing = words && words + CLOSE_GAP;
     return {
       ...fanOut(all.map((card) => card.offsetWidth)),
       height: Math.max(...all.map((card) => card.offsetHeight)),
-      room: posts.getBoundingClientRect().right - el.getBoundingClientRect().left,
+      room: posts.getBoundingClientRect().right - el.getBoundingClientRect().left - closing,
+      closing,
       front: { width: all[0].offsetWidth, height: all[0].offsetHeight },
     };
   }, []);
@@ -283,9 +290,9 @@ function TimelinePost({
     const box = el.getBoundingClientRect();
     const f = out ? measure() : null;
     const rect = f
-      ? new DOMRect(box.left - PAD, box.top + (box.height - f.height) / 2 - PAD, Math.min(f.width, f.room) + PAD * 2, f.height + PAD * 2)
+      ? new DOMRect(box.left - PAD, box.top + (box.height - f.height) / 2 - PAD, Math.min(f.width, f.room) + f.closing + PAD * 2, f.height + PAD * 2)
       : // With the two behind it, as far as they go when pointed at, and See
-        // all versions past them, to be able to get to it.
+        // Versions past them, to be able to get to it.
         new DOMRect(box.left, box.top, Math.max(box.width + (stacked ? BEHIND : 0), (all.current?.getBoundingClientRect().right ?? 0) - box.left), box.height);
     onHover(c, i ? shown[i].versionNo : null, rect, out);
   };
@@ -308,6 +315,12 @@ function TimelinePost({
       if (!open || !here || !rail.current) return;
       const card = document.elementFromPoint(here.x, here.y)?.closest(".tl-card");
       const i = card ? [...rail.current.querySelectorAll(".tl-card")].indexOf(card) : -1;
+      if (i < 0 && on.current !== null) {
+        // Between two: not still the one that's gone.
+        on.current = at.current = null;
+        setLit(null);
+        onHoverEnd?.();
+      }
       if (i < 0 || i === on.current) return;
       at.current = here;
       on.current = i;
@@ -416,8 +429,19 @@ function TimelinePost({
           {open && fan && <span className="tl-end" aria-hidden="true" style={{ left: fan.width + PAD }} />}
           </div>
           {open && tip.label}
-          {open && fan && (
-            <button type="button" className="tl-close" style={{ left: Math.min(fan.width, fan.room) }} aria-label="Close versions" title="Close versions" onClick={close}>
+          {/* In words past the last of them (direct instruction, 2 Jan 2027);
+              a phone, with no room there, keeps the cross on its edge. There
+              while shut, unseen, for its width to be known. */}
+          {stacked && (
+            <button
+              ref={shut}
+              type="button"
+              className="tl-close"
+              style={open && fan ? { left: Math.min(fan.width, fan.room) + (fan.closing && CLOSE_GAP) } : undefined}
+              aria-label="Close Versions"
+              onClick={close}
+            >
+              <span>Close Versions</span>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
@@ -427,8 +451,8 @@ function TimelinePost({
         {/* Says there are more, and opens them as the cards do (direct
             instruction, 2 Jan 2027). A phone has no room beside the work. */}
         {stacked && (
-          <button ref={all} type="button" className="tl-all" aria-label={`See all versions of ${c.name}`} onPointerEnter={() => setDrawn(true)} onClick={openOut}>
-            See all versions
+          <button ref={all} type="button" className="tl-all" aria-label={`See Versions of ${c.name}`} onPointerEnter={() => setDrawn(true)} onClick={openOut}>
+            See Versions
           </button>
         )}
       </div>

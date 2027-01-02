@@ -129,14 +129,32 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   expect(plain).not.toBe("rgb(0, 123, 255)");
   await cards("Three versions").first().hover();
   await expect.poll(edgeColour).toBe(plain);
-  // See all versions (direct instruction): beside it, half way down, only
+  // See Versions (direct instruction): beside it, half way down, only
   // where there's more than one. Blue with the cards, whichever's pointed at.
-  await expect(page.locator(".tl-all")).toHaveText(Array(3).fill("See all versions"));
+  await expect(page.locator(".tl-all")).toHaveText(Array(3).fill("See Versions"));
   await expect(post("One version").locator(".tl-all")).toHaveCount(0);
   const all = post("Three versions").locator(".tl-all");
   const link = (await all.boundingBox())!;
   expect(Math.abs(link.y + link.height / 2 - (front.y + front.height / 2))).toBeLessThan(2);
   expect(link.x - (front.x + front.width)).toBeGreaterThan(16);
+  // A long title runs as far as the link does, then wraps (direct
+  // instruction), the post no wider for it.
+  const title = day.first().locator(".tl-name");
+  const ends = () => title.evaluate((e) => {
+    const r = document.createRange();
+    r.selectNodeContents(e);
+    return [e.getBoundingClientRect().right, r.getBoundingClientRect().width, e.clientHeight, e.closest(".tl-post")!.clientWidth];
+  });
+  const [right, , oneLine, wide] = await ends();
+  expect(Math.abs(right - (link.x + link.width))).toBeLessThan(2);
+  const set = (text: string) => title.evaluate((e, t) => void (e.lastChild!.textContent = t), text);
+  await set("12:30 Theory Unhinged - Fear Factor");
+  expect((await ends())[1]).toBeGreaterThan(200);
+  expect((await ends())[2]).toBe(oneLine);
+  await set("12:30 Theory Unhinged - Fear Factor, the one with the dog");
+  expect((await ends())[2]).toBeGreaterThan(oneLine * 1.5);
+  expect((await ends())[3]).toBe(wide);
+  await set("Three versions");
   // The preview leaves it clear, to go to from the creative.
   expect((await page.locator(".evpop").boundingBox())!.x).toBeGreaterThan(link.x + link.width);
   const linkLook = () => all.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).textDecorationLine]);
@@ -172,7 +190,24 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   await page.mouse.move(1400, 990);
   await expect(page.locator(".evpop")).toHaveCount(0);
   await expect(post("Three versions")).toHaveClass(/open/);
-  const shut = post("Three versions").getByRole("button", { name: "Close versions" });
+  const shut = post("Three versions").getByRole("button", { name: "Close Versions" });
+  await expect(shut).toHaveText("Close Versions");
+  // After the last, half way down it; blue, and every version outlined with
+  // it, pointed at (direct instruction).
+  const last = (await cards("Three versions").first().boundingBox())!;
+  const words = (await shut.boundingBox())!;
+  expect(words.x - (last.x + last.width)).toBeGreaterThan(10);
+  expect(Math.abs(words.y + words.height / 2 - (last.y + last.height / 2))).toBeLessThan(2);
+  const outlined = () => cards("Three versions").evaluateAll((els) => els.filter((e) => getComputedStyle(e).boxShadow.includes("rgb(0, 123, 255)")).length);
+  await cards("Three versions").nth(1).hover();
+  await expect.poll(outlined).toBe(1);
+  await expect.poll(async () => (await page.locator(".evpop").boundingBox())?.x ?? 0).toBeGreaterThan(words.x + words.width);
+  await page.mouse.move(1400, 990);
+  await shut.hover();
+  await expect.poll(outlined).toBe(3);
+  await expect(shut).toHaveCSS("color", "rgb(0, 123, 255)");
+  await expect(shut).toHaveCSS("text-decoration-line", "underline");
+  await page.mouse.move(1400, 990);
   for (const way of [() => shut.click(), () => page.keyboard.press("Escape"), () => page.mouse.click(1400, 990)]) {
     await way();
     await expect(post("Three versions")).not.toHaveClass(/open/);
@@ -195,7 +230,7 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   await expect(page.locator(".evpop")).toHaveCount(0);
 
   // The latest six of eight, and how many more.
-  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.setViewportSize({ width: 1260, height: 900 });
   await cards("Many versions").first().click();
   await expect(cards("Many versions")).toHaveCount(6);
   await expect(post("Many versions").locator(".tl-more")).toHaveText("+2");
@@ -227,7 +262,7 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   await page.keyboard.press("Escape");
   await page.mouse.move(990, 10);
   await page.setViewportSize({ width: 920, height: 900 });
-  await page.addStyleTag({ content: ".timeline { --tl: 300px; }" });
+  await page.addStyleTag({ content: ".timeline { --tl: 320px; }" });
   await page.waitForTimeout(500);
   const [held] = await lefts("Many versions");
   await cards("Many versions").first().click();
@@ -243,7 +278,13 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   // The preview's of what has come under the pointer.
   await expect(cards("Many versions").nth(5)).not.toHaveClass(/lit/);
   await expect(post("Many versions").locator(".tl-card.lit")).toHaveCount(1);
-  await expect(post("Many versions").getByRole("button", { name: "Close versions" })).toBeInViewport();
+  await expect(post("Many versions").getByRole("button", { name: "Close Versions" })).toBeInViewport({ ratio: 1 });
+  // Stopped between two of them, it's of neither.
+  const [lit, strip] = [(await post("Many versions").locator(".tl-card.lit").boundingBox())!, (await rail.boundingBox())!];
+  const pointer = strip.x + 10 + lit.width / 2;
+  await rail.evaluate((e, by) => e.scrollBy(by, 0), lit.x - 5 - pointer);
+  await expect(page.locator(".evpop")).toHaveCount(0);
+  await expect(post("Many versions").locator(".tl-card.lit")).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.keyboard.press("Escape");
   await page.mouse.move(1400, 990);
@@ -341,6 +382,8 @@ test("the Timeline on a phone: a tap slides the versions out, the next opens the
   await expect(page.locator(".evpop")).toHaveCount(0);
   // The strip on the screen, the page no wider, and the latest a swipe away.
   await page.waitForTimeout(500);
+  await expect(post.locator(".tl-close svg")).toBeVisible();
+  await expect(post.locator(".tl-close span")).toBeHidden();
   const rail = post.locator(".tl-rail");
   expect(await rail.evaluate((e) => e.getBoundingClientRect().right)).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE_VIEWPORT.width);

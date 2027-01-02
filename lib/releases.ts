@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.6",
+    date: "2027-01-02",
+    title: "Close Versions in Timeline",
+    changes: ["See all versions, beside a creative in Timeline, is now See Versions.", "On a computer, the versions opened in Timeline close with Close Versions, in words after the last one, in place of the cross.", "A title under a creative with See Versions beside it runs as far as the link before it wraps, its formats and status too."],
+  },
+  {
     version: "1.191.5",
     date: "2027-01-02",
     title: "See all versions in Timeline",

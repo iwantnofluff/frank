@@ -20960,29 +20960,26 @@ tr.rowflash > td,
 .tl-card.lit:hover {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--action);
 }
-/* Closes them: at the far end of what shows, once they're there. */
+/* Closes them: past the far end of what shows, as See Versions is, once
+   they're there. All of them turn blue with it (direct instruction). */
 .tl-close {
   position: absolute;
   top: 50%;
   z-index: 10;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
-  border: 1px solid var(--line-2);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 4px rgba(20, 22, 26, 0.2);
+  visibility: hidden;
+  transform: translateY(-50%);
+  font-size: 12.2px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-underline-offset: 2px;
+  transition: color 0.12s var(--ease-std);
+}
+.tl-post.open .tl-close {
+  visibility: visible;
   animation: fade-in 0.16s 0.45s var(--ease-std) backwards;
 }
-.tl-close:hover {
-  background: var(--action);
-  border-color: var(--action);
-  color: #fff;
-}
 .tl-close svg {
+  display: none;
   width: 13px;
   height: 13px;
   fill: none;
@@ -20990,6 +20987,19 @@ tr.rowflash > td,
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.tl-close:focus-visible {
+  color: var(--action);
+  text-decoration: underline;
+}
+@media (hover: hover) {
+  .tl-close:hover {
+    color: var(--action);
+    text-decoration: underline;
+  }
+  .tl-post.open .tl-stack:has(.tl-close:hover) .tl-card {
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--action);
+  }
 }
 /* In their place till then: plain cards, to the right so the left edge
    stays one line. */
@@ -21019,7 +21029,7 @@ tr.rowflash > td,
   .tl-post.many .tl-stage:has(.tl-stack:hover, .tl-all:hover) .tl-behind + .tl-behind {
     transform: translate(16px, -14px);
   }
-  /* And turn blue pointed at themselves, or at See all versions, which does
+  /* And turn blue pointed at themselves, or at See Versions, which does
      too: they're there to click (direct instruction). */
   .tl-post.many .tl-stage:has(.tl-behind:hover, .tl-all:hover) .tl-behind {
     border-color: var(--action);
@@ -21048,13 +21058,15 @@ tr.rowflash > td,
   color: var(--action);
   text-decoration: underline;
 }
-/* As wide as that needs, what's under the creative no wider than before. */
+/* As wide as that needs, and what's under the creative as long as it, to
+   where the link ends (direct instruction), never making it wider. */
 .tl-post.many {
   width: auto;
   min-width: 196px;
 }
 .tl-post.many > :not(.tl-stage) {
-  max-width: 196px;
+  width: 0;
+  min-width: 100%;
 }
 .tl-post.open .tl-behind {
   opacity: 0;
@@ -21180,21 +21192,32 @@ tr.rowflash > td,
     width: calc(50% - 4px);
     min-width: 0;
   }
-  .tl-post.many > :not(.tl-stage) {
-    max-width: 100%;
-  }
   .tl-all {
     display: none;
   }
   .tl-name {
     font-size: 15px;
   }
-  /* Both on one line of a tall card. */
+  /* No room for words: a cross on the last one's edge. */
   .tl-close {
+    display: grid;
+    place-items: center;
     width: 30px;
     height: 30px;
-    margin: -15px 0 0 -15px;
+    margin-left: -15px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(20, 22, 26, 0.2);
   }
+  .tl-close span {
+    display: none;
+  }
+  .tl-close svg {
+    display: block;
+  }
+  /* Both on one line of a tall card. */
   .tl-tags {
     inset: 4px 3px auto;
     gap: 2px;
