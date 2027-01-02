@@ -1283,6 +1283,10 @@ export function ContinuousCalendarTable({
           <button type="button" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")}>
             Table
           </button>
+          {/* A Project's only, straight after Table (direct instruction, 2 Jan 2027). */}
+          <button type="button" aria-pressed={viewMode === "timeline"} onClick={() => setViewMode("timeline")}>
+            Timeline
+          </button>
           {/* Board before Calendar (direct instruction, 13 Dec 2026). */}
           {isStaff && (
             <button type="button" aria-pressed={viewMode === "board"} onClick={() => setViewMode("board")}>
@@ -1291,10 +1295,6 @@ export function ContinuousCalendarTable({
           )}
           <button type="button" aria-pressed={viewMode === "calendar"} onClick={() => setViewMode("calendar")}>
             Calendar
-          </button>
-          {/* A Project's only (direct instruction, 2 Jan 2027). */}
-          <button type="button" aria-pressed={viewMode === "timeline"} onClick={() => setViewMode("timeline")}>
-            Timeline
           </button>
         </div>
         {/* After Calendar (direct instruction, 3 Dec 2026), and only once

@@ -68,6 +68,8 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${APP_URL}/projects/${project}?month=2027-03`);
   await page.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
+  // Straight after Table.
+  await expect(page.locator(".tray[aria-label=View] button")).toHaveText(["Table", "Timeline", "Board", "Calendar"]);
   const day = page.locator(".tl-day");
   await expect(day.locator(".tl-date")).toHaveText(["Mon, 1 Mar", "Tue, 2 Mar", "Tue, 9 Mar", "No Due Date"]);
   await expect(day.nth(1).locator(".tl-name")).toHaveText(["One version", "Two versions"]);
