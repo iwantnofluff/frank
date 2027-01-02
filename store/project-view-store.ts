@@ -6,11 +6,13 @@ import { createJSONStorage, persist } from "zustand/middleware";
 // for this browser tab only, like the page's own history; null is Main
 // Table. And whether it's on Table, Calendar or Board (direct instruction,
 // 12 Dec 2026: back from a post opened on the Board, still the Board).
+// Timeline is a Project's only (direct instruction, 2 Jan 2027).
+export type ProjectMode = "table" | "calendar" | "board" | "timeline";
 interface ProjectViewState {
   byProject: Record<string, string | null>;
   remember: (projectId: string, viewId: string | null) => void;
-  modes: Record<string, "table" | "calendar" | "board">;
-  rememberMode: (projectId: string, mode: "table" | "calendar" | "board") => void;
+  modes: Record<string, ProjectMode>;
+  rememberMode: (projectId: string, mode: ProjectMode) => void;
 }
 
 export const useProjectViewStore = create<ProjectViewState>()(

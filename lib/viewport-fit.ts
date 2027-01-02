@@ -12,6 +12,9 @@ export type FitPlacement = {
   side: "below" | "beside";
   align?: "start" | "end";
   gap?: number;
+  // Never over the trigger (the Timeline's versions, each to be pointed at):
+  // on whichever side it fits, drawn smaller where it fits on none.
+  clear?: boolean;
 };
 
 export interface FitResult {
@@ -20,6 +23,8 @@ export interface FitResult {
   // Only set when the popover is taller than the room it has — it then
   // scrolls inside rather than running off-screen.
   maxHeight: number | null;
+  // Below 1 only with `clear`.
+  scale?: number;
 }
 
 export const VIEWPORT_MARGIN = 8;
@@ -45,6 +50,26 @@ export function computeFit(input: {
   let left: number;
   let top: number;
   let maxHeight: number | null = null;
+
+  if (placement.clear) {
+    const gap = placement.gap ?? 10;
+    const beside = (room: number) => Math.min(1, (room - gap - m) / w, (vh - 2 * m) / h);
+    const stacked = (room: number) => Math.min(1, (room - gap - m) / h, (vw - 2 * m) / w);
+    const sides = [
+      { at: "right", scale: beside(vw - anchor.right) },
+      { at: "left", scale: beside(anchor.left) },
+      { at: "below", scale: stacked(vh - anchor.bottom) },
+      { at: "above", scale: stacked(anchor.top) },
+    ];
+    // The first at its full size, else the largest it can be.
+    const best = sides.reduce((a, b) => (b.scale > a.scale ? b : a));
+    const scale = Math.max(best.scale, 0.1);
+    const [sw, sh] = [w * scale, h * scale];
+    const across = best.at === "right" || best.at === "left";
+    left = across ? (best.at === "right" ? anchor.right + gap : anchor.left - gap - sw) : clamp((anchor.left + anchor.right - sw) / 2, m, vw - sw - m);
+    top = across ? clamp(anchor.top - gap, m, vh - sh - m) : best.at === "below" ? anchor.bottom + gap : anchor.top - gap - sh;
+    return { left, top, maxHeight, scale };
+  }
 
   if (placement.side === "beside") {
     const gap = placement.gap ?? 10;

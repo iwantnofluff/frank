@@ -62,7 +62,7 @@ import { getMonthWeeks, isoWeekNumber, dateKey } from "@/lib/calendar-weeks";
 import { useMyAgency } from "@/hooks/use-my-agency";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { isOwnerOrAbove } from "@/lib/roles";
-import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
+import { useArtworkByCreative, type PostArtwork } from "@/hooks/use-artwork-by-creative";
 import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
 import { ArtworkCell, EmptyArtworkCell } from "@/components/project/ArtworkCell";
 import { SlideTextCell } from "@/components/project/SlideTextCell";
@@ -74,6 +74,7 @@ import { useHiddenStatusIds, useProjectStatuses } from "@/hooks/use-stage-status
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
 import { FinalLinkCell, FinalThumbnail, OpenAsset } from "@/components/project/OpenAsset";
 import { ProjectBoard } from "@/components/project/ProjectBoard";
+import { ProjectTimeline, type TimelineHover } from "@/components/project/ProjectTimeline";
 import { StagePillMenu } from "@/components/project/StagePillMenu";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchArtwork } from "@/hooks/use-asset-signed-url";
@@ -121,7 +122,7 @@ import {
   useReorderViews,
 } from "@/hooks/use-calendar-views";
 import { usePinnedView, useSetPinnedView } from "@/hooks/use-pinned-view";
-import { useProjectViewStore } from "@/store/project-view-store";
+import { useProjectViewStore, type ProjectMode } from "@/store/project-view-store";
 
 // What a Pending button says it adds (direct instruction): "Add Creative".
 const ADD_LABELS: Partial<Record<FocusTarget, string>> = {
@@ -152,7 +153,12 @@ const MONTH_ABBR = MONTH_NAMES.map((m) => m.slice(0, 3));
 // The table (a month of posts as rows) or the calendar (direct instruction,
 // 3 Dec 2026: Week went; Table is the old Month).
 // Board: the team's (decided directly, 12 Dec 2026).
-type ViewMode = "table" | "calendar" | "board";
+type ViewMode = ProjectMode;
+// A post's artwork as one of its versions has it.
+const atVersion = (art: PostArtwork | undefined, version: number | null | undefined) => {
+  const at = version == null ? undefined : art?.versions.find((v) => v.versionNo === version);
+  return art && at ? { ...art, versionNo: at.versionNo, first: at.first } : art;
+};
 
 // One frozen date column — no Week-number/Day-of-week split the way
 // Scheduled has, since that's not part of the 13-field template this
@@ -823,7 +829,7 @@ export function ContinuousCalendarTable({
   // onto the card — an instant hide raced the pointer there and closed it
   // before the card could ever be hovered.
   const queryClient = useQueryClient();
-  const [hover, setHover] = useState<{ creative: CreativeListRow; rect: DOMRect } | null>(null);
+  const [hover, setHover] = useState<{ creative: CreativeListRow; rect: DOMRect; version?: number | null; clear?: boolean } | null>(null);
   const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   function handleEnter(creative: CreativeListRow, target: HTMLElement) {
     if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
@@ -870,6 +876,16 @@ export function ContinuousCalendarTable({
   const enterPreview = (creative: CreativeListRow, target: HTMLElement) => {
     prefetchArtwork(queryClient, (thumbnailsByCreative?.[creative.id] ?? artworkByCreative?.[creative.id]?.first)?.storage_key);
     handleEnter(creative, target);
+  };
+  // The Timeline's: one version of a post, beside all those slid out.
+  const enterVersion: TimelineHover = (creative, version, rect, now) => {
+    const art = artworkByCreative?.[creative.id];
+    const first = version === null ? (thumbnailsByCreative?.[creative.id] ?? art?.first) : art?.versions.find((v) => v.versionNo === version)?.first;
+    prefetchArtwork(queryClient, first?.storage_key);
+    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+    const show = () => setHover({ creative, rect, version, clear: true });
+    if (now) show();
+    else hoverTimeout.current = setTimeout(show, 200);
   };
   // The VO's and Text on Image's versions (phase120), the team's.
   const { data: productionVersions } = useProjectProductionVersions(projectId, creativeIds, isStaff);
@@ -1068,8 +1084,11 @@ export function ContinuousCalendarTable({
   function goNext() {
     setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + 1, 1));
   }
+  // The Timeline goes to today itself, each time it's asked for.
+  const [toToday, setToToday] = useState(0);
   function goToday() {
     setAnchor(homeMonth);
+    setToToday((n) => n + 1);
   }
   // Whether the month shown isn't the one Today goes to.
   const awayFromToday = anchor.getFullYear() !== homeMonth.getFullYear() || anchor.getMonth() !== homeMonth.getMonth();
@@ -1256,6 +1275,10 @@ export function ContinuousCalendarTable({
           )}
           <button type="button" aria-pressed={viewMode === "calendar"} onClick={() => setViewMode("calendar")}>
             Calendar
+          </button>
+          {/* A Project's only (direct instruction, 2 Jan 2027). */}
+          <button type="button" aria-pressed={viewMode === "timeline"} onClick={() => setViewMode("timeline")}>
+            Timeline
           </button>
         </div>
         {/* After Calendar (direct instruction, 3 Dec 2026), and only once
@@ -1550,6 +1573,21 @@ export function ContinuousCalendarTable({
               : `No creatives match these filters in ${monthLabel}.`}
           </span>
         </div>
+      ) : viewMode === "timeline" ? (
+        <ProjectTimeline
+          // In date order whatever the Table's sort.
+          items={[...weeks.flatMap((w) => w.items), ...ideas.map((c) => ({ c, dt: null }))]}
+          month={anchor}
+          statuses={projectStatuses}
+          artwork={artworkByCreative}
+          thumbnails={thumbnailsByCreative}
+          previewing={hover?.creative.id ?? null}
+          team={isStaff}
+          toToday={focusPostId && !toToday ? null : toToday}
+          onHover={enterVersion}
+          onHoverEnd={scheduleHide}
+          onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
+        />
       ) : (
         <div className="tblwrap">
           <table className="tbl" style={{ width: tableWidth }}>
@@ -2240,8 +2278,8 @@ export function ContinuousCalendarTable({
       )}
 
       {/* Not under the Board (direct instruction, 13 Dec 2026): its columns
-          already name the stages. */}
-      <div className="callegend" hidden={viewMode === "board"}>
+          already name the stages. Nor the Timeline, whose posts do. */}
+      <div className="callegend" hidden={viewMode === "board" || viewMode === "timeline"}>
         <span>
           <i style={{ background: IDEA.color }} />
           0. {IDEA.label}
@@ -2378,13 +2416,16 @@ export function ContinuousCalendarTable({
 
       {hover && (
         <CreativePreviewPopover
+          key={`${hover.creative.id}-${hover.version ?? "latest"}`}
           creative={hover.creative}
           anchorRect={hover.rect}
+          version={hover.version}
+          clear={hover.clear}
           // Once the table's own have loaded; until then the preview asks.
           hint={
             artworkByCreative && thumbnailsByCreative
               ? {
-                  artwork: artworkByCreative[hover.creative.id],
+                  artwork: atVersion(artworkByCreative[hover.creative.id], hover.version),
                   thumbnail: thumbnailsByCreative[hover.creative.id],
                   copyFields: copyVersionsByCreative?.[hover.creative.id]?.[0]?.fields,
                 }

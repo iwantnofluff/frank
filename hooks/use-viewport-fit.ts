@@ -18,7 +18,7 @@ export function useViewportFit(
   anchor: DOMRect | null,
   placement: FitPlacement,
 ) {
-  const { side, align, gap } = placement;
+  const { side, align, gap, clear } = placement;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -36,10 +36,14 @@ export function useViewportFit(
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
         anchor,
-        placement: { side, align, gap },
+        placement: { side, align, gap, clear },
       });
       el.style.left = `${fit.left}px`;
       el.style.top = `${fit.top}px`;
+      // From its corner, so where it's put is where it shows.
+      const scale = fit.scale ?? 1;
+      el.style.transformOrigin = scale < 1 ? "0 0" : "";
+      el.style.transform = scale < 1 ? `scale(${scale})` : "";
       if (fit.maxHeight !== null) {
         el.style.maxHeight = `${fit.maxHeight}px`;
         el.style.overflowY = "auto";
@@ -54,5 +58,5 @@ export function useViewportFit(
       observer.disconnect();
       window.removeEventListener("resize", apply);
     };
-  }, [ref, anchor, side, align, gap]);
+  }, [ref, anchor, side, align, gap, clear]);
 }

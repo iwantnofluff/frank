@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.189.0",
+    date: "2027-01-02",
+    title: "Timeline for Projects",
+    changes: [
+      "Projects have a fourth view beside Table, Board and Calendar: Timeline. Days run down one line by Due Date, with each day's posts side by side under the date. It opens at today.",
+      "Point at a creative to see it larger. Click one marked V2 or higher and its versions slide out in order, the latest last, and stay out till you close them; click a version to open the post.",
+      "Posts past their Due Date and not yet Approved say Overdue, to your team only, and a week or more with nothing due says how long it is.",
+      "On a phone, choose List or Timeline above a Project's posts. Tap a stack to open it out, then tap a version to open the post.",
+      "Clients have it too, with the posts they can already see.",
+    ],
+  },
+  {
     version: "1.188.3",
     date: "2027-01-01",
     title: "Small fixes",

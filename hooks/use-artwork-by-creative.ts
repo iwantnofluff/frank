@@ -11,6 +11,8 @@ export interface PostArtwork {
   // Its first file, for the cell's small phone (direct instruction); when
   // its original was removed, leaving its 400px copy (phase219).
   first: { storage_key: string; mime_type: string; original_removed_at: string | null };
+  // Every version with a file, newest first, for the Timeline's stacks.
+  versions: { versionNo: number; first: PostArtwork["first"] }[];
 }
 
 // The calendar table's "Creative" column (direct instruction): each post's
@@ -42,22 +44,20 @@ export function artworkByCreativeQuery(creativeIds: string[]) {
         slides: { position: number; asset: File | null }[];
       };
       const result: Record<string, PostArtwork> = {};
-      const seen = new Set<string>();
+      const latest = new Map<string, number>();
       for (const row of data as unknown as Row[]) {
-        if (seen.has(row.creative_id)) continue;
-        seen.add(row.creative_id);
         const files = row.slides?.length
           ? [...row.slides].sort((a, b) => a.position - b.position).flatMap((s) => (s.asset ? [s.asset] : []))
           : row.asset
             ? [row.asset]
             : [];
-        if (files.length) {
-          result[row.creative_id] = {
-            versionNo: row.version_no,
-            names: files.map((f) => f.filename),
-            first: { storage_key: files[0].storage_key, mime_type: files[0].mime_type, original_removed_at: files[0].original_removed_at },
-          };
+        latest.set(row.creative_id, latest.get(row.creative_id) ?? row.version_no);
+        if (!files.length) continue;
+        const first = { storage_key: files[0].storage_key, mime_type: files[0].mime_type, original_removed_at: files[0].original_removed_at };
+        if (latest.get(row.creative_id) === row.version_no) {
+          result[row.creative_id] = { versionNo: row.version_no, names: files.map((f) => f.filename), first, versions: [] };
         }
+        result[row.creative_id]?.versions.push({ versionNo: row.version_no, first });
       }
       return result;
     },

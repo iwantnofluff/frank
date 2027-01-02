@@ -53,6 +53,8 @@ export function CreativePreviewPopover({
   client,
   anchorRect,
   through = false,
+  clear = false,
+  version = null,
   onMouseEnter,
   onMouseLeave,
   hint,
@@ -65,6 +67,10 @@ export function CreativePreviewPopover({
   anchorRect: DOMRect;
   // The pointer goes through it, to what it covers.
   through?: boolean;
+  // Never over what it's opened from (the Timeline's versions).
+  clear?: boolean;
+  // An earlier version's number (the Timeline's); the latest otherwise.
+  version?: number | null;
   // What the table already has (direct instruction, 12 Dec 2026: the
   // preview showed late): the post's latest artwork, video thumbnail and
   // copy, so it opens on them rather than asking for them again. Its own
@@ -98,8 +104,10 @@ export function CreativePreviewPopover({
   // (phase118, decided directly).
   const { data: thumbnails } = useThumbnailVersions(creative.id);
   const fetched = !versionsPending;
-  const thumb = (fetched ? thumbnails?.find((t) => t.asset)?.asset : hint?.thumbnail) ?? null;
-  const art = thumb ?? (fetched ? versionSlides(versions?.[0])[0]?.asset : hint?.artwork?.first) ?? null;
+  const row = version === null ? versions?.[0] : versions?.find((v) => v.version_no === version);
+  // The thumbnail is the latest's.
+  const thumb = (version !== null ? null : fetched ? thumbnails?.find((t) => t.asset)?.asset : hint?.thumbnail) ?? null;
+  const art = thumb ?? (fetched ? versionSlides(row)[0]?.asset : hint?.artwork?.first) ?? null;
   const { data: artUrl } = useArtworkUrl(art?.storage_key);
   // The table's small copy, already loaded for its cell, shown at once;
   // the full one in its place the moment it has loaded.
@@ -132,7 +140,7 @@ export function CreativePreviewPopover({
   // comments load in — a fixed 340px guess ran it off the bottom of the
   // screen once the real card turned out taller.
   const ref = useRef<HTMLDivElement>(null);
-  useViewportFit(ref, anchorRect, { side: "beside" });
+  useViewportFit(ref, anchorRect, { side: "beside", clear });
 
   const header = (
     <div className="pp-h">
@@ -236,7 +244,7 @@ export function CreativePreviewPopover({
           instagram={handle ? { username: handle, pictureUrl: igPicture } : null}
           media={media}
           // A carousel's dots, as Instagram shows one in the feed.
-          slideCount={fetched ? versionSlides(versions?.[0]).length : undefined}
+          slideCount={fetched ? versionSlides(row).length : undefined}
           fields={latestCopy?.fields}
           footer={published}
         />

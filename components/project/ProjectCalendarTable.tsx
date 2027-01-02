@@ -415,7 +415,10 @@ export function ProjectCalendarTable({
   // drawn in the browser only, once its posts are in, so reading the tab's
   // store here can't differ from a server's drawing).
   const rememberMode = useProjectViewStore((s) => s.rememberMode);
-  const [viewMode, setViewModeState] = useState<ViewMode>(() => useProjectViewStore.getState().modes[projectId] ?? "table");
+  const [viewMode, setViewModeState] = useState<ViewMode>(() => {
+    const kept = useProjectViewStore.getState().modes[projectId];
+    return kept && kept !== "timeline" ? kept : "table";
+  });
   const setViewMode = (mode: ViewMode) => {
     setViewModeState(mode);
     rememberMode(projectId, mode);

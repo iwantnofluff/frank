@@ -2,10 +2,14 @@
 
 import { useICanApprove } from "@/hooks/use-approval-rights";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CreativeListRow } from "@/hooks/use-creatives";
 import { useCopyVersionsByCreative } from "@/hooks/use-copy-versions-by-creative";
 import { useArtworkByCreative } from "@/hooks/use-artwork-by-creative";
+import { useThumbnailsByCreative } from "@/hooks/use-thumbnails";
+import { useProjectViewStore } from "@/store/project-view-store";
+import { ProjectTimeline } from "@/components/project/ProjectTimeline";
 import { useAssetLinksByCreative } from "@/hooks/use-asset-links";
 import { useHiddenStatusIds, useProjectStatuses, type StageStatus } from "@/hooks/use-stage-statuses";
 import { canApproveConcept } from "@/hooks/use-approve-concept";
@@ -89,6 +93,15 @@ export function MobileProject({
     creativeFilter !== "all" ||
     copyFilter !== "all" ||
     showHidden;
+  // A Project's Timeline, as on a computer (direct instruction, 2 Jan 2027);
+  // the tab keeps which it was on.
+  const rememberMode = useProjectViewStore((s) => s.rememberMode);
+  const [timeline, setTimeline] = useState(() => !planner && useProjectViewStore.getState().modes[projectId] === "timeline");
+  const show = (on: boolean) => {
+    setTimeline(on);
+    rememberMode(projectId, on ? "timeline" : "table");
+  };
+  const router = useRouter();
   const dateOf = (c: CreativeListRow) => (delivery === "continuous" ? c.due_on : c.scheduled_at);
 
   // Posts on a status that hides them (phase143) aren't listed, unless
@@ -97,7 +110,8 @@ export function MobileProject({
   // Which posts have artwork and copy, looked up only while Creatives or
   // Copy is filtering; every post shows until it's known.
   const allIds = useMemo(() => creatives.map((c) => c.id), [creatives]);
-  const { data: artwork } = useArtworkByCreative(creativeFilter !== "all" ? allIds : []);
+  const { data: artwork } = useArtworkByCreative(creativeFilter !== "all" || timeline ? allIds : []);
+  const { data: thumbnails } = useThumbnailsByCreative(timeline ? allIds : []);
   const { data: allCopies } = useCopyVersionsByCreative(copyFilter !== "all" ? allIds : []);
   const withCreative = useMemo(
     () => (creativeFilter !== "all" && artwork ? new Set(Object.keys(artwork).filter((id) => artwork[id])) : undefined),
@@ -253,6 +267,16 @@ export function MobileProject({
             </select>
           </div>
         </FiltersMenu>
+        {!planner && (
+          <div className="tray mproj-modes" role="group" aria-label="View">
+            <button type="button" aria-pressed={!timeline} onClick={() => show(false)}>
+              List
+            </button>
+            <button type="button" aria-pressed={timeline} onClick={() => show(true)}>
+              Timeline
+            </button>
+          </div>
+        )}
       </div>
 
       {posts.length === 0 && (
@@ -262,7 +286,19 @@ export function MobileProject({
         </div>
       )}
 
-      {posts.map((c) => (
+      {timeline && posts.length > 0 && (
+        <ProjectTimeline
+          items={dated.filter(({ c }) => ids.includes(c.id))}
+          month={anchor}
+          statuses={isStaff ? statuses : undefined}
+          artwork={artwork}
+          thumbnails={thumbnails}
+          team={isStaff}
+          toToday={focusPostId ? null : 0}
+          onOpen={({ c }) => router.push(`/creatives/${c.id}`)}
+        />
+      )}
+      {!timeline && posts.map((c) => (
         <PostCard
           key={c.id}
           post={c}

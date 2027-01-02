@@ -20506,6 +20506,380 @@ tr.rowflash > td,
     border-color: var(--line);
   }
 }
+/* A Project's Timeline (direct instruction, 2 Jan 2027): its dates on
+   one line down the left, each day's posts under it, a little in. */
+.timeline {
+  --tl: 180px;
+  --tl-in: 38px;
+  --tl-line: 16px;
+  padding: 8px 0 24px;
+}
+.tl-day {
+  position: relative;
+  padding-bottom: 30px;
+  /* Opened at today, with a little of the day before in sight. */
+  scroll-margin-top: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* One line, first date to last, the dates over it. */
+.tl-day:not(.undated)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--tl-line);
+  width: 2px;
+  background: var(--line-2);
+}
+.tl-day:first-child::before {
+  top: 9px;
+}
+.tl-day:last-child::before,
+.tl-day:has(+ .undated)::before {
+  bottom: 30px;
+}
+/* A long quiet stretch, beside the line. */
+.tl-gap {
+  margin: 0 0 30px var(--tl-in);
+  font-size: 12.2px;
+  color: var(--muted);
+}
+.tl-date {
+  position: relative;
+  padding: 1px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.tl-day.today .tl-date {
+  border-color: var(--action);
+  background: var(--action);
+  color: #fff;
+}
+.tl-day.undated .tl-date {
+  color: var(--muted);
+}
+.tl-posts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 26px;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding-left: var(--tl-in);
+}
+.tl-none {
+  margin: 8px 0 0;
+  font-size: 13.2px;
+  color: var(--muted);
+}
+.tl-post {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 196px;
+}
+.tl-post.archived {
+  opacity: 0.55;
+}
+/* Room above for the edges of two behind; each name close under its own
+   work, whatever its shape. */
+.tl-stage {
+  display: flex;
+  padding-top: 12px;
+}
+.tl-stack {
+  position: relative;
+  z-index: 0;
+  transition: z-index 0s 0.3s;
+}
+.tl-post.open .tl-stack {
+  z-index: 30;
+  transition: none;
+}
+.tl-card {
+  position: relative;
+  display: block;
+  border-radius: 4px;
+  transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.06), box-shadow var(--dur-fast) var(--ease-std);
+}
+.tl-card + .tl-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  height: fit-content;
+  margin-block: auto;
+}
+/* The earlier versions, under the latest and unseen till it slides off
+   them; seen again until it's back. */
+.tl-card:not([data-depth="0"]) {
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.06), visibility 0s 0.3s;
+}
+.tl-post.open .tl-card {
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.06), visibility 0s;
+}
+/* Once out, they're on a strip as far as the row's end, which scrolls
+   sideways when they run past it (direct instruction), 10px clear of them
+   all round. Before that it's nothing of its own. */
+.tl-post.open .tl-rail {
+  position: absolute;
+  top: 50%;
+  left: -10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.tl-post.open .tl-rail::-webkit-scrollbar {
+  display: none;
+}
+.tl-post.open .tl-card {
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  height: fit-content;
+  margin-block: auto;
+}
+.tl-end {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 1px;
+}
+/* The one the preview shows. */
+.tl-card.lit,
+.tl-card.lit:hover {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--action);
+}
+/* Closes them: at the far end of what shows, once they're there. */
+.tl-close {
+  position: absolute;
+  top: 50%;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(20, 22, 26, 0.2);
+  animation: fade-in 0.16s 0.28s var(--ease-std) backwards;
+}
+.tl-close:hover {
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
+}
+.tl-close svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* In their place till then: plain cards, to the right so the left edge
+   stays one line. */
+.tl-behind {
+  position: absolute;
+  inset: 0;
+  /* A crisp edge, slightly darker than a line, and no shadow (direct
+     instruction: it looked blurred). */
+  border: 1px solid color-mix(in srgb, var(--line-2) 72%, var(--muted));
+  border-radius: 4px;
+  background: var(--surface);
+  transform: translate(5px, -5px);
+  transition: opacity 0.18s var(--ease-std), transform 0.18s var(--ease-std), border-color 0.12s var(--ease-std);
+}
+.tl-behind + .tl-behind {
+  z-index: -1;
+  transform: translate(10px, -10px);
+}
+.tl-behind {
+  cursor: pointer;
+}
+/* They stir when there are versions to open. */
+@media (hover: hover) {
+  .tl-post.many .tl-stack:hover .tl-behind {
+    transform: translate(8px, -7px);
+  }
+  .tl-post.many .tl-stack:hover .tl-behind + .tl-behind {
+    transform: translate(16px, -14px);
+  }
+  /* And turn blue pointed at themselves: they're there to click (direct
+     instruction). */
+  .tl-post.many .tl-stack:has(.tl-behind:hover) .tl-behind {
+    border-color: var(--action);
+  }
+}
+.tl-post.open .tl-behind {
+  opacity: 0;
+  pointer-events: none;
+}
+.tl-card:hover {
+  box-shadow: 0 4px 14px rgba(20, 22, 26, 0.24);
+}
+.tl-art.artmini {
+  display: block;
+  height: var(--tl);
+  min-height: 0;
+}
+.tl-art.artmini.artmini-none {
+  display: grid;
+}
+.tl-art.artmini.tablet,
+.tl-art.artmini.plain:not(.tall) {
+  height: auto;
+  width: var(--tl);
+}
+.tl-art.artmini.plain {
+  background: #fff;
+}
+/* Its number on the left, clear of the next one where they have to
+   overlap; Overdue on the right, under it on a card too narrow for both. */
+.tl-tags {
+  position: absolute;
+  inset: 5px 5px auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.tl-v {
+  padding: 1px 5px;
+  border-radius: 3.4px;
+  background: rgba(20, 22, 26, 0.82);
+  color: #fff;
+  font-size: 10.4px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.tl-v.tl-late {
+  margin-left: auto;
+  background: #d92d20;
+}
+.tl-v.tl-more {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+}
+/* What they slide over steps back. */
+.tl-post {
+  transition: opacity 0.2s var(--ease-std);
+}
+.tl-posts:has(.tl-post.open) .tl-post:not(.open) {
+  opacity: 0.2;
+}
+/* Its formats, each on one line too; a day's width is the most it has. */
+.tl-post > .fmtchips {
+  max-width: 100%;
+}
+.tl-post .fmtchip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Always one line; a status too long for it ends in dots. */
+.tl-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  max-width: 100%;
+}
+.tl-state > .stg {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-name {
+  margin-top: 2px;
+  font-size: 13.2px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.tl-name:hover {
+  text-decoration: underline;
+}
+.tl-post.rowflash .tl-card {
+  animation: cardflash 2.4s var(--ease-std);
+}
+@media (max-width: 899px) {
+  .timeline {
+    --tl: 144px;
+    --tl-in: 30px;
+    --tl-line: 13px;
+  }
+  .tl-posts {
+    gap: 22px 8px;
+  }
+  .tl-post {
+    width: calc(50% - 4px);
+  }
+  .tl-name {
+    font-size: 15px;
+  }
+  /* Both on one line of a tall card. */
+  .tl-close {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+  }
+  .tl-tags {
+    inset: 4px 3px auto;
+    gap: 2px;
+  }
+  .tl-v {
+    padding-inline: 3px;
+  }
+  .tl-post .fmtchip,
+  .tl-state > .stg {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .tl-date {
+    font-size: 12px;
+  }
+  .mproj-modes {
+    flex: 1 0 100%;
+  }
+  .mproj-modes button {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-card,
+  .tl-behind,
+  .tl-post {
+    transition: none;
+  }
+}
 .board-card.rowflash {
   animation: cardflash 2.4s var(--ease-std);
 }

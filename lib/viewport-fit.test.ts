@@ -66,3 +66,17 @@ test("beside — taller than the whole screen: pinned to the top and scrolls", (
   assert.equal(r.top, 8);
   assert.equal(r.maxHeight, VH - 16);
 });
+
+test("clear: never over the trigger, smaller where it fits on no side", () => {
+  const at = (anchor: { left: number; top: number; right: number; bottom: number }, width = 560, height = 440) =>
+    computeFit({ width, height, viewportWidth: 1300, viewportHeight: 800, anchor, placement: { side: "beside", clear: true } });
+  // Room beside: as ever, at full size.
+  assert.deepEqual(at({ left: 150, top: 340, right: 700, bottom: 480 }), { left: 710, top: 330, maxHeight: null, scale: 1 });
+  // None on either side: under or over, whichever's larger.
+  const over = at({ left: 140, top: 500, right: 1280, bottom: 640 });
+  assert.equal(over.scale, 1);
+  assert.equal(over.top + 440, 490);
+  const under = at({ left: 140, top: 340, right: 1280, bottom: 480 }, 318, 660);
+  assert.ok(under.scale! < 1);
+  assert.ok(under.top + 660 * under.scale! <= 340 - 10 + 0.01 || under.top >= 490);
+});
