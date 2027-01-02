@@ -104,13 +104,6 @@ html,
 body {
   height: 100%;
 }
-/* The window itself never gives when there's nothing to scroll; a phone
-   keeps its pull to refresh. */
-@media (min-width: 900px) {
-  html {
-    overscroll-behavior-y: none;
-  }
-}
 
 body.comfortable {
   --d-cell-y: 13px;

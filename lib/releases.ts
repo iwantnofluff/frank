@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.11",
+    date: "2027-01-02",
+    title: "End works in text boxes again",
+    changes: ["The End key moves to the end of the line in a text box again, such as when you edit a comment. It stopped in 1.191.10."],
+  },
+  {
     version: "1.191.10",
     date: "2027-01-02",
     title: "No scrolling past the end",

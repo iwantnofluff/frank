@@ -8076,9 +8076,15 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## The End key in text boxes (1.191.11)
+
+Found by the full test run after 1.191.10: `overscroll-behavior-y: none` on `html`, added there so the window wouldn't bounce, also stops End moving the caret in a text box in Chrome on a Mac. Taken out; the scrolling it was beside came from the hidden cards. Don't put it back on `html`.
+
+**Verified**: End in a comment's edit box, with the rule and without it, turned on and off in the same page. `comment-mentions`, which caught it, passes.
+
 ## A client's page that fits doesn't scroll (1.191.10)
 
-Reported directly: with two projects and room to spare, the page still scrolled. Each Health pill's card was there unseen, below its row, and the page made room for it; a long Strategy Overview card could do the same. Now a Health card isn't there until it's open, and an overview's is no longer than its box until it's pointed at. Near the foot of the window the Health card opens upwards, all of it in sight. On a computer the window itself no longer gives when there's nothing to scroll.
+Reported directly: with two projects and room to spare, the page still scrolled. Each Health pill's card was there unseen, below its row, and the page made room for it; a long Strategy Overview card could do the same. Now a Health card isn't there until it's open, and an overview's is no longer than its box until it's pointed at. Near the foot of the window the Health card opens upwards, all of it in sight.
 
 The fades under what stays (1.191.4) were 28px and easy to miss, most of all in dark mode: now 36px, the comments' own. Bottom edges still have none, other than the comments'.
 
