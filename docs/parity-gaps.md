@@ -8076,6 +8076,14 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## See all versions, beside a Timeline creative (1.191.5)
+
+Decided directly: a creative with more than one version has a See all versions link to its right, half way down. Pointing at it lifts the cards behind and turns them and the link blue, the link underlined; pointing at the cards does the same. A click opens the versions as before, and the link is out of the way while they're open. The hover preview now opens past the link, so it can be reached from the creative. Such a post is wider by the link; one with a single version is as it was.
+
+Not on a phone: two posts share its width, and there's no room beside the work. A tap on the creative still opens them.
+
+**Verified**: `timeline` checks where the link sits, its colours, that the preview doesn't cover it, that it opens the versions, and that single-version posts and phones have none. Looked at in light and dark. Safari not checked.
+
 ## The Dashboard's numbers stay, and what scrolls fades (1.191.4)
 
 Decided directly: on a computer the Dashboard's title, Mine / Everyone's and the four numbers stay, and the blocks scroll under them (`.home-scroll`). A number now brings up the top of its block: before, a long list was scrolled to its end, its heading and tabs out of sight.

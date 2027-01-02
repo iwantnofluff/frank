@@ -182,6 +182,7 @@ function TimelinePost({
   const stacked = versions.length > 1;
   const shown = versions.slice(0, SHOWN_VERSIONS);
   const stack = useRef<HTMLDivElement>(null);
+  const all = useRef<HTMLButtonElement>(null);
   const [out, setOut] = useState(false);
   // The ones further back are drawn the first time it's pointed at, to be
   // there by the click.
@@ -283,8 +284,9 @@ function TimelinePost({
     const f = out ? measure() : null;
     const rect = f
       ? new DOMRect(box.left - PAD, box.top + (box.height - f.height) / 2 - PAD, Math.min(f.width, f.room) + PAD * 2, f.height + PAD * 2)
-      : // With the two behind it, as far as they go when pointed at.
-        new DOMRect(box.left, box.top, box.width + (stacked ? BEHIND : 0), box.height);
+      : // With the two behind it, as far as they go when pointed at, and See
+        // all versions past them, to be able to get to it.
+        new DOMRect(box.left, box.top, Math.max(box.width + (stacked ? BEHIND : 0), (all.current?.getBoundingClientRect().right ?? 0) - box.left), box.height);
     onHover(c, i ? shown[i].versionNo : null, rect, out);
   };
 
@@ -422,6 +424,13 @@ function TimelinePost({
             </button>
           )}
         </div>
+        {/* Says there are more, and opens them as the cards do (direct
+            instruction, 2 Jan 2027). A phone has no room beside the work. */}
+        {stacked && (
+          <button ref={all} type="button" className="tl-all" aria-label={`See all versions of ${c.name}`} onPointerEnter={() => setDrawn(true)} onClick={openOut}>
+            See all versions
+          </button>
+        )}
       </div>
       <button type="button" className="tl-name" onClick={onOpen}>
         {delivery === "scheduled" && dt && <span className="tl-time">{timeOf(dt)}</span>}

@@ -21013,17 +21013,48 @@ tr.rowflash > td,
 }
 /* They stir when there are versions to open. */
 @media (hover: hover) {
-  .tl-post.many .tl-stack:hover .tl-behind {
+  .tl-post.many .tl-stage:has(.tl-stack:hover, .tl-all:hover) .tl-behind {
     transform: translate(8px, -7px);
   }
-  .tl-post.many .tl-stack:hover .tl-behind + .tl-behind {
+  .tl-post.many .tl-stage:has(.tl-stack:hover, .tl-all:hover) .tl-behind + .tl-behind {
     transform: translate(16px, -14px);
   }
-  /* And turn blue pointed at themselves: they're there to click (direct
-     instruction). */
-  .tl-post.many .tl-stack:has(.tl-behind:hover) .tl-behind {
+  /* And turn blue pointed at themselves, or at See all versions, which does
+     too: they're there to click (direct instruction). */
+  .tl-post.many .tl-stage:has(.tl-behind:hover, .tl-all:hover) .tl-behind {
     border-color: var(--action);
   }
+  .tl-post.many .tl-stage:has(.tl-behind:hover, .tl-all:hover) .tl-all {
+    color: var(--action);
+    text-decoration: underline;
+  }
+}
+/* Beside the creative, half way down it, clear of the cards behind at
+   their furthest. */
+.tl-all {
+  align-self: center;
+  flex: none;
+  margin-left: 26px;
+  font-size: 12.2px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-underline-offset: 2px;
+  transition: color 0.12s var(--ease-std);
+}
+.tl-post.open .tl-all {
+  visibility: hidden;
+}
+.tl-all:focus-visible {
+  color: var(--action);
+  text-decoration: underline;
+}
+/* As wide as that needs, what's under the creative no wider than before. */
+.tl-post.many {
+  width: auto;
+  min-width: 196px;
+}
+.tl-post.many > :not(.tl-stage) {
+  max-width: 196px;
 }
 .tl-post.open .tl-behind {
   opacity: 0;
@@ -21144,8 +21175,16 @@ tr.rowflash > td,
   .tl-posts {
     gap: 22px 8px;
   }
-  .tl-post {
+  .tl-post,
+  .tl-post.many {
     width: calc(50% - 4px);
+    min-width: 0;
+  }
+  .tl-post.many > :not(.tl-stage) {
+    max-width: 100%;
+  }
+  .tl-all {
+    display: none;
   }
   .tl-name {
     font-size: 15px;

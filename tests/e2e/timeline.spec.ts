@@ -129,6 +129,29 @@ test("the Timeline: days down, versions sliding out, each with its preview", asy
   expect(plain).not.toBe("rgb(0, 123, 255)");
   await cards("Three versions").first().hover();
   await expect.poll(edgeColour).toBe(plain);
+  // See all versions (direct instruction): beside it, half way down, only
+  // where there's more than one. Blue with the cards, whichever's pointed at.
+  await expect(page.locator(".tl-all")).toHaveText(Array(3).fill("See all versions"));
+  await expect(post("One version").locator(".tl-all")).toHaveCount(0);
+  const all = post("Three versions").locator(".tl-all");
+  const link = (await all.boundingBox())!;
+  expect(Math.abs(link.y + link.height / 2 - (front.y + front.height / 2))).toBeLessThan(2);
+  expect(link.x - (front.x + front.width)).toBeGreaterThan(16);
+  // The preview leaves it clear, to go to from the creative.
+  expect((await page.locator(".evpop").boundingBox())!.x).toBeGreaterThan(link.x + link.width);
+  const linkLook = () => all.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).textDecorationLine]);
+  expect((await linkLook())[1]).toBe("none");
+  await all.hover();
+  await expect.poll(linkLook).toEqual(["rgb(0, 123, 255)", "underline"]);
+  await expect.poll(edgeColour).toBe("rgb(0, 123, 255)");
+  await all.click();
+  await expect(post("Three versions")).toHaveClass(/open/);
+  await expect(all).toBeHidden();
+  await page.waitForTimeout(800);
+  await page.keyboard.press("Escape");
+  await expect(post("Three versions")).not.toHaveClass(/open/);
+  await page.mouse.move(1400, 990);
+  await page.waitForTimeout(600);
   // Clicked: the oldest stays put, the newer ones to its right.
   await cards("Three versions").first().click();
   await expect(post("Three versions")).toHaveClass(/open/);
@@ -312,6 +335,7 @@ test("the Timeline on a phone: a tap slides the versions out, the next opens the
   await page.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
   await expect(page.locator(".tl-date")).toHaveText(["Mon, 1 Mar", "Tue, 2 Mar", "Tue, 9 Mar"]);
   const post = page.locator(".tl-post").first();
+  await expect(post.locator(".tl-all")).toBeHidden();
   await post.locator(".tl-card").first().tap();
   await expect(post).toHaveClass(/open/);
   await expect(page.locator(".evpop")).toHaveCount(0);
