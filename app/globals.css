@@ -1827,15 +1827,16 @@ body.lightrail .search input::placeholder {
    (direct instruction): the page fits the window, everything above the
    table and the legend below it stay put, and the table's own area
    scrolls, so its column headers (th, sticky at top 0) stay in view. The
-   area is only as tall as the table, up to the room there is. Only while
-   there's a table: the calendar and the empty state scroll as before. */
-.pad.projpage:has(> .tblwrap) {
+   area is only as tall as the table, up to the room there is. The
+   Calendar and the Timeline the same way (.inplace; direct instruction, 2
+   Jan 2027); the Board and the empty state scroll with the page. */
+.pad.projpage:has(> .tblwrap, > .inplace) {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-.pad.projpage:has(> .tblwrap) > * {
+.pad.projpage:has(> .tblwrap, > .inplace) > * {
   flex-shrink: 0;
 }
 /* Who else is on the table, 10px further from the Active/Archived pills
@@ -1843,10 +1844,33 @@ body.lightrail .search input::placeholder {
 .pad.projpage .presence {
   margin-right: 10px;
 }
-.pad.projpage > .tblwrap {
+.pad.projpage > :is(.tblwrap, .inplace) {
   flex: 0 1 auto;
   min-height: 200px;
   overflow: auto;
+}
+/* Room for the last card's outline and close button, which reach past the
+   row's end. */
+.pad.projpage > .inplace:not(.calbox) {
+  overflow-x: hidden;
+  padding-right: 12px;
+}
+/* The edge is the box's, not the heading's and the grid's, so it stays round
+   the days as they scroll under the heading. */
+.calbox {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+}
+.calbox .calhead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border: 0;
+  border-radius: 0;
+}
+.calbox .calgrid {
+  border: 0;
+  border-radius: 0;
 }
 .tbl {
   border-collapse: separate;
@@ -20788,7 +20812,8 @@ tr.rowflash > td,
 }
 .tl-date {
   position: relative;
-  padding: 1px 8px;
+  /* A little room round the words (direct instruction, 2 Jan 2027). */
+  padding: 2px 10px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   background: var(--surface);
@@ -20797,10 +20822,11 @@ tr.rowflash > td,
   line-height: 1.4;
   white-space: nowrap;
 }
+/* An outline, not filled: solid, it looked larger than the rest (direct
+   instruction, 2 Jan 2027). */
 .tl-day.today .tl-date {
   border-color: var(--action);
-  background: var(--action);
-  color: #fff;
+  color: var(--action);
 }
 .tl-day.undated .tl-date {
   color: var(--muted);

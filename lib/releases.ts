@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.191.2",
+    date: "2027-01-02",
+    title: "Timeline and Calendar stay in place",
+    changes: [
+      "As you scroll Timeline or Calendar, the month, the views and Filters stay at the top, as in Table. Calendar's weekdays stay in sight too.",
+      "In Timeline, today's date is outlined in blue, not filled, and every date has a little more room in its pill.",
+    ],
+  },
+  {
     version: "1.191.1",
     date: "2027-01-02",
     title: "Whole creatives in Timeline",

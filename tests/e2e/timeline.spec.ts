@@ -289,14 +289,17 @@ test("the Timeline opens at today", async ({ page, frank }) => {
   await page.getByRole("button", { name: "Timeline", exact: true }).click({ timeout: 20_000 });
   await expect(page.locator(".tl-day.today .tl-date")).toBeInViewport();
   await page.waitForTimeout(800);
-  expect((await page.locator(".tl-day.today .tl-date").boundingBox())!.y).toBeLessThan(300);
+  // Just under the view's buttons, which stay.
+  const box = page.locator(".inplace");
+  expect((await page.locator(".tl-day.today .tl-date").boundingBox())!.y - (await box.boundingBox())!.y).toBeLessThan(120);
+  await expect(page.getByRole("button", { name: "Timeline", exact: true })).toBeInViewport();
   await expect(page.locator(".tl-name", { hasText: /^Post 1$/ })).not.toBeInViewport();
   // In sight already, on a tall enough window: it stays at the top.
-  await page.setViewportSize({ width: 1700, height: 2000 });
+  await page.setViewportSize({ width: 1920, height: 2000 });
   await page.reload();
   await expect(page.locator(".tl-day.today .tl-date")).toBeInViewport();
   await page.waitForTimeout(800);
-  await expect(page.getByRole("button", { name: "Timeline", exact: true })).toBeInViewport();
+  expect(await box.evaluate((e) => e.scrollTop)).toBe(0);
 });
 
 test("the Timeline on a phone: a tap slides the versions out, the next opens the post", async ({ browser, frank }) => {
@@ -423,6 +426,35 @@ test("a planner's Timeline says what's overdue, to the team, and not once live",
   await open(client);
   await expect(client.locator(".tl-late")).toHaveCount(0);
   await client.close();
+});
+
+test("Timeline and Calendar scroll under the month and views, as the Table does", async ({ page, frank }) => {
+  test.setTimeout(90_000);
+  const project = await frank.createContinuousProject();
+  const day = (i: number) => `2027-03-${String(i + 1).padStart(2, "0")}`;
+  await plan(frank, Array.from({ length: 30 }, (_, i) => ({ name: `Post ${i + 1}`, at: `${day(i)}T10:00:00` })));
+  await Promise.all(Array.from({ length: 12 }, (_, i) => frank.createContinuousCreative(project, { name: `Asset ${i + 1}`, dueOn: day(i * 2), stage: 4 })));
+  await frank.loginAsStaff(page);
+  await page.setViewportSize({ width: 1440, height: 760 });
+  const views = page.locator(".tray[aria-label=View]");
+  for (const id of [frank.projectId, project]) {
+    await page.goto(`${APP_URL}/projects/${id}?month=2027-03`);
+    for (const view of ["Timeline", "Calendar"]) {
+      await page.getByRole("button", { name: view, exact: true }).click({ timeout: 20_000 });
+      const box = page.locator(".inplace");
+      await expect(box.locator(".tl-post, .ev").first()).toBeVisible();
+      const was = (await views.boundingBox())!.y;
+      const at = (await box.boundingBox())!;
+      await page.mouse.move(at.x + 400, at.y + 200);
+      await page.mouse.wheel(0, 500);
+      await expect.poll(() => box.evaluate((e) => e.scrollTop)).toBeGreaterThan(200);
+      expect((await views.boundingBox())!.y).toBe(was);
+      expect(at.y + at.height).toBeLessThanOrEqual(760);
+      // Nothing to scroll sideways.
+      expect(await box.evaluate((e) => { e.scrollLeft = 50; return e.scrollLeft; })).toBe(0);
+      if (view === "Calendar") expect(Math.abs((await page.locator(".calhead").boundingBox())!.y - at.y)).toBeLessThanOrEqual(1);
+    }
+  }
 });
 
 test("a planner's Timeline on a phone", async ({ browser, frank }) => {

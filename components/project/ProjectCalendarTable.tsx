@@ -1653,15 +1653,17 @@ export function ProjectCalendarTable({
       )}
 
       {viewMode === "calendar" ? (
-        <ProjectCalendarGrid
-          year={anchor.getFullYear()}
-          month={anchor.getMonth()}
-          creatives={creatives}
-          filter={shownFilter}
-          statuses={projectStatuses}
-          artwork={artworkByCreative}
-          thumbnails={thumbnailsByCreative}
-        />
+        <div key="calendar" className="inplace calbox">
+          <ProjectCalendarGrid
+            year={anchor.getFullYear()}
+            month={anchor.getMonth()}
+            creatives={creatives}
+            filter={shownFilter}
+            statuses={projectStatuses}
+            artwork={artworkByCreative}
+            thumbnails={thumbnailsByCreative}
+          />
+        </div>
       ) : viewMode === "board" ? (
         <ProjectBoard
           items={sections.flatMap((s) => s.items)}
@@ -1685,22 +1687,24 @@ export function ProjectCalendarTable({
           </span>
         </div>
       ) : viewMode === "timeline" ? (
-        <ProjectTimeline
-          // In date order whatever the Table's sort.
-          items={[...weeks.flatMap((w) => w.items), ...ideas.map((c) => ({ c, dt: null }))]}
-          posts={creatives}
-          delivery="scheduled"
-          month={anchor}
-          statuses={projectStatuses}
-          artwork={artworkByCreative}
-          thumbnails={thumbnailsByCreative}
-          previewing={hover?.creative.id ?? null}
-          team={isStaff}
-          toToday={focusPostId && !toToday ? null : toToday}
-          onHover={enterVersion}
-          onHoverEnd={scheduleHide}
-          onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
-        />
+        <div key="timeline" className="inplace">
+          <ProjectTimeline
+            // In date order whatever the Table's sort.
+            items={[...weeks.flatMap((w) => w.items), ...ideas.map((c) => ({ c, dt: null }))]}
+            posts={creatives}
+            delivery="scheduled"
+            month={anchor}
+            statuses={projectStatuses}
+            artwork={artworkByCreative}
+            thumbnails={thumbnailsByCreative}
+            previewing={hover?.creative.id ?? null}
+            team={isStaff}
+            toToday={focusPostId && !toToday ? null : toToday}
+            onHover={enterVersion}
+            onHoverEnd={scheduleHide}
+            onOpen={({ c, dt }) => (dt ? router.push(`/creatives/${c.id}`) : setEditPost({ id: c.id, focus: "name" }))}
+          />
+        </div>
       ) : (
         <div className="tblwrap">
           <table className="tbl" style={{ width: tableWidth }}>

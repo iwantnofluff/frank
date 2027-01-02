@@ -99,10 +99,12 @@ export function ProjectTimeline({
     if (toToday === null || !known || went.current === toToday) return;
     went.current = toToday;
     const at = root.current?.querySelector(".tl-day.today");
-    // Left alone when it's in sight already, with the view's own buttons.
+    // Left alone when it's in sight already: in its box on a computer, which
+    // scrolls under the view's own buttons, or on the phone's page.
     if (!at) return;
     const { top } = at.getBoundingClientRect();
-    if (top < 0 || top > window.innerHeight * 0.6) at.scrollIntoView({ block: "start" });
+    const from = root.current?.closest(".inplace")?.getBoundingClientRect().top ?? 0;
+    if (top < from || top > window.innerHeight * 0.6) at.scrollIntoView({ block: "start" });
   }, [toToday, known]);
   const post = (item: Item) => (
     <TimelinePost

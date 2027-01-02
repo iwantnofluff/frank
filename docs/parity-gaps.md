@@ -8076,6 +8076,20 @@ Help says how posts are framed: a phone, a desktop window, or an iPad.
   - A 1920 × 800 hero, Fullscreen, the review link on a computer, and a phone.
 - **Tests:** `platform-templates`'s email test is rewritten for the window. It checks the 1440 × 900 shape, the email 600 of 1440 wide, centred under its head, a long landing page scrolling past 1000, and the bar staying at the top. The platform templates, creative review and shared review specs pass, as do the unit and help links tests.
 
+## Timeline and Calendar scroll in place (1.191.2)
+
+Reported directly: they weren't sticky. The Table's rows scrolled in their own area while the Calendar and Timeline took the whole page with them, the month, views and Filters out of sight. Both now scroll in place as the Table does (`.inplace`), the Calendar's weekdays staying at its top, for planners and Projects alike. Today counts as in sight only when it's below the buttons.
+
+Not done: the Board still scrolls with the page; its headings are each column's own, so it needs its columns to scroll. A phone scrolls its page as before.
+
+**Verified**: `timeline` scrolls each, in a planner and a Project, and checks the buttons haven't moved, and the weekdays are at the top of the Calendar. `project-calendar`, `continuous-calendar`, `project-board` and `collections` pass. Looked at at 1440px in light. Safari not checked.
+
+## Timeline's date pills (1.191.2)
+
+Asked directly: today's pill looked larger than the others. They were the same size; a solid blue one reads as larger on a dark page. Today's is now a blue outline with blue words, like the rest otherwise, and every pill has 1px more above and below its words and 2px more each side, the words as they were.
+
+**Verified**: `timeline` passes. Both pills measured the same height, and looked at in light and dark at 1440px and on a phone. Safari not checked.
+
 ## Whole creatives in Timeline, and the phone's outline in dark (1.191.1)
 
 Asked directly, from a live project: a carousel's card in Timeline cut its sides off, because a social post was drawn in a small phone's 9:16. In Timeline each card now takes its work's own shape (`miniFrame`'s `fit`), by its format's size till the picture has loaded; one with no artwork takes its format's. The Table, Board and Calendar keep the small phone. Wider cards mean a post's versions reach the row's end sooner and scroll: six 4:5 ones on a window under about 1,200px, three on a phone.
