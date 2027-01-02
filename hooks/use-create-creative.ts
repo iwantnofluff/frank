@@ -29,6 +29,8 @@ export interface CreateCreativeInput {
   publishOn?: string | null;
   // Its language (phase187), none until picked.
   language?: string | null;
+  // Its collection, one of its client's (phase262).
+  collectionId?: string | null;
   // A Meta ad's numbers of captions and headlines (phase224); the
   // database's 3 and 5 unless given.
   captionCount?: number;
@@ -91,6 +93,7 @@ export function useCreateCreative(projectId: string) {
           due_on: input.dueOn,
           publish_on: input.publishOn ?? null,
           language: input.language ?? null,
+          collection_id: input.collectionId ?? null,
           ...(input.captionCount ? { caption_count: input.captionCount } : {}),
           ...(input.headlineCount ? { headline_count: input.headlineCount } : {}),
           position,

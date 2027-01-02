@@ -16,6 +16,10 @@ import { useRenameColumn } from "@/hooks/use-rename-column";
 import { columnTypeLabel } from "@/lib/column-types";
 import { AddColumnForm } from "@/components/project/AddColumnForm";
 import { useCreateCustomColumn } from "@/hooks/use-create-custom-column";
+import { useCollections, useSetCollection } from "@/hooks/use-collections";
+import { collectionsToShow } from "@/lib/collections";
+import { CollectionFilter } from "@/components/project/CollectionFilter";
+import { CollectionPicker, CollectionPill } from "@/components/project/CollectionPicker";
 import { useDuplicateCreatives, useSetCreativeLanguage } from "@/hooks/use-duplicate-creatives";
 import { useNarrowScreen } from "@/hooks/use-phone-screen";
 import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
@@ -208,6 +212,9 @@ export const TOGGLABLE_COLUMNS = [
   // needs and no wider (direct instruction): its select at its widest
   // (78px, whichever language) and the cell's padding and rule.
   { key: "language", label: "Language", sub: "Of the post", width: 102 },
+  // Its collection (decided directly, 2 Jan 2027: hidden to begin with,
+  // OPT_IN_COLUMNS).
+  { key: "collection", label: "Collection", sub: "Posts that go together", width: 156 },
   { key: "creative", label: "Post Name", sub: "Post identifier", width: 196 },
   { key: "type", label: "Format", sub: "Platform and type", width: 141 },
   // Wide enough for its "Add Slides" button (direct instruction).
@@ -453,15 +460,22 @@ export function ProjectCalendarTable({
   // With or without artwork, and copy (direct instruction, 3 Dec 2026).
   const [creativeFilter, setCreativeFilter] = useState<HasFilter>("all");
   const [copyFilter, setCopyFilter] = useState<HasFilter>("all");
+  // The feedback columns' headers say whose (direct instruction): the
+  // workspace's team, and the client.
+  const { data: thisProject } = useProject(projectId);
   // The Languages filter (phase187), as Statuses: every language at first.
   const [languageFilter, setLanguageFilter] = useState<LanguageKey[]>(ALL_LANGUAGE_KEYS);
+  // Its collections (phase262), by id: null is all of them.
+  const [collectionFilter, setCollectionFilter] = useState<string[] | null>(null);
+  const { data: clientCollections } = useCollections(thisProject?.client_id);
+  const collectionsShown = useMemo(() => collectionsToShow(collectionFilter, clientCollections), [collectionFilter, clientCollections]);
   // Posts on a status that hides them (phase143) are left out unless
   // Show Hidden is ticked.
   const [showHidden, setShowHidden] = useState(false);
   const { data: hiddenStatuses } = useHiddenStatusIds();
   const filter = useMemo<PostFilter>(
-    () => ({ statuses: statusFilter, platforms: platformFilter, hidden: showHidden ? undefined : hiddenStatuses, languages: languageFilter, type: typeFilter, formats: formatFilter }),
-    [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter, typeFilter, formatFilter],
+    () => ({ statuses: statusFilter, platforms: platformFilter, hidden: showHidden ? undefined : hiddenStatuses, languages: languageFilter, collections: collectionsShown, type: typeFilter, formats: formatFilter }),
+    [statusFilter, platformFilter, showHidden, hiddenStatuses, languageFilter, collectionsShown, typeFilter, formatFilter],
   )
 
   // Checkbox multi-select — the Table view only, not the
@@ -479,6 +493,7 @@ export function ProjectCalendarTable({
   }
   const archiveCreatives = useArchiveCreatives(projectId);
   const duplicateCreatives = useDuplicateCreatives(projectId);
+  const setCollection = useSetCollection(projectId);
   const setLanguage = useSetCreativeLanguage(projectId);
   function toggleSelected(id: string) {
     setSelected((prev) => {
@@ -547,9 +562,6 @@ export function ProjectCalendarTable({
   // Saving over it: its maker only, Owners included (phase202, decided
   // directly 7 Dec 2026); anyone else saves their changes as a new view.
   const ownView = (v: { created_by: string } | null | undefined): v is NonNullable<typeof v> => !!v && v.created_by === me?.id;
-  // The feedback columns' headers say whose (direct instruction): the
-  // workspace's team, and the client.
-  const { data: thisProject } = useProject(projectId);
   // Its type's own columns, whose place in a post's window reaches this
   // project unless placed here (phase206).
   const { data: projectTypes } = useProjectTypes();
@@ -638,6 +650,7 @@ export function ProjectCalendarTable({
   const filtersOf = (view: CalendarViewRow | null) => ({
     statuses: (view ? ((view.filters?.statuses as StatusKey[] | undefined) ?? ALL_STATUSES) : (initialStatuses ?? ALL_STATUSES)),
     languages: (view?.filters?.languages as LanguageKey[] | undefined) ?? ALL_LANGUAGE_KEYS,
+    collections: view?.filters?.collections ?? null,
     platforms: savedPlatforms(view?.filters),
     type: ((view?.filters?.type as TypeFilter | undefined) ?? "all"),
     formats: savedShapes(view?.filters),
@@ -649,6 +662,7 @@ export function ProjectCalendarTable({
   const filtersToSave = () => ({
     ...(statusFilter.length !== ALL_STATUSES.length ? { statuses: statusFilter } : {}),
     ...(languageFilter.length !== ALL_LANGUAGE_KEYS.length ? { languages: languageFilter } : {}),
+    ...(collectionFilter !== null ? { collections: collectionFilter } : {}),
     ...(platformFilter !== null ? { platforms: platformFilter } : {}),
     ...(typeFilter !== "all" ? { type: typeFilter } : {}),
     ...(formatFilter !== null ? { formats: formatFilter } : {}),
@@ -664,6 +678,7 @@ export function ProjectCalendarTable({
       const f = filtersOf(view);
       setStatusFilter(f.statuses);
       setLanguageFilter(f.languages);
+      setCollectionFilter(f.collections);
       setPlatformFilter(f.platforms);
       setTypeFilter(f.type);
       setFormatFilter(f.formats);
@@ -1100,6 +1115,7 @@ export function ProjectCalendarTable({
     // The statuses, languages or platform shown (phase189).
     !sameStringArray(statusFilter, filtersOf(activeView).statuses) ||
     !sameStringArray(languageFilter, filtersOf(activeView).languages) ||
+    !samePicked(collectionFilter, filtersOf(activeView).collections) ||
     !samePicked(platformFilter, filtersOf(activeView).platforms) ||
     typeFilter !== filtersOf(activeView).type ||
     !samePicked(formatFilter, filtersOf(activeView).formats) ||
@@ -1367,7 +1383,7 @@ export function ProjectCalendarTable({
             Filters button at every width (direct instruction, 3 Dec 2026:
             less clutter). */}
         <FiltersMenu
-            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || platformFilter !== null || typeFilter !== "all" || formatFilter !== null || creativeFilter !== "all" || copyFilter !== "all" || showHidden || archiveMode !== "active"}
+            active={statusFilter.length !== ALL_STATUSES.length || languageFilter.length !== ALL_LANGUAGE_KEYS.length || collectionsShown !== null || platformFilter !== null || typeFilter !== "all" || formatFilter !== null || creativeFilter !== "all" || copyFilter !== "all" || showHidden || archiveMode !== "active"}
           >
             <div className="filters-row">
               <span className="filters-k">Status</span>
@@ -1377,6 +1393,7 @@ export function ProjectCalendarTable({
               <span className="filters-k">Language</span>
               <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={thisProject?.client_id} />
             </div>
+            <CollectionFilter posts={creatives} clientId={thisProject?.client_id} value={collectionsShown} onChange={setCollectionFilter} />
             <div className="filters-row">
               <span className="filters-k">Platform</span>
               <TickFilterMenu name="Platform" options={PLATFORM_OPTIONS} value={platformFilter} greyed={greyedPlatforms(formatFilter)} greyedWhy="None of its formats are ticked" onChange={setPlatformFilter} />
@@ -1536,6 +1553,25 @@ export function ProjectCalendarTable({
           <button type="button" className="btn sm" onClick={() => setSelected(new Set())}>
             Cancel
           </button>
+          {/* One collection for every ticked post, or none (phase262, decided
+              directly). */}
+          <CollectionPicker
+            className="btn sm"
+            clientId={thisProject?.client_id}
+            value={null}
+            clearable
+            disabled={setCollection.isPending}
+            onChange={async (next) => {
+              try {
+                await setCollection.mutateAsync({ creativeIds: [...selected], collectionId: next?.id ?? null });
+                setSelected(new Set());
+              } catch {
+                // Shown under the bar (setCollection.error).
+              }
+            }}
+          >
+            {setCollection.isPending ? "Saving…" : "Collection"}
+          </CollectionPicker>
           {/* Duplicate (phase187, decided directly): each ticked post copied,
               "(Copy)" on its name, nothing made for it carried over. */}
           {!anyArchived && (
@@ -1574,6 +1610,7 @@ export function ProjectCalendarTable({
           </button>
         </div>
       )}
+      {setCollection.error && <p className="autherr">{errorMessage(setCollection.error, "Couldn't save the collection")}</p>}
       {duplicateCreatives.error && (
         <p className="autherr">{errorMessage(duplicateCreatives.error, "Couldn't duplicate these posts")}</p>
       )}
@@ -1845,6 +1882,28 @@ export function ProjectCalendarTable({
                         {visibleOrderedKeys.map((key) => {
                           const exp = expectedContent(postFormats(c));
                           switch (key) {
+                            // Its collection (phase262, decided directly): the same.
+                            case "collection":
+                              return (
+                                <td key={key}>
+                                  {isStaff ? (
+                                    <CollectionPicker
+                                      className={`colncell${c.collection ? "" : " none"}`}
+                                      label={c.collection ? `Collection of ${c.name}: ${c.collection.name}` : `Collection of ${c.name}`}
+                                      clientId={thisProject?.client_id}
+                                      value={c.collection}
+                                      disabled={setCollection.isPending}
+                                      onChange={(next) => setCollection.mutate({ creativeIds: [c.id], collectionId: next?.id ?? null })}
+                                    >
+                                      {c.collection ? <CollectionPill name={c.collection.name} /> : "+ Add"}
+                                    </CollectionPicker>
+                                  ) : c.collection ? (
+                                    <CollectionPill name={c.collection.name} />
+                                  ) : (
+                                    <span className="tdim">—</span>
+                                  )}
+                                </td>
+                              );
                             // Its language (phase187, decided directly): the team picks it
                             // here as on its Brief; a client reads it.
                             case "language":

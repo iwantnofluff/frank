@@ -60,6 +60,8 @@ export const OPT_IN_COLUMNS = [
   // Where the finished work is (direct instruction, 26 Dec 2026): Web's
   // Final Asset. Elsewhere they're buttons under Creative till ticked.
   "finalAsset", "finalThumbnail",
+  // A post's collection (decided directly, 2 Jan 2027: hidden to begin with).
+  "collection",
 ];
 
 // What a table hides: what's saved, and any of those columns its saved

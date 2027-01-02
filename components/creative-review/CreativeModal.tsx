@@ -22,6 +22,9 @@ import { PostChangedError, useUpdateBrief, type BriefFields } from "@/hooks/use-
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { useProjectTeam } from "@/hooks/use-project-team";
 import { useProjectRoleParts, useProjectRoles } from "@/hooks/use-project-roles";
+import { useSetCollection } from "@/hooks/use-collections";
+import { CollectionPicker } from "@/components/project/CollectionPicker";
+import type { Collection } from "@/lib/collections";
 import { useSetCreativeLanguage, useSetCreativeVariantCounts } from "@/hooks/use-duplicate-creatives";
 import { LanguageOptions } from "@/components/project/LanguageOptions";
 import { useProject } from "@/hooks/use-project";
@@ -1334,6 +1337,7 @@ export function CreativeModal(props: CreativeModalProps) {
   const clientId = isCreate ? props.clientId : props.creative.projects?.client_id;
   const projectId = isCreate ? props.projectId : props.creative.project_id;
   const setLanguage = useSetCreativeLanguage(projectId);
+  const saveCollection = useSetCollection(projectId);
   const setVariantCounts = useSetCreativeVariantCounts(projectId);
 
   const { data: teamMembers } = useTeamMembers(agency?.agencyId);
@@ -1418,6 +1422,16 @@ export function CreativeModal(props: CreativeModalProps) {
   if (savedLanguage !== seenLanguage) {
     setSeenLanguage(savedLanguage);
     setLanguageState(savedLanguage);
+  }
+  // Its collection (phase262, decided directly, 2 Jan 2027: optional, under
+  // Language), saved as Language is, and followed the same way.
+  const savedCollection = isCreate ? null : (props.creative.collection ?? null);
+  const [collection, setCollection] = useState<Collection | null>(savedCollection);
+  const collectionKey = savedCollection && `${savedCollection.id} ${savedCollection.name}`;
+  const [seenCollection, setSeenCollection] = useState(collectionKey);
+  if (collectionKey !== seenCollection) {
+    setSeenCollection(collectionKey);
+    setCollection(savedCollection);
   }
   // A new post's Team starts with whoever's ticked in the project's settings
   // (phase101, direct instruction), once both are known and only if it
@@ -1746,6 +1760,7 @@ export function CreativeModal(props: CreativeModalProps) {
         formats,
         teamUserIds,
         language,
+        collectionId: collection?.id ?? null,
         captionCount: variantCounts.captions,
         headlineCount: variantCounts.headlines,
         concept,
@@ -3208,6 +3223,28 @@ export function CreativeModal(props: CreativeModalProps) {
               <LanguageOptions clientId={clientId} />
             </select>
             {setLanguage.error && <p className="autherr">{errorMessage(setLanguage.error, "Couldn't save the language")}</p>}
+          </div>
+
+          <div className="field">
+            <label htmlFor="nbCollection">
+              Collection <span className="opt">(Optional)</span>
+            </label>
+            <CollectionPicker
+              id="nbCollection"
+              className="fmtpick colnfield"
+              clientId={clientId}
+              value={collection}
+              disabled={saveCollection.isPending}
+              onChange={(next) => {
+                setCollection(next);
+                // A post already made: saved now. A new one: with the post.
+                if (creativeId) saveCollection.mutate({ creativeIds: [creativeId], collectionId: next?.id ?? null }, { onError: () => setCollection(savedCollection) });
+              }}
+              onDeleted={() => setCollection(null)}
+            >
+              {collection ? collection.name : <span className="fmtpick-none">None</span>}
+            </CollectionPicker>
+            {saveCollection.error && <p className="autherr">{errorMessage(saveCollection.error, "Couldn't save the collection")}</p>}
           </div>
 
           {/* How many captions and headlines this ad needs (phase224,

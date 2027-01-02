@@ -2103,6 +2103,209 @@ body.lightrail .search input::placeholder {
   padding: 8px 14px 4px;
   color: var(--muted);
 }
+/* A post's collection (phase262): the list with its search, a pencil and a
+   bin on each for Owners and Admins; its pill, in the tables. */
+.colnpop {
+  width: 290px;
+}
+.colnpop .teampop-list {
+  max-height: 300px;
+}
+.colnrow {
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+.colnrow.on {
+  background: var(--canvas);
+}
+.colnrow-b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  text-align: left;
+}
+.colnrow-b > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.colnrow-b.quiet {
+  color: var(--muted);
+}
+.colnrow-b svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 2.4;
+}
+.colnact {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--muted);
+  opacity: 0.55;
+}
+.colnrow:hover .colnact,
+.colnact:focus-visible {
+  opacity: 1;
+}
+.colnact:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+.colnact svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.colnrow.edit {
+  gap: 6px;
+  padding: 4px 8px;
+}
+.colnrow.edit input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--action);
+  border-radius: 6px;
+  font: inherit;
+  background: var(--surface);
+}
+.colnrow.edit input:focus {
+  outline: none;
+}
+.colnpop .autherr {
+  margin: 4px 14px;
+}
+.colnfield {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.colnfield:disabled {
+  opacity: 0.6;
+}
+.colnchip {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--action-soft);
+  color: var(--ink);
+  font-size: 10.4px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.tbl .colnpick {
+  display: block;
+  min-width: 0;
+}
+.colncell {
+  max-width: 100%;
+  text-align: left;
+}
+.colncell.none {
+  color: var(--muted);
+}
+.colncell:hover.none {
+  color: var(--action);
+}
+/* Project Settings' collections: name, when made and by whom, posts, last
+   used, rename and delete. */
+.colntable .pt-row {
+  grid-template-columns: minmax(0, 1fr) 130px 70px 110px 56px;
+  font-size: 13.2px;
+}
+.colntable .pt-row small {
+  display: block;
+  font-size: 11.7px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.colntable .pt-head span:nth-child(n) {
+  text-align: left;
+}
+.colnname {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.colnacts {
+  display: flex;
+  justify-content: flex-end;
+}
+.colntable .colnact {
+  opacity: 0.8;
+}
+.colntable .colnrow.edit {
+  padding: 0;
+}
+.colnadd {
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+}
+.colnadd input {
+  flex: 1;
+  min-width: 0;
+}
+/* On a phone, when it was made goes. */
+@media (max-width: 760px) {
+  .colntable .pt-row {
+    grid-template-columns: minmax(0, 1fr) 62px 100px 56px;
+  }
+  .colntable .pt-row > :nth-child(2) {
+    display: none;
+  }
+}
+/* Collections not used for a month, each kept or deleted. */
+.colnunused {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.colnunused li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.colnunused li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.colnunused b {
+  display: block;
+  font-size: 13.7px;
+  font-weight: 600;
+}
+.colnunused small {
+  font-size: 12.2px;
+  color: var(--muted);
+}
 .tchip {
   display: inline-flex;
   align-items: center;
@@ -2684,6 +2887,12 @@ body.lightrail .search input::placeholder {
 }
 .cpr:hover {
   background: var(--canvas);
+}
+/* A long collection's name in full, over as many lines as it takes. */
+.tickpop .cpr .cn {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 /* Greyed: a format on no platform ticked, or the other way round (direct
    instruction, 28 Dec 2026). */
@@ -4271,6 +4480,11 @@ a.fd-ref:hover {
 /* A post's language in the table (phase187): the team picks it here, a
    quiet select that reads as the cell's text until opened. */
 .tbl select.tlang {
+  display: block;
+  /* Its own edge and padding taken back, so its words line up with the
+     row's (direct instruction, 2 Jan 2027). */
+  margin: -3px -5px;
+  min-height: 0;
   max-width: 100%;
   padding: 2px 4px;
   border: 1px solid transparent;
@@ -4310,6 +4524,12 @@ a.fd-ref:hover {
 .filterspop {
   width: 280px;
 }
+/* As tall as the window allows (direct instruction, 2 Jan 2027), its ticks'
+   lists too: either scrolls only when it's taller than that. */
+.filterspop .cp-b,
+.filterspop .fmtpop .cp-b {
+  max-height: none;
+}
 .filterspop .cp-b {
   display: flex;
   flex-direction: column;
@@ -4323,9 +4543,6 @@ a.fd-ref:hover {
 .filterspop .fmtpop .cp-b {
   gap: 2px;
   padding: 8px;
-}
-.filterspop .fmtpop.tickpop .cp-b {
-  max-height: none;
 }
 /* A project table's Sort (direct instruction, 15 Dec 2026): its three
    orders as rows, each with its two ways round side by side at its right,
@@ -4458,7 +4675,16 @@ a.fd-ref:hover {
   justify-content: space-between;
   gap: 10px;
 }
+/* One with a long name picked (a collection) ends in dots on its one line. */
+.filters-row > .sortbtn {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .filters-k {
+  flex: none;
   font-size: 12.7px;
   color: var(--muted);
 }
@@ -11616,6 +11842,18 @@ button.avatar {
   border: none;
   padding: 0;
   box-shadow: none;
+}
+.tickpop .cp-s {
+  margin: 10px 10px 8px;
+}
+.tickpop .cp-s svg {
+  flex: none;
+}
+.tickpop .cp-s input {
+  min-width: 0;
+}
+.tickpop .cp-b > .sub {
+  padding: 6px 8px;
 }
 .fmtpop .cp-h .cs {
   font-size: 12.2px;

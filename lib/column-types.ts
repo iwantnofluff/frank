@@ -6,6 +6,7 @@ const BUILT_IN_TYPES: Record<string, string> = {
   time: "Time",
   liveDate: "Date",
   language: "Dropdown",
+  collection: "Dropdown",
   status: "Stage",
   type: "Formats",
   slides: "Number",

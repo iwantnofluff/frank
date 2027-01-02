@@ -12,6 +12,7 @@ import { TipCard } from "./TipCard";
 import { TipSpotlight } from "./TipSpotlight";
 import { FrankTour } from "./lazy-panels";
 import { RoleTypePrompt } from "./RoleTypePrompt";
+import { UnusedCollections } from "./UnusedCollections";
 import { SampleClock } from "./SampleClock";
 import { SettingsReturn } from "./SettingsReturn";
 import { WarmLinks } from "./WarmLinks";
@@ -66,6 +67,8 @@ export function AppShell({
         </Suspense>
         <FrankTour />
         <RoleTypePrompt />
+        {/* Collections not used for a month (phase262). */}
+        {team && <UnusedCollections />}
         <SampleClock />
         {/* Where Settings' X goes back to. */}
         <Suspense fallback={null}>

@@ -73,7 +73,7 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   await win.getByRole("group", { name: "Taken out" }).getByRole("button", { name: "Slides" }).click();
   // Live Date is only some types' (phase208): taken out, to add back.
   await expect(win.getByRole("group", { name: "Taken out" }).getByRole("button")).toHaveText([
-    "Live Date", "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E", "Final Asset", "Final Thumbnail", "Format",
+    "Live Date", "Collection", "Caption A", "Caption B", "Caption C", "Headline A", "Headline B", "Headline C", "Headline D", "Headline E", "Final Asset", "Final Thumbnail", "Format",
   ]);
   await win.getByRole("button", { name: "Add Column" }).click();
   await win.getByLabel("Column name").fill("Handle");
@@ -111,7 +111,7 @@ test("an Admin sets up a type and its columns, and a new project starts from the
   // Live Date and a Meta ad's variants taken out of the type, so saved
   // unticked (phase208, phase209).
   expect([...made!.default_hidden_columns].sort()).toEqual(
-    ["liveDate", "time", "type", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE", "finalAsset", "finalThumbnail"].sort(),
+    ["liveDate", "time", "type", "collection", "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE", "finalAsset", "finalThumbnail"].sort(),
   );
   const { data: cols } = await admin.from("custom_columns").select("label, type").eq("project_id", projectId);
   expect(cols).toEqual([{ label: "Handle", type: "text" }]);

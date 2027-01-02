@@ -214,6 +214,8 @@ export interface CalendarViewInput {
 export interface ViewFilters {
   statuses?: string[];
   languages?: string[];
+  // By id, "none" for posts without one (phase262).
+  collections?: string[];
   platforms?: string[];
   // One, before several could be ticked (28 Dec 2026): read, not written.
   platform?: string;

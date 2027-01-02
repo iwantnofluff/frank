@@ -17,6 +17,7 @@ export function TickFilterMenu<K extends string>({
   value,
   greyed = [],
   greyedWhy,
+  search = false,
   onChange,
 }: {
   name: string; // "Platform"
@@ -24,10 +25,14 @@ export function TickFilterMenu<K extends string>({
   value: K[] | null;
   greyed?: K[];
   greyedWhy?: string; // on hover
+  search?: boolean; // a search over them, for a list that can be long
   onChange: (next: K[] | null) => void;
 }) {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const pop = usePresence(anchor);
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   useViewportFit(ref, pop.shown, { side: "below", gap: 4, align: "end" });
@@ -72,6 +77,7 @@ export function TickFilterMenu<K extends string>({
         aria-expanded={!!anchor}
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
+          setQuery("");
           setAnchor((prev) => (prev ? null : rect));
         }}
       >
@@ -79,9 +85,19 @@ export function TickFilterMenu<K extends string>({
       </button>
       {pop.shown && (
         <div className={`colpop on fmtpop tickpop motion${pop.isOpen ? " is-open" : ""}`} ref={ref} role="dialog" aria-label={`${name}s`} style={{ width: scaled(220) }}>
+          {search && (
+            <div className="cp-s">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.3-4.3" />
+              </svg>
+              <input type="text" placeholder={`Search ${name.toLowerCase()}s`} aria-label={`Search ${name.toLowerCase()}s`} value={query} onChange={(e) => setQuery(e.target.value)} />
+            </div>
+          )}
           <div className="cp-b">
-            {row(<b>All {name}s</b>, value === null, () => onChange(value === null ? [] : null))}
-            {options.map((o) => {
+            {!q && row(<b>All {name}s</b>, value === null, () => onChange(value === null ? [] : null))}
+            {!shown.length && <p className="sub">No match</p>}
+            {shown.map((o) => {
               const off = greyed.includes(o.value);
               return row(o.label, !off && (value === null || value.includes(o.value)), () => onChange(togglePicked(options, value, o.value)), o.value, off);
             })}

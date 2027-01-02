@@ -13,6 +13,20 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.190.0",
+    date: "2027-01-02",
+    title: "Collections",
+    changes: [
+      "Give a post a Collection, such as Diwali 2027: an optional field on its Brief, under Language. Type to find one the client already has, or to add a new one. Each client has one list, for all its projects and planners.",
+      "Filters has Collection once a post has one: tick any number, or No Collection, in the Table, Board, Calendar and Timeline and on your phone. Save it with a view to keep it.",
+      "Tick Collection in Columns to see it in the table. Tick several posts to give them all a collection at once.",
+      "A project's Settings list the client's collections: when each was made, its posts and when it was last used. Owners and Admins rename and delete them there; whoever made one can delete it too. Its posts stay.",
+      "A collection not used for over a month is asked about: delete it, or keep it.",
+      "Clients can see a post's collection and filter by it, but not change it.",
+      "Filters open as tall as your screen allows, and Language lines up with the rest of its row.",
+    ],
+  },
+  {
     version: "1.189.0",
     date: "2027-01-02",
     title: "Timeline for Projects",

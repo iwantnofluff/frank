@@ -51,7 +51,7 @@ test("continuous calendar — the template's columns, named as in the New Post w
   // The default order (decided directly, phase140): Due Date, Publish
   // Date, then the rest; every column shows on a project that hides none.
   // Destination, Funnel, TG and Final Creative gone.
-  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 20/22");
+  await expect(page.locator(".calbar button", { hasText: "Columns" })).toHaveText("Columns 20/23");
   // Each heading's name, without its <small> subtitle.
   const headings = await page.locator("thead tr").first().locator("th").evaluateAll((ths) =>
     ths

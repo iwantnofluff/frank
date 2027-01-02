@@ -22,6 +22,7 @@ import { errorMessage } from "@/lib/errors";
 import { DeletePermanentlyDialog } from "@/components/ui/DeletePermanentlyDialog";
 import { useMyMembership } from "@/hooks/use-my-membership";
 import { useProjectRoleParts, useSetProjectRole } from "@/hooks/use-project-roles";
+import { ProjectCollections } from "./ProjectCollections";
 import { useTeamMembers } from "@/hooks/use-team-members";
 import { ROLE_LABELS, ROLE_ORDER, rolesICanInvite, seesAllClients } from "@/lib/roles";
 import { SortHead, type ColumnSort } from "@/components/ui/SortHead";
@@ -203,6 +204,11 @@ export function ProjectProfileModal({
         {/* Its Slack channel (phase154). */}
         <div>
           <ProjectSlack projectId={project.id} agencyId={agencyId} canManage={isAdmin} />
+        </div>
+
+        {/* The client's collections (phase262, direct instruction). */}
+        <div>
+          <ProjectCollections clientId={clientId} clientName={clientName} />
         </div>
 
         {/* Its own part, so its line above is spaced as the others are

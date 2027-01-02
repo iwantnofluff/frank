@@ -209,6 +209,8 @@ export async function sweepStepByStep(agencyId: string): Promise<void> {
     // Before clients (phase70; it would also go with them, but said here).
     ["client_reports", () => admin.from("client_reports").delete().eq("agency_id", agencyId)],
     ["client_preferences", () => admin.from("client_preferences").delete().eq("agency_id", agencyId)],
+    // Its collections (phase262), after the posts they're on.
+    ["collections", () => admin.from("collections").delete().eq("agency_id", agencyId)],
     ["clients", () => admin.from("clients").delete().eq("agency_id", agencyId)],
     // After clients (clients.logo_asset_id references assets) and after
     // every other table above that references assets (creative_versions,

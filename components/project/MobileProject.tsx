@@ -23,6 +23,7 @@ import { ALL_LANGUAGE_KEYS, type LanguageKey } from "@/lib/languages";
 import { FiltersMenu } from "@/components/project/FiltersMenu";
 import { StatusFilterMenu } from "@/components/project/StatusFilterMenu";
 import { TickFilterMenu } from "@/components/project/TickFilterMenu";
+import { CollectionFilter } from "@/components/project/CollectionFilter";
 import { LanguageFilterMenu } from "@/components/project/LanguageFilterMenu";
 import { CopyCaptionChip } from "@/components/project/CopyCaptionChip";
 import { OpenAsset } from "@/components/project/OpenAsset";
@@ -76,6 +77,8 @@ export function MobileProject({
   const [statusFilter, setStatusFilter] = useState<StatusKey[]>(ALL_STATUSES);
   const [showHidden, setShowHidden] = useState(false);
   const [languageFilter, setLanguageFilter] = useState<LanguageKey[]>(ALL_LANGUAGE_KEYS);
+  // Its collections (phase262), by id: null is all of them.
+  const [collectionFilter, setCollectionFilter] = useState<string[] | null>(null);
   const [platform, setPlatform] = useState<PlatformKey[] | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [formatFilter, setFormatFilter] = useState<ShapeKey[] | null>(null);
@@ -87,6 +90,7 @@ export function MobileProject({
   const filtersOn =
     statusFilter.length !== ALL_STATUSES.length ||
     languageFilter.length !== ALL_LANGUAGE_KEYS.length ||
+    collectionFilter !== null ||
     platform !== null ||
     typeFilter !== "all" ||
     formatFilter !== null ||
@@ -134,6 +138,7 @@ export function MobileProject({
               platforms: platform,
               hidden: showHidden ? undefined : hiddenStatuses,
               languages: languageFilter,
+              collections: collectionFilter,
               type: typeFilter,
               formats: formatFilter,
               creative: creativeFilter,
@@ -146,7 +151,7 @@ export function MobileProject({
         .sort((a, b) => a.dt.getTime() - b.dt.getTime()),
     // dateOf reads only delivery.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [creatives, delivery, statusFilter, platform, showHidden, hiddenStatuses, languageFilter, typeFilter, formatFilter, creativeFilter, copyFilter, withCreative, withCopy],
+    [creatives, delivery, statusFilter, platform, showHidden, hiddenStatuses, languageFilter, collectionFilter, typeFilter, formatFilter, creativeFilter, copyFilter, withCreative, withCopy],
   );
   // Back from a post's page (direct instruction): its month, its card
   // brought into view and lit (useFocusRow).
@@ -224,6 +229,7 @@ export function MobileProject({
             <span className="filters-k">Language</span>
             <LanguageFilterMenu value={languageFilter} onChange={setLanguageFilter} clientId={clientId} />
           </div>
+          <CollectionFilter posts={creatives} clientId={clientId} value={collectionFilter} onChange={setCollectionFilter} />
           {planner && (
             <div className="filters-row">
               <span className="filters-k">Platform</span>

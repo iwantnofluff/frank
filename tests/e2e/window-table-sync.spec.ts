@@ -30,6 +30,7 @@ const IN_TABLE: Record<string, string | string[]> = {
   Time: "Time",
   Team: "Team",
   Language: "Language",
+  Collection: "Collection",
   "Notes for Designer": "Notes for Designer",
   "Notes for Designer, by slide": "Notes for Designer",
   "Notes for Designer, by story": "Notes for Designer",
@@ -80,7 +81,7 @@ const NOT_IN_WINDOW = new Set(["Status", "Internal Feedback", "Client Feedback"]
 
 // Every one of the planner's columns, shown.
 const EVERY_COLUMN = [
-  "liveDate", "time", "language", "creative", "type", "slides", "status", "postCopy",
+  "liveDate", "time", "language", "collection", "creative", "type", "slides", "status", "postCopy",
   "captionA", "captionB", "captionC", "headlineA", "headlineB", "headlineC", "headlineD", "headlineE",
   "imageOnText", "thumbnailText", "artwork", "finalAsset", "finalThumbnail", "concept", "voiceover", "notes",
   "approach", "internalFeedback", "clientFeedback", "altText", "lead",

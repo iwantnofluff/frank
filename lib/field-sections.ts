@@ -43,6 +43,7 @@ export const BUILT_IN_PLACES: Record<string, string> = {
   publishDate: "Brief · Details",
   date: "Brief · Details",
   language: "Brief · Details",
+  collection: "Brief · Details",
   creative: "Brief · Details",
   type: "Brief · Details",
   slides: "Brief · Details",

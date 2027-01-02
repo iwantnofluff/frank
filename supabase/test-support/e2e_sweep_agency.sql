@@ -33,7 +33,7 @@ begin
     'agency_knowledge_entries', 'knowledge_entries', 'client_monthly_strategies',
     'client_strategy_overviews', 'concepts', 'concept_requests', 'invites', 'staff_client_access', 'plan_requests',
     'agency_billing', 'memberships', 'calendar_views', 'client_contacts', 'project_folders',
-    'instagram_connect_links', 'instagram_daily_counts', 'instagram_connections', 'client_reports', 'client_preferences', 'clients',
+    'instagram_connect_links', 'instagram_daily_counts', 'instagram_connections', 'client_reports', 'client_preferences', 'collections', 'clients',
     'slack_connections', 'agency_settings'
   ] loop
     execute format('delete from %I where agency_id = $1', t) using p_agency_id;

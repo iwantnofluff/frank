@@ -272,7 +272,7 @@ export async function fetchCreatives(supabase: SupabaseClient, projectId: string
   const { data: rows, error } = await supabase
     .from("creatives")
     .select(
-      "id, name, format, stage, exception, status_id, language, lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, thumbnail_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, caption_count, headline_count, archived_at",
+      "id, name, format, stage, exception, status_id, language, collection:collections(id, name), lead_user_id, team_user_ids, concept, reference_url, reference_urls, slide_count, sizes, slide_text, thumbnail_text, voiceover, approach_notes, scheduled_at, formats, destination, added_on, due_on, publish_on, published_at, artwork_removed_at, cx, caption_count, headline_count, archived_at",
     )
     .eq("project_id", projectId)
     .order("position");

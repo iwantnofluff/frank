@@ -1,6 +1,7 @@
 import { formatKind, formatsFor, postFormats } from "./formats.ts";
 import { IDEA, isIdea, stageLabel } from "./stage-labels.ts";
 import { languageKey, type LanguageKey } from "./languages.ts";
+import { NO_COLLECTION } from "./collections.ts";
 
 // The planner's filters (direct instruction): status by the stages a
 // post moves through (the older bands, Changes Requested / Rejected, went;
@@ -207,6 +208,9 @@ export interface PostFilter {
   // The languages shown (phase187), "none" for a post with none picked;
   // every post when not given.
   languages?: LanguageKey[];
+  // On any of these collections, by id, "none" being a post without (phase262);
+  // every post when not given, or null.
+  collections?: string[] | null;
   // Video or Static; every post when not given.
   type?: TypeFilter;
   // Any of Post, Carousel, Reel, Story and the rest; the same.
@@ -228,11 +232,12 @@ export const NO_FILTER: PostFilter = { statuses: ALL_STATUSES };
 // Story; a post with no format yet is Other, and neither Video nor
 // Static), and whether it has artwork and copy.
 export function matchesFilter(
-  post: { id?: string; stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null },
+  post: { id?: string; stage: number; format: string | null; formats?: string[] | null; scheduled_at?: string | null; due_on?: string | null; status_id?: string | null; language?: string | null; collection?: { id: string } | null },
   filter: PostFilter,
 ): boolean {
   if (post.status_id && filter.hidden?.has(post.status_id)) return false;
   if (filter.languages && !filter.languages.includes(languageKey(post))) return false;
+  if (filter.collections && !filter.collections.includes(post.collection?.id ?? NO_COLLECTION)) return false;
   if (!filter.statuses.includes(statusKey(post))) return false;
   const { platforms, type = "all", formats } = filter;
   const fits = (f: string) =>

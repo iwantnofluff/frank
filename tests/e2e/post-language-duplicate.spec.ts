@@ -31,6 +31,15 @@ test("a post's language is picked in the table and its Brief, and filtered like 
   // Picked in the table.
   await page.getByLabel("Language of E2E Test Creative").selectOption("Hindi", { timeout: 20_000 });
   await expect.poll(() => languageOf(frank.creativeId)).toBe("Hindi");
+  // Level with the rest of its row: its box is its words, its edge and
+  // padding hung outside the cell's (reported, 2 Jan 2027: 2px low).
+  const low = await page.getByLabel("Language of E2E Test Creative").evaluate((el) => {
+    const [s, td] = [getComputedStyle(el), el.closest("td")!];
+    const words = el.getBoundingClientRect().top + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop);
+    return { off: words - td.getBoundingClientRect().top - parseFloat(getComputedStyle(td).paddingTop), spare: el.clientHeight - parseFloat(s.paddingTop) * 2 - parseFloat(s.lineHeight) };
+  });
+  expect(Math.abs(low.off)).toBeLessThan(0.6);
+  expect(Math.abs(low.spare)).toBeLessThan(1);
 
   // The filter: Hindi alone shows only it; No Language only the other.
   await openFilters(page);

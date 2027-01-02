@@ -17,6 +17,8 @@ export interface CreativeRow {
   status_id: string | null;
   // Its language (phase187), none until picked.
   language: string | null;
+  // Its collection, one of its client's (phase262), if any.
+  collection: { id: string; name: string } | null;
   lead_user_id: string | null;
   // Everyone on the post, in the order picked (phase87).
   team_user_ids: string[];
